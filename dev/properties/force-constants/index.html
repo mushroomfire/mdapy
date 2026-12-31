@@ -1494,6 +1494,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#force_constants_3rd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FORCE_CONSTANTS_3RD
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#force_constants_4th" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2266,6 +2277,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#force_constants_3rd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FORCE_CONSTANTS_3RD
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#force_constants_4th" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2705,6 +2727,11 @@ of one cell after the other, each with its atoms in the order of <code>cell</cod
 <td></td>
 <td>writes the second order force constants to a <code>FORCE_CONSTANTS</code> file of phonopy</td>
 </tr>
+<tr>
+<td><code>write_third(path)</code></td>
+<td></td>
+<td>writes the third order force constants to a <a href="#force_constants_3rd"><code>FORCE_CONSTANTS_3RD</code></a> file of ShengBTE</td>
+</tr>
 </tbody>
 </table>
 <p><strong>How to read <code>error</code>.</strong> It is the size of the forces that the force constants do not
@@ -2827,15 +2854,36 @@ first line of a block names the two atoms, counted from 1, and the other three c
 does, because the second follows from the order of the blocks. The atoms are in the order of
 phonopy, which lists all copies of the first atom of the cell, then all copies of the
 second, and so on. Among the copies, the cell moves fastest along its first vector.</p>
+<h2 id="force_constants_3rd">FORCE_CONSTANTS_3RD<a class="headerlink" href="#force_constants_3rd" title="Permanent link">&para;</a></h2>
+<p><a href="https://bitbucket.org/sousaw/shengbte">ShengBTE</a> computes the thermal conductivity from the
+scattering of three phonons, as <a href="../thermal-conductivity/"><code>thermal_conductivity</code></a> does. It reads
+the third order force constants from a file <code>FORCE_CONSTANTS_3RD</code>. <code>write_third</code> writes this file
+and <code>read_third_order(path, cell, supercell)</code> reads it, also when another program wrote it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">ForceConstants</span><span class="p">,</span> <span class="n">read_third_order</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">both</span><span class="o">.</span><span class="n">write_third</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS_3RD"</span><span class="p">)</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">third</span> <span class="o">=</span> <span class="n">read_third_order</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS_3RD"</span><span class="p">,</span> <span class="n">cell</span><span class="p">,</span> <span class="n">both</span><span class="o">.</span><span class="n">supercell</span><span class="p">)</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">again</span> <span class="o">=</span> <span class="n">ForceConstants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">both</span><span class="o">.</span><span class="n">supercell</span><span class="p">,</span> <span class="n">both</span><span class="o">.</span><span class="n">second</span><span class="p">,</span> <span class="n">third</span><span class="p">)</span>
+</code></pre></div>
+<p><code>cell</code> must be the cell of the calculation, with its atoms in the same order. You choose the
+supercell: each atom of a group must be nearer to the first atom than its periodic copies are.
+The second order for ShengBTE, <code>FORCE_CONSTANTS_2ND</code>, has the
+<a href="#phonopys-force_constants">format of phonopy</a>.</p>
+<p><strong>Format.</strong> The first line contains the number of groups of three atoms. Each group is a block
+that starts with a blank line and its number, counted from 1. The next two lines are the
+Cartesian coordinates in Å of the cells of the second and third atom, seen from the cell of the
+first. One line with the three atoms follows, counted from 1. The block ends with 27 lines, each
+with three Cartesian axes from 1 to 3 and the force constant in eV/Å³. The last axis changes
+fastest.</p>
 <h2 id="force_constants_4th">FORCE_CONSTANTS_4TH<a class="headerlink" href="#force_constants_4th" title="Permanent link">&para;</a></h2>
 <p><a href="https://github.com/FourPhonon/FourPhonon">FourPhonon</a>, an extension of ShengBTE, computes the
 scattering of four phonons (<a href="../../reference/references/#han2022">Han et al. 2022</a>). It reads the
 fourth order force constants from a file <code>FORCE_CONSTANTS_4TH</code>. <code>FourthOrder.write</code> writes this
 file and <code>read_fourth_order(path, cell)</code> reads it:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_fourth_order</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">quartic</span><span class="o">.</span><span class="n">fourth</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS_4TH"</span><span class="p">)</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">back</span> <span class="o">=</span> <span class="n">read_fourth_order</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS_4TH"</span><span class="p">,</span> <span class="n">cell</span><span class="p">)</span>  <span class="c1"># a FourthOrder</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_fourth_order</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">quartic</span><span class="o">.</span><span class="n">fourth</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS_4TH"</span><span class="p">)</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="n">back</span> <span class="o">=</span> <span class="n">read_fourth_order</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS_4TH"</span><span class="p">,</span> <span class="n">cell</span><span class="p">)</span>  <span class="c1"># a FourthOrder</span>
 </code></pre></div>
 <p><code>cell</code> must be the cell of the calculation, with its atoms in the same order.</p>
 <p><strong>Format.</strong> The first line contains the number of groups. Each group is a block that starts
@@ -2872,6 +2920,11 @@ are not integers, an atom is not in the cell, a group comes twice, or a value is
 an atom that the supercell does not have. It raises <code>InvalidParameter</code> when the file is for
 another number of atoms, or when the force constants of an atom of the cell are missing and
 do not follow from a translation of the crystal.</p>
+<p><code>write_third</code> raises <code>InvalidParameter</code> when there are no third order force constants.
+<code>read_third_order</code> raises <code>FileFormatError</code> when the file is not in the format. It raises
+<code>InvalidParameter</code> when the file names an atom that the cell does not have, when its cells do not
+fit the lattice of <code>cell</code>, when the supercell is too small for the groups of the file, or when
+the array would take more than 2 GB.</p>
 <p><code>read_fourth_order</code> raises <code>FileFormatError</code> when the file is not in the format. It raises
 <code>InvalidParameter</code> when the file names an atom that the cell does not have, or when its cells do
 not fit the lattice of <code>cell</code>.</p>

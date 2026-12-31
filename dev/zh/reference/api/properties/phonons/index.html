@@ -2202,6 +2202,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.ForceConstants.write_third" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        write_third
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2212,6 +2223,17 @@
     <span class="md-ellipsis">
       
         read_force_constants
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.read_third_order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        read_third_order
       
     </span>
   </a>
@@ -3348,6 +3370,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.ForceConstants.write_third" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        write_third
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3358,6 +3391,17 @@
     <span class="md-ellipsis">
       
         read_force_constants
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.read_third_order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        read_third_order
       
     </span>
   </a>
@@ -8213,6 +8257,83 @@ the cell. Default False.</p>
 
 </div>
 
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.phonons.ForceConstants.write_third" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">write_third</span>
+
+
+<a href="#mdapy.properties.phonons.ForceConstants.write_third" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">write_third</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Writes the third order force constants in the format of the
+FORCE_CONSTANTS_3RD of ShengBTE, those of three atoms that are not all
+zero, the second and the third atom at their places nearest to the
+first.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>path</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> or path - like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The file.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If there are no third order force constants.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
 
 
   </div>
@@ -8363,6 +8484,153 @@ takes to them.</p>
                 <p>If the file holds the force constants of another number of atoms
 than the supercell has, or neither those of an atom of the cell nor
 those of an atom that a translation of the crystal takes to it.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.phonons.read_third_order" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">read_third_order</span>
+
+
+<a href="#mdapy.properties.phonons.read_third_order" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">read_third_order</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">cell</span><span class="p">,</span> <span class="n">supercell</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Third order force constants from a file in the format of the
+FORCE_CONSTANTS_3RD of ShengBTE.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>path</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> or path - like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The file, in Å and eV/Å³.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cell</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The cell of the crystal of the file, its atoms in its order.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>supercell</code>
+            </td>
+            <td>
+                  <code>int32 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Repeats of the cell along its vectors, one or three, or a (3, 3)
+integer matrix whose rows times the vectors of the cell are the
+vectors of the supercell: one in which each atom of a set of three is
+nearer to the first than its periodic copies.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(n, n S, n S, 3, 3, 3) float64 force constants in eV/Å³ of the atoms
+of the cell with two atoms of the supercell, the third of
+<code>ForceConstants</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="FileFormatError (mdapy.errors.FileFormatError)" href="../../utilities/#mdapy.errors.FileFormatError">FileFormatError</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the file is not in that format.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the file names an atom that the cell does not have, or a cell that
+is not a whole number of cells away, if the supercell is too small for
+the sets of the file, or if the array would take more than 2 GB.</p>
               </div>
             </td>
           </tr>

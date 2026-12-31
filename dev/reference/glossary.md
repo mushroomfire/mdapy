@@ -254,6 +254,7 @@ the top of the page finds any name.
 | bond stiffness | springs along (`longitudinal`) and across (`transverse`) the bonds of crystals, of stiffness a polynomial of the length of the bond for each pair of elements in each shell of neighbors, from `bond_stiffness`; its `force_constants` give the phonons of any arrangement of the elements |
 | shell | of `bond_stiffness`: the bonds no longer than its outer radius and longer than the radius before it, each with springs of their own |
 | `FORCE_CONSTANTS` | phonopy's text file of force constants (eV/Å²), compact (the atoms of the cell) or full (every atom of the supercell); `ForceConstants.write`, `read_force_constants` |
+| `FORCE_CONSTANTS_3RD` | the text file of third order force constants (eV/Å³) of ShengBTE; `ForceConstants.write_third`, `read_third_order` |
 | `FORCE_CONSTANTS_4TH` | the text file of fourth order force constants (eV/Å⁴) of FourPhonon and ShengBTE; `FourthOrder.write`, `read_fourth_order` |
 | frequencies | of vibrations, in THz; imaginary ones as negative numbers |
 | wave vector `q` | in units of the reciprocal lattice vectors of the cell: `(h, k, l)` is h **b**1 + k **b**2 + l **b**3, with **a**i · **b**j = 2π δij |

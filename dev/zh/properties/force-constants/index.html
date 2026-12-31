@@ -1496,6 +1496,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#force_constants_3rd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FORCE_CONSTANTS_3RD 文件
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#force_constants_4th" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2268,6 +2279,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#force_constants_3rd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FORCE_CONSTANTS_3RD 文件
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#force_constants_4th" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2645,6 +2667,11 @@
 <td></td>
 <td>把二阶力常数写成 phonopy 的 <code>FORCE_CONSTANTS</code> 文件</td>
 </tr>
+<tr>
+<td><code>write_third(path)</code></td>
+<td></td>
+<td>把三阶力常数写成 ShengBTE 的 <a href="#force_constants_3rd"><code>FORCE_CONSTANTS_3RD</code></a> 文件</td>
+</tr>
 </tbody>
 </table>
 <p><strong>怎样理解 <code>error</code>。</strong> 它是力常数不能解释的那部分力的大小，除以全部力的大小。不能解释的部分包括非谐力和计算器的噪声。在上面的示例中，一个原子移动 0.01 Å 时它小于 1 %，随机位移为 0.03 Å 时为 4 %。误差为百分之几的二阶拟合仍然可以给出很好的力常数，因为力的三次项在向前和向后的位移中相同，在拟合中抵消，但在误差中不抵消。</p>
@@ -2740,12 +2767,22 @@
 <p><strong>写文件。</strong> 默认情况下，<code>write</code> 只写出晶胞中原子的行。当 phonopy 的原胞就是所给的晶胞时，例如使用 <code>--pa P</code>，phonopy 可以读取这种紧凑格式。使用 <code>full=True</code> 时，无论 phonopy 的原胞是什么，都可以读取。</p>
 <p><strong>读文件。</strong> <code>read_force_constants</code> 可以读取这两种格式。如果紧凑格式的文件所用的原胞比给出的晶胞小，例如 fcc 立方晶胞的原胞，它也能读取，并由晶体的平移得到缺少的行。力常数的单位必须是 eV/Å²，phonopy 由 VASP 得到的文件就是如此。如果文件来自其他程序，例如单位为 Ry/bohr² 的 Quantum ESPRESSO，请先换算。</p>
 <p><strong>格式。</strong> 第一行是行数和列数；两者相等时只有一个数。之后每四行为一块，对应一对原子。每块的第一行给出两个原子的编号，从 1 开始；另外三行是 3 × 3 的力常数。读取时，MDAPY 与 phonopy 一样只使用第一个原子的编号，因为第二个原子可由块的顺序得到。原子按 phonopy 的顺序排列：先是晶胞中第一个原子的所有副本，然后是第二个原子的所有副本，依此类推。在各副本之间，晶胞沿第一个矢量变化最快。</p>
+<h2 id="force_constants_3rd">FORCE_CONSTANTS_3RD 文件<a class="headerlink" href="#force_constants_3rd" title="Permanent link">&para;</a></h2>
+<p><a href="https://bitbucket.org/sousaw/shengbte">ShengBTE</a> 由三声子散射计算热导率，与 <a href="../thermal-conductivity/"><code>thermal_conductivity</code></a> 相同。它从 <code>FORCE_CONSTANTS_3RD</code> 文件读取三阶力常数。<code>write_third</code> 写这种文件，<code>read_third_order(path, cell, supercell)</code> 读取它，其他程序写出的文件也可以读：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">ForceConstants</span><span class="p">,</span> <span class="n">read_third_order</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">both</span><span class="o">.</span><span class="n">write_third</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS_3RD"</span><span class="p">)</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">third</span> <span class="o">=</span> <span class="n">read_third_order</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS_3RD"</span><span class="p">,</span> <span class="n">cell</span><span class="p">,</span> <span class="n">both</span><span class="o">.</span><span class="n">supercell</span><span class="p">)</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">again</span> <span class="o">=</span> <span class="n">ForceConstants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">both</span><span class="o">.</span><span class="n">supercell</span><span class="p">,</span> <span class="n">both</span><span class="o">.</span><span class="n">second</span><span class="p">,</span> <span class="n">third</span><span class="p">)</span>
+</code></pre></div>
+<p><code>cell</code> 必须是该计算所用的晶胞，原子的顺序也要相同。超胞由你选择，但要足够大：每组中的原子到第一个原子的距离，必须小于它的周期副本到第一个原子的距离。ShengBTE 所用的二阶力常数文件 <code>FORCE_CONSTANTS_2ND</code> 就是 <a href="#phonopys-force_constants">phonopy 的格式</a>。</p>
+<p><strong>格式。</strong> 第一行是三原子组的组数。每组为一块，以一个空行开头，接着是从 1 开始的编号。随后两行是第二和第三个原子所在晶胞的笛卡尔坐标，以第一个原子的晶胞为原点，单位 Å。再下一行是三个原子的编号，从 1 开始。最后是 27 行，每行有三个笛卡尔轴（1 到 3）和单位为 eV/Å³ 的力常数，最后一个轴变化最快。</p>
 <h2 id="force_constants_4th">FORCE_CONSTANTS_4TH 文件<a class="headerlink" href="#force_constants_4th" title="Permanent link">&para;</a></h2>
 <p><a href="https://github.com/FourPhonon/FourPhonon">FourPhonon</a> 是 ShengBTE 的扩展，用来计算四声子散射（<a href="../../reference/references/#han2022">Han 等 2022</a>）。它从 <code>FORCE_CONSTANTS_4TH</code> 文件读取四阶力常数。<code>FourthOrder.write</code> 写这种文件，<code>read_fourth_order(path, cell)</code> 读取它：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_fourth_order</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">quartic</span><span class="o">.</span><span class="n">fourth</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS_4TH"</span><span class="p">)</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">back</span> <span class="o">=</span> <span class="n">read_fourth_order</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS_4TH"</span><span class="p">,</span> <span class="n">cell</span><span class="p">)</span>  <span class="c1"># 一个 FourthOrder</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_fourth_order</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">quartic</span><span class="o">.</span><span class="n">fourth</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS_4TH"</span><span class="p">)</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="n">back</span> <span class="o">=</span> <span class="n">read_fourth_order</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS_4TH"</span><span class="p">,</span> <span class="n">cell</span><span class="p">)</span>  <span class="c1"># 一个 FourthOrder</span>
 </code></pre></div>
 <p><code>cell</code> 必须是该计算所用的晶胞，原子的顺序也要相同。</p>
 <p><strong>格式。</strong> 第一行是组数。每组为一块，以一个空行开头，接着是从 1 开始的编号。随后三行是第二、第三和第四个原子所在晶胞的笛卡尔坐标，单位 Å。再下一行是四个原子的编号，从 1 开始。最后是 81 行，每行有四个笛卡尔轴（1 到 3）和单位为 eV/Å⁴ 的力常数，最后一个轴变化最快。</p>
@@ -2764,6 +2801,7 @@
 <p>以下情况 <code>ForceConstants</code> 抛出 <code>InvalidParameter</code>：盒子或某个超胞无效；数组的形状不对、含有非有限值，或三阶数组超过 2 GB；<code>fourth</code> 不是同一晶胞的 <code>FourthOrder</code>。如果某个原子既没有元素也没有质量，它的 <code>phonons()</code> 抛出该异常；如果另一组力常数不属于同一晶胞，<code>with_second</code> 抛出该异常。</p>
 <p>以下情况 <code>FourthOrder</code> 抛出 <code>InvalidParameter</code>：数组的形状不对，<code>atoms</code> 或 <code>cells</code> 不是整数，某个原子不在晶胞中，某一组出现两次，或含有非有限值。</p>
 <p>如果文件的格式不对，或其中有超胞所没有的原子，<code>read_force_constants</code> 抛出 <code>FileFormatError</code>。如果文件的原子数不同，或晶胞中某个原子的力常数缺失，又不能由晶体的平移得到，它抛出 <code>InvalidParameter</code>。</p>
+<p>没有三阶力常数时，<code>write_third</code> 抛出 <code>InvalidParameter</code>。如果文件的格式不对，<code>read_third_order</code> 抛出 <code>FileFormatError</code>。以下情况它抛出 <code>InvalidParameter</code>：文件中有晶胞所没有的原子，其中的晶胞位置与 <code>cell</code> 的晶格不符，超胞对文件中的原子组来说太小，或数组会超过 2 GB。</p>
 <p>如果文件的格式不对，<code>read_fourth_order</code> 抛出 <code>FileFormatError</code>。如果文件中有晶胞所没有的原子，或其中的晶胞位置与 <code>cell</code> 的晶格不符，它抛出 <code>InvalidParameter</code>。</p>
 <h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>设超胞中的原子偏离各自位置的位移为 <span class="arithmatex">\(\mathbf u_j\)</span>。准确到位移的三阶项，原子 <span class="arithmatex">\(i\)</span> 的受力为</p>
@@ -2788,7 +2826,7 @@ u_{j\beta} u_{k\gamma} u_{l\delta} ,
 <li><a href="../../reference/references/#han2022">Han 等 (2022)</a> 介绍 FourPhonon 和四声子散射。</li>
 <li>phonopy 文档中的 <a href="https://phonopy.github.io/phonopy/input-files.html#format-of-force-constants"><code>FORCE_CONSTANTS</code> 格式</a>。</li>
 </ul>
-<!-- translated from c66cb7f6246a -->
+<!-- translated from b2493ec5aead -->
 
 
 

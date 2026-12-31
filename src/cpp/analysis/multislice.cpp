@@ -102,26 +102,29 @@ void each_block(const Lines<Real>& plan, std::int64_t count, std::size_t n, cons
 
 template <class Real>
 Multislice<Real>::Multislice(const SliceSample& s)
-    : nx_(s.nx), ny_(s.ny), reach_x_(s.reach_x), reach_y_(s.reach_y), planes_(s.planes),
+    : nx_(s.nx), ny_(s.ny), reach_x_(s.reach_x), reach_y_(s.reach_y),
+      fine_reach_x_(s.fine_reach_x), fine_reach_y_(s.fine_reach_y), planes_(s.planes),
       elements_(s.elements), width_(s.width), beta_(s.beta),
       limits_(s.limits, s.limits + s.reach_x + 1),
-      fine_limits_(s.fine_limits, s.fine_limits + 2 * s.reach_x + 1), x_(s.x, s.x + s.atoms),
+      fine_limits_(s.fine_limits, s.fine_limits + s.fine_reach_x + 1), x_(s.x, s.x + s.atoms),
       y_(s.y, s.y + s.atoms),
       weights_(s.weights, s.weights + s.atoms),
       offsets_(s.offsets, s.offsets + static_cast<std::ptrdiff_t>(s.planes) * s.elements + 1),
       lines_x_(s.nx), lines_y_(s.ny), fine_x_(2 * s.nx), fine_y_(2 * s.ny) {
-    const std::int64_t rows_of = 2 * reach_y_ + 1;
-    factors_.resize(size(elements_) * rows() * columns());
-    parallel_for(elements_ * rows_of, 16, [&](std::int64_t begin, std::int64_t end) {
+    const std::int64_t fine_rows = fine_reach_y_ + 1;
+    const std::size_t fine_columns = size(fine_reach_x_ + 1);
+    factors_.resize(size(elements_ * fine_rows) * fine_columns);
+    parallel_for(elements_ * fine_rows, 16, [&](std::int64_t begin, std::int64_t end) {
         for (std::int64_t r = begin; r < end; ++r) {
-            const int element = static_cast<int>(r / rows_of), k = static_cast<int>(r % rows_of);
-            for (int h = 0; h <= 2 * reach_x_; ++h) {
-                factors_[size(r) * columns() + size(h)] =
+            const int element = static_cast<int>(r / fine_rows), k = static_cast<int>(r % fine_rows);
+            for (int h = 0; h <= fine_reach_x_; ++h) {
+                factors_[size(r) * fine_columns + size(h)] =
                     static_cast<Real>(atom_phase(s, s.fine_limits, s.phases, s.unspread_x,
                                                  s.unspread_y, element, k, h));
             }
         }
     });
+    const std::int64_t rows_of = 2 * reach_y_ + 1;
     propagator_.resize(rows() * columns());
     parallel_for(rows_of, 16, [&](std::int64_t begin, std::int64_t end) {
         for (std::int64_t r = begin; r < end; ++r) {
@@ -177,14 +180,15 @@ void Multislice<Real>::spread(int plane, int element, int part, std::vector<Comp
 
 // The transmission of the plane first, and with parts 2 of the next, whose
 // potentials go through the transforms as the real and the imaginary part. The
-// potentials hold the waves up to twice the reach, on a grid twice as fine: the
-// waves of exp(i phase) within the reach come from products of these too.
+// potentials hold waves far beyond the reach, on a grid twice as fine: the waves
+// of exp(i phase) within the reach come from products of these too, all the more
+// the closer to a heavy nucleus.
 template <class Real>
 void Multislice<Real>::transmission(int first, int parts, Complex* out, const Control& control) {
     constexpr std::size_t W = Block<Real>::W;
     using Work = Block<Real>;
     const std::size_t nx = size(nx_), ny = size(ny_), kept = columns();
-    const std::size_t fine_nx = 2 * nx, fine_ny = 2 * ny, fine_kept = 2 * kept - 1;
+    const std::size_t fine_nx = 2 * nx, fine_ny = 2 * ny, fine_kept = size(2 * fine_reach_x_ + 1);
     std::vector<int> present;
     for (int e = 0; e < elements_; ++e) {
         std::int64_t count = 0;
@@ -209,7 +213,7 @@ void Multislice<Real>::transmission(int first, int parts, Complex* out, const Co
                 for (std::size_t x = 0; x < fine_nx; ++x) Work::put(block.point(x) + l, from[x]);
             }
             block.transform(false);
-            block.give_rows(atoms[e].data() + y * fine_kept, lines, fine_kept, 2 * reach_x_);
+            block.give_rows(atoms[e].data() + y * fine_kept, lines, fine_kept, fine_reach_x_);
         };
         each_block(fine_x_, 1, fine_ny, control, forward);
     }
@@ -220,12 +224,12 @@ void Multislice<Real>::transmission(int first, int parts, Complex* out, const Co
         for (std::size_t e = 0; e < present.size(); ++e) {
             block.take_columns(atoms[e].data() + c, lines, fine_kept);
             block.transform(false);
-            const Real* factors = factors_.data() + size(present[e]) * rows() * kept;
+            const Real* factors = factors_.data() + size(present[e]) * size(fine_reach_y_ + 1) * size(fine_reach_x_ + 1);
             for (std::size_t l = 0; l < lines; ++l) {
                 const std::size_t h = std::min(c + l, fine_kept - (c + l));
                 const int most = fine_limits_[h];
                 for (int k = -most; k <= most; ++k) {
-                    const Real f = factors[size(std::abs(k)) * kept + h];
+                    const Real f = factors[size(std::abs(k)) * size(fine_reach_x_ + 1) + h];
                     const Real* from = block.point(size(k < 0 ? k + 2 * ny_ : k)) + l;
                     Real* to = sum.point(size(k < 0 ? k + 2 * ny_ : k)) + l;
                     to[0] += f * from[0];
@@ -241,7 +245,7 @@ void Multislice<Real>::transmission(int first, int parts, Complex* out, const Co
     std::vector<Complex> phases[2];
     for (int p = 0; p < parts; ++p) phases[p].resize(fine_ny * kept);
     const auto turn = [&](std::size_t, std::size_t y, std::size_t lines, Work& block, Work& both) {
-        both.take_rows(potential.data() + y * fine_kept, lines, fine_kept, 2 * reach_x_);
+        both.take_rows(potential.data() + y * fine_kept, lines, fine_kept, fine_reach_x_);
         both.transform(true);
         for (int p = 0; p < parts; ++p) {
             for (std::size_t x = 0; x < fine_nx; ++x) {

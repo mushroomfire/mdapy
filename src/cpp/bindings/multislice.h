@@ -34,8 +34,8 @@ using Reals = nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::c
 using Indices1 = nb::ndarray<const std::int32_t, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
 using Offsets1 = nb::ndarray<const std::int64_t, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
 
-// What a multislice calculation takes from Python: the reach of the waves from the length of the
-// limits and of unspread_y, the planes from the offsets.
+// What a multislice calculation takes from Python: the reach of the waves from the limits, that of
+// the potentials from the lengths of unspread_x and _y, the planes from the offsets.
 inline analysis::SliceSample slice_sample(int nx, int ny, Two size, double wavelength, Two tilt,
                                           double step, Indices1 limits, Indices1 fine_limits,
                                           Table phases, double radius, int width, double beta,
@@ -47,8 +47,10 @@ inline analysis::SliceSample slice_sample(int nx, int ny, Two size, double wavel
     s.elements = static_cast<int>(phases.shape(0));
     s.radii = static_cast<int>(phases.shape(1));
     s.radius = radius;
-    s.reach_y = static_cast<int>(unspread_y.shape(0) / 2);
-    s.reach_x = static_cast<int>(unspread_x.shape(0) / 2);
+    s.fine_reach_x = static_cast<int>(unspread_x.shape(0)) - 1;
+    s.fine_reach_y = static_cast<int>(unspread_y.shape(0)) - 1;
+    s.reach_x = static_cast<int>(limits.shape(0)) - 1;
+    s.reach_y = s.reach_x >= 0 ? limits.data()[0] : -1;
     s.lx = size.data()[0];
     s.ly = size.data()[1];
     s.wavelength = wavelength;
@@ -57,9 +59,9 @@ inline analysis::SliceSample slice_sample(int nx, int ny, Two size, double wavel
     s.step = step;
     s.atoms = static_cast<std::int64_t>(x.shape(0));
     const auto blocks = static_cast<std::int64_t>(offsets.shape(0)) - 1;
-    if (s.elements < 1 || unspread_y.shape(0) % 2 != 1 || unspread_x.shape(0) % 2 != 1 || nx <= 3 * s.reach_x ||
+    if (s.elements < 1 || s.reach_y < 0 || s.fine_reach_x < s.reach_x || s.fine_reach_x >= nx ||
+        s.fine_reach_y < s.reach_y || s.fine_reach_y >= ny || nx <= 3 * s.reach_x ||
         ny <= 3 * s.reach_y || blocks < 1 || blocks % s.elements != 0 ||
-        static_cast<int>(limits.shape(0)) != s.reach_x + 1 ||
         fine_limits.shape(0) != unspread_x.shape(0) || y.shape(0) != x.shape(0) ||
         weights.shape(0) != x.shape(0) || width < 2 || width > std::min(nx, ny)) {
         throw std::invalid_argument("multislice: the shape of the arrays");
@@ -73,7 +75,7 @@ inline analysis::SliceSample slice_sample(int nx, int ny, Two size, double wavel
         }
     }
     for (std::size_t h = 0; h < fine_limits.shape(0); ++h) {
-        if (fine_limits.data()[h] < 0 || fine_limits.data()[h] > 2 * s.reach_y) {
+        if (fine_limits.data()[h] < 0 || fine_limits.data()[h] > s.fine_reach_y) {
             throw std::invalid_argument("multislice: the limits of the potential");
         }
         if (!(std::hypot(static_cast<double>(h) / s.lx, fine_limits.data()[h] / s.ly) / radius <

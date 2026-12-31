@@ -29,9 +29,17 @@ from mdapy.units import ELEMENTARY_CHARGE
 
 _native = _core.analysis
 
-# the width in points of the kernel that spreads the atoms, for a relative
-# error of about 1e-6 and 1e-10 on a grid 1.5 times as fine as the waves need
-_WIDTH = {"mixed": 8, "double": 14}
+# how far the potentials reach, in units of k_max, on a grid with room for waves up
+# to 3 k_max: near a heavy nucleus the phase is so large that the waves within
+# k_max come from those beyond too
+_REACH = 2.75
+# the width in points of the kernel that spreads the atoms, for a relative error
+# of about 1e-6 and 1e-10 at that reach
+_WIDTH = {"mixed": 16, "double": 28}
+# the potential of an atom between two planes: what varies slowly across the beam
+# is shared by both, the rest lies on the nearer one. A wave k changes its phase
+# by π λ k² Δ from plane to plane; the shares fall as exp(-(this / _SHARED)²)
+_SHARED = 0.3
 # the distance in 1/Å of the points at which the scattering factors are computed
 _RADIUS = 0.002
 # the most bytes of the transmissions kept at a time on the processor
@@ -54,6 +62,14 @@ def _voltage(value: Any) -> float:
     if not _finite(value) or not value > 0:
         raise InvalidParameter(f"voltage must be positive, not {value!r}")
     return float(value)
+
+
+def _disc(k_max: float, lx: float, ly: float) -> np.ndarray:
+    """(reach along x + 1,) int32: the largest wave along y at each along x of the
+    waves up to k_max of a box; the first is the reach along y."""
+    h = np.arange(int(k_max * lx) + 1)
+    across = np.sqrt(np.maximum(k_max**2 - (h / lx) ** 2, 0.0))
+    return (across * ly).astype(np.int32)
 
 
 def _order(reach: int) -> np.ndarray:
@@ -159,7 +175,8 @@ class _Grid:
         self.path, self.view, self.elements = path, view, elements
         thickness = view.thickness
         lx, ly = view.size
-        self.reach = (int(path.k_max * lx), int(path.k_max * ly))  # of x and y
+        limits = _disc(path.k_max, lx, ly)
+        self.reach = (len(limits) - 1, int(limits[0]))  # of x and y
         self.shape = tuple(
             _grid_size(max(3 * r + 1, _WIDTH[path.precision])) for r in self.reach
         )
@@ -167,15 +184,7 @@ class _Grid:
         if thickness == 0:
             self.steps = 0
         self.step = thickness / max(1, self.steps)
-        # the largest wave along y at each along x, of the waves and of the
-        # potentials, which reach twice as far
-        self.limits = [
-            np.minimum(
-                np.sqrt(np.maximum((n * path.k_max) ** 2 - (h / lx) ** 2, 0.0)) * ly,
-                n * self.reach[1],
-            ).astype(np.int32)
-            for n, h in ((n, np.arange(n * self.reach[0] + 1)) for n in (1, 2))
-        ]
+        fine = _disc(_REACH * path.k_max, lx, ly)
         #: the waves of the columns and of the rows of a spectrum in 1/Å
         self.kx = _order(self.reach[0]) / lx
         self.ky = _order(self.reach[1]) / ly
@@ -202,56 +211,62 @@ class _Grid:
             wavelength=path.wavelength,
             tilt=np.sin(1e-3 * np.array(path.tilt)) / path.wavelength,
             step=self.step,
-            limits=self.limits[0],
-            fine_limits=self.limits[1],
+            limits=limits,
+            fine_limits=fine,
             phases=self.__phases(),
             radius=_RADIUS,
             width=width,
             beta=self.beta,
         )
-        for axis, r, n in zip("xy", self.reach, self.shape):
-            kernel = _kernel_transform(np.arange(2 * r + 1), 2 * n, width, self.beta)
+        for axis, r, n in zip("xy", (len(fine) - 1, int(fine[0])), self.shape):
+            kernel = _kernel_transform(np.arange(r + 1), 2 * n, width, self.beta)
             self.__settings[f"unspread_{axis}"] = 1.0 / kernel
 
     def __phases(self) -> np.ndarray:
-        """(elements, radii) float64: the phase shift in radians that an atom at
-        the origin gives a wave of the potential, at multiples of _RADIUS."""
-        lx, ly = self.view.size
-        radii = np.arange(math.ceil(2.0 * self.path.k_max / _RADIUS) + 5) * _RADIUS
+        """(2 elements, radii) float64: the phase shift in radians that an atom at
+        the origin gives a wave of the potential, at multiples of _RADIUS: the part
+        that is shared by two planes of every element, then the rest of each."""
+        path, (lx, ly) = self.path, self.view.size
+        radii = np.arange(math.ceil(_REACH * path.k_max / _RADIUS) + 5) * _RADIUS
         # the phase shift is σ times the projected potential, whose transform is
         # h² f / 2π m0 e, with σ = 2π m e λ / h²: (m / m0) λ f
-        energy = ELEMENTARY_CHARGE * self.path.voltage * 1e3
+        energy = ELEMENTARY_CHARGE * path.voltage * 1e3
         gamma = 1.0 + energy / (_ELECTRON_MASS * _LIGHT**2)
-        scale = gamma * self.path.wavelength / (lx * ly)
-        return scale * electron_form_factors(
+        phases = electron_form_factors(
             self.elements, 2.0 * np.pi * radii, parametrization="lobato"
         )
+        phases = phases * (gamma * path.wavelength / (lx * ly))
+        turn = np.pi * path.wavelength * radii**2 * self.step
+        shared = np.exp(-((turn / _SHARED) ** 2))
+        return np.concatenate([phases * shared, phases * (1.0 - shared)])
 
     @property
     def beta(self) -> float:
         """The shape of the kernel that spreads the atoms."""
-        # the potentials reach up to a third of their grid: 0.97 π (1 - 1/3)
-        return 0.97 * np.pi * 2.0 / 3.0 * _WIDTH[self.path.precision]
+        # as wide as the waves folded back from beyond the grid allow
+        oversampling = 3.0 / _REACH
+        return 0.97 * np.pi * (1 - 0.5 / oversampling) * _WIDTH[self.path.precision]
 
     def kernel(self, xy: np.ndarray, depth: np.ndarray, kind: np.ndarray) -> Any:
-        """The compiled multislice of the atoms: each shared by the two planes
-        that it lies between, by its distance from them."""
-        at = depth / self.step if self.steps else np.zeros(len(depth))
-        plane = np.minimum(np.floor(at).astype(np.int64), max(self.steps - 1, 0))
+        """The compiled multislice of the atoms."""
+        kinds, steps = len(self.elements), self.steps
+        at = depth / self.step if steps else np.zeros(len(depth))
+        plane = np.minimum(np.floor(at).astype(np.int64), max(steps - 1, 0))
         part = at - plane
         # an atom on a plane but for rounding belongs to it alone
         part = np.where(part < 1e-9, 0.0, np.where(part > 1 - 1e-9, 1.0, part))
-        atoms = np.concatenate([np.flatnonzero(part < 1), np.flatnonzero(part > 0)])
-        first = np.count_nonzero(part < 1)
-        planes = plane[atoms]
-        planes[first:] += 1
-        weights = np.concatenate([1.0 - part, part])
-        weights = weights[weights > 0]
-        blocks = planes * len(self.elements) + kind[atoms]
-        order = np.argsort(blocks, kind="stable")
-        count = (self.steps + 1) * len(self.elements)
+        # the slow part on the plane before the atom and on that behind it, by its
+        # distance from them, then the rest on the nearer
+        every = np.arange(len(depth))
+        atoms = np.concatenate([every, every, every])
+        planes = np.concatenate([plane, plane + 1, plane + (part > 0.5)])
+        weights = np.concatenate([1.0 - part, part, np.ones(len(depth))])
+        blocks = np.concatenate([kind, kind, kind + kinds]) + planes * 2 * kinds
+        there = np.flatnonzero(weights)
+        order = there[np.argsort(blocks[there], kind="stable")]
+        count = (steps + 1) * 2 * kinds
         offsets = np.zeros(count + 1, dtype=np.int64)
-        offsets[1:] = np.cumsum(np.bincount(blocks, minlength=count))
+        offsets[1:] = np.cumsum(np.bincount(blocks[there], minlength=count))
         points = 2.0 * xy[atoms[order]] / self.view.size * self.shape
         single = self.path.precision == "mixed"
         module = _native if self.path.device == "cpu" else _gpu.cuda()

@@ -207,11 +207,11 @@ both accepts one system or several frames, with an `element` column.
 
 **Accuracy.** For crystals of Al, Cu, Au and W up to 200 Å thick at 300 kV with thermal
 displacements, the defaults of `k_max` and `slice_thickness` each change the share of the electrons
-in a beam by at most 0.015. Heavy atoms that do not vibrate and lie in perfect columns are more
-demanding, up to 0.06. When in doubt, compute once more with `k_max=8` and `slice_thickness=0.5`.
+in a beam by at most 0.008. Heavy atoms that do not vibrate and lie in perfect columns are more
+demanding, up to 0.03. When in doubt, compute once more with `k_max=8` and `slice_thickness=0.5`.
 Electrons that are scattered beyond `k_max` leave the calculation, so the intensities sum to a
 little less than 1. Mixed precision, which computes the waves in single precision, differs from
-double precision by less than 2 × 10⁻⁵ in the same crystals.
+double precision by 1 × 10⁻⁵ in the same crystals.
 
 **Cost.** The time is proportional to the area of the sample times `k_max` squared, and to the
 number of planes. The number of atoms hardly matters.
@@ -272,9 +272,11 @@ every n-th column.
 The atoms are independent: the potential of the sample is the sum of the potentials of neutral
 atoms, from the relativistic electron scattering factors $f_e$ of [Lobato et al.
 (2026)](../reference/references.md#lobato2026), which hold for any angle. The sample is divided into
-planes at a distance $\Delta$, and each atom is shared between the two planes that it lies between.
-A plane changes the phase of the wave by the interaction constant $\sigma$ times its projected
-potential,
+planes at a distance $\Delta$. The slowly varying part of the potential of an atom is shared between
+the two planes that it lies between, by its distance from them, and the sharp part near the nucleus
+is put on the nearer plane, for otherwise the atom would scatter too little at high angles. The
+waves $\mathbf k$ of the potential reach 2.75 times as far as `k_max`. A plane changes the phase of
+the wave by the interaction constant $\sigma$ times its projected potential,
 
 $$
 \psi \rightarrow e^{i\sigma v(\mathbf r)}\,\psi, \qquad

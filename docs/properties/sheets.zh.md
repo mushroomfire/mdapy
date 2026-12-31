@@ -51,22 +51,19 @@ with plot.style():
 
 ## 用 DFT 计算 { #with-dft }
 
-[`DFT`](../dft/dft.md) 只接受各方向都周期的盒子，对二维薄片的盒子抛出 `InvalidParameter`，因此本页的函数不能调用它。对于声子，可以自己在沿 z 也周期的盒子中计算力，再用这些力拟合薄片的[力常数](force-constants.md)。请先在这样的盒子中弛豫薄片，然后把晶胞换回二维薄片的盒子，也就是这里的 `sheet`：
+本页的函数也可以使用计算器 [`DFT`](../dft/dft.md)。盒子沿 z 虽然是开放的，平面波仍会让它沿 z 重复，所以盒子的高度有影响。如果原子在盒子中留出的真空不到 10 Å，`DFT` 会抛出 `InvalidParameter`。对大多数性质，15 Å 已经足够；要确认这一点，可以用更高的盒子再算一次：
 
 <!-- skip-test -->
 ```python
 from mdapy.calculators import DFT
-from mdapy.properties.phonons import displaced_supercells, force_constants
+from mdapy.properties.phonons import phonons
 
-dft = DFT(500.0, kspacing=0.2)
-frames = []
-for supercell in displaced_supercells(sheet, supercell=5):
-    box = mdapy.Box(supercell.box.matrix, origin=supercell.box.origin)
-    closed = supercell.with_box(box)  # 沿 z 也周期
-    forces = dft.compute(closed, ("forces",)).forces
-    frames.append(closed.with_columns(forces=forces))
-result = force_constants(sheet, frames).phonons()
+dft = DFT(500.0, kspacing=0.2)  # one k-point along z
+sheet = minimize(sheet, dft, cell="full", max_force=1e-3, max_stress=0.1).system
+result = phonons(sheet, dft, supercell=5)
 ```
+
+如果用其他程序计算力，请在沿 z 也周期的盒子中计算，再用这些力拟合薄片的[力常数](force-constants.md)。
 
 ## 弹性常数 { #elastic-constants }
 
@@ -277,4 +274,4 @@ with MolecularDynamics(sheet, potential) as md:
 - 薄片在某个面积下有虚频，或平衡面积在给出的面积范围之外时，`quasi_harmonic` 抛出该异常。
 - 如果把薄片放在沿 z 也周期、带真空层的盒子中交给 `elastic_constants`，得到的是晶体的 `ElasticResult`。它的各模量抛出 `InvalidParameter`，因为其弹性常数不可逆。
 
-<!-- translated from 17d5da5f6f63 -->
+<!-- translated from 2cbbb738010d -->

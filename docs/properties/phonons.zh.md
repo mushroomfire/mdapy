@@ -227,7 +227,7 @@ polar.frequencies([0, 0, 0], direction=[1, 0, 0])  # 沿 a* 的 LO
 
 **二维薄片。** 在[二维薄片](sheets.md)中，纵光学模和横光学模在 Γ 处相交，劈裂随 |**q**| 线性增长。MDAPY 把偶极子当作真空中单个薄片的偶极子处理（[Sohier 等 2017](../reference/references.md#sohier2017)），与 Quantum ESPRESSO 的 `matdyn.x` 使用 `loto_2d` 时相同。`epsilon` 应给出这样一个盒子的介电张量：它在所有方向都周期，矢量与薄片的盒子相同；对这个盒子做 DFT 计算就能得到。只有 `epsilon` 和电荷中对应面内电场的分量起作用。
 
-薄片的周期镜像也会影响超胞中的力。真空层的厚度不小于超胞的宽度时，这种影响很小。[用 DFT 计算](sheets.md#with-dft)说明怎样计算力，因为 `DFT` 不接受二维薄片的盒子。
+薄片的周期镜像也会影响超胞中的力。真空层的厚度不小于超胞的宽度时，这种影响很小。另见[用 DFT 计算](sheets.md#with-dft)。
 
 ### 红外强度 { #infrared-intensities }
 
@@ -548,4 +548,4 @@ $$
 
 其中 $\mathbf G$ 和 $\mathbf K$ 在面内，位于一个圆内，圆中约有 300 个这样的矢量。$\varepsilon_\parallel$ 是高度为 $c$ 的周期盒子的介电张量的面内分量，$r$ 是薄片的屏蔽长度，它不依赖于 $c$。**K** = 0 的项为零，因此 Γ 处的频率不依赖于方向。
 
-<!-- translated from b0dfaa2573df -->
+<!-- translated from 003b829057dc -->

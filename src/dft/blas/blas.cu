@@ -808,6 +808,9 @@ cublasHandle_t Blas::vendor() {
     if (vendor_ == nullptr) {
         check_blas(cublasCreate(&vendor_), "cublasCreate");
         check_blas(cublasSetStream(vendor_, cudaStreamPerThread), "cublasSetStream");
+        // the same bits at each run: rocBLAS else adds the parts of a long sum in the order of the
+        // threads; Blas::vendor_segments cuts such sums instead
+        check_blas(cublasSetAtomicsMode(vendor_, CUBLAS_ATOMICS_NOT_ALLOWED), "cublasSetAtomicsMode");
     }
     return vendor_;
 }
@@ -1226,6 +1229,55 @@ struct Probe {
 
 }  // namespace
 
+// A small result of long sums: without atomic operations rocBLAS runs a
+// workgroup for each tile of it, the rest of the GPU idle. The terms go in
+// segments, each a product of a batch, whose partial results gather_kernel adds
+// in their order. On an MI250X, single precision, 8 x 1 of 108800 terms: 2.31
+// ms whole, 0.48 with the atomic sums of rocBLAS, 0.03 in 128 segments; 128 x 3
+// of 3900: 0.083, 0.016 and 0.020 in 8.
+template <class S>
+bool Blas::vendor_segments([[maybe_unused]] Op ta, [[maybe_unused]] Op tb, [[maybe_unused]] int m,
+                           [[maybe_unused]] int n, [[maybe_unused]] int k, [[maybe_unused]] S alpha,
+                           [[maybe_unused]] const S* a, [[maybe_unused]] long long lda, [[maybe_unused]] const S* b,
+                           [[maybe_unused]] long long ldb, [[maybe_unused]] S beta, [[maybe_unused]] S* c,
+                           [[maybe_unused]] long long ldc) {
+#if defined(MDAPY_GPU_HIP)
+    if constexpr (std::is_same_v<S, float> || std::is_same_v<S, double>) {
+        constexpr int kLeast = 512, kMost = 256;
+        constexpr long long kSmallResult = 8192;
+        const long long values = static_cast<long long>(m) * n;
+        const int wanted = std::min(k / kLeast, kMost);
+        if (wanted < 2 || values > kSmallResult) return false;
+        const int length = (k + wanted - 1) / wanted, whole = k / length, rest = k - whole * length;
+        const int segments = whole + (rest > 0 ? 1 : 0);
+        partial_.reserve((static_cast<std::size_t>(segments) * values * sizeof(S) + sizeof(double) - 1) / sizeof(double));
+        S* partial = reinterpret_cast<S*>(partial_.data());
+        // from the terms of a segment to those of the next
+        const long long step_a = ta == Op::N ? length * lda : length, step_b = tb == Op::N ? length : length * ldb;
+        const S one = 1, zero = 0;
+        const auto product = [&](int first, int terms, int count) {
+            const S *from_a = a + first * step_a, *from_b = b + first * step_b;
+            S* to = partial + first * values;
+            const int la = static_cast<int>(lda), lb = static_cast<int>(ldb);
+            if constexpr (std::is_same_v<S, float>)
+                check_blas(cublasSgemmStridedBatched(vendor(), vendor_op(ta), vendor_op(tb), m, n, terms, &one, from_a, la,
+                                                     step_a, from_b, lb, step_b, &zero, to, m, values, count),
+                           "gemmStridedBatched");
+            else
+                check_blas(cublasDgemmStridedBatched(vendor(), vendor_op(ta), vendor_op(tb), m, n, terms, &one, from_a, la,
+                                                     step_a, from_b, lb, step_b, &zero, to, m, values, count),
+                           "gemmStridedBatched");
+        };
+        product(0, length, whole);
+        if (rest > 0) product(whole, rest, 1);
+        gather_kernel<S><<<blocks(values, kThreads), kThreads>>>(m, n, segments, alpha, beta, partial, c, ldc);
+        check_cuda(cudaGetLastError(), "the sum of the partial products");
+        return true;
+    }
+#endif
+    return false;
+}
+
 #define MDAPY_GEMM(T, CAST, NAME)                                                                                       \
     void Blas::gemm(Op ta, Op tb, int m, int n, int k, T alpha, const T* a, int lda, const T* b, int ldb, T beta,   \
                     T* c, int ldc) {                                                                                \
@@ -1234,7 +1286,8 @@ struct Probe {
         if (kernels_ == Kernels::Mdapy)                                                                             \
             own_parts(ta, tb, m, n, k, CAST(alpha), CAST(a), lda, 0, CAST(b), ldb, 0, CAST(beta), CAST(c), ldc, 0,  \
                       1);                                                                                           \
-        else                                                                                                        \
+        else if (!vendor_segments(ta, tb, m, n, k, CAST(alpha), CAST(a), lda, CAST(b), ldb, CAST(beta), CAST(c),    \
+                                  ldc))                                                                             \
             check_blas(vendor_gemm(vendor(), vendor_op(ta), vendor_op(tb), m, n, k, alpha, a, lda, b, ldb, beta, c,  \
                                    ldc),                                                                            \
                        "gemm");                                                                                     \
@@ -1271,7 +1324,7 @@ MDAPY_GEMM(float, own, "S")
         const T one = 1;                                                                                             \
         if (kernels_ == Kernels::Mdapy)                                                                              \
             own_parts<T>(ta, tb, m, n, k, one, a, lda, stride_a, b, ldb, stride_b, beta, c, ldc, stride_c, batch);   \
-        else                                                                                                         \
+        else if (batch > 1 || !vendor_segments(ta, tb, m, n, k, one, a, lda, b, ldb, beta, c, ldc))                  \
             check_blas(VENDOR(vendor(), vendor_op(ta), vendor_op(tb), m, n, k, &one, a, lda, stride_a, b, ldb,       \
                               stride_b, &beta, c, ldc, stride_c, batch),                                             \
                        "gemmStridedBatched");                                                                        \

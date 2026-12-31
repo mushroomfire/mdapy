@@ -66,26 +66,23 @@ the box so high that the images of the sheet do not interact.
 
 ## With DFT
 
-[`DFT`](../dft/dft.md) takes only boxes that are periodic in every direction, and raises
-`InvalidParameter` for the box of a sheet. The functions on this page can therefore not call
-it. For the phonons you can compute the forces yourself, in a box that is periodic along z
-too, and fit the [force constants](force-constants.md) of the sheet to them. Relax the sheet
-in such a box first. Then give its cell the box of a sheet again, which is `sheet` here:
+The functions on this page also take the [`DFT`](../dft/dft.md) calculator. Plane waves repeat
+the box along z although it is open there, so the height of the box matters. `DFT` raises
+`InvalidParameter` when the atoms leave less than 10 Å of it empty. For most properties 15 Å
+are enough, but compute once more with a higher box to be sure:
 
 <!-- skip-test -->
 ```python
 from mdapy.calculators import DFT
-from mdapy.properties.phonons import displaced_supercells, force_constants
+from mdapy.properties.phonons import phonons
 
-dft = DFT(500.0, kspacing=0.2)
-frames = []
-for supercell in displaced_supercells(sheet, supercell=5):
-    box = mdapy.Box(supercell.box.matrix, origin=supercell.box.origin)
-    closed = supercell.with_box(box)  # periodic along z too
-    forces = dft.compute(closed, ("forces",)).forces
-    frames.append(closed.with_columns(forces=forces))
-result = force_constants(sheet, frames).phonons()
+dft = DFT(500.0, kspacing=0.2)  # one k-point along z
+sheet = minimize(sheet, dft, cell="full", max_force=1e-3, max_stress=0.1).system
+result = phonons(sheet, dft, supercell=5)
 ```
+
+If you compute the forces with another program, compute them in a box that is periodic along z
+too, and fit the [force constants](force-constants.md) of the sheet to them.
 
 ## Elastic constants
 

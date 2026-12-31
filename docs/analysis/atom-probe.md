@@ -9,7 +9,8 @@ half of them are lost, and phases that lose their atoms at different fields magn
 `mdapy.analysis.atom_probe` follows this chain for a structure that you know, for example from a
 simulation. `cut_tip` cuts a tip out of a crystal or an alloy, `evaporate` lets its atoms leave one
 after the other and computes where they hit the detector, and `reconstruct` builds the volume back. You
-can then see how far the reconstruction is from the truth. `reconstruct` also accepts measured hits.
+can then see how far the reconstruction is from the truth. `reconstruct` also accepts measured hits, and
+MDAPY reads [the files of atom probes](#measured-files).
 If only the losses and the limited resolution matter, `degrade` applies them to a structure directly.
 `evaporate` runs on the processor and on [NVIDIA and AMD GPUs](../simulation/gpu.md), the rest on the
 processor.
@@ -182,7 +183,8 @@ The radius can be given in three ways: one number for a short run, `radius` with
 that becomes blunter with depth, or `field_factor` with `evaporation_field` to follow the voltage. In a
 simulation the voltage jumps from ion to ion, so use one of the first two there.
 
-Hits from an experiment go into `DetectorHits`, in the order in which they were recorded:
+Hits from an experiment go into `DetectorHits`, in the order in which they were recorded.
+[Measured files](#measured-files) shows how to read them from a file:
 
 ```python
 rng = np.random.default_rng(0)
@@ -200,6 +202,83 @@ sample = atom_probe.reconstruct(
 )
 sample  # System: 1000 atoms (Al1000)
 ```
+
+## Measured files { #measured-files }
+
+Atom probes hand over their data in [POS and ePOS files](../reference/formats/pos.md), which
+`mdapy.io.read` reads. A POS file contains the reconstructed positions and the mass-to-charge ratio of
+each ion, but not the elements. These follow from a file of ranges, which says which part of the mass
+spectrum belongs to which ion. `read_ranges` reads such files in the formats RRNG and RNG, and
+`Ranges.atoms` gives each ion its element:
+
+```python
+from mdapy.elements import atomic_masses
+from mdapy.io import read, write
+
+# a file such as an instrument writes, made from the reconstruction above
+probe = samples["2.4 V/Å"]
+charge = np.where(probe["element"] == "Sc", 2, 1)
+late = rng.exponential(0.05, len(probe))  # ions that leave late seem heavier
+mass = atomic_masses(probe["element"]) / charge
+write("alloy.pos", probe.with_columns(mass_to_charge=mass + late))
+with open("alloy.rrng", "w") as f:
+    f.write("""\
+[Ions]
+Number=2
+Ion1=Al
+Ion2=Sc
+[Ranges]
+Number=2
+Range1=22.4 22.7 Vol:0.02500 Sc:1 Color:D32B48
+Range2=26.9 27.2 Vol:0.01661 Al:1 Color:7BB4F5
+""")
+
+ions = read("alloy.pos")  # positions and mass_to_charge
+ranges = atom_probe.read_ranges("alloy.rrng")
+atoms = ranges.atoms(ions)  # with the columns element and ion
+
+with plot.style():
+    fig, ax = plot.figure("single", 55)
+    ax.hist(ions["mass_to_charge"], bins=np.arange(22, 28, 0.02), color="0.3")
+    for low, high, name, color in zip(
+        ranges.low, ranges.high, ranges.name, ranges.color
+    ):
+        ax.axvspan(low, high, color=f"#{color}", alpha=0.4, lw=0, label=name)
+    ax.set(xlabel="mass / charge (Da)", ylabel="ions", yscale="log")
+    ax.legend()
+    plot.save(fig, "images/atom-probe-spectrum", formats=("png",))
+```
+
+![The mass spectrum with its ranges](images/atom-probe-spectrum.png)
+
+*The mass spectrum of the file. The colored parts are the two ranges. Scandium appears at half its mass
+because its ions have two charges here. The ions in the tails of the peaks lie outside the ranges and stay
+without an element.*
+
+`atoms` contains only the ions inside a range. A molecular ion, such as AlO, becomes one atom of
+aluminum and one of oxygen at the same place, so the composition is right, but the distance between
+these two is zero. The column `ion` tells which atoms belong together. Look at the spectrum before you
+trust a file of ranges, because the ranges were chosen by hand, and different people choose them
+differently.
+
+An ePOS file also contains the hits on the detector and the voltages. With them you can repeat the
+reconstruction with your own settings:
+
+<!-- skip-test -->
+```python
+atoms = ranges.atoms(read("measured.epos"))
+measured = atom_probe.DetectorHits(
+    atoms["detector_x"],
+    atoms["detector_y"],
+    flight_length=90,
+    element=atoms["element"],
+    voltage=atoms["voltage"] + atoms["pulse_voltage"],
+)
+```
+
+With voltage pulses, the ion leaves at the sum of the two voltages. With laser pulses,
+`pulse_voltage` is zero. The file does not contain the flight length. Take it from the description of
+your instrument.
 
 ## The start of an ion { #the-start-of-an-ion }
 
@@ -320,6 +399,17 @@ of a Cu-Zr glass. For other structures, choose a `cutoff` between two shells of 
 | `direction` | tuple of float64 | (0, 0, 1) | | the axis of the tip in the system |
 | `seed` | int64 | 0 | | the seed of the random numbers |
 
+`read_ranges(path)` and `write_ranges(path, ranges)` take the format from the extension, `.rrng` or
+`.rng`. You can also make the ranges yourself: `Ranges(low, high, composition, name=None, volume=None, color=None)`
+
+| Name | Type | Default | Unit | Meaning |
+|---|---|---|---|---|
+| `low`, `high` | (K,) float64 | | Da | the limits of each range. `low` belongs to it, `high` does not |
+| `composition` | K dicts | | | the atoms of an ion, such as `{"Al": 1, "O": 1}`. Empty for noise |
+| `name` | K str | None | | the names. None takes the formulas |
+| `volume` | (K,) float64 | None | Å³ | the volume of an ion, 0 where it is not known. None is 0 for all |
+| `color` | K str | None | | six hexadecimal digits, or None |
+
 ## Results
 
 `evaporate` returns a `DetectorHits`, with one entry for each ion in the order in which they left.
@@ -342,6 +432,10 @@ returns the counts, with x along the first axis, and the edges in mm.
 the origin and the sample lies below it. A reconstruction has the columns `element`, `voltage` and `atom`
 if the hits have them. A degraded system has the column `atom`, the index in the original one.
 
+A `Ranges` has the attributes `low`, `high`, `composition`, `name`, `volume` and `color`.
+`ranges.atoms(ions)` returns a `System` with the columns of the ions, `element`, and `ion`, the index of
+the ion. `ranges.find(mass_to_charge)` returns the index of the range of each value, and -1 outside.
+
 ## Errors
 
 `InvalidParameter` is raised
@@ -353,7 +447,12 @@ if the hits have them. A degraded system has the column `atom`, the index in the
 - when a tip that does not come from `cut_tip` has a `shank` but no `shank_angle`;
 - when `reconstruct` gets no radius or more than one, when ions lie outside `half_angle`, or when the
   edge of the detector lies beyond the side of the cap;
+- when ranges are empty or overlap, or a composition contains something that is not an element;
 - when a number is out of range.
+
+`FileFormatError` is raised for a file of ranges that does not follow its format, with the line, and
+`UnsupportedFormat` when its name ends in neither `.rrng` nor `.rng`. The errors of POS and ePOS files
+are on [their page](../reference/formats/pos.md#errors).
 
 `CalculationFailed` is raised when the charges do not converge, which happens if atoms almost coincide,
 and `MemoryError` when they do not fit into the memory of the GPU. `evaporate` warns when the tip is
@@ -419,6 +518,7 @@ against Coulomb orbits in closed form, and the order at a temperature against th
 
 ## See also
 
+- [POS and ePOS](../reference/formats/pos.md) describes the files of atom probes.
 - [Warren–Cowley parameters](warren-cowley.md) measure the chemical short-range order.
 - [Spatial binning](spatial-binning.md) computes composition profiles.
 - [Scanning transmission electron microscopy](scanning-microscopy.md) shows the columns of atoms in the

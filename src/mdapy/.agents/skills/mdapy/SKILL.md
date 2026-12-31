@@ -138,7 +138,7 @@ marked with a file, read that file first: it holds what goes wrong there.
 | Voronoi volumes | `mdapy.analysis.VoronoiAnalysis` | `analysis/voronoi.md` |
 | short-range order | `mdapy.analysis.WarrenCowley` | `analysis/warren-cowley.md` |
 | atomic strain; vacancies of a cascade | `mdapy.analysis.AtomicStrain`, `mdapy.analysis.WignerSeitz` | `analysis/atomic-strain.md` |
-| atom probe: hits, reconstruction, losses | `mdapy.analysis.atom_probe.evaporate`, `mdapy.analysis.atom_probe.reconstruct` | `analysis/atom-probe.md` |
+| atom probe: hits, reconstruction, losses, POS and ePOS files | `mdapy.analysis.atom_probe.evaporate`, `mdapy.analysis.atom_probe.reconstruct`, `mdapy.analysis.atom_probe.read_ranges` | `analysis/atom-probe.md` |
 | some 50 more | | `analysis/index.md` |
 | picture; figure | `mdapy.visualization.render`, `mdapy.visualization.plot` | `analysis/visualization/plots.md` |
 

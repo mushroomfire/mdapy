@@ -60,6 +60,12 @@ and AMD GPUs; the rest on the processor.
 - `reconstruct`: hits back to positions. `degrade`: only the losses and the noise, on any
   structure, for the question whether order or clusters survive the measurement.
 
+- Measured files: `mdapy.io.read("run.pos")` or `"run.epos"` gives the ions with
+  `mass_to_charge` (Da), an ePOS file also `detector_x`, `detector_y` (mm), `voltage` and
+  `pulse_voltage` (kV). They have no elements: `read_ranges("run.rrng")` (or `.rng`) and
+  `Ranges.atoms(ions)` add them. Ions outside the ranges are left out, and the atoms of a
+  molecular ion share one place, so drop duplicates before an analysis of distances.
+
 The voltage and the image compression are not predictions: they depend on the whole needle
 and the electrode, which the model leaves out. Take the compression from the poles of the map.
 The evaporation fields are the user's; MDAPY has no table.

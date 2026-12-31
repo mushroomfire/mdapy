@@ -2,7 +2,7 @@
 
 原子探针把针尖形状的样品逐个原子地拆开。给针尖加上高电压，尖端的电场就强到能让单个原子以离子形式离开表面。探测器记录每个离子落在哪里，再由重构把这些击中点还原成原子的位置。这样能得到数百万个原子的体积内的元素分布，但图像有畸变：离子并不沿直线飞行，大约一半离子会丢失，而且蒸发场不同的相会互相放大或缩小。
 
-`mdapy.analysis.atom_probe` 对一个已知的结构（例如模拟得到的结构）走完这一整套流程。`cut_tip` 从晶体或合金中切出针尖，`evaporate` 让原子一个接一个离开，并计算它们落在探测器的什么位置，`reconstruct` 再把体积重构出来。这样就能看出重构结果与真实结构差多少。`reconstruct` 也接受实测的击中点。如果只关心离子丢失和有限的分辨率，可以用 `degrade` 把这两种影响直接加到结构上。`evaporate` 可以在 CPU 上运行，也可以在 [NVIDIA 和 AMD 的 GPU](../simulation/gpu.md) 上运行，其余的计算都在 CPU 上运行。
+`mdapy.analysis.atom_probe` 对一个已知的结构（例如模拟得到的结构）走完这一整套流程。`cut_tip` 从晶体或合金中切出针尖，`evaporate` 让原子一个接一个离开，并计算它们落在探测器的什么位置，`reconstruct` 再把体积重构出来。这样就能看出重构结果与真实结构差多少。`reconstruct` 也接受实测的击中点，MDAPY 还能读取[原子探针的文件](#measured-files)。如果只关心离子丢失和有限的分辨率，可以用 `degrade` 把这两种影响直接加到结构上。`evaporate` 可以在 CPU 上运行，也可以在 [NVIDIA 和 AMD 的 GPU](../simulation/gpu.md) 上运行，其余的计算都在 CPU 上运行。
 
 第一个例子从沿 [012] 方向的铝针尖上蒸发 12,000 个原子：
 
@@ -138,7 +138,7 @@ with plot.style():
 
 半径有三种给法：测量较短时用一个数；针尖随深度变钝时，用 `radius` 加 `shank_angle`；要让半径跟随电压变化时，用 `field_factor` 加 `evaporation_field`。模拟中的电压在离子之间会跳动，所以模拟结果要用前两种。
 
-实验测得的击中点按记录的顺序放进 `DetectorHits`：
+实验测得的击中点按记录的顺序放进 `DetectorHits`。如何从文件读取，见[实测文件](#measured-files)：
 
 ```python
 rng = np.random.default_rng(0)
@@ -156,6 +156,70 @@ sample = atom_probe.reconstruct(
 )
 sample  # System: 1000 atoms (Al1000)
 ```
+
+## 实测文件 { #measured-files }
+
+原子探针的数据以 [POS 和 ePOS 文件](../reference/formats/pos.md)的形式给出，用 `mdapy.io.read` 读取。POS 文件包含每个离子重构后的位置和质荷比，但没有元素。元素要靠范围文件（range file）来确定，它说明质谱的哪一段属于哪种离子。`read_ranges` 读取 RRNG 和 RNG 两种格式的范围文件，`Ranges.atoms` 再为每个离子给出元素：
+
+```python
+from mdapy.elements import atomic_masses
+from mdapy.io import read, write
+
+# 与仪器写出的文件相同，这里由上面的重构结果生成
+probe = samples["2.4 V/Å"]
+charge = np.where(probe["element"] == "Sc", 2, 1)
+late = rng.exponential(0.05, len(probe))  # 离开得晚的离子看上去更重
+mass = atomic_masses(probe["element"]) / charge
+write("alloy.pos", probe.with_columns(mass_to_charge=mass + late))
+with open("alloy.rrng", "w") as f:
+    f.write("""\
+[Ions]
+Number=2
+Ion1=Al
+Ion2=Sc
+[Ranges]
+Number=2
+Range1=22.4 22.7 Vol:0.02500 Sc:1 Color:D32B48
+Range2=26.9 27.2 Vol:0.01661 Al:1 Color:7BB4F5
+""")
+
+ions = read("alloy.pos")  # 位置和 mass_to_charge
+ranges = atom_probe.read_ranges("alloy.rrng")
+atoms = ranges.atoms(ions)  # 带有 element 和 ion 列
+
+with plot.style():
+    fig, ax = plot.figure("single", 55)
+    ax.hist(ions["mass_to_charge"], bins=np.arange(22, 28, 0.02), color="0.3")
+    for low, high, name, color in zip(
+        ranges.low, ranges.high, ranges.name, ranges.color
+    ):
+        ax.axvspan(low, high, color=f"#{color}", alpha=0.4, lw=0, label=name)
+    ax.set(xlabel="mass / charge (Da)", ylabel="ions", yscale="log")
+    ax.legend()
+    plot.save(fig, "images/atom-probe-spectrum", formats=("png",))
+```
+
+![质谱和其中的范围](images/atom-probe-spectrum.png)
+
+*文件的质谱，有颜色的部分是两个范围。这里钪离子带两个电荷，所以出现在其质量一半的位置。两个峰尾部的离子落在范围之外，没有元素。*
+
+`atoms` 只包含落在范围内的离子。AlO 这样的分子离子会变成同一位置上的一个铝原子和一个氧原子，所以成分是对的，但这两个原子之间的距离为零。`ion` 列说明哪些原子属于同一个离子。使用范围文件之前，请先看一看质谱，因为范围是手工选定的，不同的人选得不一样。
+
+ePOS 文件还包含探测器上的击中点和电压，可以用自己的参数重新做一次重构：
+
+<!-- skip-test -->
+```python
+atoms = ranges.atoms(read("measured.epos"))
+measured = atom_probe.DetectorHits(
+    atoms["detector_x"],
+    atoms["detector_y"],
+    flight_length=90,
+    element=atoms["element"],
+    voltage=atoms["voltage"] + atoms["pulse_voltage"],
+)
+```
+
+使用电压脉冲时，离子在两个电压之和下离开。使用激光脉冲时，`pulse_voltage` 为零。文件中没有飞行距离，请查阅仪器的说明。
 
 ## 离子如何出发 { #the-start-of-an-ion }
 
@@ -262,6 +326,16 @@ for lateral, depth in ((0, 0), (1.0, 0.5), (2.5, 1.0)):
 | `direction` | float64 元组 | (0, 0, 1) | | 针尖的轴在体系中的方向 |
 | `seed` | int64 | 0 | | 随机数的种子 |
 
+`read_ranges(path)` 和 `write_ranges(path, ranges)` 由扩展名 `.rrng` 或 `.rng` 确定格式。也可以自己构造范围：`Ranges(low, high, composition, name=None, volume=None, color=None)`
+
+| 名称 | 类型 | 默认值 | 单位 | 含义 |
+|---|---|---|---|---|
+| `low`、`high` | (K,) float64 | | Da | 每个范围的上下限。包括 `low`，不包括 `high` |
+| `composition` | K 个字典 | | | 离子中的原子，例如 `{"Al": 1, "O": 1}`。噪声为空字典 |
+| `name` | K 个 str | None | | 名称。None 时用化学式 |
+| `volume` | (K,) float64 | None | Å³ | 离子的体积，未知时为 0。None 时全部为 0 |
+| `color` | K 个 str | None | | 六位十六进制数，或 None |
+
 ## 结果 { #results }
 
 `evaporate` 返回 `DetectorHits`，每个离子一项，按离开的先后排列。`hits[mask]` 选出一部分离子。`hits.map(bins=200, width=None)` 统计每个方格内探测到的离子数，返回计数（第一维沿 x）和以 mm 为单位的方格边界。
@@ -280,6 +354,8 @@ for lateral, depth in ((0, 0), (1.0, 0.5), (2.5, 1.0)):
 
 `cut_tip`、`reconstruct` 和 `degrade` 返回 `System`。在针尖和重构结果中，尖端位于原点，样品在它下方。如果击中点带有 `element`、`voltage` 和 `atom`，重构结果也有这几列。最后一个函数的结果有 `atom` 列，即原体系中的索引。
 
+`Ranges` 有 `low`、`high`、`composition`、`name`、`volume` 和 `color` 这几个属性。`ranges.atoms(ions)` 返回 `System`，带有离子原有的各列、`element` 列和 `ion` 列（离子的索引）。`ranges.find(mass_to_charge)` 返回每个数值所在范围的索引，不在任何范围内时为 -1。
+
 ## 错误 { #errors }
 
 以下情况抛出 `InvalidParameter`：
@@ -289,7 +365,10 @@ for lateral, depth in ((0, 0), (1.0, 0.5), (2.5, 1.0)):
 - 没有可以离开的原子，或没有近邻数少于 `coordination` 的原子；
 - 针尖不是由 `cut_tip` 得到的，设了 `shank` 却没有给 `shank_angle`；
 - `reconstruct` 没有得到半径，或得到不止一个；有离子在 `half_angle` 以外；或探测器的边缘超出了球冠的侧面；
+- 范围为空或互相重叠，或组成中有不是元素的内容；
 - 某个数超出允许的范围。
+
+范围文件不符合格式时抛出 `FileFormatError`，并指出是哪一行；文件名既不以 `.rrng` 也不以 `.rng` 结尾时抛出 `UnsupportedFormat`。POS 和 ePOS 文件的错误见[它们的页面](../reference/formats/pos.md#errors)。
 
 电荷不收敛时抛出 `CalculationFailed`，有原子几乎重合时会出现这种情况；GPU 的显存放不下这些电荷时抛出 `MemoryError`。针尖用完，或有离子落回针尖时，`evaporate` 发出警告。落回针尖的离子算作没有探测到。
 
@@ -331,8 +410,9 @@ $$
 
 ## 另见 { #see-also }
 
+- [POS 和 ePOS](../reference/formats/pos.md) 介绍原子探针的文件。
 - [Warren–Cowley 参数](warren-cowley.md)衡量化学短程有序。
 - [空间分箱](spatial-binning.md)计算成分分布。
 - [扫描透射电子显微术](scanning-microscopy.md)显示同一结构中的原子列。
 
-<!-- translated from 0a08c8df4db8 -->
+<!-- translated from d283ad0da41d -->

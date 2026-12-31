@@ -14,6 +14,7 @@ from mdapy.io import (  # noqa: F401
     _native,
     _outcar,
     _pdb,
+    _pos,
     _poscar,
 )
 from mdapy.io._registry import detect_format, formats, read, write

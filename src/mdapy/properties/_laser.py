@@ -514,8 +514,9 @@ def laser_excitation(
         Default 0.
     shift : bool, optional
         Shifts the mesh of wave vectors by half a step along the reciprocal
-        vectors where the crystal keeps its symmetry, which needs far fewer of
-        them. Default True.
+        vectors where the crystal keeps its symmetry. A crystal with a gap
+        then needs fewer of them; for a metal neither mesh is clearly better,
+        and the shifted one costs more. Default True.
     restart : str or os.PathLike, optional
         A folder, made if it is not there, that keeps the ground state and,
         every five minutes, the state of the run: the same call goes on from

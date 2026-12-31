@@ -13,7 +13,7 @@
 
 #include <cstddef>
 #include <cstdint>
-#if defined(_MSC_VER) && !defined(__CUDACC__)
+#if defined(_MSC_VER)
 #include <intrin.h>
 #endif
 

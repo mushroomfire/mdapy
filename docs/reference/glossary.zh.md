@@ -423,6 +423,11 @@
 | 双束条件（two-beam condition） | 只有透射束和一个反射较强的晶体倾角；`DiffractionContrast.reflections` |
 | 偏离参量（excitation error） | 反射沿晶带轴方向到 Ewald 球的距离 s，单位 1/Å，在球内为正，满足 Bragg 条件时为 0；`excitation_error` |
 | 消光距离（extinction distance） | 满足 Bragg 条件时，电子从透射束转到反射再回到透射束所经过的厚度；`DiffractionContrast.extinction_distance` |
+| 原子探针层析（atom probe tomography，APT） | 在强电场下让针尖样品的原子逐个离开的分析方法：离子在探测器上的击中点给出元素，重构后得到原子的位置；`mdapy.analysis.atom_probe`。见[原子探针层析](../analysis/atom-probe.md) |
+| 蒸发场（evaporation field） | 原子以离子形式离开表面时的电场（V/Å；1 V/Å = 10 V/nm）；`evaporate` 的 `evaporation_fields` |
+| 针身（shank） | 针尖球冠以下的锥形部分；`cut_tip` 的 `shank_angle`，长度由 `evaporate` 的 `shank` 指定 |
+| 图像压缩因子（image compression factor，ξ） | 探测器上的击中点相当于从一点投影而来，ξ 说明这一点在球冠中心后方多远：1 表示在中心，2 表示在球的另一侧；`reconstruct` 的 `compression` |
+| 场因子（field factor） | 针尖的电压除以半径和电场；`reconstruct` 的 `field_factor` |
 | 弱束法（weak-beam method） | 用偏离参量很大的反射成暗场像，只有位错附近弯曲很强的晶面是亮的 |
 | 冻结声子（frozen phonons） | 对振动原子的多个构型平均强度，电子穿过时原子看作静止；`vibrations`，或模拟的各帧 |
 
@@ -642,4 +647,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 63e5203ca3be -->
+<!-- translated from 2e5827bbb9b1 -->

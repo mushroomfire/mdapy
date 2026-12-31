@@ -20,24 +20,24 @@ def energy_of(potential, system, chain):
     ).energy
 
 
-def same_chain(cpu, gpu, system, kt=0.5, **options):
+def same_chain(cpu, gpu, system, kt=0.5, within=1e-9, **options):
     """The swaps drawn on the same places: the same ones attempted and accepted,
     in the same order, and the same energy."""
     a, b = (chain_of(system, p, seed=7, **options) for p in (cpu, gpu))
     assert a.size == b.size and a.near == b.near
-    assert a.energy() == pytest.approx(b.energy(), abs=1e-9)
+    assert a.energy() == pytest.approx(b.energy(), abs=within)
     batches = max(20, -(-200 // a.size))
     accepted = 0
     for part in range(5):
         one = a.run(batches, part * batches, kt)
         two = b.run(batches, part * batches, kt)
         assert one[:3] == two[:3] and one[4] == two[4]
-        assert one[3] == pytest.approx(two[3], abs=1e-9)
+        assert one[3] == pytest.approx(two[3], abs=within)
         np.testing.assert_array_equal(a.origin, b.origin)
         np.testing.assert_array_equal(a.species, b.species)
         accepted += two[2]
     assert accepted > 10  # so that there is something to compare
-    assert a.energy() == pytest.approx(b.energy(), abs=1e-9)
+    assert a.energy() == pytest.approx(b.energy(), abs=within)
 
 
 def one_swap(cpu, gpu, system, seeds=12, within=1e-10):
@@ -68,7 +68,7 @@ def batch_adds_up(cpu, gpu, system, batches=10, size=40):
         energy = now
 
 
-def kept_values_gather(cpu, gpu, system, swaps, least):
+def kept_values_gather(cpu, gpu, system, swaps, least, within=1e-8):
     """Many swaps accepted and nothing computed again."""
     chain = chain_of(system, gpu, seed=5)
     start = chain.energy()
@@ -77,7 +77,7 @@ def kept_values_gather(cpu, gpu, system, swaps, least):
     now = energy_of(cpu, system, chain)
     off = start + change - now
     print(f"{accepted} swaps accepted: off by {off} eV of {now - start} eV")
-    assert abs(off) < 1e-8
+    assert abs(off) < within
 
 
 def same_function(cpu, gpu, system, max_distance, swaps=5_000):

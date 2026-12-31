@@ -1835,23 +1835,6 @@ __device__ __forceinline__ Real product_slope(Real z) {
     return s * (Real(1) + z * (Real(1) - s));
 }
 
-#if !defined(MDAPY_GPU_HIP)
-// The activations a of a layer from its z, (width, pitch).
-__global__ void mirap_activate(std::int64_t n, std::int64_t pitch, int width, const float* z,
-                               float* a) {
-    const std::int64_t fours = (n + 3) / 4;
-    const std::int64_t t = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
-    if (t >= fours * width) return;
-    const std::int64_t i = t % fours * 4, at = t / fours * pitch + i;
-    const int count = n - i < 4 ? static_cast<int>(n - i) : 4;
-    float v[4];
-    get_four(z + at, count, v);
-#pragma unroll
-    for (int x = 0; x < 4; ++x) v[x] = Activated{}(v[x]);
-    put_four(a + at, count, v);
-}
-#endif
-
 // More stores of the products (products.cuh), as AddBias of mirap_terms.cuh.
 
 // The last layer without the energies: in place of its z, dE / dz = w_out

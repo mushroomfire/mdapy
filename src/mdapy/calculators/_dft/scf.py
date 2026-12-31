@@ -595,7 +595,7 @@ def run(
     smooth_grid=None,
     onecenter=None,
     atomic_start: bool = True,
-    symmetry: bool | None = None,
+    symmetry: bool | symmetries.Symmetry | None = None,
     gamma: bool | None = None,
     comm=None,
     hubbard=None,
@@ -782,7 +782,8 @@ def run(
     085503 (2021)), for cells of metal and vacuum or insulator. kpoints (K, 3),
     fractions of the reciprocal vectors, replace the mesh of kgrid and offset
     and are taken as they are, none reduced or added (the symmetry, when on,
-    still acts on the density), with weights (K,) that add up to one, equal
+    or the operations given as symmetry, a Symmetry of symmetry.py, still acts
+    on the density), with weights (K,) that add up to one, equal
     ones by default: with max_iterations 1, start_density and
     first_tolerance (and start_becsum with PAW), the bands at those k-points
     in the potential of that density. The result holds unconverged, the bands that Davidson left
@@ -1137,7 +1138,10 @@ def run(
     ops = None
     if basis_cell is None and symmetries.wanted(symmetry):
         # of noncollinear moments the magnetic group
-        ops = symmetries.operations(cell, positions, kinds, magmoms)
+        if isinstance(symmetry, symmetries.Symmetry):
+            ops = symmetry
+        else:
+            ops = symmetries.operations(cell, positions, kinds, magmoms)
         if len(ops) == 1:
             ops = None
     grid_chosen = grid is None
@@ -1650,6 +1654,18 @@ def run(
 _SINGLE_EXCHANGE = 1e-9
 
 
+def filled(ground: dict) -> list[np.ndarray]:
+    """Of the result of run its occupations of each spin and k-point, (s, k) at
+    s nk + k, to the last one of _LEFT_OUT or more: the bands that a run in
+    real time takes."""
+    occupations = np.asarray(ground["occupations"], dtype=float)
+    out = []
+    for row in occupations.reshape(-1, occupations.shape[-1]):
+        some = np.flatnonzero(row > _LEFT_OUT)
+        out.append(np.ascontiguousarray(row[: some[-1] + 1 if len(some) else 0]))
+    return out
+
+
 def propagation(
     cell,
     positions,
@@ -1665,6 +1681,8 @@ def propagation(
     tolerance: float = 1e-10,
     carried: bool = True,
     kernels: str = "mdapy",
+    field: float = 0.0,
+    symmetry: symmetries.Symmetry | None = None,
 ):
     """The electrons of a ground state in real time, the atoms moving at
     velocities (N, 3), bohr per atomic unit of time: a Propagation of the GPU
@@ -1674,7 +1692,10 @@ def propagation(
     (count or more, plane waves) for each spin and k-point, or those of state, the
     State that the run filled, which is left empty. Bands of an occupation
     below _LEFT_OUT above the last fuller one stay behind. carried False: the
-    projectors of an atom that moves without the phase of its motion."""
+    projectors of an atom that moves without the phase of its motion. field:
+    the largest vector potential of the run (atomic units); symmetry: the
+    operations that keep it, under which the k-points are irreducible, of
+    atoms at rest."""
     _dft = loader.module()
     cell = np.ascontiguousarray(cell, dtype=float)
     grid = [int(n) for n in ground["grid"]]
@@ -1682,16 +1703,13 @@ def propagation(
     miller, _, _, _ = _dft.sphere(cell, [0.0, 0.0, 0.0], density_cutoff, grid)
     local, core, _ = form_factors(cell, pseudos, miller)
     velocities = np.asarray(velocities, dtype=float)
-    # the projectors of a moving atom reach |k + G| + |v|
+    # the projectors of a moving atom reach |k + G| + |v|, and in a vector
+    # potential |A| more
     qmax = math.sqrt(2 * cutoff) + 1.0 + np.linalg.norm(velocities, axis=1).max()
-    occupations = np.asarray(ground["occupations"], dtype=float)
-    occupations = occupations.reshape(-1, len(ground["kpoints"]), occupations.shape[-1])
-    filled = []
-    for row in occupations.reshape(-1, occupations.shape[-1]):
-        some = np.flatnonzero(row > _LEFT_OUT)
-        filled.append(np.ascontiguousarray(row[: some[-1] + 1 if len(some) else 0]))
+    qmax += field
+    occupied = filled(ground)
     if bands is not None:
-        bands = [np.ascontiguousarray(b[: len(f)]) for b, f in zip(bands, filled)]
+        bands = [np.ascontiguousarray(b[: len(f)]) for b, f in zip(bands, occupied)]
     kinds = np.ascontiguousarray(kinds, dtype=np.int32)
     return _dft.Propagation(
         cell, grid, cutoff, density_cutoff,
@@ -1704,8 +1722,12 @@ def propagation(
         np.ascontiguousarray(ground["kpoints"], dtype=float),
         np.ascontiguousarray(ground["weights"], dtype=float),
         np.ascontiguousarray(local), None if core is None else np.ascontiguousarray(core),
-        functional or functional_of(pseudos), len(occupations), filled,
+        functional or functional_of(pseudos),
+        len(occupied) // len(ground["kpoints"]), occupied,
         state=state, bands=bands, tolerance=tolerance, carried=carried, kernels=kernels,
+        symmetry=None
+        if symmetry is None or len(symmetry) == 1
+        else symmetries.payload(symmetry),
     )  # fmt: skip
 
 

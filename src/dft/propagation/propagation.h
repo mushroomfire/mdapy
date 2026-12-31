@@ -29,6 +29,14 @@
 // the atoms, as the plane waves stay where they are and the potential on the
 // grid is the derivative of the energy on it. The k-points are those of a
 // whole mesh: moving atoms break the symmetry of k and -k.
+//
+// In a uniform vector potential A(t), the 1/c in it, that is in a field E =
+// -dA/dt (Hamiltonian::set_vector_potential), the energy is that of H[A] and
+//   dE/dt = P . dA/dt,  P = dE/dA = sum_b w_b <psi_b|dH/dA|psi_b>,
+// P the momentum of the electrons with the commutator of the projectors, -P /
+// volume the density of the electric current. The k-points then are those of a
+// mesh that the operations of the crystal that keep A leave, and the density
+// is made symmetric under them.
 
 #pragma once
 
@@ -38,8 +46,10 @@
 #include "dft/core/device.h"
 #include "dft/hamiltonian/hamiltonian.h"
 #include "dft/lattice/lattice.h"
+#include "dft/scf/ewald.h"
 #include "dft/scf/ions.h"
 #include "dft/scf/potentials.h"
+#include "dft/scf/symmetry.h"
 #include "dft/xc/xc.h"
 
 namespace mdapy::dft {
@@ -62,6 +72,7 @@ struct PropagationInput {
     int spins = 1;                 // 1, or 2 for collinear spins
     double tolerance = 1e-10;      // of each exponential
     bool carried = true;           // the projectors of an atom with its motion (Hamiltonian::set_velocities)
+    SymmetryInput symmetry;        // that keeps A(t), of atoms at rest; the k-points are irreducible under it
     Kernels kernels = Kernels::Mdapy;
 };
 
@@ -71,6 +82,7 @@ struct PropagationEnergies {
     double electrons = 0.0;   // sum_b w_b <psi_b|psi_b>
     double norm_error = 0.0;  // the largest | <psi_b|psi_b> - 1 |
     std::vector<double> forces;  // (atoms, 3) of the electrons and the ions, hartree / bohr
+    Vec3 momentum{};             // P = dE/dA, of the k-points given; not yet symmetric
 };
 
 class Propagation {
@@ -84,8 +96,19 @@ public:
     // One step of dt (atomic units of time, negative backwards), corrected
     // corrections times or more (see above).
     void advance(double dt, int corrections);
-    // The energy and the forces now.
-    PropagationEnergies measure();
+    // The same in a vector potential of middle at the midpoint of the step and
+    // of end at its end.
+    void advance(double dt, int corrections, const Vec3& middle, const Vec3& end);
+    // The vector potential now, that of the steps without one of their own.
+    void set_vector_potential(const Vec3& a) { a_ = a; }
+    const Vec3& vector_potential() const noexcept { return a_; }
+    // The energy and, where asked, the forces and the momentum now.
+    PropagationEnergies measure(bool forces = true, bool momentum = false);
+    // The electrons that left the bands phi_j they started in, bands of each
+    // row on the device as those of the constructor:
+    //   sum_j max(0, w_j - sum_i w_i |<phi_j|psi_i>|^2),
+    // which means something where A is that of the start.
+    double excited(std::size_t row, const Complex* start);
 
     double time() const noexcept { return time_; }
     int applications() const noexcept { return applications_; }  // of H, in the last step, to each band
@@ -118,8 +141,13 @@ private:
     void set_potential(std::size_t s, const double* const* hxc, const double* factors);
     // psi = exp(-i dt H) psi of the k-point and the potential set
     void exponential(std::size_t row, double dt);
+    // the forces of the density on V_loc and the core charge, and of the ions
+    void add_local_forces(std::vector<double>& forces);
     // the bounds of the spectrum of the k-point and the potential set
     void bound(std::size_t row);
+    // whether the vector potential has moved the spectrum by half of the margin
+    // since its bounds were found
+    bool left_bounds(const Vec3& a) const;
 
     PropagationInput input_;
     std::vector<DeviceArray<Complex>> bands_;
@@ -127,10 +155,15 @@ private:
     Hamiltonian h_;
     Potentials pot_;
     Ions ions_;
+    Symmetrizer symmetrizer_;
+    Vec3 a_{}, bounded_a_{};  // the vector potential now, and that of the bounds
+    bool moving_ = false;     // some atom
     std::size_t points_ = 0;
     bool core_moves_ = false;
     double placed_ = 0.0;  // the time of the atoms of h_ and ions_
     bool any_placed_ = false;
+    bool ions_known_ = false;  // the sum of Ewald, of atoms at rest
+    EwaldResult ions_sum_;
     double time_ = 0.0, last_dt_ = 0.0;
     int known_ = 0;  // times whose V_Hxc is held in hxc_, newest first
     std::vector<DeviceArray<double>> hxc_;

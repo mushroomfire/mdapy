@@ -306,7 +306,7 @@ void in_slices(std::int64_t rows, int columns, int depth, int whole, int slices,
     MDAPY_LAUNCHED();
 }
 
-// product of products.cuh.
+// product of products.cuh; parts null for one slice.
 template <class Store>
 void tensor_product(std::int64_t rows, std::int64_t pitch, int columns, int depth, const float* a,
                     const float* b, Store store, Buffer<float>* parts) {
@@ -314,9 +314,10 @@ void tensor_product(std::int64_t rows, std::int64_t pitch, int columns, int dept
     using F = TensorShape;
     const int column_tiles = (columns + F::bn - 1) / F::bn;
     const std::int64_t tiles = (rows + F::bm - 1) / F::bm * column_tiles;
-    in_slices(rows, columns, depth, F::sum, product_slices(tiles, depth), store, parts,
-              [&](int slices, auto to) {
-                  launch_tensor<F>(tiles, slices, rows, pitch, columns, depth, a, b, to, column_tiles);
+    const int slices = parts == nullptr ? 1 : product_slices(tiles, depth);
+    in_slices(rows, columns, depth, F::sum, slices, store, parts,
+              [&](int count, auto to) {
+                  launch_tensor<F>(tiles, count, rows, pitch, columns, depth, a, b, to, column_tiles);
               });
 }
 

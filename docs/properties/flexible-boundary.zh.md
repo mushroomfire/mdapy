@@ -100,6 +100,12 @@ with plot.style():
 
 弹性常数也需要[很密的 k 点网格](../dft/convergence.md#elastic-constants-of-a-metal)，圆柱则需要沿位错线有足够多的 k 点。以铝为例，沿 2.85 Å 的周期取 12 个 k 点时，弹性常数的误差最大为 15 GPa；取 20 个时，最大为 6 GPa。
 
+下图是用 PBE 计算的铝中螺位错：218 个原子，其中 80 个自由，10 步弛豫到 3e-3 eV/Å。在一块 NVIDIA A100 上，接着上一步的能带计算时（`restart=True`），一步约需 6 分钟；从自由原子开始则需 15 分钟。位错芯变得比初始的弹性场更宽。两个不全位错相互重叠，所以它们之间的距离与测量方法有关，结果与文献接近（[比较的细节](../dft/verification.md#a-dislocation-core-in-aluminum)）。
+
+![用 DFT 计算的铝中螺位错](images/flexible-boundary-dft.png)
+
+*左：用微分位移表示的位错芯。右：弛豫前后滑移面上的错排量。灰线标出 Burgers 矢量的四分之一和四分之三。*
+
 **力常数。** 力常数只决定外层原子怎样跟随，所以不必很精确。以铝的螺位错为例，超胞太小，使力常数对应的弹性常数偏差达 13 GPa 时，原子位置只改变 1e-3 Å。`elastic` 中某个弹性常数有 5 % 的误差，影响更大，为 1.3e-3 到 2.5e-3 Å。超胞沿位错线只需要一个周期。
 
 **力的收敛标准。** 位错芯有一些很软的方向，所以力很小时，原子离最终位置可能仍然较远。下表列出所有力都小于 `max_force` 时原子与最终位置的偏差，分别是铝中已分解的螺位错（Mendelev 等人的势函数）和钨中紧凑的螺位错：
@@ -200,4 +206,4 @@ MDAPY 对每隔 $N \times N$ 个晶胞重复一次的晶格计算 $\mathbf G$：
 
 文献中的方法（[Sinclair 等 (1978)](../reference/references.md#sinclair1978)、[Trinkle (2008)](../reference/references.md#trinkle2008)、[Tan 和 Trinkle (2016)](../reference/references.md#tan2016)）把原子分成三个区域。它先固定周围的原子，弛豫最里面的原子，再用 $\mathbf G$ 消除周围原子受的力，如此重复。两种做法得到同样的位错芯：对铁和钨中的螺位错，结果相差不超过 2e-6 Å。
 
-<!-- translated from d6ad59f85a3f -->
+<!-- translated from 7fe7d58b4492 -->

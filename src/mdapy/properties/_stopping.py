@@ -200,9 +200,9 @@ def _write(path: Path, arrays: dict[str, Any]) -> None:
     os.replace(part, path)
 
 
-def _read(path: Path, key: str) -> dict[str, np.ndarray] | None:
+def _read(path: Path, key: str, of: str = "a stopping") -> dict[str, np.ndarray] | None:
     """The arrays of path, None without the file; InvalidParameter for those
-    of another run."""
+    of another run. of: what runs, for the message."""
     if not path.exists():
         return None
     try:
@@ -210,11 +210,11 @@ def _read(path: Path, key: str) -> dict[str, np.ndarray] | None:
             arrays = {name: file[name] for name in file.files}
         same = str(arrays["key"]) == key
     except (OSError, ValueError, KeyError, EOFError) as error:
-        raise InvalidParameter(f"{path} is not a file of a stopping: {error}") from None
+        raise InvalidParameter(f"{path} is not a file of {of}: {error}") from None
     if not same:
         raise InvalidParameter(
-            f"{path} belongs to a run of another system, calculator or path: give "
-            "restart another folder"
+            f"{path} belongs to a run of another system, calculator or "
+            f"{'path' if of == 'a stopping' else 'pulse'}: give restart another folder"
         )
     return arrays
 
@@ -305,11 +305,13 @@ def _atom(system: System, projectile: Any) -> int:
     return int(projectile) % count
 
 
-def _ground(dft: Any, taken: dict, folder: Path | None, log: Any) -> dict:
+def _ground(
+    dft: Any, taken: dict, folder: Path | None, log: Any, of: str = "a stopping"
+) -> dict:
     """The ground state, from the folder of a restart if it is there."""
     key = taken["key"]
     file = None if folder is None else folder / "ground.npz"
-    held = None if file is None else _read(file, key)
+    held = None if file is None else _read(file, key, of)
     if held is not None:
         log.comment(f"ground state from {file}")
         return held

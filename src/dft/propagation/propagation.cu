@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <limits>
 #include <random>
 #include <stdexcept>
 #include <utility>
@@ -15,7 +16,6 @@
 #include "dft/core/check.h"
 #include "dft/core/profile.h"
 #include "dft/propagation/chebyshev.h"
-#include "dft/scf/ewald.h"
 
 namespace mdapy::dft {
 
@@ -157,6 +157,7 @@ Propagation::Propagation(PropagationInput input, std::vector<DeviceArray<Complex
            input_.kernels),
       ions_(input_.lattice, pot_.sphere(), input_.atoms, static_cast<int>(input_.species.size()),
             input_.local_factors, input_.core_factors),
+      symmetrizer_(input_.symmetry, pot_.sphere().miller),
       points_(pot_.points()) {
     if (input_.spins != 1 && input_.spins != 2) throw std::invalid_argument("one spin or two");
     if (xc::meta(input_.functional) || xc::hybrid(input_.functional))
@@ -168,6 +169,8 @@ Propagation::Propagation(PropagationInput input, std::vector<DeviceArray<Complex
     if (bands_.size() != rows || occupations_.size() != rows)
         throw std::invalid_argument("the bands and the occupations of every spin and k-point");
     if (!(input_.tolerance > 0.0)) throw std::invalid_argument("a tolerance above zero");
+    for (const Vec3& v : input_.velocities) moving_ = moving_ || v != Vec3{};
+    if (moving_ && symmetrizer_.active()) throw std::invalid_argument("moving atoms without the symmetry of the crystal");
     const double full = input_.spins == 1 ? 2.0 : 1.0;
     weights_.resize(rows);
     for (std::size_t r = 0; r < rows; ++r)
@@ -223,7 +226,7 @@ std::vector<Vec3> Propagation::positions(double time) const {
 }
 
 void Propagation::place(double time, bool core) {
-    if (!any_placed_ || placed_ != time) {
+    if (!any_placed_ || (moving_ && placed_ != time)) {
         const auto x = positions(time);
         h_.move_atoms(x);
         ions_.move_atoms(x);
@@ -250,6 +253,11 @@ void Propagation::potential_of_bands(DeviceArray<double>& hxc) {
         h_.set_k(input_.kpoints[k_of(r)]);
         h_.add_density(bands_[r].data(), static_cast<int>(weights_[r].size()), weights_[r].data(),
                        rho_.data() + spin_of(r) * points_);
+    }
+    if (symmetrizer_.active()) {
+        pot_.to_sphere(rho_.data(), components_.data(), input_.spins);
+        symmetrizer_.density(components_.data(), input_.spins);
+        pot_.from_sphere(components_.data(), rho_.data(), input_.spins);
     }
     hxc.resize(static_cast<std::size_t>(input_.spins) * points_);
     parts_ = pot_.compute(rho_.data(), hxc.data());
@@ -328,6 +336,22 @@ void Propagation::bound(std::size_t row) {
     high_[row] = high + margin;
 }
 
+bool Propagation::left_bounds(const Vec3& a) const {
+    if (a == bounded_a_) return false;
+    // |k+G+a|^2 / 2 - |k+G+b|^2 / 2 of |k+G|^2 / 2 within the cutoff
+    double change = 0.0, square = 0.0;
+    for (std::size_t d = 0; d < 3; ++d) {
+        change += (a[d] - bounded_a_[d]) * (a[d] - bounded_a_[d]);
+        square += a[d] * a[d] - bounded_a_[d] * bounded_a_[d];
+    }
+    const double moved = std::sqrt(2.0 * input_.cutoff * change) + 0.5 * std::fabs(square);
+    double width = std::numeric_limits<double>::infinity();
+    for (std::size_t r = 0; r < low_.size(); ++r)
+        if (!occupations_[r].empty()) width = std::min(width, high_[r] - low_[r]);
+    // the width is that with the margins at both ends
+    return moved > 0.5 * kMargin / (1.0 + 2.0 * kMargin) * width;
+}
+
 void Propagation::exponential(std::size_t row, double dt) {
     MDAPY_SPAN("exponential");
     const std::size_t n = h_.plane_waves();
@@ -361,9 +385,14 @@ void Propagation::exponential(std::size_t row, double dt) {
     applications_ = std::max(applications_, static_cast<int>(f.size()) - 1);
 }
 
-void Propagation::advance(double dt, int corrections) {
+void Propagation::advance(double dt, int corrections) { advance(dt, corrections, a_, a_); }
+
+void Propagation::advance(double dt, int corrections, const Vec3& middle_a, const Vec3& end_a) {
     if (!std::isfinite(dt) || dt == 0.0) throw std::invalid_argument("a time step that is not zero");
     if (corrections < 0) throw std::invalid_argument("corrections must be 0 or more");
+    for (std::size_t d = 0; d < 3; ++d)
+        if (!std::isfinite(middle_a[d]) || !std::isfinite(end_a[d]))
+            throw std::invalid_argument("a vector potential of numbers");
     if (dt != last_dt_) known_ = std::min(known_, 1);  // the times behind are of another step
     last_dt_ = dt;
     applications_ = 0;
@@ -371,7 +400,11 @@ void Propagation::advance(double dt, int corrections) {
     const int passes = 1 + (guessed ? std::max(corrections, kFirst) : corrections);
     std::vector<DeviceArray<Complex>> start(passes > 1 ? bands_.size() : 0);
     for (std::size_t r = 0; r < start.size(); ++r) copy_bands(start[r], bands_[r]);
-    const bool bounds = steps_ % kBounded == 0;
+    const bool bounds = steps_ % kBounded == 0 || left_bounds(middle_a);
+    if (bounds) {
+        steps_ = 0;
+        bounded_a_ = middle_a;
+    }
     ++steps_;
     DeviceArray<double> after;
     const double middle = time_ + 0.5 * dt, end = time_ + dt;
@@ -394,6 +427,7 @@ void Propagation::advance(double dt, int corrections) {
             }
         }
         place(middle, false);
+        h_.set_vector_potential(middle_a);
         for (std::size_t r = 0; r < bands_.size(); ++r) {
             if (occupations_[r].empty()) continue;
             h_.set_k(input_.kpoints[k_of(r)]);
@@ -409,40 +443,34 @@ void Propagation::advance(double dt, int corrections) {
     std::swap(hxc_[0], after);
     known_ = std::min(known_ + 1, 3);
     time_ = end;
+    a_ = end_a;
 }
 
-PropagationEnergies Propagation::measure() {
-    MDAPY_SPAN("measure");
-    PropagationEnergies out;
-    const std::size_t atoms = input_.atoms.size(), ns = static_cast<std::size_t>(input_.spins);
-    out.forces.assign(3 * atoms, 0.0);
-    place(time_, false);
-    const double* hxc[3] = {hxc_[0].data(), nullptr, nullptr};
-    const double factors[3] = {1.0, 0.0, 0.0};
-    double band = 0.0;
-    for (std::size_t r = 0; r < bands_.size(); ++r) {
-        const int count = static_cast<int>(occupations_[r].size());
-        if (count == 0) continue;
-        h_.set_k(input_.kpoints[k_of(r)]);
-        set_potential(spin_of(r), hxc, factors);
-        const std::size_t n = h_.plane_waves();
-        work_.reserve(n * static_cast<std::size_t>(std::min(count, kBlock)));
-        for (int first = 0; first < count; first += kBlock) {
-            const int m = std::min(kBlock, count - first);
-            const Complex* psi = bands_[r].data() + n * static_cast<std::size_t>(first);
-            h_.apply(psi, work_.data(), m);
-            const auto sums = column_sums(n, m, psi, work_.data());
-            for (std::size_t b = 0; b < sums.size(); ++b) {
-                const double w = weights_[r][static_cast<std::size_t>(first) + b];
-                band += w * sums[b][0];
-                out.electrons += w * sums[b][1];
-                out.norm_error = std::max(out.norm_error, std::fabs(sums[b][1] - 1.0));
-            }
-            h_.nonlocal_forces(psi, m, weights_[r].data() + first, out.forces);
+double Propagation::excited(std::size_t row, const Complex* start) {
+    const std::vector<double>& w = weights_.at(row);
+    if (w.empty()) return 0.0;
+    const std::size_t count = w.size(), n = bands_[row].size() / count;
+    const int m = static_cast<int>(count), rows = static_cast<int>(n);
+    DeviceArray<Complex> overlap(count * count);
+    Blas blas(input_.kernels);
+    blas.gemm(Op::C, Op::N, m, m, rows, make_cuDoubleComplex(1.0, 0.0), start, rows, bands_[row].data(), rows,
+              make_cuDoubleComplex(0.0, 0.0), overlap.data(), m);
+    std::vector<Complex> s(count * count);
+    overlap.download(s.data(), s.size());
+    double out = 0.0;
+    for (std::size_t j = 0; j < count; ++j) {
+        double held = 0.0;
+        for (std::size_t i = 0; i < count; ++i) {
+            const Complex c = s[i * count + j];
+            held += w[i] * (c.x * c.x + c.y * c.y);
         }
+        out += std::max(0.0, w[j] - held);
     }
-    if (!(out.norm_error < kBroken))
-        throw std::runtime_error("the bands lost their norm: the time step is too large for the exponential");
+    return out;
+}
+
+void Propagation::add_local_forces(std::vector<double>& forces) {
+    const std::size_t ns = static_cast<std::size_t>(input_.spins);
     // the local part of the density and the core charge in V_xc, the mean of
     // the spins of V_Hxc less V_H
     const std::size_t ng = pot_.sphere().size();
@@ -472,17 +500,62 @@ PropagationEnergies Propagation::measure() {
         vxc_g.upload(v.data(), ng);
     }
     const auto local = ions_.forces(rho_g.data(), vxc_g.data());
+    for (std::size_t i = 0; i < forces.size(); ++i) forces[i] += local[i] + ions_sum_.forces[i];
+}
+
+PropagationEnergies Propagation::measure(bool forces, bool momentum) {
+    MDAPY_SPAN("measure");
+    PropagationEnergies out;
+    const std::size_t atoms = input_.atoms.size();
+    out.forces.assign(3 * atoms, 0.0);
+    place(time_, false);
+    const double* hxc[3] = {hxc_[0].data(), nullptr, nullptr};
+    const double factors[3] = {1.0, 0.0, 0.0};
+    double band = 0.0;
+    h_.set_vector_potential(a_);
+    for (std::size_t r = 0; r < bands_.size(); ++r) {
+        const int count = static_cast<int>(occupations_[r].size());
+        if (count == 0) continue;
+        h_.set_k(input_.kpoints[k_of(r)]);
+        set_potential(spin_of(r), hxc, factors);
+        const std::size_t n = h_.plane_waves();
+        work_.reserve(n * static_cast<std::size_t>(std::min(count, kBlock)));
+        for (int first = 0; first < count; first += kBlock) {
+            const int m = std::min(kBlock, count - first);
+            const Complex* psi = bands_[r].data() + n * static_cast<std::size_t>(first);
+            h_.apply(psi, work_.data(), m);
+            const auto sums = column_sums(n, m, psi, work_.data());
+            for (std::size_t b = 0; b < sums.size(); ++b) {
+                const double w = weights_[r][static_cast<std::size_t>(first) + b];
+                band += w * sums[b][0];
+                out.electrons += w * sums[b][1];
+                out.norm_error = std::max(out.norm_error, std::fabs(sums[b][1] - 1.0));
+            }
+            if (forces) h_.nonlocal_forces(psi, m, weights_[r].data() + first, out.forces);
+            for (std::size_t d = 0; momentum && d < 3; ++d) {
+                h_.apply_velocity(psi, work_.data(), m, static_cast<int>(d));
+                const auto p = column_sums(n, m, psi, work_.data());
+                for (std::size_t b = 0; b < p.size(); ++b)
+                    out.momentum[d] += weights_[r][static_cast<std::size_t>(first) + b] * p[b][0];
+            }
+        }
+    }
+    if (!(out.norm_error < kBroken))
+        throw std::runtime_error("the bands lost their norm: the time step is too large for the exponential");
     // the ions
-    const auto x = positions(time_);
-    std::vector<double> cell, cartesian(3 * atoms, 0.0);
-    for (std::size_t i = 0; i < 3; ++i)
-        for (std::size_t d = 0; d < 3; ++d) cell.push_back(input_.lattice.a[i][d]);
-    for (std::size_t a = 0; a < atoms; ++a)
-        for (std::size_t d = 0; d < 3; ++d)
-            for (std::size_t i = 0; i < 3; ++i) cartesian[3 * a + d] += x[a][i] * input_.lattice.a[i][d];
-    const auto ions = ewald(cell.data(), cartesian, input_.charges);
-    for (std::size_t i = 0; i < 3 * atoms; ++i) out.forces[i] += local[i] + ions.forces[i];
-    out.ewald = ions.energy;
+    if (moving_ || !ions_known_) {
+        const auto x = positions(time_);
+        std::vector<double> cell, cartesian(3 * atoms, 0.0);
+        for (std::size_t i = 0; i < 3; ++i)
+            for (std::size_t d = 0; d < 3; ++d) cell.push_back(input_.lattice.a[i][d]);
+        for (std::size_t a = 0; a < atoms; ++a)
+            for (std::size_t d = 0; d < 3; ++d)
+                for (std::size_t i = 0; i < 3; ++i) cartesian[3 * a + d] += x[a][i] * input_.lattice.a[i][d];
+        ions_sum_ = ewald(cell.data(), cartesian, input_.charges);
+        ions_known_ = true;
+    }
+    if (forces) add_local_forces(out.forces);
+    out.ewald = ions_sum_.energy;
     out.hartree = parts_.hartree;
     out.xc = parts_.xc;
     out.one_electron = band - parts_.hxc_density;

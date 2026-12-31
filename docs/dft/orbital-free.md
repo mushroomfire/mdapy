@@ -90,17 +90,23 @@ converged further.*
 | crystal, 32 atoms, displaced at random by 0.1 Å along each axis | 0.45 | 0.04 | 0.30 | 0.57 |
 | by 0.2 Å | 1.17 | 0.13 | 0.57 | 1.09 |
 | by 0.3 Å | 2.44 | 0.25 | 0.80 | 1.52 |
-| liquid at 1000 K, 64 atoms, five snapshots | @KSF@ | @WTF@ | @LKTF@ | @TFF@ |
+| liquid at 1000 K, 64 atoms, five snapshots | 0.64 | 0.12 | 0.43 | 0.76 |
+
+*The snapshots of the liquid come from a simulation with `"wt"`. The Kohn-Sham forces on them
+used 600 eV and 3 × 3 × 2 k-points. The mean pressure of the five is −3.0 GPa with Kohn-Sham,
+−3.2 with `"wt"`, −1.5 with `"lkt"` and −3.6 with `"tf-vw"`.*
 
 From these numbers:
 
-- **`"wt"` describes the forces in solid and liquid aluminum** within about a tenth. Use it
-  for the structure and the dynamics of bulk aluminum near its normal density.
+- **`"wt"` describes bulk aluminum near its normal density.** Its forces are wrong by a tenth
+  in the crystal and by a fifth in the liquid, where they are too small by 11 %. Use it for the
+  structure and the dynamics of the solid and the liquid.
 - **`"lkt"` is poor for cold aluminum.** Its forces are wrong by a third to two thirds. It
   becomes useful for [hot electrons](#electrons-at-a-temperature).
-- **`"tf-vw"` has force errors as large as the forces.** It is the simplest model, for
+- **`"tf-vw"` has force errors about as large as the forces.** It is the simplest model, for
   comparisons and teaching.
-- **No functional gives good surfaces**, and the vacancy is too high by a factor of two or more.
+- **No functional gives good surfaces**, and the vacancy is too high by a factor of almost two
+  or more.
 - **`"wt"` is wrong when matter expands**, if its reference density is the mean density. At
   a = 8 Å it puts the energy of aluminum at −59.4 eV per atom, below the crystal. The next
   section says what to do.
@@ -222,7 +228,25 @@ the forces. After a computation, `calculator.density()` returns the density as a
 
 ## Time and memory
 
-@TIMES@
+Measured for aluminum on an NVIDIA V100 with 32 GB:
+
+| | Atoms | Grid | First calculation (s) | Step of dynamics (s) | GPU memory (GiB) |
+|---|---:|---:|---:|---:|---:|
+| `"wt"`, 600 eV | 2,048 | 140³ | 0.12 | 0.03 | 0.25 |
+| | 16,384 | 270³ | 0.54 | 0.25 | 1.8 |
+| | 108,000 | 486³ | 4.3 | 2.4 | 10.3 |
+| | 256,000 | 648³ | 20 | | 24.4 |
+| `"lkt"`, 900 eV | 2,048 | 160³ | 0.20 | 0.06 | 0.49 |
+| | 16,384 | 320³ | 1.5 | 0.66 | 3.9 |
+| | 108,000 | 600³ | 17 | 7.3 | 25.8 |
+
+*Energy, forces and virial of a crystal displaced at random by 0.05 Å along each axis. The step
+is the mean of ten steps of 2 fs, started from the crystal with velocities of 900 K.*
+
+The memory is 96 bytes for each point of the grid with `"wt"` and 128 with `"lkt"`, which is
+about 0.1 GB for 1000 atoms of aluminum at 600 eV and 0.25 GB with `"lkt"` at 900 eV. On the
+processor, four threads of an Apple M5 take 0.14 s for the first calculation of 256 atoms with
+`"wt"` at 600 eV, and 1.1 s for 2,048 atoms.
 
 ## Definition
 

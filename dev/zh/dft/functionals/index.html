@@ -1050,6 +1050,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#local-pseudopotentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        局域赝势
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#iron-with-moments" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2246,6 +2257,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#local-pseudopotentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        局域赝势
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#iron-with-moments" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2377,7 +2399,7 @@
 
 <h1 id="_1">赝势与泛函<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <p class="runs-on"><strong>运行环境</strong> <a href="../../getting-started/installation/#on-a-gpu">GPU</a> · <a href="../verification/">验证方法</a></p>
-<p><a href="../dft/">DFT 计算</a>能把材料描述得多好，取决于两个选择：代替原子核和内层电子的赝势，以及交换关联泛函。计算器从 UPF 文件读取赝势，并使用生成赝势时所用的泛函，除非你用 <code>functional</code> 另选一个。用 <code>hubbard</code> 可以加入 Hubbard U。MDAPY 求解的方程见本页末尾的<a href="#definition">定义</a>。</p>
+<p><a href="../dft/">DFT 计算</a>能把材料描述得多好，取决于两个选择：代替原子核和内层电子的赝势，以及交换关联泛函。计算器从文件读取赝势，并使用生成赝势时所用的泛函，除非你用 <code>functional</code> 另选一个。用 <code>hubbard</code> 可以加入 Hubbard U。MDAPY 求解的方程见本页末尾的<a href="#definition">定义</a>。</p>
 <h2 id="pseudopotential-files">赝势文件<a class="headerlink" href="#pseudopotential-files" title="Permanent link">&para;</a></h2>
 <p>把 <code>pseudopotentials</code> 设为一个文件夹，其中每种元素一个文件；或者设为从元素到文件的字典。在文件夹中，硅的文件命名为 <code>Si.upf</code>、<code>Si_*.upf</code>、<code>Si.*.upf</code> 或 <code>Si-*.upf</code>，大小写均可。如果不设置，MDAPY 使用环境变量 <code>MDAPY_PSEUDO_DIR</code> 指定的文件夹：</p>
 <!-- skip-test -->
@@ -2392,8 +2414,15 @@
 <ul>
 <li><strong>UPF 2</strong>：模守恒、超软或 PAW。如果文件含有非线性芯修正的芯电荷，就会使用。超软和 PAW 文件必须按角动量存储缀加电荷（<code>q_with_l</code>），较新的 <code>ld1.x</code> 或 atompaw 生成的文件都是这样。</li>
 <li><strong>UPF 1</strong>：模守恒或超软，例如 GBRV 的文件。它们的缀加电荷在 <code>rinner</code> 以内做赝化，方法与 Quantum ESPRESSO 相同。</li>
+<li><strong>不含投影函数的 psp8</strong>：ABINIT 格式的<a href="#local-pseudopotentials">局域赝势</a>。这类文件要按元素逐个指定，因为在文件夹中只查找 UPF 文件。</li>
 </ul>
 <p>SSSP 1.3 的所有文件都能读取，可以直接把它的文件夹用作 <code>pseudopotentials</code>。我们测试过 PseudoDojo 的模守恒赝势表、pslibrary 1.0.0 的超软和 PAW 文件、GBRV 的超软钨赝势，以及 atompaw 的镧。</p>
+<h3 id="local-pseudopotentials">局域赝势<a class="headerlink" href="#local-pseudopotentials" title="Permanent link">&para;</a></h3>
+<p>局域赝势对所有角动量的电子都相同，因此没有投影函数。它只对少数简单金属和半导体足够准确，但不使用轨道的方法需要它。<a href="https://github.com/PrincetonUniversity/BLPSLibrary">BLPS 库</a>提供 Li、Mg、Al、Si、P、Ga、As、In 和 Sb 的这类文件，它们由晶体的电子密度得到。请从 <code>LDA/real</code> 或 <code>GGA/real</code> 文件夹下载。MDAPY 不附带这些文件，因为它们的许可证不允许分发修改过的副本：</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="s2">"al.lda.lps"</span><span class="p">})</span>
+</code></pre></div>
+<p>用这个文件算得的 fcc 铝晶格常数为 3.967 Å，体积模量为 84 GPa（<code>"lda_pw"</code>，600 eV，16 × 16 × 16 的 k 点网格）。psp8 文件不含自由原子的电子密度，所以计算从高斯型原子密度开始，也不能使用 <a href="../charges/"><code>hirshfeld</code></a>。同一个库中 <code>.recpot</code> 格式的文件，以及含投影函数的 psp8 文件，都会被拒绝。后者可以在 PseudoDojo 找到相应的 UPF 文件。</p>
 <h3 id="iron-with-moments">带磁矩的铁<a class="headerlink" href="#iron-with-moments" title="Permanent link">&para;</a></h3>
 <p><strong>计算有磁性的铁时请使用 PAW 文件</strong>，例如 pslibrary 的 <code>Fe.pbe-spn-kjpaw_psl.1.0.0.UPF</code> 或 SSSP 1.3 中的铁。PseudoDojo 的模守恒铁赝势（nc-sr-04，PBE，standard）会使铁磁性 bcc 铁的磁矩偏大，体积越大偏得越多，还会使体积模量偏小。下表把两者与全电子程序 Elk 做比较，泛函（PBE）、k 点和展宽都相同，由七个体积、54 × 54 × 54 的 k 点网格得到：</p>
 <table>
@@ -2490,10 +2519,10 @@
 <h2 id="the-r2scan-meta-gga">r2SCAN meta-GGA<a class="headerlink" href="#the-r2scan-meta-gga" title="Permanent link">&para;</a></h2>
 <p>r2SCAN 是 <a href="../../reference/references/#furness2020">Furness 等 (2020)</a> 提出的 meta-GGA。除密度及其梯度外，它还使用能带的动能密度，每种自旋的 τ = ½ Σ f |∇ψ|²。它对固体中的化学键、晶格和形成能的描述比 PBE 更好，计算量是 PBE 的几倍。它对许多绝缘磁性材料也更准确。但对铁这样的金属磁体，它会使磁矩偏大：</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"r2scan"</span><span class="p">)</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"r2scan"</span><span class="p">)</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
 </code></pre></div>
 <p><strong>赝势。</strong> 请使用由 PBE 生成的模守恒赝势或 PAW 数据集。Quantum ESPRESSO 和 VASP 也通常这样做，因为用 r2SCAN 生成的文件很少。不是 PAW 数据集的超软赝势不能使用，因为文件中没有与缀加电荷对应的动能密度。这时请改用同一个库的 PAW 数据集。</p>
 <ul>
@@ -2511,14 +2540,14 @@
 <h2 id="the-hse06-hybrid">HSE06 杂化泛函<a class="headerlink" href="#the-hse06-hybrid" title="Permanent link">&para;</a></h2>
 <p>HSE06 是 <a href="../../reference/references/#heyd2003">Heyd、Scuseria 和 Ernzerhof (2003)</a> 提出的杂化泛函。它把 PBE 短程交换的四分之一换成能带的精确交换，屏蔽形式为 erfc(ω r)/r，ω = 0.106 1/bohr。它得到的带隙比 PBE 更接近实验，但计算量大得多。它既可以只用 Γ 点，也可以用 k 点网格，考虑或不考虑自旋都行：</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># cell：一个大的 System；silicon：硅晶体；两者沿 a、b、c 都是周期性的</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"hse"</span><span class="p">)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">))</span>  <span class="c1"># 大晶胞，仅 Γ 点</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"hse"</span><span class="p">)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>  <span class="c1"># 整个网格，64 个 k 点</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># cell：一个大的 System；silicon：硅晶体；两者沿 a、b、c 都是周期性的</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"hse"</span><span class="p">)</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">))</span>  <span class="c1"># 大晶胞，仅 Γ 点</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"hse"</span><span class="p">)</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>  <span class="c1"># 整个网格，64 个 k 点</span>
 </code></pre></div>
 <p><strong>怎样收敛。</strong> MDAPY 先用 PBE 完成一次自洽计算，由得到的能带构建精确交换。然后保持这个交换不变，让密度收敛，直到残差降到第一步的十分之一。接着由新的能带重新构建交换，如此反复，直到能带与交换一致。有带隙时，这大约需要五到八轮，<code>last["hybrid_steps"]</code> 记录轮数。如果是 k 点很少的金属，或者有部分占据的简并能级，可能需要几十轮甚至更多，因为每次新的交换对能带的改变几乎与上一次一样大。</p>
 <p><strong>如果不收敛。</strong> 走了 <code>max_iterations</code> 三倍的步数仍不收敛，就会抛出 <code>CalculationFailed</code>，并列出最后几步的能量。这时可以增大 <code>max_iterations</code>。如果 <code>tolerance</code> 小于能量的数值噪声，再多的步数也达不到，这时应当增大 <code>tolerance</code>。以真空中的 O₂⁻ 离子为例，噪声约为 5e-8 eV。<code>tolerance</code> 小于约 3e-10 eV（1e-11 hartree）时，可能达到精确交换的舍入误差，再减小只会白白增加步数。</p>
@@ -2545,11 +2574,11 @@
 <h3 id="hse06-bands">HSE06 能带<a class="headerlink" href="#hse06-bands" title="Permanent link">&para;</a></h3>
 <p><a href="../electronic-structure/"><code>electronic_structure</code></a> 用于 HSE06 时，用法与其他泛函相同。它可以计算任意波矢处的能带、态密度和投影，不论这个波矢是否在自洽计算的网格上：</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"hse"</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"hse"</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
 </code></pre></div>
 <p>计算过程中没有任何插值。MDAPY 保留自洽计算的占据能带，把它们的精确交换对整个网格求和，再作用到每个新波矢处的能带上。因此，精度取决于自洽计算的网格。对 400 eV 的硅，我们比较了六个波矢处最低的八条能带，以价带顶为零点，以 10 × 10 × 10 网格为参照。4 × 4 × 4 网格的差别在 0.07 eV 以内，6 × 6 × 6 在 0.012 eV 以内，8 × 8 × 8 在 0.002 eV 以内。在 Tesla V100 上，6 × 6 × 6 网格的自洽计算用时 22 s，51 个波矢的路径再用 28 s。</p>
 <p><code>mesh_error</code> 和 <code>magnetic_anisotropy</code> 用于 HSE06 时会抛出 <code>InvalidParameter</code>。如果自洽计算时几个进程分担了同一个 k 点的能带，计算能带也会抛出这个错误。</p>
@@ -2578,16 +2607,16 @@
 </table>
 <p>如果冷电子的计算用 PBE，热电子就用 <code>"kdt16"</code>：</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">primitive_cell</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">aluminium</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.91</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">))</span>  <span class="c1"># 3.0 g/cm³</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"kdt16"</span><span class="p">,</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>          <span class="n">electron_temperature</span><span class="o">=</span><span class="mf">50000.0</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">aluminium</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">result</span><span class="o">.</span><span class="n">entropy_term</span>  <span class="c1"># eV：-TS，含交换关联部分</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"xc_entropy"</span><span class="p">]</span>  <span class="c1"># eV：仅该部分</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">primitive_cell</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">aluminium</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.91</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">))</span>  <span class="c1"># 3.0 g/cm³</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"kdt16"</span><span class="p">,</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>          <span class="n">electron_temperature</span><span class="o">=</span><span class="mf">50000.0</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">aluminium</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">result</span><span class="o">.</span><span class="n">entropy_term</span>  <span class="c1"># eV：-TS，含交换关联部分</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"xc_entropy"</span><span class="p">]</span>  <span class="c1"># eV：仅该部分</span>
 </code></pre></div>
 <p>除了占据数的熵，这个自由能自身也有熵，即 −∂F<sub>xc</sub>/∂T。<code>entropy_term</code> 包含这两部分，由它得到的<a href="../warm-dense-matter/#free-energy-and-internal-energy">内能</a>和<a href="../../properties/shock-hugoniot/">Hugoniot 曲线</a>也是如此。</p>
 <p><img alt="分别用冷电子泛函和热电子泛函计算的热铝的压强" src="../../../dft/images/thermal-xc-aluminium.png" /></p>
@@ -2607,7 +2636,7 @@
 <li><strong>偶极修正</strong>对每个密度都在势中加入一个锯齿势，并计入它的能量、它对离子的力，以及在保持电荷分数坐标的应变下能量的导数。对超软和 PAW 赝势，锯齿势与势的其他部分一样，也计入投影子的强度和缀加电荷的应力。</li>
 <li><strong>维里</strong>是在保持平面波米勒指数不变的应变下能量的导数，与 Quantum ESPRESSO 和 VASP 的应力相同。截断能固定时，晶胞越大，平面波越多，不同体积的标签能量就是这样。所以这些能量的导数与维里相差一项基组不完备引起的 Pulay 应力（<a href="../convergence/#the-pulay-stress">Pulay 应力</a>）。</li>
 </ul>
-<!-- translated from 23220479646a -->
+<!-- translated from 0399f4ba1c13 -->
 
 
 

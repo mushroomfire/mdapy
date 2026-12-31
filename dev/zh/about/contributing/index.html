@@ -2417,7 +2417,7 @@
 </tr>
 <tr>
 <td>一次网络访问</td>
-<td><a href="https://pseudopotentials.quantum-espresso.org">Quantum ESPRESSO</a> 库和 <a href="https://www.physics.rutgers.edu/gbrv/">GBRV</a> 的 UPF 文件，DFT 读取的每种类型各一个，对照文件自身的数值；<code>tests/dft/public.py</code> 把这些文件下载到文件夹 <code>MDAPY_TEST_CACHE</code>（默认 <code>~/.cache/mdapy/tests</code>）</td>
+<td><a href="https://pseudopotentials.quantum-espresso.org">Quantum ESPRESSO</a> 库、<a href="https://www.physics.rutgers.edu/gbrv/">GBRV</a> 和 <a href="https://github.com/PrincetonUniversity/BLPSLibrary">BLPS</a> 的赝势文件，DFT 读取的每种类型各一个，对照文件自身的数值；<code>tests/dft/public.py</code> 把这些文件下载到文件夹 <code>MDAPY_TEST_CACHE</code>（默认 <code>~/.cache/mdapy/tests</code>）</td>
 </tr>
 <tr>
 <td><code>PATH</code> 上的 <a href="https://www.quantum-espresso.org">Quantum ESPRESSO</a> 7.6 的 <code>pw.x</code>，以及文件夹 <code>MDAPY_PSEUDO_DIR</code> 中的 <a href="http://www.pseudo-dojo.org">PseudoDojo</a> 模守恒赝势（PBE，standard），其子文件夹 <code>pslibrary</code> 中由 <a href="https://github.com/dalcorso/pslibrary">pslibrary</a> 1.0.0 的 <code>us_ps_high.job</code> 和 <code>paw_ps_high.job</code> 用 <code>ld1.x</code> 生成的 Al、Si、Fe 和 Ni 的超软和 PAW 文件，以及子文件夹 <code>sssp</code> 中的 <a href="https://www.materialscloud.org/discover/sssp">SSSP</a> 1.3 precision 文件</td>
@@ -2459,7 +2459,7 @@
 <li>不可变的对象（<code>System</code>、<code>Box</code>、<code>Topology</code>）不接受新的属性，<code>copy.copy</code> 和 <code>copy.deepcopy</code> 返回对象本身。</li>
 <li>提交信息用简短的英文句子说明改动。</li>
 </ul>
-<!-- translated from b570f460a15c -->
+<!-- translated from 4d275819ad0d -->
 
 
 

@@ -6,7 +6,8 @@
   cuts a tip out of a crystal or an alloy, and `evaporate` lets its atoms leave in the order of their
   fields and computes where the ions hit the detector, with `Lateral` or `RollUp` energies if you like.
   `reconstruct` builds the volume back from these or from measured `DetectorHits`, and `degrade` applies
-  the loss and the noise of an instrument to any structure.
+  the loss and the noise of an instrument to any structure. `evaporate` also runs on NVIDIA and AMD
+  GPUs, 9 times faster on a V100 than on 4 cores for a tip with a radius of 60 Å.
 - New: `laser_excitation` in `mdapy.properties.electronic` computes the energy that a crystal absorbs
   from a femtosecond laser pulse, by time-dependent density-functional theory in real time on NVIDIA
   and AMD GPUs, with LDA, PBE or PBEsol, without spin or with collinear moments, and with electrons

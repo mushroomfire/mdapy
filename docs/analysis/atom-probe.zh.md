@@ -2,7 +2,7 @@
 
 原子探针把针尖形状的样品逐个原子地拆开。给针尖加上高电压，尖端的电场就强到能让单个原子以离子形式离开表面。探测器记录每个离子落在哪里，再由重构把这些击中点还原成原子的位置。这样能得到数百万个原子的体积内的元素分布，但图像有畸变：离子并不沿直线飞行，大约一半离子会丢失，而且蒸发场不同的相会互相放大或缩小。
 
-`mdapy.analysis.atom_probe` 对一个已知的结构（例如模拟得到的结构）走完这一整套流程。`cut_tip` 从晶体或合金中切出针尖，`evaporate` 让原子一个接一个离开，并计算它们落在探测器的什么位置，`reconstruct` 再把体积重构出来。这样就能看出重构结果与真实结构差多少。`reconstruct` 也接受实测的击中点。如果只关心离子丢失和有限的分辨率，可以用 `degrade` 把这两种影响直接加到结构上。这些计算都在 CPU 上运行。
+`mdapy.analysis.atom_probe` 对一个已知的结构（例如模拟得到的结构）走完这一整套流程。`cut_tip` 从晶体或合金中切出针尖，`evaporate` 让原子一个接一个离开，并计算它们落在探测器的什么位置，`reconstruct` 再把体积重构出来。这样就能看出重构结果与真实结构差多少。`reconstruct` 也接受实测的击中点。如果只关心离子丢失和有限的分辨率，可以用 `degrade` 把这两种影响直接加到结构上。`evaporate` 可以在 CPU 上运行，也可以在 [NVIDIA 和 AMD 的 GPU](../simulation/gpu.md) 上运行，其余的计算都在 CPU 上运行。
 
 第一个例子从沿 [012] 方向的铝针尖上蒸发 12,000 个原子：
 
@@ -109,7 +109,20 @@ with plot.style():
 
 原子以下，针尖由一段没有原子的圆锥延续，这就是针身，它同样带电荷。针身的长度 `shank` 以半径为单位。
 
-每个离子的计算时间与带电荷的原子数成正比，也就是与针尖的表面积成正比。第一个例子中约有 5,000 个原子带电荷，在 Apple M5 的四个核上，每个离子需要 0.8 ms。
+带电荷的原子越多，也就是针尖的表面积越大，每个离子的计算时间就越长。第一个例子中约有 5,000 个原子带电荷，在 Apple M5 的四个核上，每个离子需要 0.8 ms。
+
+`device="cuda"` 让 `evaporate` 在 GPU 上运行。在 Tesla V100 上，每个离子需要 0.5 到 1 ms，几乎与针尖的大小无关：
+
+| 半径 | 电荷数 | Tesla V100 | 4 核 | 38 核 |
+|---|---|---|---|---|
+| 30 Å | 2,800 | 0.5 ms | 1.9 ms | 1.0 ms |
+| 60 Å | 7,200 | 0.5 ms | 4.7 ms | 1.7 ms |
+| 150 Å | 31,000 | 0.7 ms | 21 ms | 4.4 ms |
+| 300 Å | 107,000 | 1.0 ms | 77 ms | 13 ms |
+
+*铝针尖上每个离子的计算时间，针尖比半径长 60 Å。CPU 属于同一个节点，是两颗 Intel Xeon E5-2698 v4，共 40 核。*
+
+电荷少于大约 4,000 个时，Apple M5 的四个核比这块 GPU 更快。GPU 用双精度计算，而消费级 GPU 的双精度很慢，所以加速较小。得到的离子和次序都与 CPU 相同，直到舍入误差在晶体的两个等价位置之间作出选择为止。
 
 ## 压缩因子和半径 { #compression-and-radius }
 
@@ -200,7 +213,7 @@ for lateral, depth in ((0, 0), (1.0, 0.5), (2.5, 1.0)):
 | `shank_angle` | float64 | 0.0 | ° | 轴与侧面的夹角，小于 45 |
 | `center` | float64 元组 | None | Å | 体系中成为半球中心的点。None 为盒子的中心 |
 
-`evaporate(tip, evaporation_fields, count, *, charge_states=1, emission=None, voltage=None, temperature=0.0, barrier=1.0, shank=60.0, shank_angle=None, half_angle=45.0, flight_length=100.0, fixed=None, cutoff=None, coordination=None, seed=0, progress=None, cancel=None)`
+`evaporate(tip, evaporation_fields, count, *, charge_states=1, emission=None, voltage=None, temperature=0.0, barrier=1.0, shank=60.0, shank_angle=None, half_angle=45.0, flight_length=100.0, fixed=None, cutoff=None, coordination=None, seed=0, device="cpu", progress=None, cancel=None)`
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
@@ -220,6 +233,7 @@ for lateral, depth in ((0, 0), (1.0, 0.5), (2.5, 1.0)):
 | `cutoff` | float64 | None | Å | 小于这个距离的原子互为近邻。None 为最近邻距离的 1.3 倍 |
 | `coordination` | int64 | None | | 内部原子的近邻数。None 为出现最多的数 |
 | `seed` | int64 | 0 | | 随机数的种子 |
+| `device` | str | `"cpu"` | | `"cuda"` 使用 NVIDIA 或 AMD 的 GPU |
 | `progress`、`cancel` | callable、CancelToken | None | | [进度与取消](../structures/parallelism.md) |
 
 `cutoff` 和 `coordination` 的默认值能找到 fcc、hcp、bcc 和金刚石结构的表面，也能找到 Cu-Zr 玻璃的表面。其他结构要把 `cutoff` 取在两个近邻壳层之间。
@@ -277,7 +291,7 @@ for lateral, depth in ((0, 0), (1.0, 0.5), (2.5, 1.0)):
 - `reconstruct` 没有得到半径，或得到不止一个；有离子在 `half_angle` 以外；或探测器的边缘超出了球冠的侧面；
 - 某个数超出允许的范围。
 
-电荷不收敛时抛出 `CalculationFailed`，有原子几乎重合时会出现这种情况。针尖用完，或有离子落回针尖时，`evaporate` 发出警告。落回针尖的离子算作没有探测到。
+电荷不收敛时抛出 `CalculationFailed`，有原子几乎重合时会出现这种情况；GPU 的显存放不下这些电荷时抛出 `MemoryError`。针尖用完，或有离子落回针尖时，`evaporate` 发出警告。落回针尖的离子算作没有探测到。
 
 ## 定义 { #definition }
 
@@ -321,4 +335,4 @@ $$
 - [空间分箱](spatial-binning.md)计算成分分布。
 - [扫描透射电子显微术](scanning-microscopy.md)显示同一结构中的原子列。
 
-<!-- translated from 1279c5392787 -->
+<!-- translated from 0a08c8df4db8 -->

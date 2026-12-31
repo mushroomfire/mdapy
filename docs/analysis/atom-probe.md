@@ -11,7 +11,8 @@ simulation. `cut_tip` cuts a tip out of a crystal or an alloy, `evaporate` lets 
 after the other and computes where they hit the detector, and `reconstruct` builds the volume back. You
 can then see how far the reconstruction is from the truth. `reconstruct` also accepts measured hits.
 If only the losses and the limited resolution matter, `degrade` applies them to a structure directly.
-Everything runs on the processor.
+`evaporate` runs on the processor and on [NVIDIA and AMD GPUs](../simulation/gpu.md), the rest on the
+processor.
 
 The first example evaporates 12,000 atoms from an aluminum tip that points along [012]:
 
@@ -141,8 +142,25 @@ used up. In fcc aluminum, a tip with a radius of 60 Å loses about 700 atoms for
 Below its atoms the tip continues as a cone without atoms, the shank, which carries charges too. Its
 `shank` length is given in radii.
 
-The time per ion is proportional to the number of charged atoms, and so to the surface of the tip. In the
-first example about 5,000 atoms carry charges, and an ion takes 0.8 ms on four cores of an Apple M5.
+The time per ion grows with the number of charged atoms, and so with the surface of the tip. In the first
+example about 5,000 atoms carry charges, and an ion takes 0.8 ms on four cores of an Apple M5.
+
+`device="cuda"` runs `evaporate` on a GPU. An ion then takes between 0.5 and 1 ms on a Tesla V100,
+almost independent of the size:
+
+| Radius | Charges | Tesla V100 | 4 cores | 38 cores |
+|---|---|---|---|---|
+| 30 Å | 2,800 | 0.5 ms | 1.9 ms | 1.0 ms |
+| 60 Å | 7,200 | 0.5 ms | 4.7 ms | 1.7 ms |
+| 150 Å | 31,000 | 0.7 ms | 21 ms | 4.4 ms |
+| 300 Å | 107,000 | 1.0 ms | 77 ms | 13 ms |
+
+*Time per ion for aluminum tips that are 60 Å longer than their radius. The processor is that of the same
+node, two Intel Xeon E5-2698 v4 with 40 cores.*
+
+Below about 4,000 charges, four cores of the Apple M5 are faster than this GPU. The GPU computes in double
+precision, so consumer GPUs, which are slow in it, gain less. The ions are those of the processor, in the
+same order, until rounding decides between two equal sites of a crystal.
 
 ## Compression and radius { #compression-and-radius }
 
@@ -252,7 +270,7 @@ depends on the order itself, so calibrate with a model that is ordered like your
 | `shank_angle` | float64 | 0.0 | ° | the angle between the axis and the side, below 45 |
 | `center` | tuple of float64 | None | Å | the point of the system that becomes the center of the hemisphere. None is the center of the box |
 
-`evaporate(tip, evaporation_fields, count, *, charge_states=1, emission=None, voltage=None, temperature=0.0, barrier=1.0, shank=60.0, shank_angle=None, half_angle=45.0, flight_length=100.0, fixed=None, cutoff=None, coordination=None, seed=0, progress=None, cancel=None)`
+`evaporate(tip, evaporation_fields, count, *, charge_states=1, emission=None, voltage=None, temperature=0.0, barrier=1.0, shank=60.0, shank_angle=None, half_angle=45.0, flight_length=100.0, fixed=None, cutoff=None, coordination=None, seed=0, device="cpu", progress=None, cancel=None)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
@@ -272,6 +290,7 @@ depends on the order itself, so calibrate with a model that is ordered like your
 | `cutoff` | float64 | None | Å | the distance within which atoms are neighbors. None is 1.3 times the nearest-neighbor distance |
 | `coordination` | int64 | None | | the neighbors of an atom inside. None is the most common number |
 | `seed` | int64 | 0 | | the seed of the random numbers |
+| `device` | str | `"cpu"` | | `"cuda"` for a GPU of NVIDIA or AMD |
 | `progress`, `cancel` | callable, CancelToken | None | | [progress and cancellation](../structures/parallelism.md) |
 
 The defaults of `cutoff` and `coordination` find the surface of fcc, hcp, bcc and diamond, and also that
@@ -336,9 +355,9 @@ if the hits have them. A degraded system has the column `atom`, the index in the
   edge of the detector lies beyond the side of the cap;
 - when a number is out of range.
 
-`CalculationFailed` is raised when the charges do not converge, which happens if atoms almost coincide.
-`evaporate` warns when the tip is used up and when ions fall back onto it. Such ions count as not
-detected.
+`CalculationFailed` is raised when the charges do not converge, which happens if atoms almost coincide,
+and `MemoryError` when they do not fit into the memory of the GPU. `evaporate` warns when the tip is
+used up and when ions fall back onto it. Such ions count as not detected.
 
 ## Definition
 

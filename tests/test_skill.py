@@ -45,10 +45,11 @@ MODULES = [
     *(
         f"mdapy.{name}"
         for name in (
-            "io build transform identify analysis neighbor calculators simulation "
-            "simulation.controls properties.defects properties.elastic "
-            "properties.electronic properties.phonons properties.transport "
-            "properties.thermodynamics mlip fitting visualization interop"
+            "io build transform identify analysis analysis.atom_probe neighbor "
+            "calculators simulation simulation.controls properties.defects "
+            "properties.elastic properties.electronic properties.phonons "
+            "properties.transport properties.thermodynamics mlip fitting "
+            "visualization interop"
         ).split()
     ),
 ]

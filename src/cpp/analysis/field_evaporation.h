@@ -40,6 +40,10 @@ namespace mdapy::analysis {
 // charge itself, times sqrt(area) / q, when the lattice acts as a smooth sheet.
 constexpr double kSelfPotential = 3.921034;
 
+// Ratios of field and evaporation field this close to the largest are as good as
+// equal: more than the charges are off, less than sites that differ.
+constexpr double kEqual = 1e-6;
+
 struct ChargeSites {
     std::int64_t count = 0;
     std::vector<double> x, y, z;

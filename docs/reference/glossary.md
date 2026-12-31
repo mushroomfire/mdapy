@@ -409,6 +409,10 @@ the top of the page finds any name.
 | defocus | how far the focus of a lens lies before the exit surface of the sample, positive for underfocus; `Lens` |
 | spherical aberration, C<sub>S</sub> | the coefficient by which a lens bends rays at large angles too strongly, C30 of its wave front; `Lens` |
 | contrast transfer function | how strongly, and with which sign, a weak phase of the sample at each wave appears in the image; `Lens.contrast_transfer` |
+| STEM | scanning transmission electron microscopy: a focused probe goes from point to point over the sample, and detectors behind it count the electrons; `ScanningMicroscopy` |
+| HAADF, ABF | the images of a high-angle annular dark-field detector, on which heavy atoms are bright, and of an annular bright-field detector inside the disk of the probe, on which light atoms show too; `Scan.image` |
+| iCOM, iDPC | the phase of the sample integrated from the center of mass of the electrons behind it, or from the differences between the segments of a detector; `Scan.phase` |
+| 4D-STEM | the diffraction pattern at every point of a scan; `Scan.patterns` |
 | frozen phonons | the average of the intensities over arrangements of vibrating atoms, each standing still while an electron passes; `vibrations`, or frames of a simulation |
 
 ## Pictures

@@ -133,6 +133,7 @@ hide:
 - **[粉末衍射](powder-diffraction.md)** 计算 X 射线或中子的粉末衍射图。
 - **[电子衍射](electron-diffraction.md)** 计算沿某个晶带轴的选区衍射花样。
 - **[透射电子显微术](electron-microscopy.md)** 计算高分辨像，以及包含多次散射的衍射花样。
+- **[扫描透射电子显微术](scanning-microscopy.md)** 计算聚焦探针扫描得到的 HAADF、ABF 和相位像，以及 4D-STEM 数据。
 
 </div>
 
@@ -280,4 +281,4 @@ rdf = RadialDistributionFunction(cutoff=6.0).compute(system, neighbors=nl)
 - 体系缺少分析需要的列时，抛出 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)；
 - 取消计算时，抛出 [`Cancelled`](../reference/api/utilities.md#mdapy.errors.Cancelled)。
 
-<!-- translated from ad74e7077a47 -->
+<!-- translated from 058b0a415837 -->

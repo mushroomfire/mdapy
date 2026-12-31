@@ -352,16 +352,18 @@ void bind_multislice(nb::module_& m, const char* name) {
         .def(nb::new_([](int nx, int ny, b::Two size, double wavelength, b::Two tilt, double step,
                          b::Indices1 limits, b::Table phases,
                          double radius, int width, double beta, const b::PartTables& slow, const b::PartTables& rest, b::Reals x, b::Reals y, b::Reals weights,
-                         b::Offsets1 offsets) {
+                         b::Offsets1 offsets, int wave_nx, int wave_ny, b::Indices1 wave_limits) {
                  return std::make_unique<Kernel>(b::slice_sample(
                      nx, ny, size, wavelength, tilt, step, limits, phases, radius,
-                     width, beta, slow, rest, x, y, weights, offsets));
+                     width, beta, slow, rest, x, y, weights, offsets, wave_nx, wave_ny,
+                     wave_limits));
              }),
              nb::kw_only(), nb::arg("nx"), nb::arg("ny"), nb::arg("size"),
              nb::arg("wavelength"), nb::arg("tilt"), nb::arg("step"), nb::arg("limits"),
              nb::arg("phases"), nb::arg("radius"), nb::arg("width"),
              nb::arg("beta"), nb::arg("slow"), nb::arg("rest"), nb::arg("x"),
-             nb::arg("y"), nb::arg("weights"), nb::arg("offsets"))
+             nb::arg("y"), nb::arg("weights"), nb::arg("offsets"), nb::arg("wave_nx"),
+             nb::arg("wave_ny"), nb::arg("wave_limits"))
         .def(
             "load",
             [](Kernel& k, int first, int count, nb::handle) {
@@ -386,6 +388,58 @@ void bind_multislice(nb::module_& m, const char* name) {
                 k.propagate(first, count);
             },
             nb::arg("first"), nb::arg("count"), nb::arg("cancel").none() = nb::none())
+        .def(
+            "probes",
+            [](Kernel& k, b::OneSpectrum<Real> spectrum, b::Pairs places, b::Corners corners) {
+                b::check_probes(k, k.points_x(), k.points_y(), spectrum.shape(0), spectrum.shape(1),
+                                places, corners);
+                nb::gil_scoped_release release;
+                k.probes(static_cast<std::int64_t>(places.shape(0)), spectrum.data(), places.data(),
+                         corners.data());
+            },
+            nb::arg("spectrum"), nb::arg("places"), nb::arg("corners"))
+        .def(
+            "detect",
+            [](const Kernel& k, b::Weights weights) {
+                if (weights.shape(1) != k.rows() || weights.shape(2) != k.columns()) {
+                    throw std::invalid_argument("multislice: the shape of the detectors");
+                }
+                double* values;
+                nb::object out = new_array<double>(
+                    {static_cast<std::size_t>(k.count()), weights.shape(0)}, values);
+                nb::gil_scoped_release release;
+                k.detect(static_cast<std::int64_t>(weights.shape(0)), weights.data(), values);
+                return out;
+            },
+            nb::arg("weights"))
+        .def("hold", &Kernel::hold, nb::arg("beams"), nb::arg("stops"))
+        .def(
+            "keep",
+            [](Kernel& k, std::int64_t stop, std::int64_t first, nb::handle) {
+                nb::gil_scoped_release release;
+                k.keep(stop, first);
+            },
+            nb::arg("stop"), nb::arg("first"), nb::arg("cancel").none() = nb::none())
+        .def(
+            "combine",
+            [](const Kernel& k, std::int64_t stop, b::Indices1 columns, b::Indices1 rows,
+               b::Amplitudes amplitudes, b::Turns along_x, b::Turns along_y,
+               b::Weights weights, b::Places places, nb::handle) {
+                const mdapy::analysis::BeamSum sum =
+                    b::beam_sum(k, columns, rows, amplitudes, along_x, along_y, weights, places);
+                double* signals;
+                float* patterns;
+                const std::size_t ny = along_y.shape(0), nx = along_x.shape(0);
+                nb::object out = new_array<double>({ny, nx, weights.shape(0)}, signals);
+                nb::object seen = new_array<float>({static_cast<std::size_t>(sum.kept), ny, nx}, patterns);
+                {
+                    nb::gil_scoped_release release;
+                    k.combine(stop, sum, signals, patterns);
+                }
+                return nb::make_tuple(out, seen);
+            },
+            nb::arg("stop"), nb::arg("columns"), nb::arg("rows"), nb::arg("amplitudes"), nb::arg("along_x"),
+            nb::arg("along_y"), nb::arg("weights"), nb::arg("places"), nb::arg("cancel").none() = nb::none())
         .def("spectra", [](const Kernel& k) {
             std::complex<Real>* values;
             nb::object out = new_array<std::complex<Real>>(

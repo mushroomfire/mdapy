@@ -262,6 +262,7 @@ plugins:
             Grain boundary structure search: 晶界结构搜索
             Charged defects: 带电缺陷
             Luminescence of defects: 缺陷发光
+            Positron lifetimes: 正电子寿命
             Elastic dipoles: 弹性偶极子
             Activation volumes: 激活体积
             Stacking faults at finite temperature: 有限温度下的层错
@@ -329,6 +330,7 @@ plugins:
             Electron diffraction: 电子衍射
             Transmission electron microscopy: 透射电子显微术
             Scanning transmission electron microscopy: 扫描透射电子显微术
+            Diffraction contrast: 衍射衬度
             Defects and deformation: 缺陷与变形
             Dislocation analysis: 位错分析
             Dislocation cores: 位错芯
@@ -869,6 +871,7 @@ nav:
           - Grain boundary structure search: properties/grain-boundary-search.md
           - Charged defects: properties/charged-defects.md
           - Luminescence of defects: properties/luminescence.md
+          - Positron lifetimes: properties/positron-lifetimes.md
           - Elastic dipoles: properties/elastic-dipole.md
           - Activation volumes: properties/activation-volume.md
           - Stacking faults at finite temperature: properties/stacking-fault-temperature.md
@@ -938,6 +941,7 @@ nav:
           - Electron diffraction: analysis/electron-diffraction.md
           - Transmission electron microscopy: analysis/electron-microscopy.md
           - Scanning transmission electron microscopy: analysis/scanning-microscopy.md
+          - Diffraction contrast: analysis/diffraction-contrast.md
       - Defects and deformation:
           - Dislocation analysis: analysis/dislocations.md
           - Dislocation cores: analysis/dislocation-cores.md

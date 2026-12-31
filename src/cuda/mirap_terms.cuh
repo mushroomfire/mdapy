@@ -1161,6 +1161,17 @@ struct TeamReadout {
     Buffer<Real> coefficients;
 };
 
+// Calls f(shape, lanes) with the shape and the atoms of a team as constants.
+template <class Real, class F>
+void with_team(const TeamReadout<Real>& t, F&& f) {
+    each_team<Real>([&](auto lanes) {
+        constexpr int Lanes = decltype(lanes)::value;
+        if (t.lanes != Lanes) return false;
+        with_team_shape<Lanes>(t.shape, [&](auto shape) { f(shape, lanes); });
+        return true;
+    });
+}
+
 // A product c a b d of three rows of a team's values.
 struct TeamTerm {
     int a, b, d;

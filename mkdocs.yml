@@ -249,10 +249,11 @@ plugins:
             Excited states of defects: 缺陷的激发态
             Zero-field splitting: 零场分裂
             Hyperfine tensors: 超精细张量
-            Hot electrons and fast atoms: 热电子与快原子
+            Hot electrons, lasers and fast atoms: 热电子、激光与快原子
             Hot electrons: 热电子
             Shocks and warm dense matter: 冲击与温稠密物质
             Electronic stopping from TDDFT: 由 TDDFT 计算电子阻止
+            Laser pulses from TDDFT: 由 TDDFT 计算激光脉冲
             How it was checked: 验证方法
             Properties: 性质
             Defects: 缺陷
@@ -784,10 +785,11 @@ nav:
           - Excited states of defects: dft/excited-states.md
           - Zero-field splitting: dft/zero-field-splitting.md
           - Hyperfine tensors: dft/hyperfine.md
-      - Hot electrons and fast atoms:
+      - Hot electrons, lasers and fast atoms:
           - Hot electrons: dft/hot-electrons.md
           - Shocks and warm dense matter: dft/warm-dense-matter.md
           - Electronic stopping from TDDFT: dft/electronic-stopping.md
+          - Laser pulses from TDDFT: dft/laser-pulses.md
       - How it was checked: dft/verification.md
   - MLIP:
       - mlip/index.md

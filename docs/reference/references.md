@@ -184,6 +184,11 @@ elements 2009 (IUPAC Technical Report), *Pure Appl. Chem.* **83**, 397-410 (2011
 [doi:10.1351/PAC-REP-10-06-02](https://doi.org/10.1351/PAC-REP-10-06-02)
 { #berglund2011 }
 
+**Bertsch et al. (2000).** G. F. Bertsch, J.-I. Iwata, A. Rubio and K. Yabana, Real-space,
+real-time method for the dielectric function, *Phys. Rev. B* **62**, 7998 (2000).
+[doi:10.1103/PhysRevB.62.7998](https://doi.org/10.1103/PhysRevB.62.7998)
+{ #bertsch2000 }
+
 **Berthier and Reichman (2023).** L. Berthier and D. R. Reichman, Modern
 computational studies of the glass transition, *Nat. Rev. Phys.* **5**, 102 (2023).
 [doi:10.1038/s42254-022-00548-x](https://doi.org/10.1038/s42254-022-00548-x)
@@ -2267,6 +2272,12 @@ ultra-efficient and accurate training of neuroevolution potentials (2026).
 first-principles accelerated dynamics, *J. Chem. Phys.* **129**, 114104 (2008).
 [doi:10.1063/1.2976010](https://doi.org/10.1063/1.2976010)
 { #xu2008 }
+
+**Yabana et al. (2012).** K. Yabana, T. Sugiyama, Y. Shinohara, T. Otobe and G. F. Bertsch,
+Time-dependent density functional theory for strong electromagnetic fields in crystalline
+solids, *Phys. Rev. B* **85**, 045134 (2012).
+[doi:10.1103/PhysRevB.85.045134](https://doi.org/10.1103/PhysRevB.85.045134)
+{ #yabana2012 }
 
 **Yang et al. (2024).** H. Yang et al., MatterSim: A deep learning atomistic
 model across elements, temperatures and pressures (2024).

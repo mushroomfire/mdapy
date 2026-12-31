@@ -227,6 +227,8 @@
 | 弹性偶极子（elastic dipole） | 点缺陷的弹性偶极子，(3, 3)（eV）：负的体积乘以它在完美晶体盒子中留下的应力，推开晶体的缺陷为正：`ElasticDipoleResult.dipole`，来自 `elastic_dipole` |
 | 晶界能（grain boundary energy） | 晶界给晶体增加的单位面积能量（J/m²），对晶粒平移和晶界处原子取最小：`GrainBoundaryResult.energy`，来自 `grain_boundary_energy`。见[晶界能](../properties/grain-boundary-energy.md) |
 | 过剩体积（excess volume） | 晶界给晶体增加的单位面积体积（Å）：`GrainBoundaryResult.excess_volume` |
+| 晶界处的原子数 [n] | 晶界处超出整数个点阵平面的原子，以一个平面原子数的分数表示，从 0 到 1：`GrainBoundaryStructure.excess_atoms`，来自 `grain_boundary_search`。见[晶界结构搜索](../properties/grain-boundary-search.md) |
+| 退火（annealing） | 先在高温下做分子动力学，最后降温，让原子找到能量更低的结构，例如 `grain_boundary_search` |
 | 有限尺寸修正（finite-size correction） | 带电缺陷的修正：加到其晶胞能量上以得到无限晶体中单个缺陷的能量，即点电荷与其镜像和背景在介质中的能量以及势的对齐：`FiniteSizeResult`，来自 `finite_size_correction`。见[带电缺陷](../properties/charged-defects.md) |
 | 能带填充（band filling） | 带电缺陷中：晶胞中位于晶体导带底以上的电子和价带顶以下的空穴，它们不属于缺陷电荷；`band_filling` |
 | 位点势（site potential） | 用窄高斯在原子周围平均的电子静电势能，`VolumetricField.at(positions)`（eV）；含缺陷晶胞与完美晶体之差显示缺陷的势 |
@@ -623,4 +625,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from c21e54e02b9b -->
+<!-- translated from fca25e6f96f9 -->

@@ -10,6 +10,9 @@
   computes patterns of a focused beam, and `specimen` cuts and turns a block of any crystal for the beam.
 - New: `mdapy.elements.electron_form_factors` takes `parametrization="lobato"`, the scattering factors
   of [Lobato et al. (2026)](../reference/references.md#lobato2026) for H to Og at any angle.
+- [`DFT`](../dft/dft.md) on AMD GPUs takes about a fifth less memory: 19.7 instead of 23.6 GiB for 128
+  atoms of tungsten on an MI250X. The memory pool of ROCm gave a small array the whole of a large
+  block that had been freed before. The time is the same.
 - New: `thermal_conductivity` and `line_shapes` accept
   [sheets](../properties/sheets.md#thermal-conductivity) such as graphene, on the processor and, for
   the conductivity, on NVIDIA and AMD GPUs. The mesh lies in the plane, and linear triangles or
@@ -109,6 +112,13 @@
   derivatives of the elastic constants with respect to pressure. `ElasticResult` has the new methods
   `sound_velocities`, `strain_modes` and `is_stable`. See [Elastic constants under
   pressure](../properties/elastic-pressure.md).
+- New: `grain_boundary_search` finds structures of a grain boundary that the relaxations of
+  `grain_boundary_energy` do not reach. Each random start has its own cell, shift of the grains,
+  number of atoms at the boundary and temperature, and is annealed with molecular dynamics. The
+  result is a `GrainBoundarySearchResult`, which contains each different structure as a
+  `GrainBoundaryStructure`. For Σ5 (310) and (210) of copper it finds the published split kites and
+  filled kites with their energies. See [Grain boundary structure
+  search](../properties/grain-boundary-search.md).
 - Improved: `force_constants` with third order needs less memory, about half for a crystal of low
   symmetry.
 - Fixed: `elastic_constants`, `thermal_elastic_constants` and `quasi_harmonic` with a potential on

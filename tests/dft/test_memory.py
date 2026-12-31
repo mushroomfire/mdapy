@@ -113,6 +113,16 @@ def test_a_run_gives_back_what_it_does_not_use():
     assert _dft.memory()["reserved"] <= int(again["memory"]["in_use"][-1]) + 64 * MIB
 
 
+def test_small_arrays_take_no_large_blocks():
+    # after an array of 512 MiB is freed, the arrays of a small run take what
+    # they ask for (the pool of HIP does not split a free block: 10 kB took
+    # one of 1 GiB)
+    alone = int(silicon_run()["memory"]["in_use"].max())
+    hold_and_free(512)
+    after = int(silicon_run()["memory"]["in_use"].max())
+    assert after < 1.25 * alone + 16 * MIB
+
+
 @pytest.mark.parametrize("kgrid", [(1, 1, 1), (2, 2, 2)])
 def test_the_forces_and_the_stress_fit_in_the_steps(kgrid):
     # the solvers give their bases back after the steps (those of 250

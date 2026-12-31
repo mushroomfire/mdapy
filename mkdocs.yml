@@ -258,6 +258,7 @@ plugins:
             Defect energies: 缺陷能量
             Peierls–Nabarro model: Peierls–Nabarro 模型
             Grain boundary energy: 晶界能
+            Grain boundary structure search: 晶界结构搜索
             Charged defects: 带电缺陷
             Luminescence of defects: 缺陷发光
             Elastic dipoles: 弹性偶极子
@@ -862,6 +863,7 @@ nav:
           - Defect energies: properties/defect-energies.md
           - Peierls–Nabarro model: properties/peierls-nabarro.md
           - Grain boundary energy: properties/grain-boundary-energy.md
+          - Grain boundary structure search: properties/grain-boundary-search.md
           - Charged defects: properties/charged-defects.md
           - Luminescence of defects: properties/luminescence.md
           - Elastic dipoles: properties/elastic-dipole.md

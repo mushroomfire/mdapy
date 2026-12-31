@@ -220,6 +220,7 @@ plugins:
             When the field does not converge: 自洽迭代不收敛怎么办
             Logs, labels and restarts: 日志、标签与续算
             GPUs, memory and precision: GPU、显存与精度
+            Orbital-free DFT: 无轨道 DFT
             Magnetism: 磁性
             Magnetic states and first moments: 磁态与初始磁矩
             Constrained moments: 约束磁矩
@@ -754,6 +755,7 @@ nav:
           - When the field does not converge: dft/scf.md
           - Logs, labels and restarts: dft/logs.md
           - GPUs, memory and precision: dft/gpus.md
+          - Orbital-free DFT: dft/orbital-free.md
       - Magnetism:
           - Magnetic states and first moments: dft/magnetism.md
           - Constrained moments: dft/constraints.md

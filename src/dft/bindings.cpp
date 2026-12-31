@@ -41,6 +41,8 @@
 #include "dft/hamiltonian/hamiltonian.h"
 #include "dft/lapack/lapack.h"
 #include "dft/lattice/lattice.h"
+#include "dft/orbital_free/bindings.h"
+#include "dft/orbital_free/orbital_free.h"
 #include "dft/propagation/chebyshev.h"
 #include "dft/propagation/propagation.h"
 #include "dft/response/velocity.h"
@@ -2440,4 +2442,7 @@ NB_MODULE(_dft, m) {
                                                                atoms(next), lattice);
         return nb::make_tuple(ab[0], ab[1]);
     });
+
+    // the orbital-free DFT (dft/orbital_free/orbital_free.h)
+    mdapy::bindings::bind_orbital_free<&mdapy::dft::orbital_free::make_orbital_free>(m, &functional_of);
 }

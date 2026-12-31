@@ -193,6 +193,8 @@
 | Hessian 标签（Hessian label） | 训练集中一个构型的能量对原子位置的二阶导数，9N² 个数（eV/Å²），不含所有原子整体平移的部分：`DFT(hessian=True)`。见[Hessian 标签](../dft/hessian-labels.md) |
 | 微扰理论声子、DFPT（phonons by perturbation theory） | 由电子对各波矢原子位移的响应，用密度泛函微扰理论在晶胞本身中得到晶体的动力学矩阵：`ElectronicStructure.phonons(supercell)` 在超胞的波矢处求出它们，并给出其力常数对应的 `Phonons`。见[微扰理论计算声子](../dft/dfpt.md#definition) |
 | ELF | Becke 和 Edgecombe 的电子局域化函数，由能带的动能密度得到，电子配对处接近 1，均匀电子气中为 ½：`ElectronicStructure.elf()`。见[网格上的密度与势](../dft/fields.md#definition) |
+| 无轨道 DFT（orbital-free DFT） | 只以电子密度为变量的密度泛函理论，动能也是密度的泛函，不需要轨道：`OrbitalFreeDFT`。见[无轨道 DFT](../dft/orbital-free.md) |
+| 参考密度（reference density） | Wang-Teter 动能泛函的参数 `OrbitalFreeDFT(reference_density=...)`：泛函的线性响应取自这个密度的均匀电子气，默认为晶胞的电子数除以体积 |
 | 交换关联自由能（free energy of exchange and correlation） | 热电子的 `DFT(functional="kdt16", electron_temperature=...)`：每点取该处密度和电子温度下均匀电子气的值（`"lda_gdsmfb"`，Groth 等 2017），或同时含密度梯度（`"kdt16"`，Karasiev 等 2018），并带自身的熵 `last["xc_entropy"]`。见[热电子的自由能](../dft/functionals.md#free-energies-for-hot-electrons) |
 | HSE06 | Heyd、Scuseria 和 Ernzerhof 的杂化泛函，`DFT(functional="hse")`：短程交换的四分之一取精确值，用 erfc(0.106 r)/r 屏蔽，其余为 PBE。见[HSE06 杂化泛函](../dft/functionals.md#the-hse06-hybrid) |
 | r2SCAN | Furness 等人（2020）的 meta-GGA，`DFT(functional="r2scan")`：密度、其梯度及能带动能密度 τ = ½ Σ f \|∇ψ\|²（每个自旋）的交换和关联；配合模守恒赝势和 PAW 数据集。见[r2SCAN meta-GGA](../dft/functionals.md#the-r2scan-meta-gga) |
@@ -645,4 +647,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 6ff72e328f42 -->
+<!-- translated from 2e5827bbb9b1 -->

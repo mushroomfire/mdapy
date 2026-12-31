@@ -53,6 +53,8 @@ with plot.style():
 
 **变化的盒子。** 各帧的盒子可以不同。有镜像标志时，原子展开后的位置是它的位置加上标志乘以这一帧的盒子矢量，与 LAMMPS 和 OVITO 相同。因此，如果一个原子已经跨过盒子 n 次，盒子变化时，它的位置就随之移动盒子变化量的 n 倍，即使它并没有扩散。
 
+**小盒子中的扩散。** 周期盒子会减慢液体中的扩散，只有几百个原子时减慢 10 % 或更多。修正量可以由液体的[粘度](../properties/viscosity.md#diffusion)得到。
+
 ## 用于分子动力学 { #from-molecular-dynamics }
 
 [`MolecularDynamics`](../simulation/records.md) 的各帧带有 `image` 列，记录每个原子跨过盒子多少次。计数从起始体系的镜像标志接着算。在 MDAPY 中、在 GPU 上和在 LAMMPS 中运行都是如此。因此，不论原子在两帧之间移动多远，都能准确跟踪。只有在 LAMMPS 中有一个限制：在 `thermo` 的两行之间，一个原子最多跨过盒子 511 次。
@@ -119,4 +121,4 @@ $$
 - LAMMPS 的 [`compute msd`](https://docs.lammps.org/compute_msd.html) 给出的结果与 `window=False` 相同。
 - 在 OVITO 中，先用 [Unwrap trajectories](https://docs.ovito.org/reference/pipelines/modifiers/unwrap_trajectories.html)，再用 [Calculate displacements](https://docs.ovito.org/reference/pipelines/modifiers/displacement_vectors.html)。
 
-<!-- translated from 639fc6e950b6 -->
+<!-- translated from ee0000623821 -->

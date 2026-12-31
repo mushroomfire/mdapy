@@ -1,6 +1,6 @@
 # 二维材料
 
-对石墨烯这样的二维材料，调用的函数与块体晶体相同：[弹性常数](elastic-constants.md)、[声子](phonons.md)、[准谐近似](quasi-harmonic.md)、[由分子动力学计算的弹性常数](md-elastic.md)，以及[分子动力学](../simulation/running.md)本身。本页说明结果有哪些不同。
+对石墨烯这样的二维材料，调用的函数与块体晶体相同：[弹性常数](elastic-constants.md)、[声子](phonons.md)、[准谐近似](quasi-harmonic.md)、[热导率](thermal-conductivity.md)、[由分子动力学计算的弹性常数](md-elastic.md)，以及[分子动力学](../simulation/running.md)本身。本页说明结果有哪些不同。
 
 如果盒子沿 x-y 平面内的两个矢量周期，而沿第三个矢量不周期，且第三个矢量沿 z，MDAPY 就把体系当作二维薄片，不需要其他设置。示例使用石墨烯多晶中的[碳的 NEP 模型](../examples/graphene-polycrystal.md#the-boundaries-settle)。请先把 [`nep.txt`](../examples/carbon/nep.txt) 下载到工作目录：
 
@@ -134,6 +134,101 @@ qha.area_modulus  # N/m：194、191、183
 
 在每个温度 $T$ 下，自由能用 $1/A$ 的三次多项式拟合，其中 $A$ 是每个原子的面积。这是三阶 Birch–Murnaghan 方程的二维形式。设每个原子的 Gibbs 能为 $G$，熵为 $S$，则面积模量为 $K = A\, \partial^2 G / \partial A^2$，面积的热膨胀系数为 $\alpha = (\partial S/\partial A)/K$。面内压强恒定时的热容为 $C_\sigma = C_A + T A K \alpha^2$，其中 $C_A$ 是面积恒定时的热容。
 
+## 热导率 { #thermal-conductivity }
+
+[`thermal_conductivity`](thermal-conductivity.md) 计算声子在薄片面内传导的热量。参数与晶体相同，可以在 CPU 上计算，也可以在 [GPU](thermal-conductivity.md#on-a-gpu) 上计算，只有以下不同：
+
+- 薄片本身没有确定的体积，因此要用 `thickness` 选定一个厚度，单位 Å，热流按这个厚度计算。石墨烯可以取石墨的层间距 3.35 Å。热导率与厚度成反比，比较两个结果时，要确认它们用的是同一个厚度。乘积 `result.kappa * thickness * 1e-10` 与厚度无关，它是一块正方形薄片的热导，单位 W/K。
+- `mesh` 为一个整数时，用于面内；为三个整数时，最后一个必须是 1。
+- `kappa` 中涉及 z 方向的分量都是零。
+
+下面的例子用 [Lindsay 和 Broido (2010)](../reference/references.md#lindsay2010) 的 Tersoff 势计算石墨烯，考虑天然同位素，样品尺寸为 10 µm：
+
+```python
+from pathlib import Path
+
+import mdapy
+import numpy as np
+from mdapy.build import build_crystal
+from mdapy.calculators import Tersoff
+from mdapy.properties.phonons import displaced_supercells, force_constants
+from mdapy.properties.transport import thermal_conductivity
+from mdapy.simulation import minimize
+
+Path("C.tersoff").write_text(
+    "C C C 3.0 1.0 0.0 38049 4.3484 -0.93 0.72751 1.5724e-7 2.2119 430.0 "
+    "1.95 0.15 3.4879 1393.6\n"
+)
+carbon = Tersoff("C.tersoff")
+crystal = build_crystal("graphene", 2.49, c=20.0, elements="C")
+layer = crystal.with_box(mdapy.Box(crystal.box.matrix, pbc=(True, True, False)))
+layer = minimize(layer, carbon, cell="full", max_stress=1e-6, max_force=1e-8).system
+moved = displaced_supercells(
+    layer, supercell=5, method="random", displacement=0.003, count=4, seed=1
+)
+frames = [s.with_columns(forces=carbon.compute(s, ("forces",)).forces) for s in moved]
+constants = force_constants(layer, frames, cutoff_third=2.7)
+
+temperatures = np.arange(200.0, 801.0, 100.0)
+options = dict(mesh=48, thickness=3.35, boundary=1e5, mass_variances=True)
+relaxed = thermal_conductivity(constants, temperatures, **options)
+direct = thermal_conductivity(constants, temperatures, method="direct", **options)
+relaxed.kappa[1, 0, 0], direct.kappa[1, 0, 0]  # 300 K 时为 606 和 2910 W/(m K)
+```
+
+```python
+from mdapy.visualization import plot
+
+_, vectors = constants.phonons().modes(direct.q)
+height = (np.abs(vectors[..., 2]) ** 2).sum(axis=-1)  # 沿 z 运动时为 1
+
+with plot.style():
+    fig, (left, right) = plot.figure("single", ncols=2)
+    left.plot(temperatures, direct.kappa[:, 0, 0], marker="o", label="direct")
+    left.plot(temperatures, relaxed.kappa[:, 0, 0], marker="o", label="relaxation")
+    left.set(xlabel="Temperature (K)", ylabel="κ (W/(m K))", ylim=(0, None))
+    left.legend()
+    for modes, label in ((height > 0.5, "out of plane"), (height <= 0.5, "in plane")):
+        right.scatter(
+            direct.frequencies[modes], direct.gamma[1][modes], s=4, label=label
+        )
+    right.set(xlabel="Frequency (THz)", ylabel="Γ/2π at 300 K (THz)", ylim=(0, None))
+    right.legend()
+    plot.save(fig, "images/sheets-conductivity", formats=("png",))
+```
+
+![石墨烯的热导率](images/sheets-conductivity.png)
+
+*用 Tersoff 势计算的石墨烯。左：直接求解和弛豫时间近似得到的热导率。右：300 K 时三声子散射引起的每个模式线宽的一半，分为垂直于薄片运动的模式和面内运动的模式。*
+
+计算石墨烯应使用 [`method="direct"`](heat-transport.md#direct-solution)。石墨烯中的大多数碰撞会把热量传下去，弛豫时间近似却把它们当作损失。300 K 时，直接求解的结果几乎是弛豫时间近似的五倍（[Lindsay 等 (2010)](../reference/references.md#lindsay2010b)）。垂直于薄片运动的模式散射最弱，因为平的薄片与自己的镜像相同，只有包含偶数个这类模式的碰撞才能发生。直接求解时，300 K 下 79 % 的热量由它们携带。
+
+**力常数。** 薄片不受应力时，最低分支的频率在 Γ 附近与波矢的平方成正比。力常数即使只有小误差，也会首先影响这个分支。
+
+- 像上面那样充分弛豫薄片的晶胞。薄片受张力时，最低分支是线性的；受压时会出现虚频。
+- 随机位移要小。MDAPY 使力常数在整个薄片平移时保持不变，但没有对整体转动施加这种约束，因此位移较大时，最低分支会受到干扰。把位移从 0.003 Å 改为 0.03 Å，这个分支在 Γ 附近就出现虚频，网格为 36 时热导率降低 6 %。也可以给出 `cutoff_fourth`，同时拟合四阶力常数。
+- `cutoff` 和 `cutoff_third` 不能小于力的作用范围。对这个势函数，2.49 Å 处的第二近邻也在范围内。如果三阶力常数不包含它们，热导率会偏大十倍以上。
+
+虚频在 `result.frequencies` 中显示为负数。这些模式不计入热导率，因此请检查除 Γ 以外没有虚频。
+
+**网格收敛。** 薄片的热导率收敛得很慢，因为很大一部分热量由长波声子携带。请用 `boundary` 给出样品的尺寸。不给时，石墨烯直接求解的结果在下表最细的两个网格之间仍然增加 5 %。表中是考虑天然同位素时 300 K 的热导率，单位 W/(m K)：
+
+| 网格 | 弛豫时间近似，10 µm | 直接求解，1 µm | 直接求解，10 µm | 直接求解，无边界 |
+|---|---|---|---|---|
+| 24 | 597 | 1521 | 2389 | 2574 |
+| 48 | 606 | 1649 | 2910 | 3249 |
+| 72 | 608 | 1683 | 3113 | 3557 |
+| 96 | 609 | 1691 | 3201 | 3719 |
+
+在 10 核的 Apple M5 上，直接求解在网格为 48 时约需 2 s，网格为 96 时约需半分钟。
+
+波长很长时，石墨烯面内模式的频率趋于零，线宽却保持有限（[Bonini 等 (2012)](../reference/references.md#bonini2012)）。两者相近时，这样的模式不再是有确定寿命的声子，Boltzmann 方程也就不能描述它。使用很细的网格之前，请先比较 `result.gamma` 与 `result.frequencies`。
+
+!!! warning "平整薄片中的四声子散射"
+    `four_phonons=True` 也可以用于薄片，但结果不一定随网格收敛。用这个势函数计算石墨烯时，四声子散射引起的线宽与网格数成正比地增大，300 K 时弛豫时间近似的热导率从网格为 8 时的 427 W/(m K) 降到网格为 24 时的 329 和网格为 32 时的 300。原因在于最低分支是二次的：它的长波声子太多，这一阶微扰论没有有限的极限。如果这个分支在 Γ 附近是线性的，线宽就会收敛。四声子散射对石墨烯热导率的影响有多大，目前仍有争议（[Feng 和 Ruan (2018)](../reference/references.md#feng2018)、[Han 和 Ruan (2023)](../reference/references.md#han2023)）。
+
+[`line_shapes`](phonon-line-shapes.md) 同样接受薄片，`mesh` 也只在面内。它不需要厚度。
+
 ## 由分子动力学计算弹性常数 { #elastic-constants-from-molecular-dynamics }
 
 `md_elastic_constants` 返回 `SheetElasticResult`，单位 N/m，标准误差在 `errors` 中。它先求出薄片在 `pressure` 下的平均形状，然后默认由该形状下应力的涨落计算弹性常数。与[分子动力学](#molecular-dynamics)一样，`pressure` 的单位是 GPa，按盒子的高度计算；恒压器只在面内改变薄片。
@@ -175,10 +270,11 @@ with MolecularDynamics(sheet, potential) as md:
 
 ## 错误 { #errors }
 
-- 盒子既不是各方向都周期，也不是二维薄片的盒子时，`elastic_constants`、`md_elastic_constants`、`quasi_harmonic`、`phonons` 和 `primitive_cell` 抛出 `InvalidParameter`。对这样的盒子使用恒压器时，`MolecularDynamics.run` 抛出该异常。
+- 盒子既不是各方向都周期，也不是二维薄片的盒子时，`elastic_constants`、`md_elastic_constants`、`quasi_harmonic`、`phonons`、`thermal_conductivity`、`line_shapes` 和 `primitive_cell` 抛出 `InvalidParameter`。对这样的盒子使用恒压器时，`MolecularDynamics.run` 抛出该异常。
 - `supercell` 使晶胞在垂直于薄片的方向上重复时，`phonons` 抛出该异常；`mesh` 沿 z 多于一个波矢时，`dos` 和 `thermal` 抛出该异常。
 - `axis` 不是 `"x"` 或 `"y"`，或弹性常数不可逆时，`SheetElasticResult` 的方法抛出该异常。
+- 没有给出 `thickness` 时，`thermal_conductivity` 抛出该异常；`mesh` 沿 z 多于一个波矢时，它和 `line_shapes` 都抛出该异常。
 - 薄片在某个面积下有虚频，或平衡面积在给出的面积范围之外时，`quasi_harmonic` 抛出该异常。
 - 如果把薄片放在沿 z 也周期、带真空层的盒子中交给 `elastic_constants`，得到的是晶体的 `ElasticResult`。它的各模量抛出 `InvalidParameter`，因为其弹性常数不可逆。
 
-<!-- translated from 4a318a285641 -->
+<!-- translated from 17d5da5f6f63 -->

@@ -251,6 +251,7 @@ class D3(Calculator):
     """
 
     _takes_wider_lists = True
+    _concurrent = True
 
     def __init__(
         self,

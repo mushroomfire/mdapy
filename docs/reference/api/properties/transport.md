@@ -28,6 +28,14 @@
 
 ::: mdapy.properties.transport.NEMD
 
+## Viscosity of liquids
+
+::: mdapy.properties.transport.viscosity
+
+::: mdapy.properties.transport.viscosity_from_stress
+
+::: mdapy.properties.transport.Viscosity
+
 ## Rates of events
 
 ::: mdapy.properties.transport.vineyard_rate

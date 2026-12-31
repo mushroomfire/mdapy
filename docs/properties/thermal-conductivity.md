@@ -66,19 +66,20 @@ temperature it falls as 1/T. Right: lifetime of each mode at the irreducible wav
 
 ## Parameters
 
-`thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, four_phonons=False, phonons=None, mass_variances=None, boundary=None, symmetry=None, device="cpu", precision=None, progress=None, cancel=None)`
+`thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, four_phonons=False, phonons=None, mass_variances=None, boundary=None, thickness=None, symmetry=None, device="cpu", precision=None, progress=None, cancel=None)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `constants` | `ForceConstants` | | | the second and third order force constants of the crystal, for example from [`force_constants`](force-constants.md) with `cutoff_third`, and the fourth order too for `four_phonons`. The crystal must be periodic in every direction, and each atom needs an element or a mass |
+| `constants` | `ForceConstants` | | | the second and third order force constants of the crystal, for example from [`force_constants`](force-constants.md) with `cutoff_third`, and the fourth order too for `four_phonons`. The crystal must be periodic in every direction or be a [sheet](sheets.md#thermal-conductivity), and each atom needs an element or a mass |
 | `temperatures` | float64 or (T,) float64 | | K | the temperatures, positive |
-| `mesh` | int32 or (3,) int32 | | | the number of wave vectors along each reciprocal lattice vector. The mesh contains Γ |
+| `mesh` | int32 or (3,) int32 | | | the number of wave vectors along each reciprocal lattice vector. The mesh contains Γ. For a sheet, one integer applies to its plane |
 | `method` | str | `"relaxation"` | | `"relaxation"` for the relaxation-time approximation, or `"direct"` for the [full Boltzmann equation](heat-transport.md#direct-solution) |
 | `sigma` | float64 or `None` | `None` | THz | the width of the Gaussians that replace the conservation of energy, see [below](#conservation-of-energy). By default MDAPY uses the linear tetrahedron method |
 | `four_phonons` | bool | `False` | | whether to add the scattering of [four phonons](heat-transport.md#four-phonons). `constants` must contain the fourth order |
 | `phonons` | `Phonons` or `None` | `None` | | phonons of the same cell to use instead of those of the second order, for example those of a [polar crystal](heat-transport.md#polar-crystals) |
 | `mass_variances` | bool, dict or (n,) float64 | `None` | | scattering by [isotopes and alloying atoms](heat-transport.md#masses): `True` for natural isotopes, or the variance of the mass relative to its mean squared, for each element or each atom of the cell. `None` means none |
 | `boundary` | float64 or `None` | `None` | Å | the size of the sample or of its grains, whose [boundaries](heat-transport.md#boundaries) scatter the phonons. `None` means none |
+| `thickness` | float64 or `None` | `None` | Å | the thickness of a [sheet](sheets.md#thermal-conductivity). A sheet needs it, and a crystal does not accept it |
 | `symmetry` | bool or `None` | `None` | | whether to use the symmetry of the crystal, found by [spglib](../analysis/space-group.md), to compute only the irreducible wave vectors. `None` means `True` |
 | `device` | str | `"cpu"` | | `"cpu"` for the processor or `"cuda"` for a [GPU](#on-a-gpu) |
 | `precision` | str or `None` | `None` | | `"double"` or, on a GPU only, [`"mixed"`](#on-a-gpu). `None` means `"double"` |
@@ -149,6 +150,9 @@ coarse mesh a narrow Gaussian misses most scatterings, and the conductivity come
 too large. For copper at 300 K and a width of 0.1 THz, it is 222 W/(m K) on a mesh of 5,
 where the tetrahedra give 8.6. On a mesh of 7 it is 8.1, against 7.4.
 
+The mesh of a [sheet](sheets.md#thermal-conductivity) lies in its plane, and linear triangles take
+the place of the tetrahedra.
+
 ### Without symmetry
 
 With `symmetry=False`, MDAPY still uses that q and −q have the same phonons. The group
@@ -166,6 +170,7 @@ contains the modes at the irreducible wave vectors. All attributes are read-only
 | `method` | str | | `"relaxation"` or `"direct"` |
 | `temperatures` | (T,) float64 | K | the temperatures |
 | `kappa` | (T, 3, 3) float64 | W/(m K) | the thermal conductivity, from the heat that phonons carry with their group velocities |
+| `thickness` | float64 or `None` | Å | the thickness of a sheet, over which its conductivity is taken. `None` for a crystal |
 | `kappa_coherences` | (T, 3, 3) float64 | W/(m K) | what the [coherences](heat-transport.md#coherences) between modes add to it |
 | `q` | (Q, 3) float64 | | the irreducible wave vectors, in units of the reciprocal lattice vectors of the cell |
 | `weights` | (Q,) int64 | | how many wave vectors of the mesh each irreducible one stands for |
@@ -185,9 +190,11 @@ contains the modes at the irreducible wave vectors. All attributes are read-only
 `thermal_conductivity` raises `InvalidParameter` when
 
 - the force constants have no third order, or no fourth order for `four_phonons`;
-- the box is not periodic in every direction. [Sheets](sheets.md) are not supported;
+- the box is neither periodic in every direction nor that of a [sheet](sheets.md);
+- `thickness` is missing for a sheet or given for a crystal, or the `mesh` of a sheet has
+  more than one wave vector along z;
 - an atom has neither element nor mass;
-- a temperature, `sigma` or `boundary` is not positive, or `mesh` does not consist of
+- a temperature, `sigma`, `boundary` or `thickness` is not positive, or `mesh` does not consist of
   positive integers;
 - `method` is neither of the two, or `phonons` are those of another cell;
 - `mass_variances` are negative, lack an element, or are not one for each atom of the cell;
@@ -249,7 +256,7 @@ $$
 v_{\lambda\alpha} v_{\lambda\beta}\, \tau_\lambda ,
 $$
 
-where $V$ is the volume of the cell, $C_\lambda$ the heat capacity of the mode,
+where $V$ is the volume of the cell, for a sheet its area times `thickness`, $C_\lambda$ the heat capacity of the mode,
 $v_{\lambda\alpha}$ the component $\alpha$ of its group velocity and $\tau_\lambda$ its
 lifetime. MDAPY sums over the irreducible wave vectors with their weights, and averages
 $v_\alpha v_\beta$ over the rotations of the crystal ([Togo et al.

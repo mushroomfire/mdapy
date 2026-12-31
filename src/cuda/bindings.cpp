@@ -350,18 +350,17 @@ void bind_multislice(nb::module_& m, const char* name) {
     using Kernel = mdapy::cuda::Multislice<Real>;
     nb::class_<Kernel>(m, name)
         .def(nb::new_([](int nx, int ny, b::Two size, double wavelength, b::Two tilt, double step,
-                         b::Indices1 limits, b::Indices1 fine_limits, b::Table phases,
-                         double radius, int width, double beta, b::Reals unspread_x,
-                         b::Reals unspread_y, b::Reals x, b::Reals y, b::Reals weights,
+                         b::Indices1 limits, b::Table phases,
+                         double radius, int width, double beta, const b::PartTables& slow, const b::PartTables& rest, b::Reals x, b::Reals y, b::Reals weights,
                          b::Offsets1 offsets) {
                  return std::make_unique<Kernel>(b::slice_sample(
-                     nx, ny, size, wavelength, tilt, step, limits, fine_limits, phases, radius,
-                     width, beta, unspread_x, unspread_y, x, y, weights, offsets));
+                     nx, ny, size, wavelength, tilt, step, limits, phases, radius,
+                     width, beta, slow, rest, x, y, weights, offsets));
              }),
              nb::kw_only(), nb::arg("nx"), nb::arg("ny"), nb::arg("size"),
              nb::arg("wavelength"), nb::arg("tilt"), nb::arg("step"), nb::arg("limits"),
-             nb::arg("fine_limits"), nb::arg("phases"), nb::arg("radius"), nb::arg("width"),
-             nb::arg("beta"), nb::arg("unspread_x"), nb::arg("unspread_y"), nb::arg("x"),
+             nb::arg("phases"), nb::arg("radius"), nb::arg("width"),
+             nb::arg("beta"), nb::arg("slow"), nb::arg("rest"), nb::arg("x"),
              nb::arg("y"), nb::arg("weights"), nb::arg("offsets"))
         .def(
             "load",

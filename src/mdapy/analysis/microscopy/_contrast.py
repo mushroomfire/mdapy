@@ -15,6 +15,7 @@ import numpy as np
 import polars as pl
 
 from mdapy import _core
+from mdapy.analysis._bonds import _elements
 from mdapy.analysis._fourier import _kernel_transform
 from mdapy.analysis._scattering import (
     _ELECTRON_MASS,
@@ -708,7 +709,7 @@ class DiffractionContrast:
         """
         frames = _frames(system)
         view = _View.of(frames, self.zone_axis)
-        elements = sorted({e for f in frames for e in set(f["element"].tolist())})
+        elements = sorted({e for frame in frames for e in _elements(frame)[0]})
         settings, stops = self.__settings(view, elements or ["H"])
         rows, columns = 2 * settings["limits"][0] + 1, 2 * len(settings["limits"]) - 1
         single = self.precision == "mixed"
@@ -728,9 +729,9 @@ class DiffractionContrast:
             settings["positions"] = np.ascontiguousarray(
                 frame["positions"], dtype=np.float64
             )
-            settings["kinds"] = np.searchsorted(
-                np.array(elements), frame["element"]
-            ).astype(np.int32)
+            present, among = _elements(frame)
+            places = np.array([elements.index(e) for e in present] or [0], np.int32)
+            settings["kinds"] = places[among]
             kernel = kernel_type(settings)
             self.__through(kernel, stops, amplitudes[index], report, cancel)
         thickness = np.minimum(stops * settings["step"], view.thickness)

@@ -61,16 +61,21 @@ __global__ void product_stored(std::int64_t first, std::int64_t rows, std::int64
     store.rows(first + i, count)(v, c);
 }
 
-// product of cuda/products.cuh by the library; room: a buffer of its own.
+// product of cuda/products.cuh by the library; room: a buffer of its own. The
+// last bits of a row depend on how many rows rocBLAS multiplies at once: with
+// block, a multiple of four, always as many, those past the last row of what the
+// buffer held, so that they do not depend on the rows beside.
 template <class Real, class Load, class Store>
 void vendor_product(BlasLibrary& blas, std::int64_t rows, std::int64_t pitch, int columns, int depth,
-                    const Real* a, const Real* b, Load load, Store store, Buffer<Real>& room) {
+                    const Real* a, const Real* b, Load load, Store store, Buffer<Real>& room,
+                    std::int64_t block = 0) {
     if (rows == 0 || columns == 0) return;
-    constexpr bool kPlain = std::is_same_v<Load, Unchanged>;
-    const std::int64_t width = columns + (kPlain ? 0 : depth);
+    const bool plain = std::is_same_v<Load, Unchanged> && block == 0;
+    const std::int64_t width = columns + (plain ? 0 : depth);
     // a multiple of four, the pitch of the buffers
     const std::int64_t held = kVendorBytes / (width * static_cast<std::int64_t>(sizeof(Real))) / 4 * 4;
-    const std::int64_t most = std::min(product_pitch(rows), std::max(held, kVendorRows));
+    const std::int64_t most =
+        block > 0 ? block : std::min(product_pitch(rows), std::max(held, kVendorRows));
     room.resize(static_cast<std::size_t>(most * width));
     Real *sums = room.data(), *loaded = sums + most * columns;
     const Real one = 1, zero = 0;
@@ -78,7 +83,7 @@ void vendor_product(BlasLibrary& blas, std::int64_t rows, std::int64_t pitch, in
         const std::int64_t n = std::min(rows - first, most);
         const Real* from = a + first;
         std::int64_t step = pitch;
-        if constexpr (!kPlain) {
+        if (!plain) {
             product_loaded<Real><<<blocks((n + 3) / 4 * depth), kBlock>>>(n, pitch, depth, from,
                                                                          most, loaded, load);
             MDAPY_LAUNCHED();
@@ -86,7 +91,7 @@ void vendor_product(BlasLibrary& blas, std::int64_t rows, std::int64_t pitch, in
             step = most;
         }
         int status;
-        const int m = static_cast<int>(n), lda = static_cast<int>(step), ldc = static_cast<int>(most);
+        const int m = static_cast<int>(block > 0 ? block : n), lda = static_cast<int>(step), ldc = static_cast<int>(most);
         if constexpr (std::is_same_v<Real, float>) {
             status = blas.sgemm(blas.handle, blas.none, blas.transposed, m, columns, depth, &one,
                                 from, lda, b, columns, &zero, sums, ldc);

@@ -950,7 +950,10 @@ private:
                  const double* b, Load load, Store store) {
 #if defined(MDAPY_GPU_HIP)
         if (library_) {
-            vendor_product(*library_, rows, pitch, columns, depth, a, b, load, store, parts_);
+            // the same bits however the swaps are divided into batches
+            constexpr std::int64_t kBlockRows = 2048;
+            vendor_product(*library_, rows, pitch, columns, depth, a, b, load, store, parts_,
+                           kBlockRows);
             return;
         }
 #endif

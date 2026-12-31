@@ -214,7 +214,7 @@ DFT 需要 GPU，还需要赝势，放在 `MDAPY_PSEUDO_DIR` 指定的文件夹�
 | `mdapy.analysis` | 其余所有分析，包括 `DislocationAnalysis` 和 `read_dislocations` |
 | `mdapy.calculators` | `EAM`、`MEAM`、`Tersoff`、`MIRAP`、`NEP`、`Overlay`、`D3`、`DFT`、`LAMMPS`、`VASP` 等 |
 | `mdapy.simulation` | `MolecularDynamics`、`minimize`、`thermal_velocities`、`set_pka`；控制项在 `mdapy.simulation.controls` 中 |
-| `mdapy.properties.defects` | `vacancy_formation_energy`、`interstitial_formation_energy`、`surface_energy`、`stacking_fault_energy`、`grain_boundary_energy`、`stacking_fault_free_energy`、`finite_size_correction`、`defect_formation_energy`、`charge_transition_levels`、`huang_rhys` |
+| `mdapy.properties.defects` | `vacancy_formation_energy`、`interstitial_formation_energy`、`surface_energy`、`stacking_fault_energy`、`grain_boundary_energy`、`grain_boundary_search`、`stacking_fault_free_energy`、`finite_size_correction`、`defect_formation_energy`、`charge_transition_levels`、`huang_rhys` |
 | `mdapy.properties.elastic` | `elastic_constants`、`pressure_elastic_constants`、`third_order_elastic_constants`、`thermal_elastic_constants`、`md_elastic_constants` |
 | `mdapy.properties.electronic` | `electronic_structure` |
 | `mdapy.properties.phonons` | `phonons`、`force_constants`、`thermal_phonons`、`bond_stiffness` 等 |
@@ -225,4 +225,4 @@ DFT 需要 GPU，还需要赝势，放在 `MDAPY_PSEUDO_DIR` 指定的文件夹�
 | `mdapy.visualization` | `render`、`plot`、`write_movie` |
 | `mdapy.interop` | `to_ase`、`from_ase`、`to_ovito`、`from_ovito` 等 |
 
-<!-- translated from e5ac99d8e790 -->
+<!-- translated from 4739941b4300 -->

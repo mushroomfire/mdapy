@@ -4072,8 +4072,9 @@ class DFT(Calculator):
         return e, out
 
     def _real_time(
-        self, system: System, field: np.ndarray | None = None, shift: bool = False
-    ) -> dict[str, Any]:
+        self, system: System, field: np.ndarray | None = None, shift: bool = False,
+        moving: bool = False,
+    ) -> dict[str, Any]:  # fmt: skip
         """What a run in real time takes of a system, checked, before any
         computation.
 
@@ -4090,6 +4091,9 @@ class DFT(Calculator):
         shift : bool, optional
             With field, the mesh of k-points shifted by half a step where the
             symmetry of the crystal stays. Default False.
+        moving : bool, optional
+            With field, for atoms that move: all k-points of the mesh.
+            Default False.
 
         Returns
         -------
@@ -4184,7 +4188,7 @@ class DFT(Calculator):
             )
             full = loader.module().monkhorst_pack(list(mesh), list(offset), False)[0]
             points, weights = symmetries.completed(full, group.k_rotations())
-            if symmetries.wanted(self.symmetry):
+            if symmetries.wanted(self.symmetry) and not moving:
                 owner = symmetries.stars(points, group.k_rotations(), False)
                 weights = np.bincount(owner, weights)[np.unique(owner)]
                 points = points[np.unique(owner)]
@@ -4311,7 +4315,7 @@ class DFT(Calculator):
 
     def _propagation(
         self, taken: dict[str, Any], ground: dict[str, Any], velocities: np.ndarray,
-        largest: float = 0.0,
+        largest: float = 0.0, frozen: bool = False,
     ) -> Any:  # fmt: skip
         """The electrons of a ground state in real time, the atoms moving
         at constant velocities, or at rest in a vector potential.
@@ -4326,6 +4330,9 @@ class DFT(Calculator):
             (N, 3) float64 in bohr per atomic unit of time.
         largest : float64, optional
             The largest vector potential of the run in atomic units. Default 0.
+        frozen : bool, optional
+            Whether the potential stays that of the start, for atoms at rest:
+            independent electrons, without an energy. Default False.
 
         Returns
         -------
@@ -4341,7 +4348,7 @@ class DFT(Calculator):
             ground, self.encut / HARTREE, 4 * self.encut / HARTREE,
             bands=[ground.get(f"bands_{i}") for i in range(rows)],
             functional=taken["options"]["functional"], kernels=self.kernels,
-            field=largest, symmetry=taken["symmetry"], comm=self.comm,
+            field=largest, symmetry=taken["symmetry"], comm=self.comm, frozen=frozen,
         )  # fmt: skip
 
     def _force_theorem(

@@ -7,7 +7,8 @@
 one after the other with the transforms of the bands: the bands, the density,
 the energies, the forces, the momentum and the electrons that left, of both
 spins, k-points of different plane waves and different numbers of bands, atoms
-that move, a vector potential, and groups of any size."""
+that move and change their velocities, a vector potential, and groups of any
+size. What the energy depends on the velocity of an atom, against differences."""
 
 import math
 
@@ -29,6 +30,7 @@ ATOMS = np.array([[0.0, 0, 0], [0.48, 0.52, 0.5], [0.3, 0.1, 0.2]])
 KPOINTS = np.array([[0, 0, 0], [0.5, 0.25, 0], [-0.25, 0.125, 0.375], [0.1, 0.4, -0.3]])
 CUTOFF = 8.0
 FIELD = [0.21, -0.13, 0.34]
+TURNED = [[0.01, 0.02, 0.0], [-0.02, 0.01, 0.03], [0.05, -0.04, 0.02]]
 
 
 def start(spins, functional, moving, **together):
@@ -76,8 +78,10 @@ def test_together_and_one_after_the_other(spins, functional, moving, size):
         b = (math.sin(0.4 * (step + 1.0)) * np.array(FIELD)).tolist()
         found = []
         for p in runs:
+            if moving and step == 3:
+                p.set_velocities(np.array(TURNED))
             p.advance(0.1, middle=a, end=b)
-            found.append(p.measure(momentum=True))
+            found.append(p.measure(momentum=True, motion=True))
         for name, value in found[0].items():
             scale = 1.0 if np.ndim(value) == 0 else np.abs(value).max()
             tolerance = 1e-8 if name != "norm_error" else 1e-9
@@ -86,6 +90,39 @@ def test_together_and_one_after_the_other(spins, functional, moving, size):
         np.testing.assert_allclose(runs[1].bands(r), runs[0].bands(r), atol=1e-8)
     np.testing.assert_allclose(runs[1].density, runs[0].density, atol=1e-8)
     assert runs[1].excited(first[1]) == pytest.approx(runs[0].excited(first[0]), abs=1e-8)  # fmt: skip
+
+
+@pytest.mark.parametrize("waves", [0, 1800])
+def test_the_motion_is_the_derivative_by_the_velocity(waves):
+    p = start(2, "lda_pw", False, dense_waves=waves)
+    p.vector_potential = FIELD
+    assert "motion" not in p.measure()
+    p.set_velocities(np.array(TURNED))
+    slope = p.measure(motion=True)["motion"]
+    assert np.abs(slope).min() > 1e-4
+    step = 1e-3
+    for atom, d in ((0, 1), (1, 2), (2, 0)):
+        energies = []
+        for s in (1, -1, 2, -2):
+            v = np.array(TURNED) @ CELL
+            v[atom, d] += s * step
+            p.set_velocities(np.ascontiguousarray(v @ np.linalg.inv(CELL)))
+            energies.append(p.measure()["energy"])
+        found = (8 * (energies[0] - energies[1]) - (energies[2] - energies[3])) / (12 * step)  # fmt: skip
+        assert found == pytest.approx(slope[atom, d], abs=1e-7)
+    # the projectors that the motion does not reach have none
+    q = start(1, "lda_pw", False, carried=False)
+    q.set_velocities(np.array(TURNED))
+    assert not q.measure(motion=True)["motion"].any()
+
+
+def test_velocities_that_are_refused():
+    p = start(1, "lda_pw", False)
+    with pytest.raises(ValueError, match="a velocity of every atom"):
+        p.set_velocities(np.zeros((2, 3)))
+    p = start(1, "lda_pw", False, frozen=True)
+    with pytest.raises(ValueError, match="independent electrons for atoms at rest"):
+        p.set_velocities(np.array(TURNED))
 
 
 def test_the_kernels_of_the_vendor():

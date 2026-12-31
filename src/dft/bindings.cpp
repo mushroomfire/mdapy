@@ -2332,8 +2332,9 @@ NB_MODULE(_dft, m) {
                 Rows kpoints, nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu> weights, Rows local,
                 nb::object core, const std::string& functional, int spins, nb::list occupations, nb::object state,
                 nb::object bands, double tolerance, bool carried, const std::string& kernels, nb::object symmetry,
-                int dense_waves, std::size_t dense_bytes, nb::object group) {
+                int dense_waves, std::size_t dense_bytes, nb::object group, bool frozen) {
                  mdapy::dft::PropagationInput in;
+                 in.frozen = frozen;
                  in.dense_waves = dense_waves;
                  in.dense_bytes = dense_bytes;
                  if (!group.is_none()) take_group(in, group);
@@ -2402,7 +2403,8 @@ NB_MODULE(_dft, m) {
              nb::arg("state").none() = nb::none(), nb::arg("bands").none() = nb::none(), nb::arg("tolerance") = 1e-10,
              nb::arg("carried") = true, nb::arg("kernels") = "mdapy", nb::arg("symmetry").none() = nb::none(),
              nb::arg("dense_waves") = mdapy::dft::PropagationInput().dense_waves,
-             nb::arg("dense_bytes") = mdapy::dft::PropagationInput().dense_bytes, nb::arg("group").none() = nb::none())
+             nb::arg("dense_bytes") = mdapy::dft::PropagationInput().dense_bytes, nb::arg("group").none() = nb::none(),
+             nb::arg("frozen") = false)
         // a step in the vector potential middle at its midpoint and end at its
         // end (three numbers each), by default that of now
         .def("advance", [](mdapy::dft::Propagation& p, double dt, int corrections,
@@ -2421,6 +2423,14 @@ NB_MODULE(_dft, m) {
                 return std::array<double, 3>{a[0], a[1], a[2]};
             },
             [](mdapy::dft::Propagation& p, std::array<double, 3> a) { p.set_vector_potential(Vec3{a[0], a[1], a[2]}); })
+        // (atoms, 3) fractions of the cell vectors per atomic unit of time
+        .def("set_velocities", [](mdapy::dft::Propagation& p, Rows velocities) {
+            if (velocities.shape(1) != 3) throw std::invalid_argument("velocities (N, 3)");
+            std::vector<Vec3> v;
+            for (std::size_t i = 0; i < velocities.shape(0); ++i)
+                v.push_back(Vec3{velocities(i, 0), velocities(i, 1), velocities(i, 2)});
+            p.set_velocities(v);
+        })
         // the electrons that left the bands of start, a list as bands, those of
         // the rows of other processes not read
         .def("excited", [](mdapy::dft::Propagation& p, nb::list start) {
@@ -2437,11 +2447,11 @@ NB_MODULE(_dft, m) {
             return p.over_processes(out);
         })
         // hartree and hartree / bohr
-        .def("measure", [](mdapy::dft::Propagation& p, bool forces, bool momentum) {
+        .def("measure", [](mdapy::dft::Propagation& p, bool forces, bool momentum, bool motion) {
             mdapy::dft::PropagationEnergies e;
             {
                 nb::gil_scoped_release release;
-                e = p.measure(forces, momentum);
+                e = p.measure(forces, momentum, motion);
             }
             nb::dict out;
             out["energy"] = e.energy;
@@ -2452,9 +2462,10 @@ NB_MODULE(_dft, m) {
             out["electrons"] = e.electrons;
             out["norm_error"] = e.norm_error;
             if (forces) out["forces"] = array_of(e.forces, {e.forces.size() / 3, 3});
+            if (motion) out["motion"] = array_of(e.motion, {e.motion.size() / 3, 3});
             if (momentum) out["momentum"] = array_of(std::vector<double>{e.momentum[0], e.momentum[1], e.momentum[2]}, {3});
             return out;
-        }, nb::arg("forces") = true, nb::arg("momentum") = false)
+        }, nb::arg("forces") = true, nb::arg("momentum") = false, nb::arg("motion") = false)
         .def_prop_ro("time", &mdapy::dft::Propagation::time)
         .def_prop_ro("applications", &mdapy::dft::Propagation::applications)
         .def_prop_ro("density", [](mdapy::dft::Propagation& p) {  // (spins, points)

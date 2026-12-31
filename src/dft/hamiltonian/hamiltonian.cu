@@ -311,6 +311,19 @@ __global__ void times_q_kernel(std::size_t n, int count, int d, const double* q,
     out[i] = make_cuDoubleComplex(x * psi[i].x, x * psi[i].y);
 }
 
+// s_j = sum_b w_b Re(conj(a_jb) c_jb), a and c (projectors, count)
+__global__ void projector_products(int projectors, int count, const double* w, const Complex* a, const Complex* c,
+                                   double* s) {
+    const int j = static_cast<int>(blockIdx.x * blockDim.x + threadIdx.x);
+    if (j >= projectors) return;
+    double sum = 0.0;
+    for (int b = 0; b < count; ++b) {
+        const std::size_t i = static_cast<std::size_t>(b) * projectors + j;
+        sum += w[b] * (a[i].x * c[i].x + a[i].y * c[i].y);
+    }
+    s[j] = sum;
+}
+
 // s_j = sum_b w_b Im(conj(a_jb) c_jb), a and c (projectors, count)
 __global__ void projector_sums(int projectors, int count, const double* w, const Complex* a, const Complex* c,
                                double* s) {
@@ -3516,6 +3529,30 @@ void Hamiltonian::apply_velocity(const Complex* psi, Complex* out, int count, in
     };
     add(dbeta_.data(), projections_.data());
     add(beta_.data(), dprojections_.data());
+}
+
+void Hamiltonian::add_motion(const Complex* psi, int count, const double* weights, std::vector<double>& motion) {
+    if (split() || gamma_ || spinor_ || has_overlap_ || hubbard_overlap())
+        throw std::logic_error("the motion of the projectors of whole complex bands of one component without an overlap");
+    if (motion.size() != 3 * atoms_.size()) throw std::invalid_argument("motion is (atoms, 3)");
+    const std::size_t np = static_cast<std::size_t>(projectors_), m = static_cast<std::size_t>(count);
+    if (sphere_.size() == 0 || m == 0 || np == 0) return;
+    MDAPY_SPAN("motion");
+    DeviceArray<double> w, s(np);
+    w.upload(weights, m);
+    std::vector<double> sums(np);
+    for (int d = 0; d < 3; ++d) {
+        project_gradient(psi, count, d);
+        scaled_.reserve(np * m);
+        block_times(projectors_, count, row_blocks(), dmatrix_.data(), projections_.data(), scaled_.data());
+        projector_products<<<blocks(np), kThreads>>>(projectors_, count, w.data(), scaled_.data(),
+                                                     dprojections_.data(), s.data());
+        check_cuda(cudaGetLastError(), "the motion of the projectors");
+        s.download(sums.data(), np);
+        for (std::size_t a = 0; a < atoms_.size(); ++a)
+            for (int j = blocks_[2 * a]; j < blocks_[2 * a] + blocks_[2 * a + 1]; ++j)
+                motion[3 * a + static_cast<std::size_t>(d)] -= 2.0 * sums[static_cast<std::size_t>(j)];
+    }
 }
 
 void Hamiltonian::apply_dipole(const Complex* psi, Complex* out, int count, int d) {

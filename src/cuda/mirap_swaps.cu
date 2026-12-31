@@ -385,28 +385,47 @@ __global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Width))
     team_products<Lanes>(tm, 1, vb, warp, lane, st, put);
 }
 
-// The energies of each atom from its last layer of neurons.
+// The energies of each atom from its last layer of neurons and its features: a
+// batch has few atoms, so kParts threads share the terms of each.
+constexpr int kParts = 8, kTopRows = kBlock / kParts;
+
 template <class Real>
 __global__ void mirap_swap_top(MirapView m, Net<Real> n, Group g) {
-    const std::int64_t row = atom_index();
-    if (row >= g.rows || (row >= g.wholes && row < g.shorts)) return;
-    const bool whole = row < g.wholes;
-    const int s = g.species[row], last = m.m.neurons[m.m.layers - 1];
-    const Column<Real> z = column(n.last, g.pitch, row);
-    const Real* w = n.m.w_out + s * last;
+    __shared__ Real nets[kParts][kTopRows], linears[kParts][kTopRows];
+    const int thread = static_cast<int>(threadIdx.x);
+    const int at = thread % kTopRows, part = thread / kTopRows;
+    const std::int64_t row = static_cast<std::int64_t>(blockIdx.x) * kTopRows + at;
+    const bool whole = row < g.wholes, here = whole || (row >= g.shorts && row < g.rows);
     Real net = 0, linear = 0;
+    if (here) {
+        const int s = g.species[row], last = m.m.neurons[m.m.layers - 1];
+        const Column<Real> z = column(n.last, g.pitch, row);
+        const Real* w = n.m.w_out + s * last;
 #pragma unroll 4
-    for (int o = 0; o < last; ++o) net += w[o] * silu(z[o]);
-    if (n.m.linear != nullptr) {
-        const Real* c = n.m.linear + s * m.m.net_inputs;
-        const Column<Real> x = column(n.input, g.pitch, row);
-        const int count = whole ? m.m.p.dim : m.few;
+        for (int o = part; o < last; o += kParts) net += w[o] * silu(z[o]);
+        if (n.m.linear != nullptr) {
+            const Real* c = n.m.linear + s * m.m.net_inputs;
+            const Column<Real> x = column(n.input, g.pitch, row);
+            if (whole) {
 #pragma unroll 4
-        for (int q = 0; q < count; ++q) linear += c[whole ? q : m.few_of[q]] * x[q];
+                for (int q = part; q < m.m.p.dim; q += kParts) linear += c[q] * x[q];
+            } else {
+                for (int q = part; q < m.few; q += kParts) linear += c[m.few_of[q]] * x[q];
+            }
+        }
     }
-    g.energies[row] = net;
+    nets[part][at] = net;
+    linears[part][at] = linear;
+    MDAPY_SYNC_BLOCK();
+    if (part != 0 || !here) return;
+#pragma unroll
+    for (int k = 1; k < kParts; ++k) {
+        net += nets[k][at];
+        linear += linears[k][at];
+    }
     double sum = linear;
     if (!whole) sum += m.kept[(static_cast<std::int64_t>(g.atoms[row]) + 1) * m.stride - 1];
+    g.energies[row] = net;
     g.energies[g.pitch + row] = sum;
 }
 
@@ -1081,7 +1100,7 @@ private:
                                     false});
             z = above;
         }
-        mirap_swap_top<Real><<<blocks(rows), kBlock>>>(m, net_, g);
+        mirap_swap_top<Real><<<blocks(rows * kParts), kBlock>>>(m, net_, g);
         MDAPY_LAUNCHED();
     }
 

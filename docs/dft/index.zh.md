@@ -63,6 +63,7 @@ hide:
 - **[自洽迭代不收敛怎么办](scf.md)** 先改哪个参数，不行再试什么。`preconditioner`、`mixing`、`rescue`
 - **[日志、标签与续算](logs.md)** 通过日志文件了解计算进展，从以前算好的基态接着算。`log`、`save`、`start`
 - **[GPU、显存与精度](gpus.md)** 用多块 GPU 分担一个或多个晶胞，让大晶胞放得进显存。`comm`、`precision`
+- **[无轨道 DFT](orbital-free.md)** 只用电子密度，计算简单金属的几千个原子。`OrbitalFreeDFT`
 
 </div>
 
@@ -167,4 +168,4 @@ flowchart TB
 
 DFT 的结果与势函数的结果形式相同，所以用法也相同，可以用于[能量最小化](../simulation/minimize.md)、[分子动力学](../simulation/running.md)、[性质计算](../properties/index.md)和[训练集](../mlip/index.md)。电子结构的结果有两种：表格和数组可以直接[画图](../analysis/visualization/plots.md)，`VolumetricField` 网格数据可以画成[等值面](../analysis/isosurface.md)，也可以写入文件。[从 DFT 得到势函数](../examples/dft-potential.md)这个例子从准备结构、标注开始，一直做到训练出势函数。
 
-<!-- translated from ec6f85cdb2c2 -->
+<!-- translated from b2c0860afa5b -->

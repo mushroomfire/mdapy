@@ -45,10 +45,20 @@ class Writer:
     written anew by the first computation and added to by the next ones, or a
     stream such as sys.stdout. A process that does not write (all but the
     first under MPI) passes active=False. heading, the lines of the engine and
-    the machine, comes once at the top."""
+    the machine, comes once at the top, under title. columns are those of its
+    rows before wall."""
 
-    def __init__(self, target: Any, heading: list[str], *, active: bool = True):
+    def __init__(
+        self,
+        target: Any,
+        heading: list[str],
+        *,
+        active: bool = True,
+        title: str = "DFT",
+        columns: tuple = COLUMNS,
+    ):
         check_target(target)
+        self.__title, self.__columns = title, columns
         self.__target = target if active else None
         self.__heading = heading
         self.__log: Any = None
@@ -73,7 +83,7 @@ class Writer:
 
         self.__log = _Log(self.__target, append=self.__count > 0)
         if self.__count == 0:
-            self.__log.title("DFT")
+            self.__log.title(self.__title)
             self.__log.comment(*self.__heading)
         self.__count += 1
         self.__number, self.__previous, self.__single = number, math.nan, False
@@ -83,7 +93,7 @@ class Writer:
         if text != self.__parameters:
             self.__log.comment(f"parameters: {text}")
             self.__parameters = text
-        self.__log.columns(COLUMNS)
+        self.__log.columns(self.__columns)
 
     def step(
         self,
@@ -121,6 +131,14 @@ class Writer:
             self.__previous = float(energy)
         else:
             self.__log.comment(f"{where}: tried back")
+
+    def row(self, step: int, energy: float, *values: float) -> None:
+        """A row of a step under other columns: the computation, the step, the
+        energy, its change and the values."""
+        if self.__log is None:
+            return
+        self.__log.row(self.__number, step, energy, energy - self.__previous, *values)
+        self.__previous = energy
 
     def note(self, text: str) -> None:
         """A line about the computation among its rows."""

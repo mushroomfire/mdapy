@@ -961,6 +961,11 @@ non-radiative transitions in F-centres, *Proc. R. Soc. Lond. A* **204**, 406 (19
 [doi:10.1098/rspa.1950.0184](https://doi.org/10.1098/rspa.1950.0184)
 { #huang1950 }
 
+**Huang and Carter (2008).** C. Huang and E. A. Carter, Transferable local
+pseudopotentials for magnesium, aluminum and silicon, *Phys. Chem. Chem. Phys.* **10**,
+7109 (2008). [doi:10.1039/b810407g](https://doi.org/10.1039/b810407g)
+{ #huang2008 }
+
 **Hughbanks and Hoffmann (1983).** T. Hughbanks and R. Hoffmann, Chains of
 trans-edge-sharing molybdenum octahedra: metal-metal bonding in extended systems,
 *J. Am. Chem. Soc.* **105**, 3528 (1983).
@@ -1287,6 +1292,18 @@ use of atomic wave functions in the theory of molecules and crystals,
 [doi:10.1063/1.1747632](https://doi.org/10.1063/1.1747632)
 { #lowdin1950 }
 
+**Luo, Karasiev and Trickey (2018).** K. Luo, V. V. Karasiev and S. B. Trickey, A
+simple generalized gradient approximation for the noninteracting kinetic energy density
+functional, *Phys. Rev. B* **98**, 041111 (2018).
+[doi:10.1103/PhysRevB.98.041111](https://doi.org/10.1103/PhysRevB.98.041111)
+{ #luo2018 }
+
+**Luo, Karasiev and Trickey (2020).** K. Luo, V. V. Karasiev and S. B. Trickey, Towards
+accurate orbital-free simulations: A generalized gradient approximation for the
+noninteracting free energy density functional, *Phys. Rev. B* **101**, 075116 (2020).
+[doi:10.1103/PhysRevB.101.075116](https://doi.org/10.1103/PhysRevB.101.075116)
+{ #luo2020 }
+
 **Ma, Woo and Dudarev (2008).** P.-W. Ma, C. H. Woo and S. L. Dudarev, Large-scale
 simulation of the spin-lattice dynamics in ferromagnetic iron,
 *Phys. Rev. B* **78**, 024434 (2008).
@@ -1578,6 +1595,12 @@ Lett.* **100**, 136406 (2008).
 [doi:10.1103/PhysRevLett.100.136406](https://doi.org/10.1103/PhysRevLett.100.136406)
 { #perdew2008 }
 
+**Perrot (1979).** F. Perrot, Gradient correction to the statistical electronic free
+energy at nonzero temperatures: Application to equation-of-state calculations, *Phys. Rev.
+A* **20**, 586 (1979).
+[doi:10.1103/PhysRevA.20.586](https://doi.org/10.1103/PhysRevA.20.586)
+{ #perrot1979 }
+
 **Piaggi and Parrinello (2017).** P. M. Piaggi and M. Parrinello, Entropy
 based fingerprint for local crystalline order, *J. Chem. Phys.* **147**,
 114112 (2017).
@@ -1617,6 +1640,12 @@ positrons: a general calculational method, *J. Phys. F: Met. Phys.* **13**, 333 
 covalent radii for elements 1–118, *Chem. Eur. J.* **15**, 186 (2009).
 [doi:10.1002/chem.200800987](https://doi.org/10.1002/chem.200800987)
 { #pyykko2009 }
+
+**Qiu et al. (2017).** R. Qiu, H. Lu, B. Ao, L. Huang, T. Tang and P. Chen, Energetics of
+intrinsic point defects in aluminium via orbital-free density functional theory, *Philos.
+Mag.* **97**, 2164 (2017).
+[doi:10.1080/14786435.2017.1328139](https://doi.org/10.1080/14786435.2017.1328139)
+{ #qiu2017 }
 
 **Rahman (1964).** A. Rahman, Correlations in the motion of atoms in liquid argon,
 *Phys. Rev.* **136**, A405 (1964).
@@ -1690,6 +1719,12 @@ L. Zepeda-Ruiz, Scalable parallel Monte Carlo algorithm for atomistic simulation
 precipitation in alloys, *Phys. Rev. B* **85**, 184203 (2012).
 [doi:10.1103/PhysRevB.85.184203](https://doi.org/10.1103/PhysRevB.85.184203)
 { #sadigh2012 }
+
+**Shao et al. (2020).** X. Shao, K. Jiang, W. Mi, A. Genova and M. Pavanello, DFTpy: An
+efficient and object-oriented platform for orbital-free DFT simulations, *WIREs Comput.
+Mol. Sci.* **11**, e1482 (2020).
+[doi:10.1002/wcms.1482](https://doi.org/10.1002/wcms.1482)
+{ #shao2020 }
 
 **Siegfried et al. (2017).** S.-A. Siegfried, A. S. Sukhanov, E. V. Altynbaev,
 D. Honecker, A. Heinemann, A. V. Tsvyashchenko and S. V. Grigoriev, Spin-wave dynamics in
@@ -2129,11 +2164,22 @@ approximation, *Phys. Rev. X* **6**, 021003 (2016).
 New York, 1972).
 { #wallace1972 }
 
+**Wang and Teter (1992).** L.-W. Wang and M. P. Teter, Kinetic-energy functional of the
+electron density, *Phys. Rev. B* **45**, 13196 (1992).
+[doi:10.1103/PhysRevB.45.13196](https://doi.org/10.1103/PhysRevB.45.13196)
+{ #wang1992 }
+
 **Wang et al. (1994).** X. Y. Wang, D. M. Riffe, Y.-S. Lee and M. C. Downer,
 Time-resolved electron-temperature measurement in a highly excited gold target using
 femtosecond thermionic emission, *Phys. Rev. B* **50**, 8016 (1994).
 [doi:10.1103/PhysRevB.50.8016](https://doi.org/10.1103/PhysRevB.50.8016)
 { #wang1994 }
+
+**Wang et al. (1999).** Y. A. Wang, N. Govind and E. A. Carter, Orbital-free kinetic-energy
+density functionals with a density-dependent kernel, *Phys. Rev. B* **60**, 16350 (1999);
+erratum *Phys. Rev. B* **64**, 089903 (2001).
+[doi:10.1103/PhysRevB.60.16350](https://doi.org/10.1103/PhysRevB.60.16350)
+{ #wang1999 }
 
 **Wang et al. (1995).** J. Wang, J. Li, S. Yip, S. Phillpot and D. Wolf, Mechanical
 instabilities of homogeneous crystals, *Phys. Rev. B* **52**, 12627 (1995).

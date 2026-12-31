@@ -67,6 +67,7 @@
 #include "neighbor/frames.h"
 #include "neighbor/kd_tree.h"
 #include "neighbor/list_view.h"
+#include "orbital_free/host.h"
 #include "visualization/render.h"
 
 namespace {
@@ -2146,6 +2147,36 @@ void electron_waves() {
     }
 }
 
+// The density of electrons under two ions of soft potentials
+void density_of_electrons() {
+    namespace of = mdapy::dft::orbital_free;
+    std::vector<double> table(4000);
+    for (std::size_t i = 0; i < table.size(); ++i) {
+        const double q = 0.01 * static_cast<double>(i);
+        table[i] = 10.0 * std::exp(-0.25 * q * q);
+    }
+    of::Options options;
+    options.grid = {10, 9, 12};
+    options.kinetic = of::Kinetic::WangTeter;
+    options.functional = mdapy::dft::Functional::PbePw;
+    const std::array<double, 9> cell{7.0, 0.1, 0.0, 0.0, 7.2, 0.3, 0.2, 0.0, 7.1};
+    const std::vector<double> places{0.01, 0.02, 0.97, 0.52, 0.49, 0.45};
+    std::vector<double> first;
+    for (int threads : kThreads) {
+        mdapy::set_num_threads(threads);
+        const auto solver = mdapy::orbital_free::make_host(options, {{table, 3.0, 12.0}});
+        solver->place(cell, places, {0, 0}, 0.0);
+        const of::Outcome found = solver->minimize(0, 1e-9, 60, {});
+        solver->keep();
+        std::vector<double> values = solver->forces();
+        for (const double each : solver->strain()) values.push_back(each);
+        values.push_back(found.parts.total());
+        if (first.empty()) first = values;
+        check(found.converged, "the density of the electrons is found");
+        check(values == first, "electrons without orbitals are the same for any thread count");
+    }
+}
+
 // The state of a positron in a crystal of soft atoms, one left out.
 void positron_states() {
     constexpr int points = 200, sites = 3;
@@ -2199,6 +2230,7 @@ void positron_states() {
 
 int main() {
     loops_and_reductions();
+    density_of_electrons();
     surfaces_of_a_band();
     electron_waves();
     few_beams();

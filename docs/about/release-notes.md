@@ -10,6 +10,12 @@
   the number of excited electrons at each step. The atoms stay at rest.
 - New: [`DFT`](../dft/dft.md) reads [local pseudopotentials](../dft/functionals.md#local-pseudopotentials)
   in ABINIT's format psp8, such as those of the BLPS library.
+- New: [orbital-free DFT](../dft/orbital-free.md). `OrbitalFreeDFT` computes energies, forces and
+  virials from the density of the electrons alone, on the processor and on GPUs. Its kinetic
+  functionals are those of Wang and Teter, of Wang, Govind and Carter, of Luo, Karasiev and Trickey,
+  and of Thomas and Fermi with von Weizsäcker's term. The last two take electrons at a temperature.
+  It needs local pseudopotentials and is accurate for a few simple metals only. The page compares it
+  with Kohn-Sham DFT for aluminum.
 - New: `mdapy.properties.defects.relax_dislocation` relaxes the [core of a dislocation with few
   atoms](../properties/flexible-boundary.md), for example with DFT. The outer atoms of the
   cylinder follow the core by the Green function of the lattice, as in an infinite crystal. A

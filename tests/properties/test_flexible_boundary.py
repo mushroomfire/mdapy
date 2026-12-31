@@ -266,6 +266,13 @@ def test_same_core_from_any_start():
     np.testing.assert_allclose(
         again.system["positions"], result.system["positions"], atol=1e-9
     )
+    # wrapped into the box, as a file may hold it
+    height, places = fe.a * SQRT3 / 2, result.system["positions"].copy()
+    places[:, 2] %= height
+    assert np.abs(places - result.system["positions"]).max() > height / 2
+    wrapped = system.with_columns(positions=places)
+    again = relax_dislocation(*arguments, start=wrapped, max_force=1e-5)
+    assert again.steps == 0
     with pytest.raises(InvalidParameter, match="start must have"):
         relax_dislocation(*arguments, start=sheared.filter(np.arange(len(x)) > 0))
 

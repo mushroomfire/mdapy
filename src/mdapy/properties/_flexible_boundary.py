@@ -167,11 +167,11 @@ def relax_dislocation(
     ----------
     system : System
         The cylinder of ``dislocation_cylinder``, its atoms in the elastic
-        field of the dislocation; give other places to start from as start. The atoms whose ``movable``
-        is True are free: their forces vanish at the end. The others, the
-        shell of thickness ``fixed``, move with them, and their forces are
-        ignored. The shell must be so thick that the surface hardly acts on
-        the free atoms.
+        field of the dislocation; give other places to begin with as start.
+        The atoms whose ``movable`` is True are free: their forces vanish at
+        the end. The others, the shell of thickness ``fixed``, move with
+        them, and their forces are ignored. The shell must be so thick that
+        the surface hardly acts on the free atoms.
     reference : System
         The same cylinder with ``displaced=False``.
     calculator : Calculator
@@ -210,9 +210,9 @@ def relax_dislocation(
     Raises
     ------
     InvalidParameter
-        If the cylinders or start do not belong together, have no free or no outer
-        atoms, the force constants are not those of their crystal or not
-        stable, the sublattices of the crystal shift under strain (as in
+        If the cylinders or start do not belong together, have no free or no
+        outer atoms, the force constants are not those of their crystal or
+        not stable, the sublattices of the crystal shift under strain (as in
         diamond) and ``dislocation_cylinder`` was not given its
         ``force_constants``, the calculator computes no forces, an option is
         invalid, or the Green function would need more than half of the
@@ -282,6 +282,7 @@ def relax_dislocation(
         current = system
         if start is not None:
             apart = start["positions"][free] - system["positions"][free]
+            apart[:, 2] -= np.round(apart[:, 2] / height) * height  # if wrapped
             current = system.with_columns(
                 positions=system["positions"]
                 + response.reaching(apart.ravel()).reshape(-1, 3)

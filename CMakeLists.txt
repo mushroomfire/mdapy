@@ -81,7 +81,8 @@ file(GLOB_RECURSE MDAPY_CPP_SOURCES CONFIGURE_DEPENDS
 # the whole module, kernels included, for size with -Os.
 nanobind_add_module(_core STABLE_ABI NB_STATIC NB_SUPPRESS_WARNINGS NOMINSIZE
   ${MDAPY_CPP_SOURCES})
-target_include_directories(_core PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/cpp")
+# src for the orbital-free DFT, whose loops dft/orbital_free shares with the GPU
+target_include_directories(_core PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/cpp" "${CMAKE_CURRENT_SOURCE_DIR}/src")
 set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/bindings/module.cpp"
   PROPERTIES COMPILE_DEFINITIONS "MDAPY_COMMIT=\"${MDAPY_COMMIT}\"")
 target_link_libraries(_core PRIVATE Threads::Threads)

@@ -4,6 +4,11 @@
 
 - New: [`DFT`](../dft/dft.md) reads [local pseudopotentials](../dft/functionals.md#local-pseudopotentials)
   in ABINIT's format psp8, such as those of the BLPS library.
+- New: [orbital-free DFT](../dft/orbital-free.md). `OrbitalFreeDFT` computes energies, forces and
+  virials from the density of the electrons alone, with the kinetic functionals of Wang and Teter, of
+  Luo, Karasiev and Trickey, and of Thomas and Fermi with von Weizsäcker's term, on the processor and
+  on GPUs. The last two take electrons at a temperature. It needs local pseudopotentials and is
+  accurate for a few simple metals only. The page compares it with Kohn-Sham DFT for aluminum.
 - [`MIRAP`](../simulation/potentials/mirap.md) on AMD GPUs is 1.5 to 11 times faster in molecular dynamics, the more
   the fewer the atoms: on one GCD of an MI250X in mixed precision, a step of 8,192 atoms takes
   1.0 ms with the S tier (2.8 before), 2.3 with M (11.2), 4.4 with L (22.1) and 9.9 with XL (38.8).

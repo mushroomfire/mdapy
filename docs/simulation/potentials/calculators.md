@@ -30,6 +30,7 @@ of a script.
 | `from_ase_calculator` | any model that has an ASE calculator | what the model reads | | [ASE calculators](ase-calculators.md) |
 | **First principles** | | | | |
 | `DFT` | the electrons of cells of up to a few hundred atoms | UPF pseudopotentials | GPU only | [The DFT calculator](../../dft/dft.md) |
+| `OrbitalFreeDFT` | the electrons as a density without orbitals, for thousands of atoms of a few simple metals | local pseudopotentials | ✓ | [Orbital-free DFT](../../dft/orbital-free.md) |
 | `VASP` | calculations with VASP, which MDAPY starts for each configuration | the inputs of VASP | | [The VASP calculator](vasp.md) |
 | **Another engine** | | | | |
 | `LAMMPS` | any interaction of LAMMPS. Molecular dynamics then runs in LAMMPS too | LAMMPS commands | through LAMMPS | [The LAMMPS calculator](lammps.md) |

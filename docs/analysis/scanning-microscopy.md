@@ -56,7 +56,7 @@ with plot.style():
 *A layer of copper atoms, 14 Å wide, in 32 Å of aluminum at 200 kV, seen along [001]. The width of
 each image is 18 Å. Left: electrons scattered by 50 to 100 mrad (HAADF). The columns of copper
 are much brighter than those of aluminum. Right: electrons in the outer half of the probe (ABF),
-where every column is dark and copper differs little from aluminum.*
+where every column is dark, those of copper only somewhat darker.*
 
 The probe starts at the points `scan.x` and `scan.y`. They lie as far apart as they may without any
 loss, and `image` then computes the values between them exactly. The size of the electron source of
@@ -94,10 +94,10 @@ oxygen alone. It also keeps the diffraction patterns:
 ```python
 a = 3.905
 titanate = build_crystal(
-    "perovskite", a, elements=("Sr", "Ti", "O"), repeat=(7, 7, 8)
+    "perovskite", a, elements=("Sr", "Ti", "O"), repeat=(7, 7, 10)
 )
 microscope = ScanningMicroscopy(
-    Lens(aperture=25, defocus=15),  # the focus in the middle of the sample
+    Lens(aperture=25, defocus=20),  # the focus in the middle of the sample
     {"HAADF": (60, 110), "ABF": (12.5, 25), "quarters": Detector(8, 50, 4, 45)},
     200,
     region=(1.5 * a, 1.5 * a, 3.5 * a, 3.5 * a),
@@ -107,7 +107,7 @@ microscope = ScanningMicroscopy(
     samples=2,
 )
 scan = microscope.compute(titanate)
-scan.patterns.shape  # (1, 32, 32, 109, 109): thickness, y, x, ky and kx
+scan.patterns.shape  # (1, 32, 32, 103, 103): thickness, y, x, ky and kx
 
 options = {"pixel": 0.1, "blur": 0.3}
 images = [scan.image("HAADF", **options), scan.image("ABF", **options),
@@ -128,9 +128,9 @@ with plot.style():
 
 ![Three images of strontium titanate and two diffraction patterns](images/scanning-microscopy-phase.png)
 
-*Strontium titanate along [001] at 200 kV, 31 Å thick; the images are two unit cells wide. HAADF
-shows the columns of strontium (bright) and of titanium (gray), but not those of oxygen. In ABF and
-in the phase from four segments (iDPC) the columns of oxygen appear between them. Right: the
+*Strontium titanate along [001] at 200 kV, 39 Å thick; the images are two unit cells wide. HAADF
+shows the columns of strontium (bright) and of titanium (gray), but not those of oxygen. In the
+phase from four segments (iDPC) the columns of oxygen appear between them, and weakly also in ABF. Right: the
 diffraction patterns of a probe on a column of strontium and of one beside it, out to 50 mrad, with
 the square root of the intensity.*
 
@@ -138,8 +138,8 @@ For a thin sample, the phase is the projected potential times the interaction co
 blurred by the probe. In thick samples this no longer holds, and the contrast can even change its
 sign, so compare images of the same thickness.
 
-`patterns` is the largest angle in mrad to keep. The patterns take much memory: in this example,
-12 million numbers for two unit cells. Therefore use a small `region`, or a larger `step`.
+`patterns` is the largest angle in mrad to keep. Their points are the waves of the `window`. The patterns take much memory: in this example,
+11 million numbers for four unit cells. Therefore use a small `region`, or a larger `step`.
 
 ## Where the probe goes
 
@@ -191,8 +191,7 @@ those of [`TransmissionMicroscopy`](electron-microscopy.md#parameters).
 `compute(system, *, progress=None, cancel=None)` accepts one system or several frames, with an
 `element` column. `progress` is called with the number of probes done and the number of all probes.
 
-**Accuracy.** Electrons lose their way to a detector if `k_max` ends close to its outer angle: for
-gold, a detector from 80 to 125 mrad counts 13 % too few with `k_max` at 125 mrad, and less than
+**Accuracy.** A detector counts too few electrons if `k_max` ends close to its outer angle: for gold, a detector from 80 to 125 mrad counts 13 % too few with `k_max` at 125 mrad, and less than
 1 % with the default. An explicit `k_max` may be smaller than the default, but not smaller than the
 angle of a detector.
 

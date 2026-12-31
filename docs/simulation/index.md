@@ -323,6 +323,7 @@ are in the part [Properties](../properties/index.md), and their pages say where 
 
 - thermal conductivity by [Green–Kubo](../properties/green-kubo.md),
   [HNEMD](../properties/hnemd.md) or [NEMD](../properties/nemd.md);
+- the [viscosity of liquids](../properties/viscosity.md);
 - [free energy](../properties/free-energy.md), [melting
   point](../properties/melting-point.md), [phase diagrams of two
   elements](../properties/phase-diagram.md) and [pressure-temperature

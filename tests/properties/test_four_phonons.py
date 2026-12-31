@@ -172,7 +172,7 @@ def cell_masses(cell):
     return mdapy.elements.atomic_masses(list(cell["element"])) * AMU
 
 
-def widest(constants, mesh):
+def widest(constants, mesh, **options):
     """What thermal_conductivity adds to the widths in quadrature, in THz."""
     found = []
     changes = _four_phonons._changes
@@ -183,7 +183,7 @@ def widest(constants, mesh):
 
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(_conductivity, "_changes", seen)
-        thermal_conductivity(constants, 300.0, mesh=mesh, four_phonons=True)
+        thermal_conductivity(constants, 300.0, mesh=mesh, four_phonons=True, **options)
     return found[0][1]
 
 

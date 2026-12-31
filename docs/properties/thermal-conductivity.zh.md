@@ -54,19 +54,20 @@ with plot.style():
 
 ## 参数 { #parameters }
 
-`thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, four_phonons=False, phonons=None, mass_variances=None, boundary=None, symmetry=None, device="cpu", precision=None, progress=None, cancel=None)`
+`thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, four_phonons=False, phonons=None, mass_variances=None, boundary=None, thickness=None, symmetry=None, device="cpu", precision=None, progress=None, cancel=None)`
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `constants` | `ForceConstants` | | | 晶体的二阶和三阶力常数，例如由给出 `cutoff_third` 的 [`force_constants`](force-constants.md) 得到；使用 `four_phonons` 时还要有四阶力常数。晶体必须在各方向都周期，每个原子需要有元素或质量 |
+| `constants` | `ForceConstants` | | | 晶体的二阶和三阶力常数，例如由给出 `cutoff_third` 的 [`force_constants`](force-constants.md) 得到；使用 `four_phonons` 时还要有四阶力常数。晶体必须在各方向都周期，也可以是[二维薄片](sheets.md#thermal-conductivity)，每个原子需要有元素或质量 |
 | `temperatures` | float64 或 (T,) float64 | | K | 温度，必须为正 |
-| `mesh` | int32 或 (3,) int32 | | | 沿每个倒格矢的波矢数。网格包含 Γ |
+| `mesh` | int32 或 (3,) int32 | | | 沿每个倒格矢的波矢数。网格包含 Γ。对二维薄片，一个整数用于面内 |
 | `method` | str | `"relaxation"` | | `"relaxation"` 表示弛豫时间近似，`"direct"` 表示求解[完整的 Boltzmann 方程](heat-transport.md#direct-solution) |
 | `sigma` | float64 或 `None` | `None` | THz | 代替能量守恒条件的高斯函数的宽度，见[下文](#conservation-of-energy)。默认使用线性四面体方法 |
 | `four_phonons` | bool | `False` | | 是否加入[四声子散射](heat-transport.md#four-phonons)。这时 `constants` 必须包含四阶力常数 |
 | `phonons` | `Phonons` 或 `None` | `None` | | 同一晶胞的声子，用来代替由二阶力常数得到的声子，例如[极性晶体](heat-transport.md#polar-crystals)的声子 |
 | `mass_variances` | bool、dict 或 (n,) float64 | `None` | | [同位素与合金原子](heat-transport.md#masses)的散射：`True` 表示天然同位素；也可以按元素或按晶胞中的每个原子给出质量方差与平均质量平方之比。`None` 表示不考虑 |
 | `boundary` | float64 或 `None` | `None` | Å | 样品或晶粒的尺寸，其[边界](heat-transport.md#boundaries)散射声子。`None` 表示不考虑 |
+| `thickness` | float64 或 `None` | `None` | Å | [二维薄片](sheets.md#thermal-conductivity)的厚度。薄片必须给出，晶体不能给出 |
 | `symmetry` | bool 或 `None` | `None` | | 是否利用由 [spglib](../analysis/space-group.md) 找到的晶体对称性，只计算不可约波矢。`None` 等同于 `True` |
 | `device` | str | `"cpu"` | | `"cpu"` 在 CPU 上计算，`"cuda"` 在 [GPU](#on-a-gpu) 上计算 |
 | `precision` | str 或 `None` | `None` | | `"double"`，或者只能在 GPU 上使用的 [`"mixed"`](#on-a-gpu)。`None` 表示 `"double"` |
@@ -112,6 +113,8 @@ GPU 计算散射，包括[四声子散射](heat-transport.md#four-phonons)和质
 
 使用 `sigma` 时，这个条件变为以它为宽度的高斯函数。这样更快，但在较粗的网格上，很窄的高斯函数会漏掉大部分散射，得到的热导率会过大。对 300 K 的铜，宽度为 0.1 THz 时，网格为 5 时热导率为 222 W/(m K)，而四面体方法给出 8.6；网格为 7 时为 8.1，四面体方法为 7.4。
 
+[二维薄片](sheets.md#thermal-conductivity)的网格在面内，用线性三角形代替四面体。
+
 ### 不利用对称性 { #without-symmetry }
 
 使用 `symmetry=False` 时，MDAPY 仍然利用 q 与 −q 的声子相同这一点。这时，频率相同的模式的群速度不再对晶体的转动取平均。因此在较粗的网格上，热导率可能偏离晶体的对称性。
@@ -125,6 +128,7 @@ GPU 计算散射，包括[四声子散射](heat-transport.md#four-phonons)和质
 | `method` | str | | `"relaxation"` 或 `"direct"` |
 | `temperatures` | (T,) float64 | K | 温度 |
 | `kappa` | (T, 3, 3) float64 | W/(m K) | 热导率，来自声子以群速度携带的热量 |
+| `thickness` | float64 或 `None` | Å | 二维薄片的厚度，热导率按它计算。晶体为 `None` |
 | `kappa_coherences` | (T, 3, 3) float64 | W/(m K) | 模式之间的[相干贡献](heat-transport.md#coherences)，要加到上一项 |
 | `q` | (Q, 3) float64 | | 不可约波矢，以晶胞的倒格矢为单位 |
 | `weights` | (Q,) int64 | | 每个不可约波矢代表网格上多少个波矢 |
@@ -144,9 +148,10 @@ GPU 计算散射，包括[四声子散射](heat-transport.md#four-phonons)和质
 以下情况 `thermal_conductivity` 抛出 `InvalidParameter`：
 
 - 力常数没有三阶部分，或使用 `four_phonons` 时没有四阶部分；
-- 盒子不是各方向都周期。不支持[二维薄片](sheets.md)；
+- 盒子既不是各方向都周期，也不是[二维薄片](sheets.md)的盒子；
+- 薄片没有给出 `thickness`，晶体却给出了厚度，或薄片的 `mesh` 沿 z 多于一个波矢；
 - 某个原子既没有元素也没有质量；
-- 某个温度、`sigma` 或 `boundary` 不为正，或 `mesh` 不是由正整数组成；
+- 某个温度、`sigma`、`boundary` 或 `thickness` 不为正，或 `mesh` 不是由正整数组成；
 - `method` 不是上面两种之一，或 `phonons` 属于另一个晶胞；
 - `mass_variances` 为负，缺少某种元素，或不是晶胞中每个原子一个；
 - 直接求解需要的内存超过机器的一半；
@@ -189,10 +194,10 @@ $$
 v_{\lambda\alpha} v_{\lambda\beta}\, \tau_\lambda ,
 $$
 
-其中 $V$ 是晶胞体积，$C_\lambda$ 是模式的热容，$v_{\lambda\alpha}$ 是其群速度的 $\alpha$ 分量，$\tau_\lambda$ 是其寿命。MDAPY 对不可约波矢按权重求和，并对晶体的转动取 $v_\alpha v_\beta$ 的平均（[Togo 等 (2023)](../reference/references.md#togo2023)）。
+其中 $V$ 是晶胞体积，对二维薄片则是晶胞面积乘以 `thickness`，$C_\lambda$ 是模式的热容，$v_{\lambda\alpha}$ 是其群速度的 $\alpha$ 分量，$\tau_\lambda$ 是其寿命。MDAPY 对不可约波矢按权重求和，并对晶体的转动取 $v_\alpha v_\beta$ 的平均（[Togo 等 (2023)](../reference/references.md#togo2023)）。
 
 !!! quote "请引用"
 
     [Togo 等 (2015)](../reference/references.md#togo2015)，MDAPY 采用其方法。
 
-<!-- translated from ff3d97562d02 -->
+<!-- translated from 4e22af77ee72 -->

@@ -76,6 +76,16 @@
 
 ::: mdapy.properties.defects.LineshapeResult
 
+## Positron lifetimes
+
+::: mdapy.properties.defects.positron_lifetime
+
+::: mdapy.properties.defects.PositronLifetimeResult
+
+::: mdapy.properties.defects.positron_trapping
+
+::: mdapy.properties.defects.PositronTrappingResult
+
 ## Elastic dipoles
 
 ::: mdapy.properties.defects.elastic_dipole

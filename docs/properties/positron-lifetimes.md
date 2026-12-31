@@ -13,13 +13,13 @@ from mdapy.properties.defects import positron_lifetime, positron_trapping
 
 aluminium = build_crystal("fcc", 4.05, elements="Al")
 bulk = positron_lifetime(aluminium)
-bulk.lifetime  # 168.5 ps
+bulk.lifetime  # 168.6 ps
 
 # a vacancy: one atom of 256 taken out
 crystal = build_crystal("fcc", 4.05, elements="Al", repeat=(4, 4, 4))
 vacancy = positron_lifetime(crystal.filter(np.arange(len(crystal)) > 0))
 vacancy.lifetime  # 246.3 ps
-vacancy.core  # 0.030 of the annihilations are with electrons of the cores, in bulk 0.083
+vacancy.core  # 0.034 of the annihilations are with electrons of the cores, in bulk 0.083
 ```
 
 Measured are about 165 ps in aluminium and 244 ps at its vacancies.
@@ -122,7 +122,7 @@ silicon = build_crystal("diamond", 5.43, elements="Si")
 metal = positron_lifetime(silicon, functional="bn")  # 210 ps
 screened = positron_lifetime(
     silicon, functional="bn", high_frequency_dielectric=11.9
-)  # 218 ps, as measured
+)  # 218 ps, measured 219
 ```
 
 ## One trap of several
@@ -133,8 +133,8 @@ reach over a periodic boundary, and the atoms outside still count:
 
 ```python
 holed = crystal.filter(~np.isin(np.arange(len(crystal)), nearest[:2]) & (x != 0).any(1))
-positron_lifetime(holed).lifetime  # 268.8 ps, the two vacancies side by side
-positron_lifetime(holed, region=((0, 0, 0), 7.0)).lifetime  # 246.3 ps, the single one
+positron_lifetime(holed).lifetime  # 268.7 ps, the two vacancies side by side
+positron_lifetime(holed, region=((0, 0, 0), 7.0)).lifetime  # 246.5 ps, the single one
 ```
 
 Choose the radius so that the positron does not reach the wall: a larger one then gives the same
@@ -147,9 +147,7 @@ exponentials. In the standard trapping model each kind of trap captures positron
 rate, its concentration times its specific trapping rate, and does not release them:
 
 ```python
-spectrum = positron_trapping(
-    bulk.lifetime, [vacancy.lifetime], rates=[2.0]
-)  # 2 per ns
+spectrum = positron_trapping(bulk.lifetime, [vacancy.lifetime], rates=[2.0])  # 2 per ns
 spectrum.lifetimes  # 126 and 246 ps: the first is shorter than in the bulk
 spectrum.intensities  # 0.48 and 0.52
 spectrum.mean  # 188 ps, the least uncertain value of a measured spectrum
@@ -161,9 +159,10 @@ The rates are yours to give. MDAPY does not compute them.
 ## What the structure must contain
 
 **Relaxation.** A potential or DFT without the positron moves the neighbors of a vacancy into
-it. The positron pushes them out again, about as far ([Makkonen and Puska
-2007](../reference/references.md#makkonen2007)), so for a vacancy in a metal the ideal positions
-are often the better choice. The difference is not small: relaxed with an EAM potential, the
+it. The positron pushes them out again: with it, the vacancy in aluminium is 9 % larger than in
+the ideal crystal, without it 5 % smaller ([Makkonen and Puska
+2007](../reference/references.md#makkonen2007)). For a vacancy in a metal the ideal positions are
+therefore often the better choice. The difference is not small: relaxed with an EAM potential, the
 vacancy in aluminium gives 232 instead of 246 ps.
 
 **Size of the cell.** The positron must not reach the images of its trap. The lifetime of the

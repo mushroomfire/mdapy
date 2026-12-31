@@ -8,6 +8,13 @@
   high-resolution images as a `Micrograph` through a `Lens` with aberrations, aperture, partial
   coherence and noise, and the `DiffractionPattern` for every thickness. `ConvergentBeamDiffraction`
   computes patterns of a focused beam, and `specimen` cuts and turns a block of any crystal for the beam.
+- New: [positron lifetimes](../properties/positron-lifetimes.md). `positron_lifetime` computes how long
+  a positron lives in a crystal, a vacancy or a void, for the atoms of any system up to large cells of
+  molecular dynamics, from the electrons of free atoms, on the processor and on NVIDIA and AMD GPUs. It
+  offers six functionals. The `PositronLifetimeResult` holds the share of each atom, of each element
+  and of the cores in the annihilation, and the density of the positron. `positron_trapping` gives the
+  spectrum of a sample with several kinds of traps by the standard trapping model, as a
+  `PositronTrappingResult`.
 - New: `mdapy.elements.electron_form_factors` takes `parametrization="lobato"`, the scattering factors
   of [Lobato et al. (2026)](../reference/references.md#lobato2026) for H to Og at any angle.
 - [`DFT`](../dft/dft.md) on AMD GPUs takes about a fifth less memory: 19.7 instead of 23.6 GiB for 128

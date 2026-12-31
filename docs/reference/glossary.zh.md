@@ -237,6 +237,10 @@
 | Huang–Rhys 因子（Huang–Rhys factor） | 缺陷光学跃迁在 0 K 产生的平均声子数，即各模式的 E q²/2ħ² 之和：`HuangRhysResult.total`，来自 `huang_rhys`，每个模式的为 `partial`。见[缺陷发光](../properties/luminescence.md) |
 | Debye–Waller 因子（Debye–Waller factor） | 光学跃迁谱函数中零声子线所占的部分，0 K 时为 exp(−S)，S 为 Huang–Rhys 因子：`HuangRhysResult.debye_waller()`；在发光中每个光子按其能量的立方计权，所占部分更大，即 `LineshapeResult.zero_phonon_weight` |
 | 零声子线（zero-phonon line） | 不产生声子的光学跃迁谱线（eV） |
+| 正电子寿命（positron lifetime） | 固体中的正电子与电子湮没之前的平均时间（ps），在电子较少处（如空位）更长：`PositronLifetimeResult.lifetime`，来自 `positron_lifetime`。见[正电子寿命](../properties/positron-lifetimes.md) |
+| 原子叠加（superposition of atoms） | 把固体的电子密度和势写成其各自由原子的密度和势之和；`positron_lifetime` 在其中求正电子的态 |
+| 增强因子（enhancement factor） | 正电子处的电子密度与没有正电子时之比，正电子的吸引使它增大；它是密度及其梯度的函数，由 `positron_lifetime` 的 `functional` 给出 |
+| 捕获速率（trapping rate） | 某一种陷阱捕获正电子的速率：陷阱浓度乘以比捕获率（1/ns）：`positron_trapping` 的 `rates` |
 | ΔQ、ΔR | 两个电子态结构之间的差：位移平方和的平方根，带（amu<sup>1/2</sup> Å）或不带（Å）原子质量加权：`DisplacementResult.delta_q` 和 `delta_r`，来自 `configuration_displacement` |
 | 位形坐标图（configuration coordinate diagram） | 两个电子态沿它们结构间直线路径的能量，对质量加权距离 Q（amu<sup>1/2</sup> Å）作图：`ConfigurationCoordinateResult`，来自 `configuration_coordinate` |
 | 激活体积（activation volume） | 热激活事件（如空位跳跃）的激活体积：柔度与从初态到鞍点的弹性偶极子变化之积 S ΔP，(3, 3)（Å³），势垒按它与应力之积降低：`ActivationVolumeResult.volume`，来自 `activation_volume` |
@@ -625,4 +629,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from fca25e6f96f9 -->
+<!-- translated from 64a904940e25 -->

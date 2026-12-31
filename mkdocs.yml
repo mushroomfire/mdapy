@@ -261,6 +261,7 @@ plugins:
             Grain boundary structure search: 晶界结构搜索
             Charged defects: 带电缺陷
             Luminescence of defects: 缺陷发光
+            Positron lifetimes: 正电子寿命
             Elastic dipoles: 弹性偶极子
             Activation volumes: 激活体积
             Stacking faults at finite temperature: 有限温度下的层错
@@ -866,6 +867,7 @@ nav:
           - Grain boundary structure search: properties/grain-boundary-search.md
           - Charged defects: properties/charged-defects.md
           - Luminescence of defects: properties/luminescence.md
+          - Positron lifetimes: properties/positron-lifetimes.md
           - Elastic dipoles: properties/elastic-dipole.md
           - Activation volumes: properties/activation-volume.md
           - Stacking faults at finite temperature: properties/stacking-fault-temperature.md

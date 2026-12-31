@@ -275,4 +275,4 @@ DFT 的全部文档曾经都在这一页。如果你是从旧链接来到这里�
 - [原子的电荷与磁矩](charges.md){#charges-and-moments-of-the-atoms}
 - [平板模型与偶极修正](slabs.md#slabs-and-the-dipole-correction){#slabs-and-the-dipole-correction}
 
-<!-- translated from 0643a2e6b4cf -->
+<!-- translated from c73eec390b57 -->

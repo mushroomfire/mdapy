@@ -227,7 +227,7 @@ $$
 -\sqrt{1/\lambda^2-k_0^2}\right)}\,\psi(\mathbf k),
 $$
 
-其中 $\mathbf k_0$ 对应 `tilt`。这就是 [Cowley 和 Moodie (1957)](../reference/references.md#cowley1957) 的多片层法，只是传播因子用严格的形式，不用小角近似。透镜的相位是
+其中 $\mathbf k_0$ 对应 `tilt`。电子束倾斜 $\theta$ 角时，在每个薄片中走过的路程变为 $1/\cos\theta$ 倍，相位移动也乘以同一因子。这就是 [Cowley 和 Moodie (1957)](../reference/references.md#cowley1957) 的多片层法，只是传播因子用严格的形式，不用小角近似。透镜的相位是
 
 $$
 \chi(\mathbf k) = \frac{2\pi}{\lambda}\sum_{nm}\frac{C_{nm}}{n+1}(\lambda k)^{n+1}
@@ -248,4 +248,4 @@ $$
 - [原子振动](atomic-vibrations.md)从模拟中计算均方位移。
 - [晶界](../structures/build/grain-boundaries.md)和[位错](../structures/build/dislocations.md)介绍如何构建样品。
 
-<!-- translated from 4a8ddfdc9f55 -->
+<!-- translated from f5cbc00479bb -->

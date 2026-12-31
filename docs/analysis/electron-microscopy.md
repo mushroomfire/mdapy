@@ -296,9 +296,10 @@ $$
 -\sqrt{1/\lambda^2-k_0^2}\right)}\,\psi(\mathbf k),
 $$
 
-where $\mathbf k_0$ belongs to the `tilt`. This is the multislice method of [Cowley and Moodie
-(1957)](../reference/references.md#cowley1957), with the exact propagator instead of the one for
-small angles. The phase of the lens is
+where $\mathbf k_0$ belongs to the `tilt`. A beam tilted by the angle $\theta$ takes a path through
+each slice that is longer by $1/\cos\theta$, and its phase shift is larger by the same factor. This
+is the multislice method of [Cowley and Moodie (1957)](../reference/references.md#cowley1957), with
+the exact propagator instead of the one for small angles. The phase of the lens is
 
 $$
 \chi(\mathbf k) = \frac{2\pi}{\lambda}\sum_{nm}\frac{C_{nm}}{n+1}(\lambda k)^{n+1}

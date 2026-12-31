@@ -323,6 +323,22 @@ def test_two_beams_exchange_the_electrons():
     np.testing.assert_allclose(direct, 1 - expected, atol=0.05)
 
 
+def test_a_tilted_beam_has_a_longer_path():
+    # atoms closer than the waves tell apart: a slab of a constant potential, which
+    # turns the phase in proportion to the path, the thickness over the cosine
+    crystal = build_crystal("sc", 0.8, elements="Al", repeat=(15, 15, 50))
+    sigma = beam(200)[1]
+    straight = sigma * POTENTIAL * factor("Al", 0.0)[()] * 40.0 / 0.8**3
+    for tilt in ((0.0, 0.0), (120.0, 0.0), (90.0, -110.0)):
+        tem = TransmissionMicroscopy(200, k_max=0.4, tilt=tilt, precision="double")
+        wave = tem.compute(crystal).amplitudes[0, 0]
+        middle = wave[wave.shape[0] // 2, wave.shape[1] // 2]
+        cosine = np.sqrt(1 - (np.sin(1e-3 * np.array(tilt)) ** 2).sum())
+        assert abs(middle) == pytest.approx(1.0, abs=1e-9)
+        difference = np.angle(middle * np.exp(-1j * straight / cosine))
+        assert difference == pytest.approx(0.0, abs=1e-8)
+
+
 def test_atoms_between_planes(rng):
     # light atoms at any depth: the waves of an image are right, and all the more
     # for thinner slices

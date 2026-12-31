@@ -26,10 +26,12 @@ sample = specimen(bicrystal, (1, 0, 0), (45, 45, 100), center=(0, 0, middle))
 
 microscope = TransmissionMicroscopy(300, depths=[25, 50, 75, 100], vibrations=0.02)
 wave = microscope.compute(sample)
-lens = Lens(defocus=-60, spherical=-1.5e5, aperture=28, focal_spread=30, angular_spread=0.1)
+lens = Lens(
+    defocus=-60, spherical=-1.5e5, aperture=28, focal_spread=30, angular_spread=0.1
+)
 images = [wave.image(lens, depth=i, pixel=0.2, blur=0.25) for i in range(4)]
 images[0].intensity.shape  # (225, 225)，行沿 y，列沿 x
-images[0].x[:3]            # 前几个像素的中心：0.1、0.3 和 0.5 Å
+images[0].x[:3]  # 前几个像素的中心：0.1、0.3 和 0.5 Å
 
 with plot.style():
     fig, axes = plot.figure("double", 50, ncols=4)
@@ -116,7 +118,9 @@ with plot.style():
     ax.legend(ncols=2, loc=(0.3, 0.66))
     for ax, pattern, title in zip(axes[1:], (still, moving), ("still", "vibrating")):
         level = np.log10(pattern.intensity[0] / pattern.intensity[0].max() + 1e-9)
-        ax.imshow(level, cmap="gray", origin="lower", vmin=-4.5, vmax=0, extent=(-2, 2, -2, 2))
+        ax.imshow(
+            level, cmap="gray", origin="lower", vmin=-4.5, vmax=0, extent=(-2, 2, -2, 2)
+        )
         ax.set(xticks=[], yticks=[], title=title)
     plot.save(fig, "images/electron-microscopy-diffraction", formats=("png",))
 ```
@@ -243,4 +247,4 @@ $$
 - [原子振动](atomic-vibrations.md)从模拟中计算均方位移。
 - [晶界](../structures/build/grain-boundaries.md)和[位错](../structures/build/dislocations.md)介绍如何构建样品。
 
-<!-- translated from 23238616398d -->
+<!-- translated from 373e62f4cc6a -->

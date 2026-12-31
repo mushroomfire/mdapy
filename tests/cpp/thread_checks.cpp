@@ -32,6 +32,7 @@
 #include "analysis/distribution.h"
 #include "analysis/dislocations.h"
 #include "analysis/geometry.h"
+#include "analysis/diffraction_contrast.h"
 #include "analysis/multislice.h"
 #include "analysis/nufft.h"
 #include "analysis/wave_modes.h"
@@ -1984,6 +1985,71 @@ void surfaces_of_a_band() {
     }
 }
 
+// A few beams through a slab of atoms are the same with any number of threads.
+void few_beams() {
+    const int reach = 8, field = 16, n = 40;
+    std::vector<int> limits, field_limits;
+    for (int h = 0; h <= field; ++h) {
+        if (h <= reach) limits.push_back(static_cast<int>(std::sqrt(reach * reach - h * h)));
+        field_limits.push_back(static_cast<int>(std::sqrt(field * field - h * h)));
+    }
+    const std::vector<double> unspread(static_cast<std::size_t>(field + 1), 1.0), phases(800, 1e-5),
+        absorption(800, 1e-6), shares(3, 1.0), along(3, 0.0);
+    const std::int32_t waves[6] = {0, 0, 20, 0, -20, 0}, steps[6] = {0, 0, 20, 0, 40, 0};
+    const std::int32_t pairs[9] = {1, -2, 2, 2, 1, 3, -2, -3, 1};
+    std::vector<double> positions;
+    std::vector<std::int32_t> kinds;
+    for (int i = 0; i < 2000; ++i) {
+        positions.push_back(std::fmod(17.31 * i, 50.0));
+        positions.push_back(std::fmod(31.77 * i, 50.0));
+        positions.push_back(std::fmod(7.13 * i, 20.0));
+        kinds.push_back(i % 2);
+    }
+    mdapy::analysis::BeamSample s{};
+    s.nx = s.ny = n;
+    s.reach_x = s.reach_y = reach;
+    s.limits = limits.data();
+    s.field_x = s.field_y = field;
+    s.field_limits = field_limits.data();
+    s.unspread_x = s.unspread_y = unspread.data();
+    s.lx = s.ly = 50.0;
+    s.wavelength = 0.025;
+    s.slabs = 8;
+    s.step = 2.5;
+    s.beams = s.differences = 3;
+    s.waves = waves;
+    s.shares = shares.data();
+    s.steps = steps;
+    s.along = along.data();
+    s.pairs = pairs;
+    s.elements = 2;
+    s.radii = 400;
+    s.radius = 0.01;
+    s.phases = phases.data();
+    s.absorption = absorption.data();
+    s.width = 8;
+    s.beta = 14.0;
+    s.atoms = 2000;
+    s.positions = positions.data();
+    s.kinds = kinds.data();
+    s.axes[0] = s.axes[4] = s.axes[8] = 1.0;
+    s.top = s.thickness = 20.0;
+    s.periodic = true;
+    std::vector<std::complex<float>> first;
+    for (int threads : kThreads) {
+        mdapy::set_num_threads(threads);
+        mdapy::analysis::FewBeams<float> beams(s, {});
+        beams.start();
+        beams.advance(0, 3, {});
+        beams.advance(3, 5, {});
+        std::vector<std::complex<float>> out(beams.beams() * beams.rows() * beams.columns());
+        beams.spectra(out.data());
+        if (first.empty()) first = out;
+        check(first == out, "few beams do not depend on the number of threads");
+        check(std::abs(first[0]) > 0.5F, "most electrons stay in the first beam");
+    }
+}
+
 // A wave through planes of atoms.
 void electron_waves() {
     using Complex = std::complex<double>;
@@ -2085,6 +2151,7 @@ int main() {
     loops_and_reductions();
     surfaces_of_a_band();
     electron_waves();
+    few_beams();
     idle_and_partial_pools();
     progress_cancellation_and_errors();
     nested_and_concurrent_regions();

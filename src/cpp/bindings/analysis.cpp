@@ -45,6 +45,7 @@
 #include "analysis/voronoi.h"
 #include "analysis/wave_modes.h"
 #include "bindings/control.h"
+#include "bindings/diffraction_contrast.h"
 #include "bindings/frames.h"
 #include "bindings/list_view.h"
 #include "bindings/multislice.h"
@@ -1397,6 +1398,28 @@ void bind_multislice(nb::module_& m, const char* name) {
         });
 }
 
+template <class Real>
+void bind_few_beams(nb::module_& m, const char* name) {
+    using Kernel = analysis::FewBeams<Real>;
+    using Held = HeldBeams<Kernel>;
+    nb::class_<Held>(m, name)
+        .def(nb::new_([](nb::dict settings) {
+                 return held_beams<Kernel>(settings, [](const analysis::BeamSample& s) {
+                     return std::make_unique<Kernel>(s, Control{});
+                 });
+             }),
+             nb::arg("settings"))
+        .def("start", [](Held& h) { h.kernel->start(); })
+        .def(
+            "advance",
+            [](Held& h, int first, int count, const CancelToken* cancel) {
+                run_released([&](const Control& control) { h.kernel->advance(first, count, control); },
+                             nb::none(), cancel);
+            },
+            nb::arg("first"), nb::arg("count"), nb::arg("cancel").none() = nullptr)
+        .def("spectra", [](const Held& h) { return beam_spectra<Real>(*h.kernel); });
+}
+
 // The image of a spectrum (2 reach_y + 1, 2 reach_x + 1) on ny x nx points.
 nb::object lens_image(int nx, int ny, Spectrum spectrum, double lx, double ly, double wavelength,
                       double aperture, Quadruples aberrations, Quadruples illumination,
@@ -1909,6 +1932,8 @@ void bind_analysis(nb::module_& m) {
           nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
     bind_multislice<float>(m, "MultisliceSingle");
     bind_multislice<double>(m, "MultisliceDouble");
+    bind_few_beams<float>(m, "FewBeamsSingle");
+    bind_few_beams<double>(m, "FewBeamsDouble");
     m.def("lens_image", &lens_image, nb::kw_only(), nb::arg("nx"), nb::arg("ny"),
           nb::arg("spectrum"), nb::arg("lx"), nb::arg("ly"), nb::arg("wavelength"),
           nb::arg("aperture"), nb::arg("aberrations"), nb::arg("illumination"),

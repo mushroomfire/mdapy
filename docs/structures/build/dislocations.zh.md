@@ -163,7 +163,7 @@ write_png("images/dislocation-models.png", np.hstack(pictures))
 | `elastic` | (3,) 或 (6, 6) float64 | `None` | 任意 | 弹性常数 (C11, C12, C44) 或它们的 Voigt 矩阵，以立方晶胞的坐标轴为准。给出后，位移按各向异性弹性计算 |
 | `orientation` | 三个方向 | 立方轴 | | 沿 x、y 和 z 的晶向，与 `elastic` 一起使用 |
 
-`dislocation_cylinder(dislocation, a, elastic, radius, *, elements="X", length=1, fixed=6.0, dissociation=0.0, displaced=True)`
+`dislocation_cylinder(dislocation, a, elastic, radius, *, elements="X", length=1, fixed=6.0, dissociation=0.0, displaced=True, force_constants=None)`
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
@@ -176,6 +176,7 @@ write_png("images/dislocation-models.png", np.hstack(pictures))
 | `fixed` | float64 | 6 | Å | 外壳的厚度，外壳中的原子固定不动。它最好不小于势函数的截断半径 |
 | `dissociation` | float64 | 0 | Å | fcc 或金刚石位错的两个 Shockley 不全位错之间的距离，取整到整数个原子行。为 0 时位错不分解 |
 | `displaced` | bool | `True` | | 设为 `False` 时，得到同样的原子和同样的顺序，但它们留在完美晶体中的位置。这就是[位错芯分析](../../analysis/dislocation-cores.md)所用的参考构型 |
+| `force_constants` | `Phonons` 或 `ForceConstants` | `None` | | 晶体的力常数，所用晶胞的坐标轴和沿 z 的周期与圆柱相同。它会加上各子晶格在应变下的相对移动，金刚石这样的晶体使用[柔性边界](../../properties/flexible-boundary.md)时需要它 |
 
 `dislocation_quadrupole(dislocation, a, elastic, repeat, *, elements="X", dissociation=0.0, displaced=True)`
 
@@ -191,7 +192,7 @@ write_png("images/dislocation-models.png", np.hstack(pictures))
 
 **`edge_dislocation`** 返回两块晶体的位置和元素。沿 x 方向，下面一块被压缩，上面一块被拉伸，两块都变成 nx + 1/2 个周期长。盒子沿 x 和 y 是周期性的，沿 z 不是。位错线沿 y，在两块晶体之间、x 方向的正中。用势函数弛豫之后，位错芯才会形成。在 fcc 金属中，位错这时会分解成两个 Shockley 不全位错，中间是一条层错带。
 
-**`dislocation_cylinder`** 返回轴沿 z 的圆柱，盒子只沿 z 是周期性的。位错线在 x 和 y 的正中；如果位错已分解，正中就在两个不全位错之间。`movable` 列为 (N, 3) bool，外壳原子的值是 `False`，所以 `minimize` 会让它们保持不动。
+**`dislocation_cylinder`** 返回轴沿 z 的圆柱，盒子只沿 z 是周期性的。位错线在 x 和 y 的正中；如果位错已分解，正中就在两个不全位错之间。`movable` 列为 (N, 3) bool，外壳原子的值是 `False`，所以 `minimize` 会让它们保持不动。如果想让它们跟随位错芯移动，从而只用很小的圆柱，用 [`relax_dislocation`](../../properties/flexible-boundary.md)。
 
 **`dislocation_quadrupole`** 返回完全周期性的晶体。一个位错在盒子沿 x 和 y 的四分之一处；如果它已分解，位于该处的是 −x 一侧的不全位错。反号的位错沿这两个方向各偏移半个盒子。因此，每个位错周围都有四个反号的位错。盒子按这两个位错的塑性应变倾斜。如果 Burgers 矢量有刃型部分，两个滑移面之间会移去一层原子，原因见[定义](#definition)。
 
@@ -283,4 +284,4 @@ $$
 - 对于方向相反的 Burgers 矢量，atomsk 的 [`-dislocation`](https://atomsk.univ-lille.fr/doc/en/option_disloc.html) 给出相同的位置，只差舍入误差，因为 atomsk 遵循 Hirth 和 Lothe 的约定。这适用于各向同性的螺位错和刃位错；使用弹性张量时，适用于位错线沿 z、切割面垂直于 y 的情况。
 - [matscipy](https://github.com/libAtoms/matscipy) 有一个位错模块，可以构建同样的模型。
 
-<!-- translated from 437edc8eb2c2 -->
+<!-- translated from a2daefe9ac36 -->

@@ -365,6 +365,8 @@
 | 广义层错能面、γ 面（gamma surface） | 晶体沿某平面按面内任意矢量滑移后单位面积的能量（原子沿法向弛豫）：以图呈现的广义层错能；`gamma_surface`。 |
 | Peierls 应力（Peierls stress） | 0 K 下使直位错在晶体中运动所需的剪应力；Peierls 能量是无应力时移到下一排原子的势垒。`peierls_nabarro` 给出它们的数量级。 |
 | 位错芯宽度（width of a dislocation core） | 错排量达到 Burgers 矢量四分之一和四分之三处之间的距离。 |
+| 柔性边界（flexible boundary） | 含位错的胞中，外层原子不固定，而是像无限大简谐晶体中的原子那样跟随内层原子移动；`relax_dislocation`。 |
+| 晶格 Green 函数（lattice Green function） | 简谐晶体中，某个原子受力时每个原子的位移，即力常数的逆。 |
 | Burgers 矢量族（family of Burgers vectors） | 同一类 Burgers 矢量，分量顺序和符号任意，如 `1/2<110>` 或 `1/6<112>`。 |
 | CA 文件（CA file） | OVITO 的晶体分析文件：盒子、结构及其 Burgers 矢量族、晶体团簇、带结点的位错线和缺陷网格，由 `DislocationResult.write` 写出、`read_dislocations` 读入。 |
 | 形状因子（form factor） | 原子在某波数处散射 X 射线的强弱，q = 0 时约为电子数，随 q 减小；`xray_form_factors` |
@@ -625,4 +627,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from fca25e6f96f9 -->
+<!-- translated from d882b18c3a69 -->

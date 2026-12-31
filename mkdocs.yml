@@ -257,6 +257,7 @@ plugins:
             Defects: 缺陷
             Defect energies: 缺陷能量
             Peierls–Nabarro model: Peierls–Nabarro 模型
+            Dislocation cores with few atoms: 用少量原子计算位错芯
             Grain boundary energy: 晶界能
             Grain boundary structure search: 晶界结构搜索
             Charged defects: 带电缺陷
@@ -862,6 +863,7 @@ nav:
       - Defects:
           - Defect energies: properties/defect-energies.md
           - Peierls–Nabarro model: properties/peierls-nabarro.md
+          - Dislocation cores with few atoms: properties/flexible-boundary.md
           - Grain boundary energy: properties/grain-boundary-energy.md
           - Grain boundary structure search: properties/grain-boundary-search.md
           - Charged defects: properties/charged-defects.md

@@ -30,6 +30,12 @@
 
 ::: mdapy.properties.defects.PeierlsNabarroResult
 
+## Dislocation cores
+
+::: mdapy.properties.defects.relax_dislocation
+
+::: mdapy.properties.defects.RelaxedDislocationResult
+
 ## Grain boundaries
 
 ::: mdapy.properties.defects.grain_boundary_energy

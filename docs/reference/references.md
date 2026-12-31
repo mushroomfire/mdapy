@@ -1739,6 +1739,12 @@ approaches to ab initio calculations of spin wave stiffness, *Phys. Rev. B* **10
 [doi:10.1103/PhysRevB.101.134409](https://doi.org/10.1103/PhysRevB.101.134409)
 { #sipr2020 }
 
+**Sinclair et al. (1978).** J. E. Sinclair, P. C. Gehlen, R. G. Hoagland and J. P. Hirth,
+Flexible boundary conditions and nonlinear geometric effects in atomic dislocation modeling,
+*J. Appl. Phys.* **49**, 3890 (1978).
+[doi:10.1063/1.325395](https://doi.org/10.1063/1.325395)
+{ #sinclair1978 }
+
 **Smidstrup et al. (2014).** S. Smidstrup, A. Pedersen, K. Stokbro and H.
 Jónsson, Improved initial guess for minimum energy path calculations, *J. Chem.
 Phys.* **140**, 214106 (2014).
@@ -1854,6 +1860,11 @@ scheme for propagating the time dependent Schrödinger equation, *J. Chem. Phys.
 [doi:10.1103/PhysRevB.27.858](https://doi.org/10.1103/PhysRevB.27.858)
 { #tamura1983 }
 
+**Tan and Trinkle (2016).** A. M. Z. Tan and D. R. Trinkle, Computation of the lattice Green
+function for a dislocation, *Phys. Rev. E* **94**, 023308 (2016).
+[doi:10.1103/PhysRevE.94.023308](https://doi.org/10.1103/PhysRevE.94.023308)
+{ #tan2016 }
+
 **Taubin (1995).** G. Taubin, A signal processing approach to fair surface
 design, in *Proceedings of SIGGRAPH 95* (ACM, New York, 1995), p. 351.
 [doi:10.1145/218380.218473](https://doi.org/10.1145/218380.218473)
@@ -1908,6 +1919,11 @@ A. P. Thompson, Massively parallel symplectic algorithm for coupled magnetic spi
 dynamics and molecular dynamics, *J. Comput. Phys.* **372**, 406 (2018).
 [doi:10.1016/j.jcp.2018.06.042](https://doi.org/10.1016/j.jcp.2018.06.042)
 { #tranchida2018 }
+
+**Trinkle (2008).** D. R. Trinkle, Lattice Green function for extended defect calculations:
+Computation and error estimation with long-range forces, *Phys. Rev. B* **78**, 014110 (2008).
+[doi:10.1103/PhysRevB.78.014110](https://doi.org/10.1103/PhysRevB.78.014110)
+{ #trinkle2008 }
 
 **Trinkle (2025).** D. R. Trinkle, Computing ternary liquid phase diagrams: Fe-Cu-Ni,
 *Phys. Rev. Mater.* **9**, 073801 (2025).

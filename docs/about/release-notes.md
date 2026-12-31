@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- New: `mdapy.properties.defects.relax_dislocation` relaxes the [core of a dislocation with few
+  atoms](../properties/flexible-boundary.md), for example with DFT. The outer atoms of the
+  cylinder follow the core by the Green function of the lattice, as in an infinite crystal. A
+  few hundred atoms and 10 to 20 calculations of the forces give a core that otherwise needs
+  thousands of atoms. The result is a `RelaxedDislocationResult`. `dislocation_cylinder` takes
+  `force_constants`, which shift the sublattices of crystals such as diamond.
 - [`DFT`](../dft/dft.md) takes boxes that are not periodic along a vector where the atoms leave at least
   10 Å empty, with one k-point along it. `phonons`, `elastic_constants` and `quasi_harmonic` of a
   [sheet](../properties/sheets.md#with-dft) can therefore use it, also with `electrons=True`.

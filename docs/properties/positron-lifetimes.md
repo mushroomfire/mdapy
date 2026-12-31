@@ -168,8 +168,10 @@ vacancy in aluminium gives 232 instead of 246 ps.
 **Size of the cell.** The positron must not reach the images of its trap. The lifetime of the
 vacancy in aluminium with 32, 108, 256 and 500 sites is 242.2, 246.1, 246.3 and 246.4 ps.
 
-**Motion.** In a snapshot of molecular dynamics the positron sees the displaced atoms.
-Average over several snapshots.
+**Motion.** In a snapshot of molecular dynamics the positron sees the displaced atoms. In
+aluminium at 300 K the lifetime of the crystal rises by 6 ps in a cell of 256 atoms. In larger
+cells of a perfect crystal it rises slightly further, because the state of lowest energy gathers
+where the atoms happen to be farthest apart. Average over several snapshots.
 
 **No vacuum.** Outside a surface the positron would leave the material. When much of it is in
 an empty slab across the box, MDAPY warns. An empty volume inside the material does not cause

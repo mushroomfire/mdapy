@@ -18,6 +18,7 @@
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <complex>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -31,6 +32,7 @@
 #include "analysis/distribution.h"
 #include "analysis/dislocations.h"
 #include "analysis/geometry.h"
+#include "analysis/multislice.h"
 #include "analysis/nufft.h"
 #include "analysis/wave_modes.h"
 #include "analysis/quests.h"
@@ -1982,11 +1984,80 @@ void surfaces_of_a_band() {
     }
 }
 
+// A wave through planes of atoms.
+void electron_waves() {
+    using Complex = std::complex<double>;
+    const int n = 50, reach = 16, planes = 3, kept = 2 * reach + 1;
+    std::vector<int> limits, rest;
+    for (int h = 0; h <= 2 * reach; ++h) {
+        if (h <= reach) {
+            limits.push_back(static_cast<int>(std::sqrt(reach * reach - h * h)));
+        }
+        rest.push_back(static_cast<int>(std::sqrt(4 * reach * reach - h * h)));
+    }
+    const std::vector<double> phases(800, 1e-5), unspread(static_cast<std::size_t>(kept), 1.0);
+    std::vector<double> x, y;
+    for (int i = 0; i < 300; ++i) {
+        x.push_back(std::fmod(17.3 * i, 100.0));
+        y.push_back(std::fmod(31.7 * i, 100.0));
+    }
+    const std::vector<double> weights(300, 1.0);
+    const std::vector<std::int64_t> offsets{0, 50, 100, 150, 200, 250, 300};
+    mdapy::analysis::SliceSample sample{};
+    sample.nx = sample.ny = n;
+    sample.reach_x = sample.reach_y = reach;
+    sample.limits = limits.data();
+    sample.planes = planes;
+    sample.elements = 1;
+    sample.slow = {reach, reach, limits.data(), unspread.data(), unspread.data()};
+    sample.rest = {2 * reach, 2 * reach, rest.data(), unspread.data(), unspread.data()};
+    sample.lx = sample.ly = 10.0;
+    sample.wavelength = 0.025;
+    sample.step = 2.0;
+    sample.phases = phases.data();
+    sample.radii = 400;
+    sample.radius = 0.01;
+    sample.width = 8;
+    sample.beta = 16.0;
+    sample.atoms = 300;
+    sample.x = x.data();
+    sample.y = y.data();
+    sample.weights = weights.data();
+    sample.offsets = offsets.data();
+    std::vector<Complex> start(static_cast<std::size_t>(kept * kept)), first;
+    start[0] = 1.0;
+    const std::vector<std::complex<float>> entering(start.begin(), start.end());
+    std::vector<double> first_image;
+    for (int threads : kThreads) {
+        mdapy::set_num_threads(threads);
+        mdapy::analysis::Multislice<float> waves(sample);
+        waves.load(0, planes, {});
+        waves.start(1, entering.data());
+        waves.propagate(0, planes, {});
+        std::vector<std::complex<float>> leaving(start.size());
+        waves.spectra(leaving.data(), {});
+        const std::vector<Complex> spectra(leaving.begin(), leaving.end());
+        const double aberrations[4] = {1.0, 0.0, -100.0, 0.0};
+        const double illumination[8] = {0.5, 0.0, 0.0, 0.0, 0.5, 10.0, 0.01, 0.0};
+        const mdapy::analysis::LensSample lens{10.0, 10.0, 0.025, 1.0, 1, aberrations, 2,
+                                               illumination};
+        std::vector<double> image(70 * 70);
+        mdapy::analysis::lens_image(70, 70, reach, reach, spectra.data(), lens, image.data(), {});
+        if (first.empty()) {
+            first = spectra;
+            first_image = image;
+        }
+        check(spectra == first, "electron waves are the same for any thread count");
+        check(image == first_image, "images of a lens are the same for any thread count");
+    }
+}
+
 }  // namespace
 
 int main() {
     loops_and_reductions();
     surfaces_of_a_band();
+    electron_waves();
     idle_and_partial_pools();
     progress_cancellation_and_errors();
     nested_and_concurrent_regions();

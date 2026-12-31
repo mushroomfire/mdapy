@@ -8,12 +8,14 @@
 #include <nanobind/nanobind.h>
 #include <nanobind/ndarray.h>
 #include <nanobind/stl/optional.h>
+#include <nanobind/stl/unique_ptr.h>
 #include <nanobind/stl/vector.h>
 
 #include <algorithm>
 #include <complex>
 #include <cstdint>
 #include <cstdlib>
+#include <memory>
 #include <optional>
 #include <stdexcept>
 #include <type_traits>
@@ -45,6 +47,7 @@
 #include "bindings/control.h"
 #include "bindings/frames.h"
 #include "bindings/list_view.h"
+#include "bindings/multislice.h"
 #include "core/buffer.h"
 #include "core/parallel.h"
 
@@ -1280,6 +1283,79 @@ nb::tuple wave_densities_at(Positions3 positions, Matrix3 matrix, Types type, in
 }
 
 
+template <class Real>
+std::unique_ptr<analysis::Multislice<Real>> make_multislice(
+    int nx, int ny, Two size, double wavelength, Two tilt, double step, Indices1 limits,
+    Table phases, double radius, int width, double beta, const PartTables& slow, const PartTables& rest, Reals x, Reals y, Reals weights, Offsets1 offsets) {
+    return std::make_unique<analysis::Multislice<Real>>(
+        slice_sample(nx, ny, size, wavelength, tilt, step, limits, phases, radius,
+                     width, beta, slow, rest, x, y, weights, offsets));
+}
+
+template <class Real>
+void bind_multislice(nb::module_& m, const char* name) {
+    using Kernel = analysis::Multislice<Real>;
+    nb::class_<Kernel>(m, name)
+        .def(nb::new_(&make_multislice<Real>), nb::kw_only(), nb::arg("nx"), nb::arg("ny"), nb::arg("size"),
+             nb::arg("wavelength"), nb::arg("tilt"), nb::arg("step"), nb::arg("limits"),
+             nb::arg("phases"), nb::arg("radius"), nb::arg("width"),
+             nb::arg("beta"), nb::arg("slow"), nb::arg("rest"), nb::arg("x"),
+             nb::arg("y"), nb::arg("weights"), nb::arg("offsets"))
+        .def(
+            "load",
+            [](Kernel& k, int first, int count, const CancelToken* cancel) {
+                run_released([&](const Control& control) { k.load(first, count, control); },
+                             nb::none(), cancel);
+            },
+            nb::arg("first"), nb::arg("count"), nb::arg("cancel").none() = nullptr)
+        .def(
+            "start",
+            [](Kernel& k, Spectra<Real> spectra) {
+                if (spectra.shape(1) != k.rows() || spectra.shape(2) != k.columns()) {
+                    throw std::invalid_argument("multislice: the shape of the spectra");
+                }
+                nb::gil_scoped_release release;
+                k.start(static_cast<std::int64_t>(spectra.shape(0)), spectra.data());
+            },
+            nb::arg("spectra"))
+        .def(
+            "propagate",
+            [](Kernel& k, int first, int count, const CancelToken* cancel) {
+                run_released([&](const Control& control) { k.propagate(first, count, control); },
+                             nb::none(), cancel);
+            },
+            nb::arg("first"), nb::arg("count"), nb::arg("cancel").none() = nullptr)
+        .def("spectra", [](const Kernel& k) {
+            const std::size_t shape[3] = {static_cast<std::size_t>(k.count()), k.rows(),
+                                          k.columns()};
+            auto* values = new std::complex<Real>[shape[0] * shape[1] * shape[2]];
+            nb::capsule owner(
+                values, [](void* p) noexcept { delete[] static_cast<std::complex<Real>*>(p); });
+            run_released([&](const Control& control) { k.spectra(values, control); }, nb::none(),
+                         nullptr);
+            return nb::ndarray<nb::numpy, std::complex<Real>>(values, 3, shape, owner);
+        });
+}
+
+// The image of a spectrum (2 reach_y + 1, 2 reach_x + 1) on ny x nx points.
+nb::object lens_image(int nx, int ny, Spectrum spectrum, double lx, double ly, double wavelength,
+                      double aperture, Quadruples aberrations, Quadruples illumination,
+                      nb::handle progress, const CancelToken* cancel) {
+    const analysis::LensSample lens =
+        lens_sample(nx, ny, spectrum, lx, ly, wavelength, aperture, aberrations, illumination);
+    const int reach_y = static_cast<int>(spectrum.shape(0) / 2);
+    const int reach_x = static_cast<int>(spectrum.shape(1) / 2);
+    const std::size_t shape[2] = {static_cast<std::size_t>(ny), static_cast<std::size_t>(nx)};
+    auto* values = new double[shape[0] * shape[1]];
+    nb::capsule owner(values, [](void* p) noexcept { delete[] static_cast<double*>(p); });
+    run_released(
+        [&](const Control& control) {
+            analysis::lens_image(nx, ny, reach_x, reach_y, spectrum.data(), lens, values, control);
+        },
+        progress, cancel);
+    return nb::ndarray<nb::numpy, double>(values, 2, shape, owner).cast();
+}
+
 // The grid of the spreading of a non-uniform Fourier transform, grid[0] x
 // grid[1] x grid[2] complex numbers as a last axis of two doubles.
 nb::object es_spread(Positions3 fractional, Values strength, Int3 shift, Int3 grid, int width,
@@ -1770,6 +1846,12 @@ void bind_analysis(nb::module_& m) {
           nb::arg("cancel").none() = nullptr);
     m.def("wave_modes", &wave_modes, nb::arg("fractional"), nb::arg("type"), nb::arg("types"),
           nb::arg("hkl"), nb::arg("strengths").none() = nb::none(), nb::arg("density") = true,
+          nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
+    bind_multislice<float>(m, "MultisliceSingle");
+    bind_multislice<double>(m, "MultisliceDouble");
+    m.def("lens_image", &lens_image, nb::kw_only(), nb::arg("nx"), nb::arg("ny"),
+          nb::arg("spectrum"), nb::arg("lx"), nb::arg("ly"), nb::arg("wavelength"),
+          nb::arg("aperture"), nb::arg("aberrations"), nb::arg("illumination"),
           nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
     m.def("es_spread", &es_spread, nb::arg("fractional"), nb::arg("strength"), nb::arg("shift"),
           nb::arg("grid"), nb::arg("width"), nb::arg("beta"), nb::arg("progress") = nb::none(),

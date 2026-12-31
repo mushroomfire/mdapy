@@ -25,7 +25,7 @@ elements.element_from_mass(26.98)  # 'Al'
 | `covalent_radii(elements)`, `vdw_radii(elements)` | the radii in Å of symbols or atomic numbers |
 | `element_from_mass(mass, *, tolerance=0.01, candidates=None)` | the element whose atomic weight matches a mass in amu |
 | `xray_form_factors(elements, q)` | the X-ray form factors of H to Cf in electrons, for scattering vectors `q` from 0 to 75.40 1/Å |
-| `electron_form_factors(elements, q)` | the electron form factors of H to Cf in Å, for `q` from 0 to 25.13 1/Å |
+| `electron_form_factors(elements, q, *, parametrization="peng")` | the electron form factors in Å for scattering vectors `q` = 2π/d. `"peng"` contains H to Cf for `q` from 0 to 25.13 1/Å ([Peng et al. 1996](references.md#peng1996)), `"lobato"` H to Og for any `q` ([Lobato et al. 2026](references.md#lobato2026)) |
 | `neutron_scattering_lengths(elements, mass_numbers=None)` | the coherent neutron scattering lengths in fm, of the natural elements or of isotopes |
 
 The symbols are case-sensitive: `"Cu"` is copper, and `"CU"` raises

@@ -166,6 +166,8 @@ all analyses are [used in the same way](#how-an-analysis-is-used).
   pattern.
 - **[Electron diffraction](electron-diffraction.md)** Computes the selected area pattern
   along a zone axis.
+- **[Transmission electron microscopy](electron-microscopy.md)** Computes high-resolution
+  images and diffraction patterns with multiple scattering.
 
 </div>
 

@@ -296,7 +296,9 @@ def test_segments_give_the_phase():
             scale = radius * share / np.sin(share)
             expected = scale * total / (kx * change).sum()
             ratio = parts[0, wave] / mass[0, wave]
-            assert ratio == pytest.approx(expected, rel=1e-3)
+            # borders of fifths share the waves on them
+            limit = {"quarters": 1e-3, "fifths": 0.02}[name]
+            assert ratio == pytest.approx(expected, rel=limit)
 
 
 def test_partial_coherence_blur_and_dose(rng):

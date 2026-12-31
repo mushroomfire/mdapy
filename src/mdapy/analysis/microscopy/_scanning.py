@@ -408,7 +408,8 @@ class ScanningMicroscopy:
         electrons move. Default None, from the lens and the thickness.
     k_max : float64, optional
         Largest wave across the beam that the electrons may have, in 1/Å as 1/d.
-        Default None, 5 or what the detectors and the patterns need.
+        Default None: 5, or 1.2 times the widest angle of the detectors and the
+        patterns, or that angle and the aperture together, whichever is the most.
     zone_axis, slice_thickness, tilt, depths, vibrations, samples, seed, device, precision
         As those of ``TransmissionMicroscopy``.
 
@@ -489,8 +490,11 @@ class ScanningMicroscopy:
         )  # fmt: skip
         needed = 1e-3 * widest / path.wavelength
         if k_max is None:
+            # the electrons of one edge of the probe that the other edge of a
+            # detector counts, and some that come back from beyond
+            most = max(5.0, 1.2 * needed, needed + lens._cutoff(path.wavelength))
             path = _Path(
-                voltage, max(5.0, needed), slice_thickness, zone_axis, tilt, depths,
+                voltage, most, slice_thickness, zone_axis, tilt, depths,
                 vibrations, samples, seed, device, precision,
             )  # fmt: skip
         elif needed > path.k_max * (1 + 1e-9):
@@ -535,7 +539,7 @@ class ScanningMicroscopy:
         aperture = lens._cutoff(path.wavelength)
         illumination = lens._illumination(path.k_max, path.voltage)
         sums = None
-        for grid, kernel, index, total in path.kernels(system, self.__width()):
+        for grid, kernel, index, total in path.kernels(system, self.__width):
             if sums is None:
                 x, y, size = self.__positions(grid, aperture)
                 at = np.stack(np.meshgrid(x, y), axis=-1).reshape(-1, 2)
@@ -610,9 +614,34 @@ class ScanningMicroscopy:
             whole=self.region is None,
         )
 
-    def __width(self) -> float:
+    def __width(self, thickness: float) -> float:
         """Of the window in Å."""
-        return self.window if self.window is not None else 25.0
+        if self.window is not None:
+            return self.window
+        path = self.__path
+        # where the outermost waves of the probe meet the two surfaces
+        angle = np.arange(72) * np.pi / 36
+        k = np.linspace(0.05, 1.0, 20)[:, None] * self.lens._cutoff(path.wavelength)
+        kx, ky, step = k * np.cos(angle), k * np.sin(angle), 1e-5
+        away = [
+            (
+                self.lens.phase(kx + dx, ky + dy, path.voltage)
+                - self.lens.phase(kx - dx, ky - dy, path.voltage)
+            )
+            / (4.0 * np.pi * step)
+            for dx, dy in ((step, 0.0), (0.0, step))
+        ]
+        radius = max(
+            float(np.hypot(x, y).max())
+            for x, y in (
+                away,
+                (
+                    away[0] + thickness * path.wavelength * kx,
+                    away[1] + thickness * path.wavelength * ky,
+                ),
+            )
+        )
+        return max(25.0, 15.0 + 2.0 * radius)
 
     def __positions(
         self, grid: _Grid, aperture: float

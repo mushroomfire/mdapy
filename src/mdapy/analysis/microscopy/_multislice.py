@@ -138,15 +138,23 @@ class _Path:
         self.device, self.precision = device, precision
 
     def kernels(
-        self, system: System | Iterable[System], window: float | None = None
+        self,
+        system: System | Iterable[System],
+        window: Callable[[float], float] | None = None,
     ) -> Iterator[tuple["_Grid", Any, int, int]]:
         """The grid, the kernel with the atoms, the number and the count of each
-        arrangement of the atoms."""
+        arrangement of the atoms. window returns the width of the windows of probes
+        for the thickness of the sample."""
         frames = _frames(system)
         view = _View.of(frames, self.zone_axis)
         elements = sorted({e for f in frames for e in set(f["element"].tolist())})
         total = len(frames) * (1 if self.vibrations is None else self.samples)
-        grid = _Grid(self, view, elements or ["H"], window)
+        grid = _Grid(
+            self,
+            view,
+            elements or ["H"],
+            None if window is None else window(view.thickness),
+        )
         for index, (positions, symbols) in enumerate(
             _samples(frames, self.vibrations, self.samples, self.seed)
         ):

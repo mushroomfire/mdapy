@@ -114,6 +114,10 @@ private:
     void own_gemm(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long long lda, long long stride_a,
                   const S* b, long long ldb, long long stride_b, S beta, S* c, long long ldc, long long stride_c,
                   int batch);
+    // The product by the vendor's library, its terms in segments where they are many (AMD GPUs): whether it was done.
+    template <class S>
+    bool vendor_segments(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long long lda, const S* b, long long ldb,
+                         S beta, S* c, long long ldc);
     void single_gemm(const cuda::SingleProduct& product, bool trans_a, bool trans_b, float alpha, float beta,
                      const float* a, const float* b, float* c);
     // the same in parts whose grids of blocks a launch takes

@@ -482,27 +482,58 @@ __device__ inline void features_forward(const Program<Real>& p, V a0, V z, V int
 // first. No atomics. A readout that does not fit runs a thread per atom
 // (mirap_readout).
 constexpr int kTeamThreads = 16 * kLanes;
+// the least atoms of a team on any device: see least_lanes
+#if defined(MDAPY_GPU_HIP)
+constexpr int kLeastLanes = kLanes / 4;
+#else
+constexpr int kLeastLanes = kLanes / 2;
+#endif
 // A team is of kLanes atoms, or where their values are more than the shared
 // memory holds, of half as many, by twice the groups of as many threads, still
 // called warps.
 template <int Lanes>
 constexpr int team_warps() {
-    static_assert(Lanes == kLanes || Lanes == kLanes / 2, "a warp or half of one");
+    static_assert(Lanes == kLanes || Lanes == kLanes / 2 || Lanes == kLeastLanes, "a warp or a part of one");
     return kTeamThreads / Lanes;
 }
 
 // The barrier of the lanes of this thread's group. Two groups that share a warp
-// go through loops of their own, so each waits for its own lanes alone.
+// go through loops of their own, so each waits for its own lanes alone. On AMD
+// GPUs the lanes of a group share a wavefront, which runs them together and
+// its operations on shared memory in their order: the fence keeps the compiler
+// from another.
 template <int Lanes>
 __device__ __forceinline__ void team_sync() {
-#if !defined(MDAPY_GPU_HIP)
+#if defined(MDAPY_GPU_HIP)
+    __builtin_amdgcn_fence(__ATOMIC_ACQ_REL, "wavefront");
+#else
     if constexpr (Lanes < kLanes) {
         const unsigned first = threadIdx.x / Lanes % (kLanes / Lanes) * Lanes;
         __syncwarp(((1u << Lanes) - 1u) << first);
         return;
     }
-#endif
     MDAPY_SYNC_LANES();
+#endif
+}
+
+// The least atoms of a team, for readouts whose values are more than the shared
+// memory of a block holds for kLanes: in double, and on AMD GPUs, whose blocks
+// have 64 kB, in float too.
+template <class Real>
+constexpr int least_lanes() {
+#if defined(MDAPY_GPU_HIP)
+    return std::is_same_v<Real, float> ? kLanes / 2 : kLeastLanes;
+#else
+    return std::is_same_v<Real, float> ? kLanes : kLanes / 2;
+#endif
+}
+
+// Calls f(lanes) with the atoms of a team as a constant, from kLanes by halves
+// to least_lanes, until f returns true.
+template <class Real, int Lanes = kLanes, class F>
+void each_team(F&& f) {
+    if (f(std::integral_constant<int, Lanes>{})) return;
+    if constexpr (Lanes > least_lanes<Real>()) each_team<Real, Lanes / 2>(f);
 }
 
 // The bounds of the kernels of a team readout: the rows a warp owns
@@ -526,8 +557,8 @@ constexpr int kTeamShapes = 6;
 constexpr int kTeamShapeSlots[kTeamShapes] = {8, 16, 24, 32, 32, 40};
 constexpr int kTeamShapeWidth[kTeamShapes] = {16, 16, 16, 16, 32, 32};
 
-// Whether teams of Lanes atoms have kernels of shape k. Those of half a warp have
-// three: they own twice the rows with the slots of a shape, serve readouts of
+// Whether teams of Lanes atoms have kernels of shape k. Those of a part of a warp have
+// three: they own more of the rows with the slots of a shape, serve readouts of
 // many, and each shape is compiled again for them.
 template <int Lanes>
 constexpr bool team_has_shape(int k) {
@@ -1402,11 +1433,33 @@ void team_readout(const MirapProgram& p, bool local, std::size_t shared, std::si
     out.ok = true;
 }
 
-#if !defined(MDAPY_GPU_HIP)
+// The shared memory a block may take on the current device, and that of a block
+// where two share a multiprocessor.
+struct SharedRoom {
+    std::size_t most, half;
+};
+
+inline SharedRoom shared_room() {
+    int device = 0, most = 0;
+    MDAPY_CUDA(cudaGetDevice(&device));
+#if defined(MDAPY_GPU_HIP)
+    MDAPY_CUDA(hipDeviceGetAttribute(&most, hipDeviceAttributeMaxSharedMemoryPerBlock, device));
+    return {static_cast<std::size_t>(most), static_cast<std::size_t>(most / 2)};
+#else
+    int sm = 0, reserved = 0;
+    MDAPY_CUDA(cudaDeviceGetAttribute(&most, cudaDevAttrMaxSharedMemoryPerBlockOptin, device));
+    MDAPY_CUDA(cudaDeviceGetAttribute(&sm, cudaDevAttrMaxSharedMemoryPerMultiprocessor, device));
+    MDAPY_CUDA(cudaDeviceGetAttribute(&reserved, cudaDevAttrReservedSharedMemoryPerBlock, device));
+    return {static_cast<std::size_t>(most), static_cast<std::size_t>(std::max(sm / 2 - reserved, 0))};
+#endif
+}
+
 // Lets a kernel have bytes of dynamic shared memory, or the most asked for
-// it on this device before: the models of a process share their kernels.
+// it on this device before: the models of a process share their kernels. AMD
+// GPUs ask for no such leave.
 template <class Kernel>
-void allow_shared(Kernel* kernel, std::size_t bytes) {
+void allow_shared([[maybe_unused]] Kernel* kernel, [[maybe_unused]] std::size_t bytes) {
+#if !defined(MDAPY_GPU_HIP)
     static std::mutex mutex;
     static std::map<std::pair<int, const void*>, std::size_t> allowed;
     int device = 0;
@@ -1417,8 +1470,8 @@ void allow_shared(Kernel* kernel, std::size_t bytes) {
     MDAPY_CUDA(cudaFuncSetAttribute(kernel, cudaFuncAttributeMaxDynamicSharedMemorySize,
                                     static_cast<int>(bytes)));
     most = bytes;
-}
 #endif
+}
 
 // Calls f(K) with the bound of the radial functions of the local descriptor
 // as a constant.

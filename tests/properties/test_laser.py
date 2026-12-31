@@ -16,6 +16,7 @@ import warnings
 
 import numpy as np
 import pytest
+from simulation import processes
 
 from mdapy import System, units
 from mdapy.build import build_crystal
@@ -177,6 +178,7 @@ class Well:
     exact over a step for dA/dt constant in it. dE/dA = CHARGE x'."""
 
     rows = 2
+    row = None  # that of its process, of several
 
     def __init__(self, broken=None, factor=1.0):
         self.x, self.v, self.time = np.zeros(3), np.zeros(3), 0.0
@@ -201,10 +203,14 @@ class Well:
                 "norm_error": 1e-11}  # fmt: skip
 
     def excited(self, starts):
-        assert [s.shape for s in starts] == [(2, 3), (1, 3)]
+        shapes = [None if s is None else s.shape for s in starts]
+        every = [(2, 3), (1, 3)]
+        assert shapes == [s if self.row in (None, i) else None for i, s in enumerate(every)]  # fmt: skip
         return self.measure(False, True)["energy"] + 7.0
 
     def bands(self, row):
+        if self.row not in (None, row):
+            return np.zeros((0, 0), complex)
         return np.full((2 - row, 3), row + 1j * self.time)
 
     @property
@@ -218,8 +224,9 @@ class Well:
 class Electrons(DFT):
     """The calculator with a Well for its electrons."""
 
-    def __init__(self, **options):
+    def __init__(self, comm=None, **options):
         self.grounds, self.runs, self.options, self.asked = 0, [], options, []
+        self.comm = comm
 
     def _real_time(self, system, field, shift):
         self.asked.append((field, shift))
@@ -233,15 +240,18 @@ class Electrons(DFT):
     def _real_time_ground(self, taken, on_step=None):
         self.grounds += 1
         on_step(1, -190.0, 1e-3)
-        return {"kpoints": np.zeros((2, 3)), "bands_0": np.zeros((3, 3), complex),
+        rows = range(2) if self.comm is None else [self.comm.Get_rank()]
+        return {"kpoints": np.zeros((2, 3)),
                 "occupations": np.array([[[1.0, 0.5, 1e-12], [1.0, 0, 0]]]),
-                "bands_1": np.zeros((3, 3), complex)}  # fmt: skip
+                **{f"bands_{i}": np.zeros((3, 3), complex) for i in rows}}  # fmt: skip
 
     def _propagation(self, taken, ground, velocities, largest):
         assert velocities.shape == (len(taken["kinds"]), 3) and not velocities.any()
         self.runs.append(Well(**self.options))
+        if self.comm is not None:
+            self.runs[-1].row = self.comm.Get_rank()
         self.runs[-1].largest = largest
-        self.runs[-1].bands_given = ground["bands_0"]
+        self.runs[-1].bands_given = ground.get("bands_0")
         return self.runs[-1]
 
 
@@ -255,6 +265,9 @@ def system():
 PULSE = LaserPulse(
     7.0, field=0.5, duration=0.003, polarization=(0, 1, 2), envelope="cos2"
 )
+
+
+SHORT = LaserPulse(7.0, field=0.5, duration=0.002, polarization=(0, 0, 1))
 
 
 def test_a_well_in_closed_form(system):
@@ -352,6 +365,39 @@ def test_a_run_that_stopped_goes_on(system, tmp_path, monkeypatch):
     (folder / "pulse.npz").write_bytes(b"nothing")
     with pytest.raises(InvalidParameter, match="is not a file of a laser pulse"):
         laser_excitation(system, again, PULSE, **options)
+
+
+def test_several_processes(system, tmp_path, monkeypatch):
+    whole = laser_excitation(system, Electrons(), PULSE)
+    folder, log = tmp_path / "restart", tmp_path / "log"
+    options = {"restart": folder, "log": log}
+    monkeypatch.setattr(_stopping, "_SAVE", -1.0)  # every step
+
+    def broken(rank):
+        dft = Electrons(comm=processes.world(), broken=60)
+        with pytest.raises(CalculationFailed, match="the bands lost their norm"):
+            laser_excitation(system, dft, PULSE, **options)
+
+    def rest(rank):
+        dft = Electrons(comm=processes.world())
+        r = laser_excitation(system, dft, PULSE, **options)
+        assert dft.grounds == 0 and len(dft.runs[0].steps) == len(whole.times) - 60
+        return r
+
+    def another(rank):
+        with pytest.raises(InvalidParameter, match="another system, calculator or"):
+            laser_excitation(system, Electrons(comm=processes.world()), SHORT, **options)  # fmt: skip
+
+    processes.run(2, broken, monkeypatch)
+    # the bands of both, which one process or more go on from
+    with np.load(folder / "pulse.npz") as file:
+        assert file["bands_0"].shape == (2, 3) and file["bands_1"].shape == (1, 3)
+    found = processes.run(2, rest, monkeypatch)
+    for r in found:
+        np.testing.assert_allclose(r.energies, whole.energies, rtol=1e-9, atol=1e-9)
+    # one of them writes the log
+    assert log.read_text(encoding="utf-8").count("goes on after step 59") == 1
+    processes.run(2, another, monkeypatch)
 
 
 def test_energies_that_are_not_numbers(system, monkeypatch):

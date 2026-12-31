@@ -4145,12 +4145,11 @@ class DFT(Calculator):
             and self.sigma >= _GAS_FROM,
             "an ecutrho above 4 encut": self.ecutrho is not None
             and self.ecutrho > 4 * self.encut * (1 + 1e-12),
-            "comm": self.comm is not None and self.comm.Get_size() > 1,
         }
         if any(refused.values()):
             raise InvalidParameter(
                 "electrons in real time take norm-conserving pseudopotentials with LDA, "
-                "PBE or PBEsol, without spin or with collinear moments, on one GPU; not "
+                "PBE or PBEsol, without spin or with collinear moments; not "
                 + ", ".join(k for k, v in refused.items() if v)
             )
         cell = system.box.matrix / BOHR
@@ -4193,6 +4192,15 @@ class DFT(Calculator):
                 group = None
             points = (np.ascontiguousarray(points), np.ascontiguousarray(weights))
             parts += [offset, None if group is None else group.rotations.tolist()]
+        shared = 1 if self.comm is None else self.comm.Get_size()
+        pairs = (1 if moments is None else 2) * (
+            math.prod(mesh) if points is None else len(points[1])
+        )
+        if shared > pairs:
+            raise InvalidParameter(
+                f"electrons in real time share the pairs of spin and k-point among the "
+                f"processes: {shared} are more than the {pairs} of this mesh"
+            )
         return {
             "cell": np.ascontiguousarray(cell),
             "positions": np.ascontiguousarray(fractional),
@@ -4223,7 +4231,8 @@ class DFT(Calculator):
         dict
             Arrays, for ``_propagation``: ``grid``, ``kpoints``, ``weights``,
             ``occupations``, and the bands of each spin and k-point, (bands,
-            plane waves) complex128, as ``bands_0``, ``bands_1``, ...
+            plane waves) complex128, as ``bands_0``, ``bands_1``, ...; of
+            several processes those of its own rows, ``scf.own_rows``.
 
         Raises
         ------
@@ -4262,7 +4271,8 @@ class DFT(Calculator):
                     self.encut / HARTREE, density_cutoff=4 * self.encut / HARTREE,
                     kpoints=np.ascontiguousarray(kpoints), weights=np.ascontiguousarray(weights),
                     symmetry=False if group is None else group, gamma=False, stress=False,
-                    state=state, on_step=None if on_step is None else step, **options,
+                    state=state, on_step=None if on_step is None else step, comm=self.comm,
+                    **options,
                 )  # fmt: skip
                 top = float(r["top_occupation"])
                 if not (hot and r["converged"]) or top <= _TOP_OCCUPATION:
@@ -4294,10 +4304,9 @@ class DFT(Calculator):
             -1, len(kpoints), np.shape(r["occupations"])[-1]
         )
         spins, bands = len(out["occupations"]), out["occupations"].shape[-1]
-        for s in range(spins):
-            for k in range(len(kpoints)):
-                c = state.bands(s, k)[1]
-                out[f"bands_{s * len(kpoints) + k}"] = np.asarray(c)[:bands]
+        for row in scf.own_rows(self.comm, spins * len(kpoints)):
+            c = state.bands(*divmod(row, len(kpoints)))[1]
+            out[f"bands_{row}"] = np.asarray(c)[:bands]
         return out
 
     def _propagation(
@@ -4330,9 +4339,9 @@ class DFT(Calculator):
         return scf.propagation(
             taken["cell"], taken["positions"], taken["kinds"], taken["pseudos"], velocities,
             ground, self.encut / HARTREE, 4 * self.encut / HARTREE,
-            bands=[ground[f"bands_{i}"] for i in range(rows)],
+            bands=[ground.get(f"bands_{i}") for i in range(rows)],
             functional=taken["options"]["functional"], kernels=self.kernels,
-            field=largest, symmetry=taken["symmetry"],
+            field=largest, symmetry=taken["symmetry"], comm=self.comm,
         )  # fmt: skip
 
     def _force_theorem(

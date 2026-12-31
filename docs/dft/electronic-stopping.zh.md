@@ -145,19 +145,21 @@ $$
 
 ## 适用范围 { #what-it-does-not-do }
 
-`electronic_stopping` 支持模守恒赝势和 LDA、PBE 或 PBEsol，可以不考虑自旋，也可以使用共线磁矩，每次调用使用一块 GPU。以下情况抛出 `InvalidParameter`：
+`electronic_stopping` 支持模守恒赝势和 LDA、PBE 或 PBEsol，可以不考虑自旋，也可以使用共线磁矩。以下情况抛出 `InvalidParameter`：
 
 - 超软赝势和 PAW 赝势、r2SCAN、HSE06 和 DFT+U；
 - 自旋轨道耦合、非共线磁矩、自旋螺旋、`total_magnetization`、`constrain_moments` 和 `relax_moments`；
 - `charge`、`dipole_correction`、`excitation`、`electron_temperature` 和 `rescue`；
 - `ecutrho` 大于 `encut` 的四倍；
-- 多块 GPU（`comm`）。
+- 进程数（`comm`）多于自旋与 k 点的组合数。
 
 有两种效应没有包括。原子不会在力的作用下移动。另外，泛函不记忆更早时刻的密度，因此缺少这种记忆在低速时产生的摩擦（这是绝热近似的结果）。
 
 ## 长时间计算 { #long-runs }
 
 256 个铝原子中的氢，在一块 GH200 上每步需要 3.6 s，每个能量需要 20 分钟。这样的计算应设置 `restart`。文件夹中保存基态，以及每五分钟更新一次的能带。如果作业中断，再次执行同样的调用就能续算。已经算完的能量从文件夹中读取，也可以增加新的能量。如果文件夹来自另一个体系、计算器或路径，则会报错。
+
+设置计算器的 `comm` 后，多块 GPU 可以分担一次计算的 k 点和自旋，用法与[单个构型的计算](gpus.md#one-configuration-on-several-gpus)相同。只有第一个进程写日志和文件。中断的计算可以换用不同数量的 GPU 续算。
 
 列表中的各个能量互不依赖。因此可以把它们分给几个同时运行的作业，每个作业使用自己的文件夹。
 

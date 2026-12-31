@@ -9,6 +9,7 @@ time-dependent equations of Kohn and Sham. The electrons are on the GPU
 (src/dft/propagation); the pulses, the runs, their log and their files are
 here."""
 
+import contextlib
 import hashlib
 import json
 import math
@@ -26,11 +27,12 @@ from numpy.typing import ArrayLike
 from mdapy import units
 from mdapy.calculators._base import Calculator
 from mdapy.calculators._dft.calculator import BOHR, DFT, HARTREE
+from mdapy.core._together import together
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
 from mdapy.properties import _stopping
-from mdapy.properties._stopping import _TIME, _ground, _positive, _read, _write
+from mdapy.properties._stopping import _TIME, _ground, _positive
 
 # m/s, and F/m (CODATA 2022)
 _LIGHT = 299792458.0
@@ -598,21 +600,26 @@ def laser_excitation(
         folder.mkdir(parents=True, exist_ok=True)
         file = folder / "pulse.npz"
     going_on = folder is not None and (folder / "ground.npz").exists()
-    out = _Log(log, append=going_on)
-    try:
+    processes = _stopping._Processes(dft.comm)
+    out = _Log(log if processes.first else None, append=going_on)
+    with together(dft.comm), contextlib.closing(out):
         if out.on:
             out.title("laser pulse")
             out.comment(f"machine: {_machine()}", *_lines(taken, pulse, dt, steps))
-        held = None if file is None else _read(file, key, "a laser pulse")
+        held = processes.read(file, key, "a laser pulse")
         rows = [] if held is None else held["rows"].tolist()
         if len(rows) <= steps:
-            ground = _ground(dft, taken, folder, out, "a laser pulse")
+            ground = _ground(dft, taken, folder, out, processes, "a laser pulse")
             still = np.zeros((len(taken["kinds"]), 3))
             largest = pulse._largest() * _POTENTIAL
             bands = {} if held is None else {k: v for k, v in held.items() if k.startswith("bands_")}  # fmt: skip
             run = dft._propagation(taken, {**ground, **bands}, still, largest)
+            filled = scf.filled(ground)
             starts = [
-                ground[f"bands_{i}"][: len(f)] for i, f in enumerate(scf.filled(ground))
+                ground[f"bands_{i}"][: len(f)]
+                if i in scf.own_rows(dft.comm, len(filled))
+                else None
+                for i, f in enumerate(filled)
             ]
             if held is None:
                 energy, momentum, excited, off = _measured(run, rotation, starts)
@@ -644,12 +651,13 @@ def laser_excitation(
                 if file is None:
                     continue
                 if step == steps:
-                    _write(file, {"key": np.array(key), "rows": np.array(rows)})
-                elif time.monotonic() - saved > _stopping._SAVE:
+                    processes.write(
+                        file, {"key": np.array(key), "rows": np.array(rows)}
+                    )
+                elif processes.agreed(time.monotonic() - saved > _stopping._SAVE):
                     history, _ = run.history
-                    kept = {f"bands_{i}": run.bands(i) for i in range(run.rows)}
-                    _write(file, {
-                        "key": np.array(key), "rows": np.array(rows), **kept,
+                    processes.write(file, {
+                        "key": np.array(key), "rows": np.array(rows), **processes.bands(run),
                         "time": np.array(run.time), "history": history,
                     })  # fmt: skip
                     saved = time.monotonic()
@@ -661,8 +669,6 @@ def laser_excitation(
         absorbed = float(gains[inside:].mean())
         atoms = len(taken["kinds"])
         out.comment(f"absorbed {absorbed / atoms:.6f} eV per atom")
-    finally:
-        out.close()
     apart = abs(float(np.mean(work[inside:] - gains[inside:])))
     if apart > _BALANCE * np.abs(gains).max():
         warnings.warn(

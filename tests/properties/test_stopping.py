@@ -75,7 +75,7 @@ class Friction(DFT):
     """The calculator with a Run for its electrons."""
 
     def __init__(self, broken=None):
-        self.grounds, self.runs, self.broken = 0, [], broken
+        self.grounds, self.runs, self.broken, self.comm = 0, [], broken, None
 
     def _real_time(self, system):
         return {

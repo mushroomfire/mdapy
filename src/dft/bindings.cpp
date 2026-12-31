@@ -498,6 +498,69 @@ std::vector<mdapy::dft::FollowedOrbital> followed_of(const nb::list& rows) {
     return out;
 }
 
+// a group of processes into the input of a run, its group_rank to group_nccl
+template <class Input>
+void take_group(Input& in, nb::handle group) {
+    // (rank, size, sum, exchange, gather, barrier, device) of a band
+    // group, run with the GIL, each in place on views of host
+    // buffers: sum(x) the sum over the group of a 1-D float64 array
+    // into it, the same on every rank; exchange(send, sends, recv,
+    // recvs) an all-to-all of the counts sends to each rank and recvs
+    // from each into recv; gather(send, recv, counts) every rank's
+    // send in rank order into recv; barrier() returns once every
+    // rank has called it; device whether the processes share a node;
+    // nccl the identifier of an NCCL communicator (bytes) or None
+    auto g = nb::cast<nb::tuple>(group);
+    if (g.size() != 8) throw std::invalid_argument("the band group is eight things");
+    in.group_rank = nb::cast<int>(g[0]);
+    in.group_size = nb::cast<int>(g[1]);
+    in.group_device = nb::cast<bool>(g[6]);
+    if (!g[7].is_none()) {
+        const auto id = nb::cast<nb::bytes>(g[7]);
+        in.group_nccl.assign(id.c_str(), id.c_str() + id.size());
+    }
+    nb::object sum = g[2], exchange = g[3], gather = g[4], barrier = g[5];
+    in.group_barrier = [barrier]() {
+        nb::gil_scoped_acquire gil;
+        try {
+            barrier();
+        } catch (nb::python_error& error) {
+            throw std::runtime_error(std::string("the barrier of the band group: ") + error.what());
+        }
+    };
+    in.group_sum = [sum](double* x, std::size_t count) {
+        nb::gil_scoped_acquire gil;
+        try {
+            sum(writable_of(x, count));
+        } catch (nb::python_error& error) {
+            throw std::runtime_error(std::string("the sum over the band group: ") + error.what());
+        }
+    };
+    in.group_exchange = [exchange](const double* send, const std::vector<std::size_t>& sends, double* recv,
+                                   const std::vector<std::size_t>& recvs) {
+        nb::gil_scoped_acquire gil;
+        try {
+            std::size_t out = 0, in_count = 0;
+            for (const auto c : recvs) out += c;
+            for (const auto c : sends) in_count += c;
+            exchange(view_of(send, in_count), nb::cast(sends), writable_of(recv, out), nb::cast(recvs));
+        } catch (nb::python_error& error) {
+            throw std::runtime_error(std::string("the exchange of the band group: ") + error.what());
+        }
+    };
+    in.group_gather = [gather](const double* send, std::size_t count, double* recv,
+                               const std::vector<std::size_t>& counts) {
+        nb::gil_scoped_acquire gil;
+        try {
+            std::size_t out = 0;
+            for (const auto c : counts) out += c;
+            gather(view_of(send, count), writable_of(recv, out), nb::cast(counts));
+        } catch (nb::python_error& error) {
+            throw std::runtime_error(std::string("the gather of the band group: ") + error.what());
+        }
+    };
+}
+
 }  // namespace
 
 NB_MODULE(_dft, m) {
@@ -1589,66 +1652,7 @@ NB_MODULE(_dft, m) {
             }
             if (!band_axis.is_none()) in.band_axis = nb::cast<std::array<double, 3>>(band_axis);
             if (!atom_axes.is_none()) in.atom_axes = nb::cast<std::vector<std::array<double, 3>>>(atom_axes);
-            if (!group.is_none()) {
-                // (rank, size, sum, exchange, gather, barrier, device) of a band
-                // group, run with the GIL, each in place on views of host
-                // buffers: sum(x) the sum over the group of a 1-D float64 array
-                // into it, the same on every rank; exchange(send, sends, recv,
-                // recvs) an all-to-all of the counts sends to each rank and recvs
-                // from each into recv; gather(send, recv, counts) every rank's
-                // send in rank order into recv; barrier() returns once every
-                // rank has called it; device whether the processes share a node;
-                // nccl the identifier of an NCCL communicator (bytes) or None
-                auto g = nb::cast<nb::tuple>(group);
-                if (g.size() != 8) throw std::invalid_argument("the band group is eight things");
-                in.group_rank = nb::cast<int>(g[0]);
-                in.group_size = nb::cast<int>(g[1]);
-                in.group_device = nb::cast<bool>(g[6]);
-                if (!g[7].is_none()) {
-                    const auto id = nb::cast<nb::bytes>(g[7]);
-                    in.group_nccl.assign(id.c_str(), id.c_str() + id.size());
-                }
-                nb::object sum = g[2], exchange = g[3], gather = g[4], barrier = g[5];
-                in.group_barrier = [barrier]() {
-                    nb::gil_scoped_acquire gil;
-                    try {
-                        barrier();
-                    } catch (nb::python_error& error) {
-                        throw std::runtime_error(std::string("the barrier of the band group: ") + error.what());
-                    }
-                };
-                in.group_sum = [sum](double* x, std::size_t count) {
-                    nb::gil_scoped_acquire gil;
-                    try {
-                        sum(writable_of(x, count));
-                    } catch (nb::python_error& error) {
-                        throw std::runtime_error(std::string("the sum over the band group: ") + error.what());
-                    }
-                };
-                in.group_exchange = [exchange](const double* send, const std::vector<std::size_t>& sends, double* recv,
-                                               const std::vector<std::size_t>& recvs) {
-                    nb::gil_scoped_acquire gil;
-                    try {
-                        std::size_t out = 0, in_count = 0;
-                        for (const auto c : recvs) out += c;
-                        for (const auto c : sends) in_count += c;
-                        exchange(view_of(send, in_count), nb::cast(sends), writable_of(recv, out), nb::cast(recvs));
-                    } catch (nb::python_error& error) {
-                        throw std::runtime_error(std::string("the exchange of the band group: ") + error.what());
-                    }
-                };
-                in.group_gather = [gather](const double* send, std::size_t count, double* recv,
-                                           const std::vector<std::size_t>& counts) {
-                    nb::gil_scoped_acquire gil;
-                    try {
-                        std::size_t out = 0;
-                        for (const auto c : counts) out += c;
-                        gather(view_of(send, count), writable_of(recv, out), nb::cast(counts));
-                    } catch (nb::python_error& error) {
-                        throw std::runtime_error(std::string("the gather of the band group: ") + error.what());
-                    }
-                };
-            }
+            if (!group.is_none()) take_group(in, group);
             if (!constraint.is_none()) {
                 // (offsets, points, weights, targets, multipliers, strength)
                 auto c = nb::cast<nb::tuple>(constraint);
@@ -2327,8 +2331,12 @@ NB_MODULE(_dft, m) {
                 nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu> charges, Rows velocities,
                 Rows kpoints, nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu> weights, Rows local,
                 nb::object core, const std::string& functional, int spins, nb::list occupations, nb::object state,
-                nb::object bands, double tolerance, bool carried, const std::string& kernels, nb::object symmetry) {
+                nb::object bands, double tolerance, bool carried, const std::string& kernels, nb::object symmetry,
+                int dense_waves, std::size_t dense_bytes, nb::object group) {
                  mdapy::dft::PropagationInput in;
+                 in.dense_waves = dense_waves;
+                 in.dense_bytes = dense_bytes;
+                 if (!group.is_none()) take_group(in, group);
                  in.carried = carried;
                  in.lattice = lattice_of(a);
                  in.grid = grid_of(grid);
@@ -2392,7 +2400,9 @@ NB_MODULE(_dft, m) {
              nb::arg("charges"), nb::arg("velocities"), nb::arg("kpoints"), nb::arg("weights"), nb::arg("local"),
              nb::arg("core").none(), nb::arg("functional"), nb::arg("spins"), nb::arg("occupations"),
              nb::arg("state").none() = nb::none(), nb::arg("bands").none() = nb::none(), nb::arg("tolerance") = 1e-10,
-             nb::arg("carried") = true, nb::arg("kernels") = "mdapy", nb::arg("symmetry").none() = nb::none())
+             nb::arg("carried") = true, nb::arg("kernels") = "mdapy", nb::arg("symmetry").none() = nb::none(),
+             nb::arg("dense_waves") = mdapy::dft::PropagationInput().dense_waves,
+             nb::arg("dense_bytes") = mdapy::dft::PropagationInput().dense_bytes, nb::arg("group").none() = nb::none())
         // a step in the vector potential middle at its midpoint and end at its
         // end (three numbers each), by default that of now
         .def("advance", [](mdapy::dft::Propagation& p, double dt, int corrections,
@@ -2411,19 +2421,20 @@ NB_MODULE(_dft, m) {
                 return std::array<double, 3>{a[0], a[1], a[2]};
             },
             [](mdapy::dft::Propagation& p, std::array<double, 3> a) { p.set_vector_potential(Vec3{a[0], a[1], a[2]}); })
-        // the electrons that left the bands of start, a list as bands
+        // the electrons that left the bands of start, a list as bands, those of
+        // the rows of other processes not read
         .def("excited", [](mdapy::dft::Propagation& p, nb::list start) {
             if (nb::len(start) != p.rows()) throw std::invalid_argument("the bands of every spin and k-point");
             double out = 0.0;
             for (std::size_t r = 0; r < p.rows(); ++r) {
-                auto c = nb::cast<Coefficients>(start[r]);
                 if (p.bands(r).size() == 0) continue;
+                auto c = nb::cast<Coefficients>(start[r]);
                 if (c.size() != p.bands(r).size()) throw std::invalid_argument("bands of other plane waves or counts");
                 DeviceArray<Complex> held;
                 held.upload(as_device(c.data()), c.size());
                 out += p.excited(r, held.data());
             }
-            return out;
+            return p.over_processes(out);
         })
         // hartree and hartree / bohr
         .def("measure", [](mdapy::dft::Propagation& p, bool forces, bool momentum) {

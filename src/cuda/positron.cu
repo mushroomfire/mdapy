@@ -375,8 +375,8 @@ __global__ void share_kernel(const PositronGrid g, const PositronTables t, const
 }
 
 // The atoms and their tables on the device.
-struct Atoms {
-    explicit Atoms(const PositronSample& s)
+struct FreeAtoms {
+    explicit FreeAtoms(const PositronSample& s)
         : tables(s.tables),
           bins(s.grid, s.tables, s.count, s.positions, s.kinds, s.images) {
         int most = 0;
@@ -408,7 +408,7 @@ class Space {
 public:
     using Complex = Cx<Real>;
 
-    Space(const PositronSample& s, const PositronGrid& grid, const Atoms& atoms)
+    Space(const PositronSample& s, const PositronGrid& grid, const FreeAtoms& atoms)
         : grid_(grid), points_(grid.points()), rows_(static_cast<std::int64_t>(grid.n[0]) * grid.n[1]),
           most_(most_shared()), line0_(grid.n[0]), line1_(grid.n[1]), line2_(grid.n[2] / 2) {
         if (!line0_.fits(1, most_) || !line1_.fits(1, most_) || !line2_.fits(1, most_)) {
@@ -490,7 +490,7 @@ public:
         return t[0] / t[1];
     }
 
-    void results(const PositronSample& s, const Atoms& atoms, double* density, double* shares) {
+    void results(const PositronSample& s, const FreeAtoms& atoms, double* density, double* shares) {
         const double sum = norm();
         const double* c = grid_.cell;
         const double volume = std::abs(c[0] * (c[4] * c[8] - c[5] * c[7]) - c[1] * (c[3] * c[8] - c[5] * c[6]) +
@@ -570,7 +570,7 @@ private:
 template <class Real>
 PositronResult positron_state(const PositronSample& s, double* density, double* shares,
                               const Control& control) {
-    const Atoms atoms(s);
+    const FreeAtoms atoms(s);
     Space<Real> space(s, s.grid, atoms);
     if (analysis::can_coarsen(s.grid)) {
         Space<Real> coarse(s, analysis::coarser(s.grid), atoms);

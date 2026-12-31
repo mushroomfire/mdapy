@@ -110,7 +110,7 @@ struct PositronGrid {
     // a sphere outside which the positron may not go, radius 0 without
     double center[3];
     double radius;
-    std::int64_t points() const {
+    MDAPY_HOST_DEVICE std::int64_t points() const {
         return static_cast<std::int64_t>(n[0]) * n[1] * n[2];
     }
 };

@@ -113,7 +113,7 @@ public:
 
     PositronProducts products(double energy, double shift, bool last) {
         const Real e = static_cast<Real>(energy), s = static_cast<Real>(shift);
-        const auto t = sum<kPositronProducts>(
+        const auto all = sum<kPositronProducts>(
             [&](std::size_t i, std::array<double, kPositronProducts>& t, const Real w) {
                 const double x = x_[i], h = h_[i], v = w;
                 const double g = h_[i] - e * x_[i] + (potential_[i] - s) * w;  // H w
@@ -131,14 +131,14 @@ public:
                 t[9] += v * q;
                 t[10] += p * q;
             });
-        return {t[0], t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8], t[9], t[10]};
+        return {all[0], all[1], all[2], all[3], all[4], all[5], all[6], all[7], all[8], all[9], all[10]};
     }
 
     double mix(double energy, double shift, const PositronMixture& m, bool last) {
         const Real e = static_cast<Real>(energy), s = static_cast<Real>(shift);
         const Real a = static_cast<Real>(m.a), b = static_cast<Real>(m.b);
         const Real c = static_cast<Real>(last ? m.c : 0.0);
-        const auto t = sum<2>([&](std::size_t i, std::array<double, 2>& t, const Real w) {
+        const auto all = sum<2>([&](std::size_t i, std::array<double, 2>& t, const Real w) {
             const Real g = h_[i] - e * x_[i] + (potential_[i] - s) * w;
             p_[i] = b * w + (last ? c * p_[i] : Real(0));
             q_[i] = b * g + (last ? c * q_[i] : Real(0));
@@ -147,7 +147,7 @@ public:
             t[0] += static_cast<double>(x_[i]) * h_[i];
             t[1] += static_cast<double>(x_[i]) * x_[i];
         });
-        return t[0] / t[1];
+        return all[0] / all[1];
     }
 
     // The density of the positron per volume, and what of it each atom meets.

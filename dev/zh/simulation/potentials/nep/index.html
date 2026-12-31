@@ -2525,13 +2525,13 @@ V(r) = \frac{k_e Z_i Z_j}{r}\,\phi(r/a)\, f_s(r).
 </tbody>
 </table>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>文件格式不对，或者文件是 GPUMD 的其他模型时，<code>NEP</code> 抛出 <a href="../../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>。其他模型指 NEP3、NEP5，以及电荷、偶极和极化率模型。在 GPU 上，如果模型的径向函数或角度函数超过 20 个，或者其中任一种的 Chebyshev 多项式超过 20 个，则抛出 <code>InvalidParameter</code>。这个限制与 GPUMD 相同。</p>
+<p>文件格式不对，或者文件是 GPUMD 的其他模型时，<code>NEP</code> 抛出 <a href="../../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>。其他模型指 NEP3、NEP5，以及电荷、偶极和极化率模型。在 GPU 上，如果模型的径向函数或角度函数超过 20 个，或者其中任一种的 Chebyshev 多项式超过 20 个，则抛出 <code>InvalidParameter</code>。这个限制与 GPUMD 相同。文件不存在时也抛出 <code>InvalidParameter</code>，这个异常同时也是 <code>FileNotFoundError</code>。</p>
 <p>体系没有 <code>element</code> 列时，<code>compute</code> 抛出 <code>MissingProperty</code>。体系中有势函数不包含的元素时，抛出 <code>InvalidParameter</code>。</p>
 <div class="admonition quote">
 <p class="admonition-title">请引用</p>
 <p><a href="../../../reference/references/#fan2022">Fan 等 (2022)</a> 和 <a href="../../../reference/references/#song2024">Song 等 (2024)</a>；带 ZBL 时还要引用 <a href="../../../reference/references/#ziegler1985">Ziegler 等 (1985)</a>；以及所用势函数的论文。</p>
 </div>
-<!-- translated from 7b385d42fd74 -->
+<!-- translated from adcac730029e -->
 
 
 

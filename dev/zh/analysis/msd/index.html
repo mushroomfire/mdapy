@@ -2577,10 +2577,11 @@
 <li>如果相邻两帧都有镜像标志，就使用它们。镜像标志是 <code>image</code> 列，在 LAMMPS 的 dump 中是 <code>ix iy iz</code>。</li>
 <li>否则，取离前一帧的位置最近的周期镜像。这要求每个原子在两帧之间移动的距离小于盒子的一半。</li>
 </ul>
-<p>使用 <code>unwrap=False</code> 时，MDAPY 直接使用给出的位置。如果位置已经展开，例如 LAMMPS 的 dump 中的 <code>xu yu zu</code>，就选用它。</p>
+<p>使用 <code>unwrap=False</code> 时，MDAPY 直接使用给出的位置。如果位置已经展开，就选用它。读取带 <code>xu yu zu</code> 的 LAMMPS dump 时不需要这样设置，因为 MDAPY 会给各帧加上<a href="../../reference/formats/lammps-dump/#columns">全为零的镜像标志</a>。</p>
 <p><strong>变化的盒子。</strong> 各帧的盒子可以不同。有镜像标志时，原子展开后的位置是它的位置加上标志乘以这一帧的盒子矢量，与 LAMMPS 和 OVITO 相同。因此，如果一个原子已经跨过盒子 n 次，盒子变化时，它的位置就随之移动盒子变化量的 n 倍，即使它并没有扩散。</p>
+<p><strong>小盒子中的扩散。</strong> 周期盒子会减慢液体中的扩散，只有几百个原子时减慢 10 % 或更多。修正量可以由液体的<a href="../../properties/viscosity/#diffusion">粘度</a>得到。</p>
 <h2 id="from-molecular-dynamics">用于分子动力学<a class="headerlink" href="#from-molecular-dynamics" title="Permanent link">&para;</a></h2>
-<p><a href="../../simulation/records/"><code>MolecularDynamics</code></a> 的各帧带有 <code>image</code> 列，记录每个原子跨过盒子多少次。计数从起始体系的镜像标志接着算。在 MDAPY 中、在 GPU 上和在 LAMMPS 中运行都是如此。因此，不论原子在两帧之间移动多远，都能准确跟踪：</p>
+<p><a href="../../simulation/records/"><code>MolecularDynamics</code></a> 的各帧带有 <code>image</code> 列，记录每个原子跨过盒子多少次。计数从起始体系的镜像标志接着算。在 MDAPY 中、在 GPU 上和在 LAMMPS 中运行都是如此。因此，不论原子在两帧之间移动多远，都能准确跟踪。只有在 LAMMPS 中有一个限制：在 <code>thermo</code> 的两行之间，一个原子最多跨过盒子 511 次。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">LennardJones</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
@@ -2651,7 +2652,7 @@
 <li>LAMMPS 的 <a href="https://docs.lammps.org/compute_msd.html"><code>compute msd</code></a> 给出的结果与 <code>window=False</code> 相同。</li>
 <li>在 OVITO 中，先用 <a href="https://docs.ovito.org/reference/pipelines/modifiers/unwrap_trajectories.html">Unwrap trajectories</a>，再用 <a href="https://docs.ovito.org/reference/pipelines/modifiers/displacement_vectors.html">Calculate displacements</a>。</li>
 </ul>
-<!-- translated from 691f1ad6ed21 -->
+<!-- translated from ee0000623821 -->
 
 
 

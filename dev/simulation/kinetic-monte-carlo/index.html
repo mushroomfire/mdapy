@@ -1388,6 +1388,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#several-searches-at-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Several searches at once
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-log" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1433,6 +1444,34 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="The method">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#events-used-again" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Events used again
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-prefactor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The prefactor
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2335,6 +2374,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#several-searches-at-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Several searches at once
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-log" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2381,6 +2431,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The method">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#events-used-again" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Events used again
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-prefactor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The prefactor
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -2417,7 +2495,8 @@ half an electronvolt at room temperature, one step covers some ten microseconds.
   from there. Minimizations from both sides of the saddle point then show whether it
   connects the state with a new one, the product.</li>
 <li><code>kinetic_monte_carlo</code> makes a whole walk. In each state it finds the events, draws one of
-  them according to its rate, and goes on from its product.</li>
+  them according to its rate, and goes on from its product. Events found in earlier states are
+  used again wherever the atoms look the same, so a long walk needs few new searches.</li>
 </ul>
 <p>This is the adaptive kinetic Monte Carlo of <a href="../../reference/references/#henkelman2001">Henkelman and Jónsson
 (2001)</a>.</p>
@@ -2455,46 +2534,54 @@ elastic band</a> finds too. The twelve barriers differ by less than 1 meV, which
 closely the saddle points converge with <code>max_force</code> at 0.01 eV/Å. The searches found each
 jump several times. They stopped at a confidence of 0.99, after 56 searches had led to one
 of the twelve. The event of 4.86 eV is outside the window, so it does not count.</p>
-<p>The second part lets the vacancy walk through the crystal for 8 events. <code>centers</code> is a
+<p>The second part lets the vacancy walk through the crystal for 1000 events. <code>centers</code> is a
 function here, so that the searches follow the vacancy from state to state:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">walk</span> <span class="o">=</span> <span class="n">kinetic_monte_carlo</span><span class="p">(</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">system</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">centers</span><span class="o">=</span><span class="n">around_the_vacancy</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">system</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">centers</span><span class="o">=</span><span class="n">around_the_vacancy</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">)</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">len</span><span class="p">(</span><span class="n">walk</span><span class="o">.</span><span class="n">catalogs</span><span class="p">)</span>  <span class="c1"># 6 states, those visited again searched once</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">walk</span><span class="o">.</span><span class="n">times</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># 2858 ps</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># the path of the vacancy: at each step, back along the hop of the atom that moved,</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># the vector of the lattice nearest it</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">track</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="k">for</span> <span class="n">before</span><span class="p">,</span> <span class="n">after</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">walk</span><span class="o">.</span><span class="n">states</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">walk</span><span class="o">.</span><span class="n">states</span><span class="p">[</span><span class="mi">1</span><span class="p">:]):</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">d</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">minimum_image</span><span class="p">(</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>        <span class="n">walk</span><span class="o">.</span><span class="n">catalogs</span><span class="p">[</span><span class="n">after</span><span class="p">]</span><span class="o">.</span><span class="n">system</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>        <span class="o">-</span> <span class="n">walk</span><span class="o">.</span><span class="n">catalogs</span><span class="p">[</span><span class="n">before</span><span class="p">]</span><span class="o">.</span><span class="n">system</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="p">)</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="n">hop</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))]</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="n">track</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">track</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">hop</span> <span class="o">/</span> <span class="p">(</span><span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span> <span class="o">*</span> <span class="p">(</span><span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="n">squared</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">track</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="c1"># the diffusion of a vacancy of twelve jumps of a / sqrt 2: D = k a^2</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="n">rate</span> <span class="o">=</span> <span class="n">catalog</span><span class="o">.</span><span class="n">events</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">catalog</span><span class="o">.</span><span class="n">events</span><span class="p">[</span><span class="s2">"relevant"</span><span class="p">])[</span><span class="s2">"rate"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">,</span> <span class="mi">70</span><span class="p">)</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">walk</span><span class="o">.</span><span class="n">times</span> <span class="o">/</span> <span class="mf">1000.0</span><span class="p">,</span> <span class="n">squared</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="s2">"post"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"walk"</span><span class="p">)</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">walk</span><span class="o">.</span><span class="n">times</span> <span class="o">/</span> <span class="mf">1000.0</span><span class="p">,</span> <span class="mf">6.0</span> <span class="o">*</span> <span class="n">rate</span> <span class="o">*</span> <span class="n">a</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">walk</span><span class="o">.</span><span class="n">times</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"6 D t"</span><span class="p">)</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Time (ns)"</span><span class="p">)</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Squared displacement (Å²)"</span><span class="p">)</span>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/kinetic-monte-carlo"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">len</span><span class="p">(</span><span class="n">walk</span><span class="o">.</span><span class="n">catalogs</span><span class="p">)</span>  <span class="c1"># 911 states</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">sum</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">searches</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">walk</span><span class="o">.</span><span class="n">catalogs</span><span class="p">)</span>  <span class="c1"># 61, all of them in the first state</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">walk</span><span class="o">.</span><span class="n">times</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="mf">1000.0</span>  <span class="c1"># 350 ns</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># the hops of the vacancy: at each step, back along the hop of the atom that moved,</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># the vector of the lattice nearest it</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">hops</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="k">for</span> <span class="n">before</span><span class="p">,</span> <span class="n">after</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">walk</span><span class="o">.</span><span class="n">states</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">walk</span><span class="o">.</span><span class="n">states</span><span class="p">[</span><span class="mi">1</span><span class="p">:]):</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">d</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">minimum_image</span><span class="p">(</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>        <span class="n">walk</span><span class="o">.</span><span class="n">catalogs</span><span class="p">[</span><span class="n">after</span><span class="p">]</span><span class="o">.</span><span class="n">system</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>        <span class="o">-</span> <span class="n">walk</span><span class="o">.</span><span class="n">catalogs</span><span class="p">[</span><span class="n">before</span><span class="p">]</span><span class="o">.</span><span class="n">system</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="p">)</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="n">hop</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))]</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="n">hops</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">hop</span> <span class="o">/</span> <span class="p">(</span><span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span> <span class="o">*</span> <span class="p">(</span><span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="n">track</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="o">*</span><span class="n">hops</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="c1"># the mean squared displacement after 1 to 30 hops, over all parts of the walk</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="n">lags</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">31</span><span class="p">)</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="n">squared</span> <span class="o">=</span> <span class="p">[((</span><span class="n">track</span><span class="p">[</span><span class="n">n</span><span class="p">:]</span> <span class="o">-</span> <span class="n">track</span><span class="p">[:</span><span class="o">-</span><span class="n">n</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">lags</span><span class="p">]</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="n">times</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([(</span><span class="n">walk</span><span class="o">.</span><span class="n">times</span><span class="p">[</span><span class="n">n</span><span class="p">:]</span> <span class="o">-</span> <span class="n">walk</span><span class="o">.</span><span class="n">times</span><span class="p">[:</span><span class="o">-</span><span class="n">n</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">lags</span><span class="p">])</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="c1"># the diffusion of a vacancy of twelve jumps of a / sqrt 2: D = k a^2</span>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="n">rate</span> <span class="o">=</span> <span class="n">catalog</span><span class="o">.</span><span class="n">events</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">catalog</span><span class="o">.</span><span class="n">events</span><span class="p">[</span><span class="s2">"relevant"</span><span class="p">])[</span><span class="s2">"rate"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">,</span> <span class="mi">70</span><span class="p">)</span>
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">times</span> <span class="o">/</span> <span class="mf">1000.0</span><span class="p">,</span> <span class="n">squared</span><span class="p">,</span> <span class="s2">"o"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"walk"</span><span class="p">)</span>
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">times</span> <span class="o">/</span> <span class="mf">1000.0</span><span class="p">,</span> <span class="mf">6.0</span> <span class="o">*</span> <span class="n">rate</span> <span class="o">*</span> <span class="n">a</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">times</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"6 D t"</span><span class="p">)</span>
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Time (ns)"</span><span class="p">)</span>
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Mean squared displacement (Å²)"</span><span class="p">)</span>
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/kinetic-monte-carlo"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The squared displacement of a vacancy in copper" src="../images/kinetic-monte-carlo.png" /></p>
-<p><em>Squared displacement of the vacancy during one walk of 8 events at 600 K. The straight line
-follows from its diffusion coefficient, computed from the rate of a jump. Every jump has the
-length a / √2.</em></p>
-<p>The walk takes 2.9 ns, close to the average time of eight jumps at these rates. The vacancy
-went back several times, so this walk stays below the line. Only the mean of many walks
-follows it.</p>
+<p><img alt="The mean squared displacement of a vacancy in copper" src="../images/kinetic-monte-carlo.png" /></p>
+<p><em>Mean squared displacement of the vacancy at 600 K, averaged over all parts of a walk of 1000
+events. The straight line follows from the diffusion coefficient, computed from the rate of a
+jump. Every jump has the length a / √2.</em></p>
+<p>The points follow the line within the statistical error of a single walk, which grows with the
+time and is about 14 % for the last point.</p>
+<p>Only the first state was searched. Every later one is the first state again, with the vacancy
+at another site, so its events follow without a search. The walk of 1000 events took 22 s
+on an Apple M5.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>mdapy.simulation.find_events(system, calculator, *, temperature, confidence=0.99, centers=None, radius=4.0, magnitude=0.1, window=20.0, max_barrier=20.0, max_searches=1000, prefactor=10.0, distance=0.1, barrier_difference=0.01, max_force=0.01, max_steps=1000, max_step=0.2, seed=0, log=None)</code></p>
+<p><code>mdapy.simulation.find_events(system, calculator, *, temperature, confidence=0.99, centers=None, radius=4.0, magnitude=0.1, window=20.0, max_barrier=20.0, max_searches=1000, prefactor=10.0, prefactor_radius=None, distance=0.1, barrier_difference=0.01, max_force=0.01, max_steps=1000, max_step=0.2, seed=0, parallel=1, log=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -2578,10 +2665,17 @@ follows it.</p>
 </tr>
 <tr>
 <td><code>prefactor</code></td>
-<td>float64</td>
+<td>float64 or <code>"vineyard"</code></td>
 <td>10.0</td>
 <td>THz</td>
-<td>the attempt frequency, the same for every event</td>
+<td>the attempt frequency, the same for every event. With <code>"vineyard"</code>, MDAPY computes that of each relevant event, see <a href="#the-prefactor">The prefactor</a></td>
+</tr>
+<tr>
+<td><code>prefactor_radius</code></td>
+<td>float64 or <code>None</code></td>
+<td><code>None</code></td>
+<td>Å</td>
+<td>with <code>prefactor="vineyard"</code>, only the atoms within this distance of the atom that moves the farthest vibrate, and the others are held. <code>None</code> means every atom</td>
 </tr>
 <tr>
 <td><code>distance</code></td>
@@ -2626,6 +2720,13 @@ follows it.</p>
 <td>seed of all random numbers. The same seed finds the same events and makes the same walk</td>
 </tr>
 <tr>
+<td><code>parallel</code></td>
+<td>int32</td>
+<td>1</td>
+<td></td>
+<td>how many searches run side by side, see <a href="#several-searches-at-once">Several searches at once</a>. The result does not depend on it</td>
+</tr>
+<tr>
 <td><code>log</code></td>
 <td>str, path or stream</td>
 <td><code>None</code></td>
@@ -2635,9 +2736,45 @@ follows it.</p>
 </tbody>
 </table>
 <p><code>mdapy.simulation.kinetic_monte_carlo(system, calculator, *, temperature, steps, ...)</code> has
-the same parameters, and <code>steps</code> (int32), the number of events in the walk. It searches
-every new state in the same way as <code>find_events</code>. When the walk returns to a state, it uses
-the events found on the first visit.</p>
+the same parameters and two more:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Unit</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>steps</code></td>
+<td>int32</td>
+<td></td>
+<td></td>
+<td>the number of events in the walk</td>
+</tr>
+<tr>
+<td><code>reuse_radius</code></td>
+<td>float64 or <code>None</code></td>
+<td>8.0</td>
+<td>Å</td>
+<td>the searches around an atom count again in a later state when all atoms within this distance of it are arranged as before, see <a href="#events-used-again">Events used again</a>. It must be larger than <code>radius</code>. <code>None</code> searches every new state from the start</td>
+</tr>
+</tbody>
+</table>
+<p>When the walk returns to a state, it uses the events found on the first visit.</p>
+<h3 id="several-searches-at-once">Several searches at once<a class="headerlink" href="#several-searches-at-once" title="Permanent link">&para;</a></h3>
+<p>The searches are independent of each other. With <code>parallel=8</code>, MDAPY runs eight of them at a
+time, each on one thread. Choose about as many as your processor has cores. The random numbers
+belong to each search and its number, so you get the same events, to the last bit, with any
+value of <code>parallel</code>.</p>
+<p>This works with the potentials of MDAPY on the processor. With any other calculator, and on a
+GPU, the searches run one after the other. The gain grows with the cost of the potential,
+because Python itself runs on one thread at a time. For 107 atoms with MIRAP on an Apple M5,
+eight searches side by side took 3.2 s, and one after the other on four threads took 7.5 s. With
+EAM, both ways took about the same time.</p>
 <h3 id="the-log">The log<a class="headerlink" href="#the-log" title="Permanent link">&para;</a></h3>
 <p>A row of <code>find_events</code> describes one search:</p>
 <ul>
@@ -2680,16 +2817,16 @@ number of known states), <code>computations</code> and <code>wall</code> (s).</p
 <tr>
 <td><code>events</code></td>
 <td><code>polars.DataFrame</code></td>
-<td>one row for each event, the lowest barrier first: <code>barrier</code> and <code>reverse_barrier</code> (float64, eV, from the state and from the product up to the saddle point), <code>rate</code> (float64, 1/ps), <code>count</code> (int32, the number of searches that found it) and <code>relevant</code> (bool, whether it is within the window)</td>
+<td>one row for each event, the lowest barrier first: <code>barrier</code> and <code>reverse_barrier</code> (float64, eV, from the state and from the product up to the saddle point), <code>prefactor</code> (float64, THz), <code>rate</code> (float64, 1/ps), <code>count</code> (int32, the number of searches that found it, also in earlier states) and <code>relevant</code> (bool, whether it is within the window). With <code>prefactor="vineyard"</code>, the prefactor and the rate of an event outside the window are NaN</td>
 </tr>
 <tr>
 <td><code>saddles</code></td>
-<td>tuple of <code>System</code></td>
+<td>sequence of <code>System</code></td>
 <td>the saddle point of each event, in the order of <code>events</code>, with its <code>energy</code> in <code>info</code></td>
 </tr>
 <tr>
 <td><code>products</code></td>
-<td>tuple of <code>System</code></td>
+<td>sequence of <code>System</code></td>
 <td>the relaxed state to which each event leads, in the order of <code>events</code>, with its <code>energy</code> in <code>info</code></td>
 </tr>
 <tr>
@@ -2700,7 +2837,7 @@ number of known states), <code>computations</code> and <code>wall</code> (s).</p
 <tr>
 <td><code>searches</code></td>
 <td>int32</td>
-<td>number of searches</td>
+<td>number of searches made in this state</td>
 </tr>
 <tr>
 <td><code>outcomes</code></td>
@@ -2711,6 +2848,11 @@ number of known states), <code>computations</code> and <code>wall</code> (s).</p
 <td><code>computations</code></td>
 <td>int64</td>
 <td>how many times the energy and the forces were computed</td>
+</tr>
+<tr>
+<td><code>reused</code></td>
+<td>int32</td>
+<td>number of searches in earlier states of a walk that count here. It is 0 for <code>find_events</code></td>
 </tr>
 </tbody>
 </table>
@@ -2767,16 +2909,20 @@ number of known states), <code>computations</code> and <code>wall</code> (s).</p
 </tbody>
 </table>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>Both functions raise <code>InvalidParameter</code> when a parameter is out of range, <code>centers</code> is not
+<p>Both functions raise <code>InvalidParameter</code> when a parameter is out of range, <code>reuse_radius</code> is
+not larger than <code>radius</code>, <code>centers</code> is not
 an (N,) bool mask or contains no atom that is free to move, or the calculator does not
 compute energies and forces. They raise <code>MissingProperty</code> when the system has neither masses
 nor elements.</p>
 <p>They raise <code>CalculationFailed</code> when</p>
 <ul>
-<li>the first state does not relax within <code>max_steps</code>;</li>
+<li>the first state, or the product of an event, does not relax within <code>max_steps</code>;</li>
 <li>an energy or a force is not finite;</li>
 <li>the searches of a state find no event (<code>kinetic_monte_carlo</code> only).</li>
 </ul>
+<p>With <code>prefactor="vineyard"</code>, they give a <code>RuntimeWarning</code> when the vibrations of an event
+define no prefactor, for example at a saddle point with two unstable directions. The event
+then has a prefactor of 10 THz.</p>
 <h2 id="the-method">The method<a class="headerlink" href="#the-method" title="Permanent link">&para;</a></h2>
 <p><strong>Searches.</strong> Each search picks one of the centers at random and pushes every atom within
 <code>radius</code> by a random Gaussian displacement of the size <code>magnitude</code>. The <a href="../dimer/">dimer</a>
@@ -2799,21 +2945,101 @@ event counts by how often a search finds it. It is not the probability that all 
 were found. An event that searches rarely find may still be missing.</p>
 </div>
 <p><strong>The walk.</strong> In each state, one relevant event is drawn with a probability proportional to
-its rate <span class="arithmatex">\(k_i = \nu \exp(-\Delta E_i / k_\mathrm{B} T)\)</span>. The <code>prefactor</code> <span class="arithmatex">\(\nu\)</span> is the same
-for all events. The system stays in the state for the time <span class="arithmatex">\(-\ln u / \sum_i k_i\)</span>, where <span class="arithmatex">\(u\)</span>
-is a random number in (0, 1] (<a href="../../reference/references/#bortz1975">Bortz et al. 1975</a>). To
-compute the prefactor of one event from its vibrations, use
-<a href="../transition-rates/"><code>vineyard_rate</code></a>.</p>
-<p><strong>Limits.</strong> States are compared atom by atom. If two atoms of the same element exchange
-their places, MDAPY treats the result as a new state and searches it again. Events with a
-low barrier can also slow a walk down. When an atom jumps back and forth between two sites,
-most steps are spent on these jumps, because MDAPY does not group such states.</p>
+its rate <span class="arithmatex">\(k_i = \nu_i \exp(-\Delta E_i / k_\mathrm{B} T)\)</span>. The system stays in the state for
+the time <span class="arithmatex">\(-\ln u / \sum_i k_i\)</span>, where <span class="arithmatex">\(u\)</span> is a random number in (0, 1] (<a href="../../reference/references/#bortz1975">Bortz et al.
+1975</a>).</p>
+<h3 id="events-used-again">Events used again<a class="headerlink" href="#events-used-again" title="Permanent link">&para;</a></h3>
+<p>An event changes only the atoms around it. In a new state of a walk, MDAPY therefore looks
+for what it knows already:</p>
+<ol>
+<li><strong>The whole state is an earlier one</strong>, shifted, turned or mirrored, or with atoms of the
+   same element exchanged. Then its events are those of the earlier state, moved in the same
+   way. Nothing is searched or converged again. This is the case for a single defect in a
+   crystal of one element.</li>
+<li><strong>The surroundings of some centers are known.</strong> For each center, MDAPY compares all atoms
+   within <code>reuse_radius</code> with the surroundings of the centers of earlier states. They must
+   agree within <code>distance</code>, also after a turn or a mirror image. The searches from the known
+   center then count here too. The events they found are converged again in the full new
+   state, so their barriers include the effect of everything farther away. If an event does
+   not come back, its centers are searched like new ones.</li>
+<li><strong>All other centers are new.</strong> MDAPY searches around them until they reach the
+   <code>confidence</code> on their own.</li>
+</ol>
+<p>The centers with known surroundings must reach the <code>confidence</code> too, with the searches they
+bring along, and otherwise get more. The <code>confidence</code> of the catalog is the lower of the two
+values, so it means the same as in a state that was searched from the start. An event that
+was missed once can, however, stay missing in the later states that rely on those searches.
+For a walk with few distinct surroundings, choose a higher <code>confidence</code>, such as 0.9999. It
+costs twice as many searches, but only where something is new.</p>
+<p>What this assumes is that atoms beyond <code>reuse_radius</code> do not create a new event nearby. To
+test it, repeat a short walk with a larger radius, or with <code>None</code>. This way of using saddle
+points again was introduced by <a href="../../reference/references/#xu2008">Xu and Henkelman
+(2008)</a>.</p>
+<h3 id="the-prefactor">The prefactor<a class="headerlink" href="#the-prefactor" title="Permanent link">&para;</a></h3>
+<p>With <code>prefactor="vineyard"</code>, MDAPY computes the prefactor of each relevant event from the
+vibrations of the state and of the saddle point, as <a href="../transition-rates/"><code>vineyard_rate</code></a>
+does. With every atom of a cell of N atoms, this takes 6 N computations of the forces for the
+state and 6 N for each event. Events that are used again keep their prefactor.</p>
+<p>For cells of more than about a thousand atoms, <code>prefactor_radius</code> limits the vibrations to the
+atoms near the event. This is an approximation. The table shows the prefactor for the jump of a
+vacancy, divided by the value from every atom of the cell:</p>
+<table>
+<thead>
+<tr>
+<th><code>prefactor_radius</code></th>
+<th>Copper (EAM of Mishin), 863 atoms</th>
+<th>Tungsten (EAM of Zhou), 685 atoms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 Å</td>
+<td>0.96</td>
+<td>0.23</td>
+</tr>
+<tr>
+<td>6 Å</td>
+<td>1.26</td>
+<td>0.70</td>
+</tr>
+<tr>
+<td>8 Å</td>
+<td>1.30</td>
+<td>0.90</td>
+</tr>
+<tr>
+<td>10 Å</td>
+<td>1.30</td>
+<td>0.98</td>
+</tr>
+<tr>
+<td><code>None</code></td>
+<td>1 (4.31 THz)</td>
+<td>1 (37.7 THz)</td>
+</tr>
+</tbody>
+</table>
+<p>In tungsten the value approaches that of the whole cell as the radius grows. In copper it settles
+30 % above it, which at 600 K has the same effect on the rate as a barrier lower by 14 meV. This
+is because the box keeps its volume. The crystal needs more room at the saddle point, 0.11 atomic
+volumes in copper, and in a box of fixed volume all its atoms are compressed a little instead. The
+effect on each atom shrinks as the cell grows, but their sum does not. Without the change of
+pressure, that is, with the box at zero pressure in both states, the prefactor of copper is
+7.6 THz instead of 4.3 THz, in cells of 107, 255 and 499 atoms alike. A small radius leaves out the
+atoms far away, and with them a part of this effect.</p>
+<p>For the same reason, give the box the lattice constant at the temperature of the walk rather than
+that at 0 K. The barrier is then the one of the expanded crystal, which makes up for the
+difference between the two prefactors.</p>
+<p><strong>Limits.</strong> Events with a low barrier can slow a walk down. When an atom jumps back and forth
+between two sites, most steps are spent on these jumps, because MDAPY does not group such
+states.</p>
 <div class="admonition quote">
 <p class="admonition-title">Please cite</p>
 <p><a href="../../reference/references/#henkelman2001">Henkelman and Jónsson (2001)</a>,
 <a href="../../reference/references/#henkelman1999">Henkelman and Jónsson (1999)</a> for the
-dimer, and <a href="../../reference/references/#chill2014">Chill et al. (2014)</a> for the
-confidence.</p>
+dimer, <a href="../../reference/references/#chill2014">Chill et al. (2014)</a> for the confidence,
+and <a href="../../reference/references/#xu2008">Xu and Henkelman (2008)</a> for the events used
+again.</p>
 </div>
 
 

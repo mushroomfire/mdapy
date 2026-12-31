@@ -2538,6 +2538,10 @@
 <td><code>find_events</code> 中：势垒在最低势垒的 <code>window</code> kT 以内的事件，即相关事件</td>
 </tr>
 <tr>
+<td>重复使用的事件（events used again）</td>
+<td><code>kinetic_monte_carlo</code> 的行走中，早先某个状态的事件，如果搜索中心周围 <code>reuse_radius</code> 以内的所有原子排列与当时相同（转动或镜像之后相同也算），就在新状态中继续使用；<code>EventCatalog.reused</code> 是相应的搜索次数</td>
+</tr>
+<tr>
 <td>原子交换蒙特卡洛（Monte Carlo of swaps）</td>
 <td>不同元素的原子交换位置，每次交换按 Metropolis 概率 min(1, exp(−ΔE / k<sub>B</sub>T)) 接受：恒定成分下合金的平衡原子排布；<code>swap_monte_carlo</code>，分子动力学过程中用 <code>SwapAtoms</code></td>
 </tr>
@@ -2901,7 +2905,7 @@
 </tr>
 <tr>
 <td>尝试频率（attempt frequency）</td>
-<td>简谐过渡态理论中热激活事件的尝试频率，即初态频率之积除以鞍点稳定模式频率之积（THz）：<code>VineyardResult.prefactor</code>，来自 <code>vineyard_rate</code>，其 <code>rate(temperature)</code> 将它乘以 exp(−势垒 / k_B T)</td>
+<td>简谐过渡态理论中热激活事件的尝试频率，即初态频率之积除以鞍点稳定模式频率之积（THz）：<code>VineyardResult.prefactor</code>，来自 <code>vineyard_rate</code>，其 <code>rate(temperature)</code> 将它乘以 exp(−势垒 / k_B T)；也可由 <code>find_events</code> 和 <code>kinetic_monte_carlo</code> 的 <code>prefactor="vineyard"</code> 得到</td>
 </tr>
 <tr>
 <td>弹性偶极子（elastic dipole）</td>
@@ -3088,8 +3092,24 @@
 <td>原子在单位时间内通过单位面积携带的能量，(eV Å/ps) 乘体积，即 LAMMPS <code>compute heat/flux</code> 给出的量；Green–Kubo 热导率对其关联函数积分</td>
 </tr>
 <tr>
+<td>Green–Kubo 关系（Green–Kubo relation）</td>
+<td>把输运系数写成平衡态下某个关联函数对时间的积分：热导率用热流（<code>green_kubo</code>），粘度用应力（<code>viscosity</code>）</td>
+</tr>
+<tr>
+<td>剪切粘度（shear viscosity）</td>
+<td>流动液体中的剪切应力除以剪切速率（mPa s）：<code>viscosity</code> 返回的 <code>Viscosity.shear</code>。见<a href="../../properties/viscosity/">液体的粘度</a></td>
+</tr>
+<tr>
+<td>体积粘度（bulk viscosity）</td>
+<td>液体压强中与体积变化速率成正比的部分（mPa s）：<code>viscosity</code> 返回的 <code>Viscosity.bulk</code></td>
+</tr>
+<tr>
 <td><code>kappa</code></td>
 <td>声子在弛豫时间近似下或直接求解得到的热导率（W/(m K)），(T, 3, 3)，来自 <code>thermal_conductivity</code></td>
+</tr>
+<tr>
+<td><code>thickness</code></td>
+<td>二维薄片的厚度（Å），热导率按它计算，是 <code>thermal_conductivity</code> 的参数，例如石墨的层间距 3.35 Å。见<a href="../../properties/sheets/#thermal-conductivity">二维材料</a></td>
 </tr>
 <tr>
 <td><code>gamma</code></td>
@@ -4536,7 +4556,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 3a60494734f9 -->
+<!-- translated from 0c29c53c31b5 -->
 
 
 

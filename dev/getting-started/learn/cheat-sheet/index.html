@@ -2642,6 +2642,10 @@ conductivity</a>.</p>
 <td>the thermal conductivity from molecular dynamics</td>
 <td><code>green_kubo(system, potential, 300.0)</code>, then <code>result.kappa</code></td>
 </tr>
+<tr>
+<td>the viscosity of a liquid</td>
+<td><code>viscosity(liquid, potential, 1600.0, runs=4)</code>, then <code>result.shear</code> in mPa s</td>
+</tr>
 </tbody>
 </table>
 <h2 id="compute-with-dft">Compute with DFT<a class="headerlink" href="#compute-with-dft" title="Permanent link">&para;</a></h2>
@@ -2817,7 +2821,7 @@ frames</a>.</p>
 </tr>
 <tr>
 <td><code>mdapy.properties.transport</code></td>
-<td><code>thermal_conductivity</code>, <code>green_kubo</code>, <code>hnemd</code>, <code>nemd</code></td>
+<td><code>thermal_conductivity</code>, <code>green_kubo</code>, <code>hnemd</code>, <code>nemd</code>, <code>viscosity</code></td>
 </tr>
 <tr>
 <td><code>mdapy.properties.thermodynamics</code></td>

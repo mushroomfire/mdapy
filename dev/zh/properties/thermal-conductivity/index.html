@@ -1215,10 +1215,6 @@
       
         
       
-        
-      
-        
-      
     
     
     
@@ -1285,6 +1281,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1308,7 +1310,7 @@
   <span class="md-ellipsis">
     
   
-    热导率
+    热导率与粘度
   
 
     
@@ -1324,11 +1326,67 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    热导率
+    热导率与粘度
   
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../phonon-line-shapes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    声子的线形
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../free-energy-curvature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    自由能曲率
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -1598,6 +1656,34 @@
     
   
     NEMD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../viscosity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    液体的粘度
   
 
     
@@ -2226,7 +2312,7 @@
 <p>结果只是声子的热导率。在铜这样的金属中，大部分热量由电子携带，约为 400 W/(m K)，这个计算不包含它们。</p>
 </div>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, four_phonons=False, phonons=None, mass_variances=None, boundary=None, symmetry=None, device="cpu", precision=None, progress=None, cancel=None)</code></p>
+<p><code>thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, four_phonons=False, phonons=None, mass_variances=None, boundary=None, thickness=None, symmetry=None, device="cpu", precision=None, progress=None, cancel=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -2243,7 +2329,7 @@
 <td><code>ForceConstants</code></td>
 <td></td>
 <td></td>
-<td>晶体的二阶和三阶力常数，例如由给出 <code>cutoff_third</code> 的 <a href="../force-constants/"><code>force_constants</code></a> 得到；使用 <code>four_phonons</code> 时还要有四阶力常数。晶体必须在各方向都周期，每个原子需要有元素或质量</td>
+<td>晶体的二阶和三阶力常数，例如由给出 <code>cutoff_third</code> 的 <a href="../force-constants/"><code>force_constants</code></a> 得到；使用 <code>four_phonons</code> 时还要有四阶力常数。晶体必须在各方向都周期，也可以是<a href="../sheets/#thermal-conductivity">二维薄片</a>，每个原子需要有元素或质量</td>
 </tr>
 <tr>
 <td><code>temperatures</code></td>
@@ -2257,7 +2343,7 @@
 <td>int32 或 (3,) int32</td>
 <td></td>
 <td></td>
-<td>沿每个倒格矢的波矢数。网格包含 Γ</td>
+<td>沿每个倒格矢的波矢数。网格包含 Γ。对二维薄片，一个整数用于面内</td>
 </tr>
 <tr>
 <td><code>method</code></td>
@@ -2300,6 +2386,13 @@
 <td><code>None</code></td>
 <td>Å</td>
 <td>样品或晶粒的尺寸，其<a href="../heat-transport/#boundaries">边界</a>散射声子。<code>None</code> 表示不考虑</td>
+</tr>
+<tr>
+<td><code>thickness</code></td>
+<td>float64 或 <code>None</code></td>
+<td><code>None</code></td>
+<td>Å</td>
+<td><a href="../sheets/#thermal-conductivity">二维薄片</a>的厚度。薄片必须给出，晶体不能给出</td>
 </tr>
 <tr>
 <td><code>symmetry</code></td>
@@ -2405,6 +2498,7 @@
 <p>只有能量匹配的三个声子才能发生散射。在波矢网格上，能量不会严格匹配，因此需要把这个条件展宽到一段能量范围。</p>
 <p>默认情况下，MDAPY 用线性四面体方法在网格点之间对频率插值（<a href="../../reference/references/#togo2015">Togo 等 (2015)</a>）。它对晶体对称操作产生的各种四面体取平均，也对频率相同的模式取平均，因此结果保持晶体的对称性。</p>
 <p>使用 <code>sigma</code> 时，这个条件变为以它为宽度的高斯函数。这样更快，但在较粗的网格上，很窄的高斯函数会漏掉大部分散射，得到的热导率会过大。对 300 K 的铜，宽度为 0.1 THz 时，网格为 5 时热导率为 222 W/(m K)，而四面体方法给出 8.6；网格为 7 时为 8.1，四面体方法为 7.4。</p>
+<p><a href="../sheets/#thermal-conductivity">二维薄片</a>的网格在面内，用线性三角形代替四面体。</p>
 <h3 id="without-symmetry">不利用对称性<a class="headerlink" href="#without-symmetry" title="Permanent link">&para;</a></h3>
 <p>使用 <code>symmetry=False</code> 时，MDAPY 仍然利用 q 与 −q 的声子相同这一点。这时，频率相同的模式的群速度不再对晶体的转动取平均。因此在较粗的网格上，热导率可能偏离晶体的对称性。</p>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
@@ -2436,6 +2530,12 @@
 <td>(T, 3, 3) float64</td>
 <td>W/(m K)</td>
 <td>热导率，来自声子以群速度携带的热量</td>
+</tr>
+<tr>
+<td><code>thickness</code></td>
+<td>float64 或 <code>None</code></td>
+<td>Å</td>
+<td>二维薄片的厚度，热导率按它计算。晶体为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>kappa_coherences</code></td>
@@ -2521,9 +2621,10 @@
 <p>以下情况 <code>thermal_conductivity</code> 抛出 <code>InvalidParameter</code>：</p>
 <ul>
 <li>力常数没有三阶部分，或使用 <code>four_phonons</code> 时没有四阶部分；</li>
-<li>盒子不是各方向都周期。不支持<a href="../sheets/">二维薄片</a>；</li>
+<li>盒子既不是各方向都周期，也不是<a href="../sheets/">二维薄片</a>的盒子；</li>
+<li>薄片没有给出 <code>thickness</code>，晶体却给出了厚度，或薄片的 <code>mesh</code> 沿 z 多于一个波矢；</li>
 <li>某个原子既没有元素也没有质量；</li>
-<li>某个温度、<code>sigma</code> 或 <code>boundary</code> 不为正，或 <code>mesh</code> 不是由正整数组成；</li>
+<li>某个温度、<code>sigma</code>、<code>boundary</code> 或 <code>thickness</code> 不为正，或 <code>mesh</code> 不是由正整数组成；</li>
 <li><code>method</code> 不是上面两种之一，或 <code>phonons</code> 属于另一个晶胞；</li>
 <li><code>mass_variances</code> 为负，缺少某种元素，或不是晶胞中每个原子一个；</li>
 <li>直接求解需要的内存超过机器的一半；</li>
@@ -2556,12 +2657,12 @@ e^{i(\mathbf q'\cdot\mathbf r_{ab} + \mathbf q''\cdot\mathbf r_{ac})}.
 \kappa_{\alpha\beta} = \frac{1}{N V} \sum_\lambda C_\lambda\,
 v_{\lambda\alpha} v_{\lambda\beta}\, \tau_\lambda ,
 \]</div>
-<p>其中 <span class="arithmatex">\(V\)</span> 是晶胞体积，<span class="arithmatex">\(C_\lambda\)</span> 是模式的热容，<span class="arithmatex">\(v_{\lambda\alpha}\)</span> 是其群速度的 <span class="arithmatex">\(\alpha\)</span> 分量，<span class="arithmatex">\(\tau_\lambda\)</span> 是其寿命。MDAPY 对不可约波矢按权重求和，并对晶体的转动取 <span class="arithmatex">\(v_\alpha v_\beta\)</span> 的平均（<a href="../../reference/references/#togo2023">Togo 等 (2023)</a>）。</p>
+<p>其中 <span class="arithmatex">\(V\)</span> 是晶胞体积，对二维薄片则是晶胞面积乘以 <code>thickness</code>，<span class="arithmatex">\(C_\lambda\)</span> 是模式的热容，<span class="arithmatex">\(v_{\lambda\alpha}\)</span> 是其群速度的 <span class="arithmatex">\(\alpha\)</span> 分量，<span class="arithmatex">\(\tau_\lambda\)</span> 是其寿命。MDAPY 对不可约波矢按权重求和，并对晶体的转动取 <span class="arithmatex">\(v_\alpha v_\beta\)</span> 的平均（<a href="../../reference/references/#togo2023">Togo 等 (2023)</a>）。</p>
 <div class="admonition quote">
 <p class="admonition-title">请引用</p>
 <p><a href="../../reference/references/#togo2015">Togo 等 (2015)</a>，MDAPY 采用其方法。</p>
 </div>
-<!-- translated from ff3d97562d02 -->
+<!-- translated from 4e22af77ee72 -->
 
 
 

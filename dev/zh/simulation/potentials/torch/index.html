@@ -2756,7 +2756,7 @@
 <p>带消息层的模型必须说明 <code>reach</code>。如果 MDAPY 只知道截断半径，每个进程那部分盒子边界附近的原子就会缺少近邻，它们受的力就是错的。</p>
 <p><a href="#magnetic-models">磁性模型</a>只能在一个进程中运行。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>没有安装 PyTorch 时，<code>Torch</code> 抛出 <code>ImportError</code>；文件不存在时抛出 <code>FileNotFoundError</code>；文件不是包时抛出 <a href="../../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>。下面几种情况抛出 <code>InvalidParameter</code>：</p>
+<p>没有安装 PyTorch 时，<code>Torch</code> 抛出 <code>ImportError</code>；文件不存在时抛出 <code>FileNotFoundError</code>，这个异常同时也是 <code>InvalidParameter</code>；文件不是包时抛出 <a href="../../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>。下面几种情况抛出 <code>InvalidParameter</code>：</p>
 <ul>
 <li>模型没有 <code>elements</code> 或 <code>cutoff</code>，你也没有传入；</li>
 <li><code>device</code> 与编译包时指定的设备不同；</li>
@@ -2769,7 +2769,7 @@
 <li>模型不是磁性模型，却要求计算 <code>mforces</code>；</li>
 <li>模型返回的结果个数不对，或者形状不对。</li>
 </ul>
-<!-- translated from b759d1ac2736 -->
+<!-- translated from 932860cbe214 -->
 
 
 

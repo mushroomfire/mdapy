@@ -2800,7 +2800,7 @@ near the border of a domain miss neighbors, and their forces are wrong.</p>
 <p>A <a href="#magnetic-models">magnetic model</a> runs in one process only.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>Torch</code> raises <code>ImportError</code> when PyTorch is not installed, <code>FileNotFoundError</code> for a
-missing file and
+missing file, which is also an <code>InvalidParameter</code>, and
 <a href="../../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a> for a
 file that is not a package. It raises <code>InvalidParameter</code> for:</p>
 <ul>

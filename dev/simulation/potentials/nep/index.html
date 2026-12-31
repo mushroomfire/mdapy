@@ -2547,7 +2547,8 @@ The <code>zbl</code> line of the file determines the two cutoffs and the screeni
 malformed file and for other models of GPUMD: NEP3, NEP5, and the charge, dipole and
 polarizability models. On the GPU it raises <code>InvalidParameter</code> for a model with more than 20
 radial or 20 angular functions, or more than 20 Chebyshev polynomials of either kind. This
-limit is the same as in GPUMD.</p>
+limit is the same as in GPUMD. It also raises <code>InvalidParameter</code> for a missing file, and this
+error is also a <code>FileNotFoundError</code>.</p>
 <p><code>compute</code> raises <code>MissingProperty</code> when the system has no <code>element</code> column, and
 <code>InvalidParameter</code> for an element that the potential does not have.</p>
 <div class="admonition quote">

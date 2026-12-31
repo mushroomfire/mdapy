@@ -2454,12 +2454,13 @@ flowchart TB
 <p>有些函数会替你运行 MD，调用一次就返回一项性质。它们属于<a href="../properties/">性质</a>部分，各自的页面说明在哪里运行：</p>
 <ul>
 <li>热导率，用 <a href="../properties/green-kubo/">Green–Kubo</a>、<a href="../properties/hnemd/">HNEMD</a> 或 <a href="../properties/nemd/">NEMD</a> 计算；</li>
+<li><a href="../properties/viscosity/">液体的粘度</a>；</li>
 <li><a href="../properties/free-energy/">自由能</a>、<a href="../properties/melting-point/">熔点</a>、<a href="../properties/phase-diagram/">二元相图</a>和<a href="../properties/pressure-temperature/">压强–温度相图</a>；</li>
 <li><a href="../properties/md-elastic/">由分子动力学计算弹性常数</a>、<a href="../properties/thermal-phonons/">有限温度下的声子</a>和<a href="../properties/stacking-fault-temperature/">有限温度下的层错</a>。</li>
 </ul>
 <h2 id="what-comes-out">输出结果<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p><code>md.thermo</code> 是一张 polars 表，每次记录占一行。<code>md.frames</code>、<code>md.iterate</code> 和 <code>md.system</code> 返回 <code>System</code> 对象，和从文件读入的结构一样，可以用于所有<a href="../analysis/">分析</a>和<a href="../analysis/visualization/rendering/">画图</a>。有三个例子演示了完整的研究：<a href="../examples/cluster-melting/">铜团簇熔化</a>、<a href="../examples/radiation-cascade/">钨和 MoNbTaVW 的辐照损伤</a>以及<a href="../examples/shock/">铜的冲击与层裂</a>。</p>
-<!-- translated from ea25d089d505 -->
+<!-- translated from ff81399258a5 -->
 
 
 

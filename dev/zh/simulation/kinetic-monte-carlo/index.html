@@ -1390,6 +1390,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#several-searches-at-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        同时运行多个搜索
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-log" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1435,6 +1446,34 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="方法">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#events-used-again" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        重复使用事件
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-prefactor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        指前因子
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2337,6 +2376,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#several-searches-at-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        同时运行多个搜索
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-log" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2383,6 +2433,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="方法">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#events-used-again" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        重复使用事件
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-prefactor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        指前因子
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -2411,7 +2489,7 @@
 <p>MDAPY 用两个函数来做这件事：</p>
 <ul>
 <li><code>find_events</code> 寻找离开一个状态的事件，不需要事先知道有哪些事件。它随机选一个中心，推动附近的原子，再从那里开始<a href="../dimer/">二聚体</a>搜索。然后从鞍点的两侧分别做能量最小化，看这个鞍点是否把原来的状态和一个新状态连接起来。这个新状态称为产物。</li>
-<li><code>kinetic_monte_carlo</code> 完成整个行走。在每个状态下，它先找出事件，再按速率抽取其中一个，然后从这个事件的产物继续。</li>
+<li><code>kinetic_monte_carlo</code> 完成整个行走。在每个状态下，它先找出事件，再按速率抽取其中一个，然后从这个事件的产物继续。只要原子的排列与以前的状态相同，以前找到的事件就会继续使用，所以很长的行走也只需要很少的新搜索。</li>
 </ul>
 <p>这就是 <a href="../../reference/references/#henkelman2001">Henkelman 和 Jónsson (2001)</a> 的自适应动力学蒙特卡洛。</p>
 <p>下面的例子寻找铜中一个空位在 600 K 下的事件。缺一个近邻的原子有十二个，搜索就以它们为中心：</p>
@@ -2443,41 +2521,48 @@
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="c1">#  'barrier out of range': 0, 'not connected': 4}</span>
 </code></pre></div>
 <p>十二个近邻中的每一个都能跳进空位，势垒与<a href="../neb/">微动弹性带</a>找到的相同。这十二个势垒相差不到 1 meV，这也是 <code>max_force</code> 为 0.01 eV/Å 时鞍点收敛的精度。每种跳跃都被搜索找到了好几次。有 56 次搜索通向这十二个事件之一以后，置信度达到 0.99，搜索停止。4.86 eV 的那个事件在窗口之外，所以不计入。</p>
-<p>第二部分让空位在晶体中行走 8 个事件。这里的 <code>centers</code> 是一个函数，所以每到一个新状态，搜索都会跟着空位走：</p>
+<p>第二部分让空位在晶体中行走 1000 个事件。这里的 <code>centers</code> 是一个函数，所以每到一个新状态，搜索都会跟着空位走：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">walk</span> <span class="o">=</span> <span class="n">kinetic_monte_carlo</span><span class="p">(</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">system</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">centers</span><span class="o">=</span><span class="n">around_the_vacancy</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">system</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">centers</span><span class="o">=</span><span class="n">around_the_vacancy</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">)</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">len</span><span class="p">(</span><span class="n">walk</span><span class="o">.</span><span class="n">catalogs</span><span class="p">)</span>  <span class="c1"># 6 个状态，重访的状态只搜索一次</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">walk</span><span class="o">.</span><span class="n">times</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># 2858 ps</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># 空位的路径：每一步都与移动的原子方向相反，</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># 取最接近的晶格矢量</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">track</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="k">for</span> <span class="n">before</span><span class="p">,</span> <span class="n">after</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">walk</span><span class="o">.</span><span class="n">states</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">walk</span><span class="o">.</span><span class="n">states</span><span class="p">[</span><span class="mi">1</span><span class="p">:]):</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">d</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">minimum_image</span><span class="p">(</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>        <span class="n">walk</span><span class="o">.</span><span class="n">catalogs</span><span class="p">[</span><span class="n">after</span><span class="p">]</span><span class="o">.</span><span class="n">system</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>        <span class="o">-</span> <span class="n">walk</span><span class="o">.</span><span class="n">catalogs</span><span class="p">[</span><span class="n">before</span><span class="p">]</span><span class="o">.</span><span class="n">system</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="p">)</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="n">hop</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))]</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="n">track</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">track</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">hop</span> <span class="o">/</span> <span class="p">(</span><span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span> <span class="o">*</span> <span class="p">(</span><span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="n">squared</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">track</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="c1"># 空位有十二种长度为 a / sqrt 2 的跳跃，扩散系数 D = k a^2</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="n">rate</span> <span class="o">=</span> <span class="n">catalog</span><span class="o">.</span><span class="n">events</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">catalog</span><span class="o">.</span><span class="n">events</span><span class="p">[</span><span class="s2">"relevant"</span><span class="p">])[</span><span class="s2">"rate"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">,</span> <span class="mi">70</span><span class="p">)</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">walk</span><span class="o">.</span><span class="n">times</span> <span class="o">/</span> <span class="mf">1000.0</span><span class="p">,</span> <span class="n">squared</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="s2">"post"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"walk"</span><span class="p">)</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">walk</span><span class="o">.</span><span class="n">times</span> <span class="o">/</span> <span class="mf">1000.0</span><span class="p">,</span> <span class="mf">6.0</span> <span class="o">*</span> <span class="n">rate</span> <span class="o">*</span> <span class="n">a</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">walk</span><span class="o">.</span><span class="n">times</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"6 D t"</span><span class="p">)</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Time (ns)"</span><span class="p">)</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Squared displacement (Å²)"</span><span class="p">)</span>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/kinetic-monte-carlo"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">len</span><span class="p">(</span><span class="n">walk</span><span class="o">.</span><span class="n">catalogs</span><span class="p">)</span>  <span class="c1"># 911 个状态</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">sum</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">searches</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">walk</span><span class="o">.</span><span class="n">catalogs</span><span class="p">)</span>  <span class="c1"># 61，全部在第一个状态</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">walk</span><span class="o">.</span><span class="n">times</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="mf">1000.0</span>  <span class="c1"># 350 ns</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># 空位的每一步跳跃：与移动的原子方向相反，</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># 取最接近的晶格矢量</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">hops</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="k">for</span> <span class="n">before</span><span class="p">,</span> <span class="n">after</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">walk</span><span class="o">.</span><span class="n">states</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">walk</span><span class="o">.</span><span class="n">states</span><span class="p">[</span><span class="mi">1</span><span class="p">:]):</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">d</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">minimum_image</span><span class="p">(</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>        <span class="n">walk</span><span class="o">.</span><span class="n">catalogs</span><span class="p">[</span><span class="n">after</span><span class="p">]</span><span class="o">.</span><span class="n">system</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>        <span class="o">-</span> <span class="n">walk</span><span class="o">.</span><span class="n">catalogs</span><span class="p">[</span><span class="n">before</span><span class="p">]</span><span class="o">.</span><span class="n">system</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="p">)</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="n">hop</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))]</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="n">hops</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">hop</span> <span class="o">/</span> <span class="p">(</span><span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span> <span class="o">*</span> <span class="p">(</span><span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="n">track</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="o">*</span><span class="n">hops</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="c1"># 1 到 30 次跳跃之后的均方位移，对行走的所有片段取平均</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="n">lags</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">31</span><span class="p">)</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="n">squared</span> <span class="o">=</span> <span class="p">[((</span><span class="n">track</span><span class="p">[</span><span class="n">n</span><span class="p">:]</span> <span class="o">-</span> <span class="n">track</span><span class="p">[:</span><span class="o">-</span><span class="n">n</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">lags</span><span class="p">]</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="n">times</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([(</span><span class="n">walk</span><span class="o">.</span><span class="n">times</span><span class="p">[</span><span class="n">n</span><span class="p">:]</span> <span class="o">-</span> <span class="n">walk</span><span class="o">.</span><span class="n">times</span><span class="p">[:</span><span class="o">-</span><span class="n">n</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">lags</span><span class="p">])</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="c1"># 空位有十二种长度为 a / sqrt 2 的跳跃，扩散系数 D = k a^2</span>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="n">rate</span> <span class="o">=</span> <span class="n">catalog</span><span class="o">.</span><span class="n">events</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">catalog</span><span class="o">.</span><span class="n">events</span><span class="p">[</span><span class="s2">"relevant"</span><span class="p">])[</span><span class="s2">"rate"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">,</span> <span class="mi">70</span><span class="p">)</span>
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">times</span> <span class="o">/</span> <span class="mf">1000.0</span><span class="p">,</span> <span class="n">squared</span><span class="p">,</span> <span class="s2">"o"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"walk"</span><span class="p">)</span>
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">times</span> <span class="o">/</span> <span class="mf">1000.0</span><span class="p">,</span> <span class="mf">6.0</span> <span class="o">*</span> <span class="n">rate</span> <span class="o">*</span> <span class="n">a</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">times</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"6 D t"</span><span class="p">)</span>
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Time (ns)"</span><span class="p">)</span>
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Mean squared displacement (Å²)"</span><span class="p">)</span>
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/kinetic-monte-carlo"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="铜中空位的位移平方" src="../../../simulation/images/kinetic-monte-carlo.png" /></p>
-<p><em>600 K 下，空位在一次 8 个事件的行走中的位移平方。直线由扩散系数得到，扩散系数由单个跳跃的速率算出。每次跳跃的长度都是 a / √2。</em></p>
-<p>这次行走用了 2.9 ns，接近按这些速率跳八次平均所需的时间。空位有几次跳了回去，所以这次行走落在直线下方。只有许多次行走的平均才与直线相符。</p>
+<p><img alt="铜中空位的均方位移" src="../../../simulation/images/kinetic-monte-carlo.png" /></p>
+<p><em>600 K 下空位的均方位移，对一次 1000 个事件的行走的所有片段取平均。直线由扩散系数得到，扩散系数由单个跳跃的速率算出。每次跳跃的长度都是 a / √2。</em></p>
+<p>各点与直线在单次行走的统计误差范围内一致。这个误差随时间增大，最后一个点约为 14 %。</p>
+<p>只有第一个状态做了搜索。后面的每个状态都与第一个状态相同，只是空位换了位置，所以不用搜索就能得到它的事件。在一台 Apple M5 上，这 1000 个事件的行走用了 22 s。</p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>mdapy.simulation.find_events(system, calculator, *, temperature, confidence=0.99, centers=None, radius=4.0, magnitude=0.1, window=20.0, max_barrier=20.0, max_searches=1000, prefactor=10.0, distance=0.1, barrier_difference=0.01, max_force=0.01, max_steps=1000, max_step=0.2, seed=0, log=None)</code></p>
+<p><code>mdapy.simulation.find_events(system, calculator, *, temperature, confidence=0.99, centers=None, radius=4.0, magnitude=0.1, window=20.0, max_barrier=20.0, max_searches=1000, prefactor=10.0, prefactor_radius=None, distance=0.1, barrier_difference=0.01, max_force=0.01, max_steps=1000, max_step=0.2, seed=0, parallel=1, log=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -2561,10 +2646,17 @@
 </tr>
 <tr>
 <td><code>prefactor</code></td>
-<td>float64</td>
+<td>float64 或 <code>"vineyard"</code></td>
 <td>10.0</td>
 <td>THz</td>
-<td>尝试频率，所有事件相同</td>
+<td>尝试频率，所有事件相同。设为 <code>"vineyard"</code> 时，MDAPY 计算每个相关事件自己的尝试频率，见<a href="#the-prefactor">指前因子</a></td>
+</tr>
+<tr>
+<td><code>prefactor_radius</code></td>
+<td>float64 或 <code>None</code></td>
+<td><code>None</code></td>
+<td>Å</td>
+<td>用于 <code>prefactor="vineyard"</code>：只让与位移最大的原子相距不超过这个值的原子振动，其他原子固定。<code>None</code> 表示所有原子</td>
 </tr>
 <tr>
 <td><code>distance</code></td>
@@ -2609,6 +2701,13 @@
 <td>所有随机数的种子。种子相同时，找到的事件和得到的行走都相同</td>
 </tr>
 <tr>
+<td><code>parallel</code></td>
+<td>int32</td>
+<td>1</td>
+<td></td>
+<td>同时运行多少个搜索，见<a href="#several-searches-at-once">同时运行多个搜索</a>。结果与它无关</td>
+</tr>
+<tr>
 <td><code>log</code></td>
 <td>str、路径或流</td>
 <td><code>None</code></td>
@@ -2617,7 +2716,38 @@
 </tr>
 </tbody>
 </table>
-<p><code>mdapy.simulation.kinetic_monte_carlo(system, calculator, *, temperature, steps, ...)</code> 的参数与上面相同，另外还有 <code>steps</code>（int32），即行走中的事件数。每到一个新状态，它都像 <code>find_events</code> 那样搜索。回到以前到过的状态时，它使用第一次到达时找到的事件。</p>
+<p><code>mdapy.simulation.kinetic_monte_carlo(system, calculator, *, temperature, steps, ...)</code> 的参数与上面相同，另外还有两个：</p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>steps</code></td>
+<td>int32</td>
+<td></td>
+<td></td>
+<td>行走中的事件数</td>
+</tr>
+<tr>
+<td><code>reuse_radius</code></td>
+<td>float64 或 <code>None</code></td>
+<td>8.0</td>
+<td>Å</td>
+<td>在后面的状态中，如果某个原子周围这个距离以内的所有原子排列与以前相同，以前围绕它的搜索就继续有效，见<a href="#events-used-again">重复使用事件</a>。它必须大于 <code>radius</code>。<code>None</code> 表示每个新状态都从头搜索</td>
+</tr>
+</tbody>
+</table>
+<p>回到以前到过的状态时，行走使用第一次到达时找到的事件。</p>
+<h3 id="several-searches-at-once">同时运行多个搜索<a class="headerlink" href="#several-searches-at-once" title="Permanent link">&para;</a></h3>
+<p>各个搜索互相独立。设 <code>parallel=8</code> 时，MDAPY 同时运行八个搜索，每个搜索用一个线程。这个数大致取 CPU 的核数即可。随机数只取决于搜索的序号，所以无论 <code>parallel</code> 取多少，得到的事件都相同，直到最后一位。</p>
+<p>这适用于在 CPU 上运行的 MDAPY 势函数。使用其他计算器或在 GPU 上时，搜索一个接一个地运行。势函数的计算量越大，加速越明显，因为 Python 本身同一时间只能运行一个线程。在一台 Apple M5 上用 MIRAP 计算 107 个原子，八个搜索同时运行用了 3.2 s，用四个线程逐个运行用了 7.5 s。用 EAM 时，两种方式的用时差不多。</p>
 <h3 id="the-log">日志<a class="headerlink" href="#the-log" title="Permanent link">&para;</a></h3>
 <p><code>find_events</code> 的日志中，一行对应一次搜索：</p>
 <ul>
@@ -2657,16 +2787,16 @@
 <tr>
 <td><code>events</code></td>
 <td><code>polars.DataFrame</code></td>
-<td>每个事件一行，势垒最低的在最前：<code>barrier</code> 和 <code>reverse_barrier</code>（float64，eV，分别从原来的状态和从产物到鞍点的势垒）、<code>rate</code>（float64，1/ps）、<code>count</code>（int32，有多少次搜索找到了它）和 <code>relevant</code>（bool，是否在窗口之内）</td>
+<td>每个事件一行，势垒最低的在最前：<code>barrier</code> 和 <code>reverse_barrier</code>（float64，eV，分别从原来的状态和从产物到鞍点的势垒）、<code>prefactor</code>（float64，THz）、<code>rate</code>（float64，1/ps）、<code>count</code>（int32，有多少次搜索找到了它，包括以前状态中的搜索）和 <code>relevant</code>（bool，是否在窗口之内）。设 <code>prefactor="vineyard"</code> 时，窗口之外的事件的指前因子和速率是 NaN</td>
 </tr>
 <tr>
 <td><code>saddles</code></td>
-<td><code>System</code> 元组</td>
+<td><code>System</code> 序列</td>
 <td>每个事件的鞍点，顺序与 <code>events</code> 相同，<code>info</code> 中有它的 <code>energy</code></td>
 </tr>
 <tr>
 <td><code>products</code></td>
-<td><code>System</code> 元组</td>
+<td><code>System</code> 序列</td>
 <td>每个事件通向的状态，已经弛豫，顺序与 <code>events</code> 相同，<code>info</code> 中有它的 <code>energy</code></td>
 </tr>
 <tr>
@@ -2677,7 +2807,7 @@
 <tr>
 <td><code>searches</code></td>
 <td>int32</td>
-<td>搜索的次数</td>
+<td>在这个状态下搜索的次数</td>
 </tr>
 <tr>
 <td><code>outcomes</code></td>
@@ -2688,6 +2818,11 @@
 <td><code>computations</code></td>
 <td>int64</td>
 <td>能量和力一共计算了多少次</td>
+</tr>
+<tr>
+<td><code>reused</code></td>
+<td>int32</td>
+<td>行走中以前的状态所做的搜索，有多少次在这里继续有效。<code>find_events</code> 的结果中是 0</td>
 </tr>
 </tbody>
 </table>
@@ -2744,13 +2879,14 @@
 </tbody>
 </table>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>如果参数超出范围，<code>centers</code> 不是 (N,) bool 掩码，或者其中没有能自由移动的原子，或者计算器不能计算能量和力，这两个函数都会抛出 <code>InvalidParameter</code>。体系既没有质量也没有元素时，抛出 <code>MissingProperty</code>。</p>
+<p>如果参数超出范围，<code>reuse_radius</code> 不大于 <code>radius</code>，<code>centers</code> 不是 (N,) bool 掩码，或者其中没有能自由移动的原子，或者计算器不能计算能量和力，这两个函数都会抛出 <code>InvalidParameter</code>。体系既没有质量也没有元素时，抛出 <code>MissingProperty</code>。</p>
 <p>它们在下面几种情况会抛出 <code>CalculationFailed</code>：</p>
 <ul>
-<li>第一个状态在 <code>max_steps</code> 步之内没有弛豫好；</li>
+<li>第一个状态或某个事件的产物在 <code>max_steps</code> 步之内没有弛豫好；</li>
 <li>能量或力不是有限的数；</li>
 <li>在某个状态下，所有搜索都没有找到事件（只有 <code>kinetic_monte_carlo</code> 会这样）。</li>
 </ul>
+<p>设 <code>prefactor="vineyard"</code> 时，如果某个事件的振动不能确定指前因子，例如鞍点有两个不稳定方向，它们会给出 <code>RuntimeWarning</code>。这个事件的指前因子取 10 THz。</p>
 <h2 id="the-method">方法<a class="headerlink" href="#the-method" title="Permanent link">&para;</a></h2>
 <p><strong>搜索。</strong> 每次搜索随机选一个中心，把 <code>radius</code> 以内的每个原子都推动一下，位移服从高斯分布，大小由 <code>magnitude</code> 决定。<a href="../dimer/">二聚体</a>沿这个推动的方向出发，爬到一个鞍点。从鞍点开始，MDAPY 沿不稳定方向向两侧各移动 0.2 Å，再做能量最小化。得到的两个极小点中，必须有一个是出发的状态，另一个必须与它不同，也就是产物。否则，这次搜索记为“not connected”。如果鞍点与某个已知的鞍点在 <code>distance</code> 和 <code>barrier_difference</code> 的范围内一致，它们就是同一个事件，这个事件的 <code>count</code> 加一。</p>
 <p><strong>窗口。</strong> 只有势垒比最低势垒高出不超过 <code>window</code> kT 的事件才算相关。高出 20 kT 的事件，平均五亿步才会抽到一次。</p>
@@ -2759,13 +2895,63 @@
 <p class="admonition-title">仍可能漏掉事件</p>
 <p>置信度是已找到的相关事件所占比例的期望值，每个事件按搜索找到它的频率加权。它不是所有事件都已找到的概率。很少被搜索找到的事件，仍可能漏掉。</p>
 </div>
-<p><strong>行走。</strong> 在每个状态下抽取一个相关事件，抽到的概率与它的速率 <span class="arithmatex">\(k_i = \nu \exp(-\Delta E_i / k_\mathrm{B} T)\)</span> 成正比。所有事件的 <code>prefactor</code> <span class="arithmatex">\(\nu\)</span> 都相同。体系在这个状态停留的时间是 <span class="arithmatex">\(-\ln u / \sum_i k_i\)</span>，其中 <span class="arithmatex">\(u\)</span> 是 (0, 1] 内的随机数（<a href="../../reference/references/#bortz1975">Bortz 等 1975</a>）。要由振动计算某个事件的指前因子，可以用 <a href="../transition-rates/"><code>vineyard_rate</code></a>。</p>
-<p><strong>局限。</strong> 比较状态时，MDAPY 逐个原子比较。如果两个相同元素的原子交换了位置，MDAPY 会把结果当作新状态，重新搜索。势垒很低的事件也会拖慢行走。如果一个原子在两个位置之间来回跳，大部分步数都会花在这些跳跃上，因为 MDAPY 不会把这样的状态归为一组。</p>
+<p><strong>行走。</strong> 在每个状态下抽取一个相关事件，抽到的概率与它的速率 <span class="arithmatex">\(k_i = \nu_i \exp(-\Delta E_i / k_\mathrm{B} T)\)</span> 成正比。体系在这个状态停留的时间是 <span class="arithmatex">\(-\ln u / \sum_i k_i\)</span>，其中 <span class="arithmatex">\(u\)</span> 是 (0, 1] 内的随机数（<a href="../../reference/references/#bortz1975">Bortz 等 1975</a>）。</p>
+<h3 id="events-used-again">重复使用事件<a class="headerlink" href="#events-used-again" title="Permanent link">&para;</a></h3>
+<p>一个事件只改变它周围的原子。因此，行走每到一个新状态，MDAPY 先看哪些是已经知道的：</p>
+<ol>
+<li><strong>整个状态与以前的某个状态相同</strong>，只是平移、转动或镜像了，或者相同元素的原子交换了位置。这时它的事件就是以前那个状态的事件，按同样的方式移动过来，不需要再搜索，也不需要再收敛。单质晶体中的单个缺陷就是这种情况。</li>
+<li><strong>某些中心的周围环境是已知的。</strong> 对每个中心，MDAPY 把 <code>reuse_radius</code> 以内的所有原子与以前状态中各个中心的周围环境比较。两者在 <code>distance</code> 以内一致时（可以先转动或取镜像），以前从那个中心开始的搜索在这里也有效。这些搜索找到的事件会在完整的新状态中重新收敛，所以势垒包含了更远处所有原子的影响。如果某个事件没有重新出现，找到过它的中心就像新中心一样重新搜索。</li>
+<li><strong>其余的中心都是新的。</strong> MDAPY 在它们周围搜索，直到它们单独达到 <code>confidence</code>。</li>
+</ol>
+<p>周围环境已知的中心，连同带来的搜索，也必须达到 <code>confidence</code>，否则会补做搜索。事件列表的 <code>confidence</code> 取两个值中较低的一个，所以它的含义与从头搜索的状态相同。但是，漏掉过一次的事件，在后面依靠这些搜索的状态中可能一直缺失。如果行走中不同的环境很少，可以选更高的 <code>confidence</code>，例如 0.9999。这时搜索次数增加一倍，但只在有新环境的地方才需要。</p>
+<p>这里假设 <code>reuse_radius</code> 以外的原子不会在附近产生新的事件。要检验这一点，可以用更大的半径或者 <code>None</code> 重复一段较短的行走。这种重复使用鞍点的方法由 <a href="../../reference/references/#xu2008">Xu 和 Henkelman (2008)</a> 提出。</p>
+<h3 id="the-prefactor">指前因子<a class="headerlink" href="#the-prefactor" title="Permanent link">&para;</a></h3>
+<p>设 <code>prefactor="vineyard"</code> 时，MDAPY 由状态和鞍点的振动计算每个相关事件的指前因子，与 <a href="../transition-rates/"><code>vineyard_rate</code></a> 相同。模拟盒子中有 N 个原子并且全部参与时，状态需要计算 6 N 次力，每个事件再计算 6 N 次。重复使用的事件保留原来的指前因子。</p>
+<p>原子数超过一千左右时，可以用 <code>prefactor_radius</code> 只让事件附近的原子振动。这是一种近似。下表是空位跳跃的指前因子，除以让所有原子振动得到的值：</p>
+<table>
+<thead>
+<tr>
+<th><code>prefactor_radius</code></th>
+<th>铜（Mishin 的 EAM），863 个原子</th>
+<th>钨（Zhou 的 EAM），685 个原子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 Å</td>
+<td>0.96</td>
+<td>0.23</td>
+</tr>
+<tr>
+<td>6 Å</td>
+<td>1.26</td>
+<td>0.70</td>
+</tr>
+<tr>
+<td>8 Å</td>
+<td>1.30</td>
+<td>0.90</td>
+</tr>
+<tr>
+<td>10 Å</td>
+<td>1.30</td>
+<td>0.98</td>
+</tr>
+<tr>
+<td><code>None</code></td>
+<td>1（4.31 THz）</td>
+<td>1（37.7 THz）</td>
+</tr>
+</tbody>
+</table>
+<p>对钨来说，半径越大，结果越接近所有原子都参与的值。对铜来说，结果稳定在比它高 30 % 的地方，在 600 K 下，这对速率的影响相当于势垒降低 14 meV。原因是盒子的体积固定不变。到达鞍点时，晶体需要更大的空间，铜需要多出 0.11 个原子体积。体积固定时，所有原子就会被稍微压紧。盒子越大，每个原子受到的影响越小，但加起来并不减小。如果两个状态都让盒子处于零压，铜的指前因子就是 7.6 THz，而不是 4.3 THz，盒子中有 107、255 或 499 个原子时都是如此。半径较小时，远处的原子不参与，这种影响也就少算了一部分。</p>
+<p>出于同样的原因，盒子应该取行走温度下的晶格常数，而不是 0 K 的晶格常数。这样得到的是膨胀后晶体的势垒，正好弥补两个指前因子之间的差别。</p>
+<p><strong>局限。</strong> 势垒很低的事件会拖慢行走。如果一个原子在两个位置之间来回跳，大部分步数都会花在这些跳跃上，因为 MDAPY 不会把这样的状态归为一组。</p>
 <div class="admonition quote">
 <p class="admonition-title">请引用</p>
-<p><a href="../../reference/references/#henkelman2001">Henkelman 和 Jónsson (2001)</a>；二聚体引用 <a href="../../reference/references/#henkelman1999">Henkelman 和 Jónsson (1999)</a>，置信度引用 <a href="../../reference/references/#chill2014">Chill 等 (2014)</a>。</p>
+<p><a href="../../reference/references/#henkelman2001">Henkelman 和 Jónsson (2001)</a>；二聚体引用 <a href="../../reference/references/#henkelman1999">Henkelman 和 Jónsson (1999)</a>，置信度引用 <a href="../../reference/references/#chill2014">Chill 等 (2014)</a>，重复使用事件引用 <a href="../../reference/references/#xu2008">Xu 和 Henkelman (2008)</a>。</p>
 </div>
-<!-- translated from 88160ca1d37b -->
+<!-- translated from 800908e3afcf -->
 
 
 

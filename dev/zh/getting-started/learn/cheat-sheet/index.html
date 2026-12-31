@@ -2626,6 +2626,10 @@
 <td>由分子动力学得到热导率</td>
 <td><code>green_kubo(system, potential, 300.0)</code>，然后 <code>result.kappa</code></td>
 </tr>
+<tr>
+<td>液体的粘度</td>
+<td><code>viscosity(liquid, potential, 1600.0, runs=4)</code>，然后 <code>result.shear</code>，单位 mPa s</td>
+</tr>
 </tbody>
 </table>
 <h2 id="compute-with-dft">用 DFT 计算<a class="headerlink" href="#compute-with-dft" title="Permanent link">&para;</a></h2>
@@ -2796,7 +2800,7 @@
 </tr>
 <tr>
 <td><code>mdapy.properties.transport</code></td>
-<td><code>thermal_conductivity</code>、<code>green_kubo</code>、<code>hnemd</code>、<code>nemd</code></td>
+<td><code>thermal_conductivity</code>、<code>green_kubo</code>、<code>hnemd</code>、<code>nemd</code>、<code>viscosity</code></td>
 </tr>
 <tr>
 <td><code>mdapy.properties.thermodynamics</code></td>
@@ -2820,7 +2824,7 @@
 </tr>
 </tbody>
 </table>
-<!-- translated from 1f0f2b5fb362 -->
+<!-- translated from e5ac99d8e790 -->
 
 
 

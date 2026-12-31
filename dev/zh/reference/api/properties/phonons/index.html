@@ -9386,7 +9386,9 @@ order force constants, at any wave vectors.</p>
             <td>
               <div class="doc-md-description">
                 <p>Second and third order force constants of a crystal periodic in every
-direction, each atom with an element or a mass, such as those of
+direction, or of a sheet, periodic along two vectors in the x-y plane
+and not along a third along z; each atom with an element or a mass.
+Such as those of
 <code>force_constants</code> with <code>cutoff_third</code>.</p>
               </div>
             </td>
@@ -9420,7 +9422,8 @@ direction, each atom with an element or a mass, such as those of
             <td>
               <div class="doc-md-description">
                 <p>Number of wave vectors along each reciprocal lattice vector, of a
-mesh through Γ, of the phonons that those at <code>q</code> scatter with.</p>
+mesh through Γ, of the phonons that those at <code>q</code> scatter with; one
+integer means the plane of a sheet, whose third is 1.</p>
               </div>
             </td>
             <td>
@@ -9632,9 +9635,10 @@ which its method <code>spectral</code> computes the shapes of the lines.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If the force constants have no third order, the box is not periodic
-in every direction, an atom has no mass, a temperature is negative,
-the mesh is not positive integers, both or none of q and path are
+                <p>If the force constants have no third order, the box is neither
+periodic in every direction nor that of a sheet, an atom has no mass,
+a temperature is negative, the mesh is not positive integers or has
+more than one wave vector across a sheet, both or none of q and path are
 given or they are not wave vectors, step or sigma is not positive, or
 the phonons are those of another cell.</p>
               </div>

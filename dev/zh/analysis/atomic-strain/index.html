@@ -2562,7 +2562,7 @@
 <ul>
 <li><code>InvalidParameter</code>：体系与参考构型的原子数或周期方向不同；</li>
 <li><code>InvalidParameter</code>：需要按 id 对应原子，而 id 有重复；</li>
-<li><a href="../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>：某个原子的 id 不在参考构型中。</li>
+<li><a href="../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>：某个原子的 id 不在参考构型中，这个异常同时也是 <code>InvalidParameter</code>。</li>
 </ul>
 <h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>原子 <span class="arithmatex">\(i\)</span> 的近邻，是在参考构型中与它的距离小于截断半径的原子，包括周期镜像。在参考构型中，它们相对原子 <span class="arithmatex">\(i\)</span> 的矢量是 <span class="arithmatex">\(\mathbf d^0_j\)</span>。当前的矢量 <span class="arithmatex">\(\mathbf d_j\)</span> 由各原子的位移得到。每个位移都用分数坐标取到最近的周期镜像，并在当前盒子中度量；使用 <code>affine</code> 时，则在参考盒子中度量。</p>
@@ -2588,7 +2588,7 @@ D^2_\text{min} = \sum_j |\mathbf d_j - F\mathbf d^0_j|^2 .
 <p class="admonition-title">请引用</p>
 <p><a href="../../reference/references/#shimizu2007">Shimizu 等 (2007)</a>；使用 <span class="arithmatex">\(D^2_\text{min}\)</span> 时，引用 <a href="../../reference/references/#falk1998">Falk 和 Langer (1998)</a>。</p>
 </div>
-<!-- translated from 1075d4e71d13 -->
+<!-- translated from 778718d15565 -->
 
 
 

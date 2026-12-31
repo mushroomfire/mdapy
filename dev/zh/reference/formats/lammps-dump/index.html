@@ -2197,7 +2197,7 @@
 </tr>
 <tr>
 <td><code>ix iy iz</code></td>
-<td><code>image</code>，但原子位置取自 <code>xu yu zu</code> 或 <code>xsu ysu zsu</code> 时除外</td>
+<td><code>image</code>；原子位置取自 <code>xu yu zu</code> 或 <code>xsu ysu zsu</code> 时，为 <code>ix</code>、<code>iy</code> 和 <code>iz</code> 三列</td>
 <td></td>
 </tr>
 <tr>
@@ -2218,14 +2218,14 @@
 </tbody>
 </table>
 <p>只有当文件中三个分量齐全时，MDAPY 才把它们合并为一个矢量列。其他的列都保留原来的名称和数值，没有用作原子位置的坐标也是如此。名称以 <code>i_</code> 或 <code>i2_</code> 开头的列，以及 <code>proc</code> 和 <code>procp1</code>，读为 <code>int64</code>，其余读为 <code>float64</code>。各行保持文件中的顺序。</p>
-<p><strong>解折叠坐标。</strong> <code>xu yu zu</code> 和 <code>xsu ysu zsu</code> 已经包含了周期镜像，旁边的镜像标志不能再加一次，因此它们保留为普通的列 <code>ix</code>、<code>iy</code> 和 <code>iz</code>。如果 dump 中是 <code>x y z ix iy iz</code>，无论原子在两帧之间移动多远，<a href="../../../analysis/msd/#parameters">均方位移</a>等分析都能跟踪它们。如果是解折叠坐标，设置 <code>unwrap=False</code> 后也能做到。</p>
+<p><strong>解折叠坐标。</strong> <code>xu yu zu</code> 和 <code>xsu ysu zsu</code> 已经包含了周期镜像，旁边的镜像标志不能再加一次，因此它们保留为普通的列 <code>ix</code>、<code>iy</code> 和 <code>iz</code>，而 MDAPY 加上的 <code>image</code> 列全为零。这样，无论原子在两帧之间移动多远，<a href="../../../analysis/msd/#parameters">均方位移</a>等分析都能跟踪它们，与 <code>x y z ix iy iz</code> 的情况相同。</p>
 <p>写出时，各列的顺序如下：</p>
 <ol>
 <li><code>id</code>，没有这一列时为 1 到 N；<code>type</code>，取自 <code>type</code> 列，或者像 <a href="../lammps-data/#types-masses-and-elements">LAMMPS data</a> 那样由元素得到；体系中有的 <code>element</code> 和 <code>typelabel</code>；以及 <code>x y z</code>。</li>
 <li>体系中有的 <code>mol</code>、<code>q</code>、<code>mass</code>、<code>ix iy iz</code>、<code>vx vy vz</code> 和 <code>fx fy fz</code>。</li>
 <li>其余的数值列，名称不变；数组列写为 <code>name[1]</code> 到 <code>name[k]</code>，布尔值写为 0 和 1。</li>
 </ol>
-<p>如果体系有普通的列 <code>ix</code>、<code>iy</code> 和 <code>iz</code>，说明原子位置已经包含镜像。这时 MDAPY 把位置写为 <code>xu yu zu</code>，而不是 <code>x y z</code>，读回的结果就不变。如果体系同时还有 <code>image</code> 列，这三列就不写出。</p>
+<p>如果体系有普通的列 <code>ix</code>、<code>iy</code> 和 <code>iz</code>，说明原子位置已经包含镜像。这时 MDAPY 把位置写为 <code>xu yu zu</code>，而不是 <code>x y z</code>，读回的结果就不变。如果体系同时还有不全为零的 <code>image</code> 列，例如用 <code>wrap</code> 处理之后，MDAPY 就写出 <code>x y z</code> 和这一列的标志，不写这三列。</p>
 <p>第一帧以 <code>ITEM: UNITS</code> 开头。时间步取自 <code>info["timestep"]</code>，没有时为 0。只有 <code>info</code> 中有 <code>time</code> 时，才写出 <code>ITEM: TIME</code>。<code>info</code> 的其他内容不写出。dump 不保存各列的类型，因此除 <code>id</code>、<code>type</code>、<code>mol</code>、<code>ix iy iz</code> 和上面提到的整数列以外，其他数值列读回时都是 <code>float64</code>。要保留类型，请使用 <a href="../mdapy/">MDAPY 格式</a>。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <ul>
@@ -2241,7 +2241,7 @@
   <a href="https://docs.lammps.org/read_dump.html">https://docs.lammps.org/read_dump.html</a></li>
 <li>LAMMPS 中的三斜盒子：<a href="https://docs.lammps.org/Howto_triclinic.html">https://docs.lammps.org/Howto_triclinic.html</a></li>
 </ul>
-<!-- translated from 8a751320022c -->
+<!-- translated from 8b19c64f995d -->
 
 
 

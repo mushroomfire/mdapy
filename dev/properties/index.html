@@ -1215,10 +1215,6 @@
       
         
       
-        
-      
-        
-      
     
     
     
@@ -1283,6 +1279,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1301,14 +1303,14 @@
   
   
   
-    <a href="thermal-conductivity/" class="md-nav__link">
+    <a href="phonon-line-shapes/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Thermal conductivity
+    Thermal conductivity and viscosity
   
 
     
@@ -1813,7 +1815,7 @@
   <a href="#thermal-conductivity" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Thermal conductivity
+        Thermal conductivity and viscosity
       
     </span>
   </a>
@@ -1900,8 +1902,8 @@ temperature.</p>
 </li>
 <li>
 <p><a href="#thermal-conductivity"><img alt="The thermal conductivity of copper against temperature, and the lifetimes of its phonons" src="images/thermal-conductivity.png" /></a></p>
-<p><strong><a href="#thermal-conductivity">Thermal conductivity</a></strong></p>
-<p>Compute how a material conducts heat, from its phonons or with molecular dynamics.</p>
+<p><strong><a href="#thermal-conductivity">Thermal conductivity and viscosity</a></strong></p>
+<p>Compute how a material conducts heat, and how a liquid flows.</p>
 </li>
 <li>
 <p><a href="#thermodynamics"><img alt="The phase diagram of copper and nickel, with the lens between solid and liquid" src="images/phase-diagram.png" /></a></p>
@@ -2027,7 +2029,7 @@ temperature.</p>
   temperature, and where a second order transition happens. <code>SelfConsistentPhonons.curvature</code></li>
 </ul>
 </div>
-<h2 id="thermal-conductivity">Thermal conductivity<a class="headerlink" href="#thermal-conductivity" title="Permanent link">&para;</a></h2>
+<h2 id="thermal-conductivity">Thermal conductivity and viscosity<a class="headerlink" href="#thermal-conductivity" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
 <li><strong><a href="thermal-conductivity/">From phonons</a></strong> From the scattering of three phonons, in the
@@ -2039,6 +2041,8 @@ temperature.</p>
 <li><strong><a href="hnemd/">HNEMD</a></strong> From the heat flux of a crystal under a small driving field. <code>hnemd</code>
   · <em>MD</em></li>
 <li><strong><a href="nemd/">NEMD</a></strong> From the heat that flows between a hot and a cold bath. <code>nemd</code> · <em>MD</em></li>
+<li><strong><a href="viscosity/">Viscosity of liquids</a></strong> The shear and the bulk viscosity from the
+  fluctuations of the stress. <code>viscosity</code> · <em>MD</em></li>
 </ul>
 </div>
 <p><code>green_kubo</code> and <code>hnemd</code> need a potential that gives the stress of each atom. These are EAM,

@@ -1419,6 +1419,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#thermal-conductivity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        热导率
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#elastic-constants-from-molecular-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1500,10 +1511,6 @@
       
         
       
-        
-      
-        
-      
     
     
     
@@ -1568,6 +1575,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1586,14 +1599,14 @@
   
   
   
-    <a href="../thermal-conductivity/" class="md-nav__link">
+    <a href="../phonon-line-shapes/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    热导率
+    热导率与粘度
   
 
     
@@ -2104,6 +2117,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#thermal-conductivity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        热导率
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#elastic-constants-from-molecular-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2168,7 +2192,7 @@
 
 
 <h1 id="_1">二维材料<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>对石墨烯这样的二维材料，调用的函数与块体晶体相同：<a href="../elastic-constants/">弹性常数</a>、<a href="../phonons/">声子</a>、<a href="../quasi-harmonic/">准谐近似</a>、<a href="../md-elastic/">由分子动力学计算的弹性常数</a>，以及<a href="../../simulation/running/">分子动力学</a>本身。本页说明结果有哪些不同。</p>
+<p>对石墨烯这样的二维材料，调用的函数与块体晶体相同：<a href="../elastic-constants/">弹性常数</a>、<a href="../phonons/">声子</a>、<a href="../quasi-harmonic/">准谐近似</a>、<a href="../thermal-conductivity/">热导率</a>、<a href="../md-elastic/">由分子动力学计算的弹性常数</a>，以及<a href="../../simulation/running/">分子动力学</a>本身。本页说明结果有哪些不同。</p>
 <p>如果盒子沿 x-y 平面内的两个矢量周期，而沿第三个矢量不周期，且第三个矢量沿 z，MDAPY 就把体系当作二维薄片，不需要其他设置。示例使用石墨烯多晶中的<a href="../../examples/graphene-polycrystal/#the-boundaries-settle">碳的 NEP 模型</a>。请先把 <a href="../../../examples/carbon/nep.txt"><code>nep.txt</code></a> 下载到工作目录：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span>
@@ -2354,17 +2378,133 @@ G = \frac{1}{S_{33}}, \quad K = \frac{1}{S_{11} + S_{22} + 2 S_{12}}.
 </tbody>
 </table>
 <p>在每个温度 <span class="arithmatex">\(T\)</span> 下，自由能用 <span class="arithmatex">\(1/A\)</span> 的三次多项式拟合，其中 <span class="arithmatex">\(A\)</span> 是每个原子的面积。这是三阶 Birch–Murnaghan 方程的二维形式。设每个原子的 Gibbs 能为 <span class="arithmatex">\(G\)</span>，熵为 <span class="arithmatex">\(S\)</span>，则面积模量为 <span class="arithmatex">\(K = A\, \partial^2 G / \partial A^2\)</span>，面积的热膨胀系数为 <span class="arithmatex">\(\alpha = (\partial S/\partial A)/K\)</span>。面内压强恒定时的热容为 <span class="arithmatex">\(C_\sigma = C_A + T A K \alpha^2\)</span>，其中 <span class="arithmatex">\(C_A\)</span> 是面积恒定时的热容。</p>
+<h2 id="thermal-conductivity">热导率<a class="headerlink" href="#thermal-conductivity" title="Permanent link">&para;</a></h2>
+<p><a href="../thermal-conductivity/"><code>thermal_conductivity</code></a> 计算声子在薄片面内传导的热量。参数与晶体相同，可以在 CPU 上计算，也可以在 <a href="../thermal-conductivity/#on-a-gpu">GPU</a> 上计算，只有以下不同：</p>
+<ul>
+<li>薄片本身没有确定的体积，因此要用 <code>thickness</code> 选定一个厚度，单位 Å，热流按这个厚度计算。石墨烯可以取石墨的层间距 3.35 Å。热导率与厚度成反比，比较两个结果时，要确认它们用的是同一个厚度。乘积 <code>result.kappa * thickness * 1e-10</code> 与厚度无关，它是一块正方形薄片的热导，单位 W/K。</li>
+<li><code>mesh</code> 为一个整数时，用于面内；为三个整数时，最后一个必须是 1。</li>
+<li><code>kappa</code> 中涉及 z 方向的分量都是零。</li>
+</ul>
+<p>下面的例子用 <a href="../../reference/references/#lindsay2010">Lindsay 和 Broido (2010)</a> 的 Tersoff 势计算石墨烯，考虑天然同位素，样品尺寸为 10 µm：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tersoff</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">displaced_supercells</span><span class="p">,</span> <span class="n">force_constants</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.transport</span><span class="w"> </span><span class="kn">import</span> <span class="n">thermal_conductivity</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="n">Path</span><span class="p">(</span><span class="s2">"C.tersoff"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="s2">"C C C 3.0 1.0 0.0 38049 4.3484 -0.93 0.72751 1.5724e-7 2.2119 430.0 "</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="s2">"1.95 0.15 3.4879 1393.6</span><span class="se">\n</span><span class="s2">"</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="p">)</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="n">carbon</span> <span class="o">=</span> <span class="n">Tersoff</span><span class="p">(</span><span class="s2">"C.tersoff"</span><span class="p">)</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"graphene"</span><span class="p">,</span> <span class="mf">2.49</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"C"</span><span class="p">)</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="n">layer</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_box</span><span class="p">(</span><span class="n">mdapy</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">,</span> <span class="n">pbc</span><span class="o">=</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">)))</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="n">layer</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">layer</span><span class="p">,</span> <span class="n">carbon</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">displaced_supercells</span><span class="p">(</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>    <span class="n">layer</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">,</span> <span class="n">displacement</span><span class="o">=</span><span class="mf">0.003</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span>
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="p">)</span>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="n">frames</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">forces</span><span class="o">=</span><span class="n">carbon</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="p">(</span><span class="s2">"forces"</span><span class="p">,))</span><span class="o">.</span><span class="n">forces</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">moved</span><span class="p">]</span>
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="n">constants</span> <span class="o">=</span> <span class="n">force_constants</span><span class="p">(</span><span class="n">layer</span><span class="p">,</span> <span class="n">frames</span><span class="p">,</span> <span class="n">cutoff_third</span><span class="o">=</span><span class="mf">2.7</span><span class="p">)</span>
+<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>
+<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="n">temperatures</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">200.0</span><span class="p">,</span> <span class="mf">801.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">)</span>
+<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="n">options</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">mesh</span><span class="o">=</span><span class="mi">48</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mf">3.35</span><span class="p">,</span> <span class="n">boundary</span><span class="o">=</span><span class="mf">1e5</span><span class="p">,</span> <span class="n">mass_variances</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a><span class="n">direct</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"direct"</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="n">relaxed</span><span class="o">.</span><span class="n">kappa</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">direct</span><span class="o">.</span><span class="n">kappa</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 300 K 时为 606 和 2910 W/(m K)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">_</span><span class="p">,</span> <span class="n">vectors</span> <span class="o">=</span> <span class="n">constants</span><span class="o">.</span><span class="n">phonons</span><span class="p">()</span><span class="o">.</span><span class="n">modes</span><span class="p">(</span><span class="n">direct</span><span class="o">.</span><span class="n">q</span><span class="p">)</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">height</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">vectors</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># 沿 z 运动时为 1</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    <span class="n">left</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">direct</span><span class="o">.</span><span class="n">kappa</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"direct"</span><span class="p">)</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    <span class="n">left</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">relaxed</span><span class="o">.</span><span class="n">kappa</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"relaxation"</span><span class="p">)</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    <span class="n">left</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Temperature (K)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"κ (W/(m K))"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    <span class="n">left</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    <span class="k">for</span> <span class="n">modes</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">((</span><span class="n">height</span> <span class="o">&gt;</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"out of plane"</span><span class="p">),</span> <span class="p">(</span><span class="n">height</span> <span class="o">&lt;=</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"in plane"</span><span class="p">)):</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>        <span class="n">right</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>            <span class="n">direct</span><span class="o">.</span><span class="n">frequencies</span><span class="p">[</span><span class="n">modes</span><span class="p">],</span> <span class="n">direct</span><span class="o">.</span><span class="n">gamma</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="n">modes</span><span class="p">],</span> <span class="n">s</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span>
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>        <span class="p">)</span>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>    <span class="n">right</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Frequency (THz)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Γ/2π at 300 K (THz)"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>    <span class="n">right</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/sheets-conductivity"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+</code></pre></div>
+<p><img alt="石墨烯的热导率" src="../../../properties/images/sheets-conductivity.png" /></p>
+<p><em>用 Tersoff 势计算的石墨烯。左：直接求解和弛豫时间近似得到的热导率。右：300 K 时三声子散射引起的每个模式线宽的一半，分为垂直于薄片运动的模式和面内运动的模式。</em></p>
+<p>计算石墨烯应使用 <a href="../heat-transport/#direct-solution"><code>method="direct"</code></a>。石墨烯中的大多数碰撞会把热量传下去，弛豫时间近似却把它们当作损失。300 K 时，直接求解的结果几乎是弛豫时间近似的五倍（<a href="../../reference/references/#lindsay2010b">Lindsay 等 (2010)</a>）。垂直于薄片运动的模式散射最弱，因为平的薄片与自己的镜像相同，只有包含偶数个这类模式的碰撞才能发生。直接求解时，300 K 下 79 % 的热量由它们携带。</p>
+<p><strong>力常数。</strong> 薄片不受应力时，最低分支的频率在 Γ 附近与波矢的平方成正比。力常数即使只有小误差，也会首先影响这个分支。</p>
+<ul>
+<li>像上面那样充分弛豫薄片的晶胞。薄片受张力时，最低分支是线性的；受压时会出现虚频。</li>
+<li>随机位移要小。MDAPY 使力常数在整个薄片平移时保持不变，但没有对整体转动施加这种约束，因此位移较大时，最低分支会受到干扰。把位移从 0.003 Å 改为 0.03 Å，这个分支在 Γ 附近就出现虚频，网格为 36 时热导率降低 6 %。也可以给出 <code>cutoff_fourth</code>，同时拟合四阶力常数。</li>
+<li><code>cutoff</code> 和 <code>cutoff_third</code> 不能小于力的作用范围。对这个势函数，2.49 Å 处的第二近邻也在范围内。如果三阶力常数不包含它们，热导率会偏大十倍以上。</li>
+</ul>
+<p>虚频在 <code>result.frequencies</code> 中显示为负数。这些模式不计入热导率，因此请检查除 Γ 以外没有虚频。</p>
+<p><strong>网格收敛。</strong> 薄片的热导率收敛得很慢，因为很大一部分热量由长波声子携带。请用 <code>boundary</code> 给出样品的尺寸。不给时，石墨烯直接求解的结果在下表最细的两个网格之间仍然增加 5 %。表中是考虑天然同位素时 300 K 的热导率，单位 W/(m K)：</p>
+<table>
+<thead>
+<tr>
+<th>网格</th>
+<th>弛豫时间近似，10 µm</th>
+<th>直接求解，1 µm</th>
+<th>直接求解，10 µm</th>
+<th>直接求解，无边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24</td>
+<td>597</td>
+<td>1521</td>
+<td>2389</td>
+<td>2574</td>
+</tr>
+<tr>
+<td>48</td>
+<td>606</td>
+<td>1649</td>
+<td>2910</td>
+<td>3249</td>
+</tr>
+<tr>
+<td>72</td>
+<td>608</td>
+<td>1683</td>
+<td>3113</td>
+<td>3557</td>
+</tr>
+<tr>
+<td>96</td>
+<td>609</td>
+<td>1691</td>
+<td>3201</td>
+<td>3719</td>
+</tr>
+</tbody>
+</table>
+<p>在 10 核的 Apple M5 上，直接求解在网格为 48 时约需 2 s，网格为 96 时约需半分钟。</p>
+<p>波长很长时，石墨烯面内模式的频率趋于零，线宽却保持有限（<a href="../../reference/references/#bonini2012">Bonini 等 (2012)</a>）。两者相近时，这样的模式不再是有确定寿命的声子，Boltzmann 方程也就不能描述它。使用很细的网格之前，请先比较 <code>result.gamma</code> 与 <code>result.frequencies</code>。</p>
+<div class="admonition warning">
+<p class="admonition-title">平整薄片中的四声子散射</p>
+<p><code>four_phonons=True</code> 也可以用于薄片，但结果不一定随网格收敛。用这个势函数计算石墨烯时，四声子散射引起的线宽与网格数成正比地增大，300 K 时弛豫时间近似的热导率从网格为 8 时的 427 W/(m K) 降到网格为 24 时的 329 和网格为 32 时的 300。原因在于最低分支是二次的：它的长波声子太多，这一阶微扰论没有有限的极限。如果这个分支在 Γ 附近是线性的，线宽就会收敛。四声子散射对石墨烯热导率的影响有多大，目前仍有争议（<a href="../../reference/references/#feng2018">Feng 和 Ruan (2018)</a>、<a href="../../reference/references/#han2023">Han 和 Ruan (2023)</a>）。</p>
+</div>
+<p><a href="../phonon-line-shapes/"><code>line_shapes</code></a> 同样接受薄片，<code>mesh</code> 也只在面内。它不需要厚度。</p>
 <h2 id="elastic-constants-from-molecular-dynamics">由分子动力学计算弹性常数<a class="headerlink" href="#elastic-constants-from-molecular-dynamics" title="Permanent link">&para;</a></h2>
 <p><code>md_elastic_constants</code> 返回 <code>SheetElasticResult</code>，单位 N/m，标准误差在 <code>errors</code> 中。它先求出薄片在 <code>pressure</code> 下的平均形状，然后默认由该形状下应力的涨落计算弹性常数。与<a href="#molecular-dynamics">分子动力学</a>一样，<code>pressure</code> 的单位是 GPa，按盒子的高度计算；恒压器只在面内改变薄片。</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">md_elastic_constants</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">hot</span> <span class="o">=</span> <span class="n">md_elastic_constants</span><span class="p">(</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">replicate</span><span class="p">(</span><span class="n">sheet</span><span class="p">,</span> <span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="n">potential</span><span class="p">,</span> <span class="mf">300.0</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.0005</span><span class="p">,</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">equilibration</span><span class="o">=</span><span class="mi">20000</span><span class="p">,</span> <span class="n">production</span><span class="o">=</span><span class="mi">1000000</span><span class="p">,</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="p">)</span>  <span class="c1"># fmt: skip</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">hot</span><span class="o">.</span><span class="n">constants</span><span class="p">,</span> <span class="n">hot</span><span class="o">.</span><span class="n">errors</span>  <span class="c1"># (3, 3) N/m</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">md_elastic_constants</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">hot</span> <span class="o">=</span> <span class="n">md_elastic_constants</span><span class="p">(</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="n">replicate</span><span class="p">(</span><span class="n">sheet</span><span class="p">,</span> <span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="n">potential</span><span class="p">,</span> <span class="mf">300.0</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.0005</span><span class="p">,</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="n">equilibration</span><span class="o">=</span><span class="mi">20000</span><span class="p">,</span> <span class="n">production</span><span class="o">=</span><span class="mi">1000000</span><span class="p">,</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">hot</span><span class="o">.</span><span class="n">constants</span><span class="p">,</span> <span class="n">hot</span><span class="o">.</span><span class="n">errors</span>  <span class="c1"># (3, 3) N/m</span>
 </code></pre></div>
 <p><strong>为什么用涨落。</strong> 对晶体默认使用应变方法，但薄片受压时会起皱而不是缩短，抵抗变形的能力比受拉时弱。<code>method="strain"</code> 对 +1 % 和 −1 % 的应变取平均，把两种情况混在一起。对 100 K 的 16 × 16 个石墨烯晶胞，它给出的 C11 沿 x 为 298 N/m，沿 y 为 247 N/m，而按对称性两者应相等。涨落方法给出的两者都是 349 N/m。接近 0 K 时，石墨烯几乎没有起伏，应变方法仍然可用。</p>
 <p><strong>运行多久。</strong> 垂直于薄片的振动很慢，因此涨落方法需要长时间运行。对 512 个原子，一百万步、每步 0.5 fs，误差为 1 到 3 N/m。自由薄片的弹性常数还依赖于它的尺寸，因为薄片越大，起伏越大。<a href="../../examples/graphene-elastic/">石墨烯的弹性常数</a>在 100 到 1000 K 之间比较了分子动力学与准谐近似，薄片有 128 到 2048 个原子。</p>
@@ -2373,22 +2513,23 @@ G = \frac{1}{S_{33}}, \quad K = \frac{1}{S_{11} + S_{22} + 2 S_{12}}.
 <h2 id="molecular-dynamics">分子动力学<a class="headerlink" href="#molecular-dynamics" title="Permanent link">&para;</a></h2>
 <p><a href="../../simulation/running/"><code>MolecularDynamics</code></a> 运行薄片时不需要其他设置。恒压器在面内改变薄片，盒子高度保持不变。<code>"iso"</code> 和 <code>"xy"</code> 使两个方向按同一因子缩放，<code>"aniso"</code> 使两个方向各自缩放，<code>"tri"</code> 还可以改变两个矢量之间的夹角：</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">sheet</span><span class="p">,</span> <span class="n">potential</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">20000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">300.0</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">barostat</span><span class="o">=</span><span class="s2">"xy"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">sheet</span><span class="p">,</span> <span class="n">potential</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">20000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">300.0</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">barostat</span><span class="o">=</span><span class="s2">"xy"</span><span class="p">)</span>
 </code></pre></div>
 <p>压强按整个盒子的体积计算，包括真空层。要施加 <span class="arithmatex">\(\sigma\)</span>（N/m）的张力，把压强设为 <span class="arithmatex">\(-10\, \sigma / h\)</span> GPa，其中 <span class="arithmatex">\(h\)</span> 是盒子的高度，单位 Å。压强为零时，高度不影响结果。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <ul>
-<li>盒子既不是各方向都周期，也不是二维薄片的盒子时，<code>elastic_constants</code>、<code>md_elastic_constants</code>、<code>quasi_harmonic</code>、<code>phonons</code> 和 <code>primitive_cell</code> 抛出 <code>InvalidParameter</code>。对这样的盒子使用恒压器时，<code>MolecularDynamics.run</code> 抛出该异常。</li>
+<li>盒子既不是各方向都周期，也不是二维薄片的盒子时，<code>elastic_constants</code>、<code>md_elastic_constants</code>、<code>quasi_harmonic</code>、<code>phonons</code>、<code>thermal_conductivity</code>、<code>line_shapes</code> 和 <code>primitive_cell</code> 抛出 <code>InvalidParameter</code>。对这样的盒子使用恒压器时，<code>MolecularDynamics.run</code> 抛出该异常。</li>
 <li><code>supercell</code> 使晶胞在垂直于薄片的方向上重复时，<code>phonons</code> 抛出该异常；<code>mesh</code> 沿 z 多于一个波矢时，<code>dos</code> 和 <code>thermal</code> 抛出该异常。</li>
 <li><code>axis</code> 不是 <code>"x"</code> 或 <code>"y"</code>，或弹性常数不可逆时，<code>SheetElasticResult</code> 的方法抛出该异常。</li>
+<li>没有给出 <code>thickness</code> 时，<code>thermal_conductivity</code> 抛出该异常；<code>mesh</code> 沿 z 多于一个波矢时，它和 <code>line_shapes</code> 都抛出该异常。</li>
 <li>薄片在某个面积下有虚频，或平衡面积在给出的面积范围之外时，<code>quasi_harmonic</code> 抛出该异常。</li>
 <li>如果把薄片放在沿 z 也周期、带真空层的盒子中交给 <code>elastic_constants</code>，得到的是晶体的 <code>ElasticResult</code>。它的各模量抛出 <code>InvalidParameter</code>，因为其弹性常数不可逆。</li>
 </ul>
-<!-- translated from 4a318a285641 -->
+<!-- translated from 17d5da5f6f63 -->
 
 
 

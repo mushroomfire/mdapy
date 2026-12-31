@@ -1213,10 +1213,6 @@
       
         
       
-        
-      
-        
-      
     
     
     
@@ -1283,6 +1279,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1306,7 +1308,7 @@
   <span class="md-ellipsis">
     
   
-    Thermal conductivity
+    Thermal conductivity and viscosity
   
 
     
@@ -1322,11 +1324,67 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Thermal conductivity
+    Thermal conductivity and viscosity
   
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../phonon-line-shapes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Line shapes of phonons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../free-energy-curvature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Free energy curvature
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -1596,6 +1654,34 @@
     
   
     NEMD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../viscosity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Viscosity of liquids
   
 
     
@@ -2236,7 +2322,7 @@ electrons carry most of the heat, about 400 W/(m K), and this calculation does n
 include them.</p>
 </div>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, four_phonons=False, phonons=None, mass_variances=None, boundary=None, symmetry=None, device="cpu", precision=None, progress=None, cancel=None)</code></p>
+<p><code>thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, four_phonons=False, phonons=None, mass_variances=None, boundary=None, thickness=None, symmetry=None, device="cpu", precision=None, progress=None, cancel=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -2253,7 +2339,7 @@ include them.</p>
 <td><code>ForceConstants</code></td>
 <td></td>
 <td></td>
-<td>the second and third order force constants of the crystal, for example from <a href="../force-constants/"><code>force_constants</code></a> with <code>cutoff_third</code>, and the fourth order too for <code>four_phonons</code>. The crystal must be periodic in every direction, and each atom needs an element or a mass</td>
+<td>the second and third order force constants of the crystal, for example from <a href="../force-constants/"><code>force_constants</code></a> with <code>cutoff_third</code>, and the fourth order too for <code>four_phonons</code>. The crystal must be periodic in every direction or be a <a href="../sheets/#thermal-conductivity">sheet</a>, and each atom needs an element or a mass</td>
 </tr>
 <tr>
 <td><code>temperatures</code></td>
@@ -2267,7 +2353,7 @@ include them.</p>
 <td>int32 or (3,) int32</td>
 <td></td>
 <td></td>
-<td>the number of wave vectors along each reciprocal lattice vector. The mesh contains Γ</td>
+<td>the number of wave vectors along each reciprocal lattice vector. The mesh contains Γ. For a sheet, one integer applies to its plane</td>
 </tr>
 <tr>
 <td><code>method</code></td>
@@ -2310,6 +2396,13 @@ include them.</p>
 <td><code>None</code></td>
 <td>Å</td>
 <td>the size of the sample or of its grains, whose <a href="../heat-transport/#boundaries">boundaries</a> scatter the phonons. <code>None</code> means none</td>
+</tr>
+<tr>
+<td><code>thickness</code></td>
+<td>float64 or <code>None</code></td>
+<td><code>None</code></td>
+<td>Å</td>
+<td>the thickness of a <a href="../sheets/#thermal-conductivity">sheet</a>. A sheet needs it, and a crystal does not accept it</td>
 </tr>
 <tr>
 <td><code>symmetry</code></td>
@@ -2440,6 +2533,8 @@ the same frequency, so that the result keeps the symmetry of the crystal.</p>
 coarse mesh a narrow Gaussian misses most scatterings, and the conductivity comes out much
 too large. For copper at 300 K and a width of 0.1 THz, it is 222 W/(m K) on a mesh of 5,
 where the tetrahedra give 8.6. On a mesh of 7 it is 8.1, against 7.4.</p>
+<p>The mesh of a <a href="../sheets/#thermal-conductivity">sheet</a> lies in its plane, and linear triangles take
+the place of the tetrahedra.</p>
 <h3 id="without-symmetry">Without symmetry<a class="headerlink" href="#without-symmetry" title="Permanent link">&para;</a></h3>
 <p>With <code>symmetry=False</code>, MDAPY still uses that q and −q have the same phonons. The group
 velocities of modes with the same frequency are then not averaged over the rotations of the
@@ -2475,6 +2570,12 @@ contains the modes at the irreducible wave vectors. All attributes are read-only
 <td>(T, 3, 3) float64</td>
 <td>W/(m K)</td>
 <td>the thermal conductivity, from the heat that phonons carry with their group velocities</td>
+</tr>
+<tr>
+<td><code>thickness</code></td>
+<td>float64 or <code>None</code></td>
+<td>Å</td>
+<td>the thickness of a sheet, over which its conductivity is taken. <code>None</code> for a crystal</td>
 </tr>
 <tr>
 <td><code>kappa_coherences</code></td>
@@ -2560,9 +2661,11 @@ contains the modes at the irreducible wave vectors. All attributes are read-only
 <p><code>thermal_conductivity</code> raises <code>InvalidParameter</code> when</p>
 <ul>
 <li>the force constants have no third order, or no fourth order for <code>four_phonons</code>;</li>
-<li>the box is not periodic in every direction. <a href="../sheets/">Sheets</a> are not supported;</li>
+<li>the box is neither periodic in every direction nor that of a <a href="../sheets/">sheet</a>;</li>
+<li><code>thickness</code> is missing for a sheet or given for a crystal, or the <code>mesh</code> of a sheet has
+  more than one wave vector along z;</li>
 <li>an atom has neither element nor mass;</li>
-<li>a temperature, <code>sigma</code> or <code>boundary</code> is not positive, or <code>mesh</code> does not consist of
+<li>a temperature, <code>sigma</code>, <code>boundary</code> or <code>thickness</code> is not positive, or <code>mesh</code> does not consist of
   positive integers;</li>
 <li><code>method</code> is neither of the two, or <code>phonons</code> are those of another cell;</li>
 <li><code>mass_variances</code> are negative, lack an element, or are not one for each atom of the cell;</li>
@@ -2614,7 +2717,7 @@ of the same frequency get the mean of their Γ. The conductivity is</p>
 \kappa_{\alpha\beta} = \frac{1}{N V} \sum_\lambda C_\lambda\,
 v_{\lambda\alpha} v_{\lambda\beta}\, \tau_\lambda ,
 \]</div>
-<p>where <span class="arithmatex">\(V\)</span> is the volume of the cell, <span class="arithmatex">\(C_\lambda\)</span> the heat capacity of the mode,
+<p>where <span class="arithmatex">\(V\)</span> is the volume of the cell, for a sheet its area times <code>thickness</code>, <span class="arithmatex">\(C_\lambda\)</span> the heat capacity of the mode,
 <span class="arithmatex">\(v_{\lambda\alpha}\)</span> the component <span class="arithmatex">\(\alpha\)</span> of its group velocity and <span class="arithmatex">\(\tau_\lambda\)</span> its
 lifetime. MDAPY sums over the irreducible wave vectors with their weights, and averages
 <span class="arithmatex">\(v_\alpha v_\beta\)</span> over the rotations of the crystal (<a href="../../reference/references/#togo2023">Togo et al.

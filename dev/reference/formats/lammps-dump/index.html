@@ -2207,7 +2207,7 @@ them.</p>
 </tr>
 <tr>
 <td><code>ix iy iz</code></td>
-<td><code>image</code>, but not beside positions from <code>xu yu zu</code> or <code>xsu ysu zsu</code></td>
+<td><code>image</code>; beside positions from <code>xu yu zu</code> or <code>xsu ysu zsu</code>, the columns <code>ix</code>, <code>iy</code> and <code>iz</code></td>
 <td></td>
 </tr>
 <tr>
@@ -2233,9 +2233,9 @@ positions. Names that start with <code>i_</code> or <code>i2_</code>, and <code>
 all others <code>float64</code>. The rows keep the order of the file.</p>
 <p><strong>Unwrapped coordinates.</strong> The coordinates <code>xu yu zu</code> and <code>xsu ysu zsu</code> already include the
 periodic images. The flags beside them must not be added again, so they stay plain columns <code>ix</code>,
-<code>iy</code> and <code>iz</code>. From a dump with <code>x y z ix iy iz</code>, an analysis such as the
-<a href="../../../analysis/msd/#parameters">mean squared displacement</a> follows the atoms however far they
-move between two frames. With unwrapped coordinates, it does so if you set <code>unwrap=False</code>.</p>
+<code>iy</code> and <code>iz</code>, and the <code>image</code> column that MDAPY adds is zero. An analysis such as the
+<a href="../../../analysis/msd/#parameters">mean squared displacement</a> therefore follows the atoms however
+far they move between two frames, as it does with <code>x y z ix iy iz</code>.</p>
 <p>MDAPY writes the columns in this order:</p>
 <ol>
 <li><code>id</code>, or 1 to N without one; <code>type</code>, from the <code>type</code> column or from the elements as for
@@ -2247,7 +2247,8 @@ move between two frames. With unwrapped coordinates, it does so if you set <code
 </ol>
 <p>If a system has the plain columns <code>ix</code>, <code>iy</code> and <code>iz</code>, its positions include the images. MDAPY
 then writes them as <code>xu yu zu</code> instead of <code>x y z</code>, so that the file reads back the same. If the
-system also has an <code>image</code> column, MDAPY leaves the three plain columns out.</p>
+system also has an <code>image</code> column that is not zero, for example after <code>wrap</code>, MDAPY writes
+<code>x y z</code> with the flags of that column and leaves the three plain columns out.</p>
 <p>The first frame starts with <code>ITEM: UNITS</code>. The time step is <code>info["timestep"]</code>, or 0 without
 one, and <code>ITEM: TIME</code> appears when <code>info</code> has <code>time</code>. Other values of <code>info</code> are not written.
 A dump does not store the types of its columns, so every numeric column comes back as

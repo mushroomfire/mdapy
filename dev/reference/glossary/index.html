@@ -2538,6 +2538,10 @@ the top of the page finds any name.</p>
 <td>of <code>find_events</code>: the barriers within <code>window</code> kT of the lowest, those of the relevant events</td>
 </tr>
 <tr>
+<td>events used again</td>
+<td>in a walk of <code>kinetic_monte_carlo</code>: the events of an earlier state that count in a new one because all atoms within <code>reuse_radius</code> of the center of their search are arranged as before, also turned or mirrored; <code>EventCatalog.reused</code> counts their searches</td>
+</tr>
+<tr>
 <td>Monte Carlo of swaps</td>
 <td>atoms of different elements trade places, each trade accepted with the probability min(1, exp(−ΔE / k<sub>B</sub>T)) of Metropolis: the arrangements of an alloy in equilibrium at constant composition; <code>swap_monte_carlo</code>, and <code>SwapAtoms</code> during molecular dynamics</td>
 </tr>
@@ -2901,7 +2905,7 @@ the top of the page finds any name.</p>
 </tr>
 <tr>
 <td>attempt frequency</td>
-<td>of a thermally activated event in harmonic transition state theory, the product of the frequencies of the initial state over that of the stable modes of the saddle point (THz): <code>VineyardResult.prefactor</code>, from <code>vineyard_rate</code>, whose <code>rate(temperature)</code> multiplies it by exp(−barrier / k_B T)</td>
+<td>of a thermally activated event in harmonic transition state theory, the product of the frequencies of the initial state over that of the stable modes of the saddle point (THz): <code>VineyardResult.prefactor</code>, from <code>vineyard_rate</code>, whose <code>rate(temperature)</code> multiplies it by exp(−barrier / k_B T); <code>prefactor="vineyard"</code> of <code>find_events</code> and <code>kinetic_monte_carlo</code></td>
 </tr>
 <tr>
 <td>elastic dipole</td>
@@ -3088,8 +3092,24 @@ the top of the page finds any name.</p>
 <td>the energy carried through a unit area per unit time by the atoms, (eV Å/ps) times the volume as LAMMPS's <code>compute heat/flux</code> gives it; the Green–Kubo conductivity integrates its correlation</td>
 </tr>
 <tr>
+<td>Green–Kubo relation</td>
+<td>a transport coefficient as the integral over time of a correlation in equilibrium: of the heat flux for the thermal conductivity (<code>green_kubo</code>), of the stress for the viscosity (<code>viscosity</code>)</td>
+</tr>
+<tr>
+<td>shear viscosity</td>
+<td>the shear stress in a flowing liquid over the rate of shear (mPa s): <code>Viscosity.shear</code>, from <code>viscosity</code>. See <a href="../../properties/viscosity/">Viscosity of liquids</a></td>
+</tr>
+<tr>
+<td>bulk viscosity</td>
+<td>the part of the pressure of a liquid proportional to the rate at which its volume changes (mPa s): <code>Viscosity.bulk</code>, from <code>viscosity</code></td>
+</tr>
+<tr>
 <td><code>kappa</code></td>
 <td>thermal conductivity (W/(m K)), (T, 3, 3), of the phonons in the relaxation-time approximation or by the direct solution, from <code>thermal_conductivity</code></td>
+</tr>
+<tr>
+<td><code>thickness</code></td>
+<td>of a sheet: the thickness (Å) over which its thermal conductivity is taken, an argument of <code>thermal_conductivity</code>, such as the 3.35 Å between the layers of graphite. See <a href="../../properties/sheets/#thermal-conductivity">Two-dimensional materials</a></td>
 </tr>
 <tr>
 <td><code>gamma</code></td>

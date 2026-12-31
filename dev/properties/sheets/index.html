@@ -1417,6 +1417,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#thermal-conductivity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Thermal conductivity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#elastic-constants-from-molecular-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1498,10 +1509,6 @@
       
         
       
-        
-      
-        
-      
     
     
     
@@ -1566,6 +1573,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1584,14 +1597,14 @@
   
   
   
-    <a href="../thermal-conductivity/" class="md-nav__link">
+    <a href="../phonon-line-shapes/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Thermal conductivity
+    Thermal conductivity and viscosity
   
 
     
@@ -2102,6 +2115,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#thermal-conductivity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Thermal conductivity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#elastic-constants-from-molecular-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2168,7 +2192,8 @@
 <h1 id="two-dimensional-materials">Two-dimensional materials<a class="headerlink" href="#two-dimensional-materials" title="Permanent link">&para;</a></h1>
 <p>For two-dimensional materials such as graphene, you call the same functions as for bulk
 crystals: <a href="../elastic-constants/">elastic constants</a>, <a href="../phonons/">phonons</a>, the
-<a href="../quasi-harmonic/">quasi-harmonic approximation</a>, <a href="../md-elastic/">elastic constants from molecular
+<a href="../quasi-harmonic/">quasi-harmonic approximation</a>, <a href="../thermal-conductivity/">thermal
+conductivity</a>, <a href="../md-elastic/">elastic constants from molecular
 dynamics</a> and <a href="../../simulation/running/">molecular dynamics</a> itself. This
 page shows what is different in their results.</p>
 <p>MDAPY treats a system as a sheet when its box is periodic along two vectors in the x-y
@@ -2392,6 +2417,160 @@ dimensions. With the Gibbs energy <span class="arithmatex">\(G\)</span> and the 
 <span class="arithmatex">\(K = A\, \partial^2 G / \partial A^2\)</span> and the thermal expansion of the area
 <span class="arithmatex">\(\alpha = (\partial S/\partial A)/K\)</span>. The heat capacity at constant pressure in the plane is
 <span class="arithmatex">\(C_\sigma = C_A + T A K \alpha^2\)</span>, where <span class="arithmatex">\(C_A\)</span> is that at constant area.</p>
+<h2 id="thermal-conductivity">Thermal conductivity<a class="headerlink" href="#thermal-conductivity" title="Permanent link">&para;</a></h2>
+<p><a href="../thermal-conductivity/"><code>thermal_conductivity</code></a> computes the heat that the phonons carry in the
+plane of the sheet. It takes the same arguments as for a crystal, on the processor and on a
+<a href="../thermal-conductivity/#on-a-gpu">GPU</a>, with these differences:</p>
+<ul>
+<li>A sheet has no volume of its own, so you have to choose the <code>thickness</code> in Å over which its
+  heat flux is taken. For graphene, use the 3.35 Å between the layers of graphite. The
+  conductivity is inversely proportional to it, so when you compare two results, make sure that
+  they use the same thickness. The product <code>result.kappa * thickness * 1e-10</code> does not depend
+  on it. This is the conductance of a square of the sheet in W/K.</li>
+<li>One integer as <code>mesh</code> applies to the plane, and the last of three integers must be 1.</li>
+<li>All components of <code>kappa</code> along z are zero.</li>
+</ul>
+<p>This example uses graphene with the Tersoff potential of <a href="../../reference/references/#lindsay2010">Lindsay and Broido
+(2010)</a>, with natural isotopes and a sample of 10 µm:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tersoff</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">displaced_supercells</span><span class="p">,</span> <span class="n">force_constants</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.transport</span><span class="w"> </span><span class="kn">import</span> <span class="n">thermal_conductivity</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="n">Path</span><span class="p">(</span><span class="s2">"C.tersoff"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="s2">"C C C 3.0 1.0 0.0 38049 4.3484 -0.93 0.72751 1.5724e-7 2.2119 430.0 "</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="s2">"1.95 0.15 3.4879 1393.6</span><span class="se">\n</span><span class="s2">"</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="p">)</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="n">carbon</span> <span class="o">=</span> <span class="n">Tersoff</span><span class="p">(</span><span class="s2">"C.tersoff"</span><span class="p">)</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"graphene"</span><span class="p">,</span> <span class="mf">2.49</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"C"</span><span class="p">)</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="n">layer</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_box</span><span class="p">(</span><span class="n">mdapy</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">,</span> <span class="n">pbc</span><span class="o">=</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">)))</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="n">layer</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">layer</span><span class="p">,</span> <span class="n">carbon</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">displaced_supercells</span><span class="p">(</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>    <span class="n">layer</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">,</span> <span class="n">displacement</span><span class="o">=</span><span class="mf">0.003</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span>
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="p">)</span>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="n">frames</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">forces</span><span class="o">=</span><span class="n">carbon</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="p">(</span><span class="s2">"forces"</span><span class="p">,))</span><span class="o">.</span><span class="n">forces</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">moved</span><span class="p">]</span>
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="n">constants</span> <span class="o">=</span> <span class="n">force_constants</span><span class="p">(</span><span class="n">layer</span><span class="p">,</span> <span class="n">frames</span><span class="p">,</span> <span class="n">cutoff_third</span><span class="o">=</span><span class="mf">2.7</span><span class="p">)</span>
+<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>
+<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="n">temperatures</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">200.0</span><span class="p">,</span> <span class="mf">801.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">)</span>
+<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="n">options</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">mesh</span><span class="o">=</span><span class="mi">48</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mf">3.35</span><span class="p">,</span> <span class="n">boundary</span><span class="o">=</span><span class="mf">1e5</span><span class="p">,</span> <span class="n">mass_variances</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a><span class="n">direct</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"direct"</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="n">relaxed</span><span class="o">.</span><span class="n">kappa</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">direct</span><span class="o">.</span><span class="n">kappa</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 606 and 2910 W/(m K) at 300 K</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">_</span><span class="p">,</span> <span class="n">vectors</span> <span class="o">=</span> <span class="n">constants</span><span class="o">.</span><span class="n">phonons</span><span class="p">()</span><span class="o">.</span><span class="n">modes</span><span class="p">(</span><span class="n">direct</span><span class="o">.</span><span class="n">q</span><span class="p">)</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">height</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">vectors</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># 1 for motion along z</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    <span class="n">left</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">direct</span><span class="o">.</span><span class="n">kappa</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"direct"</span><span class="p">)</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    <span class="n">left</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">relaxed</span><span class="o">.</span><span class="n">kappa</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"relaxation"</span><span class="p">)</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    <span class="n">left</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Temperature (K)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"κ (W/(m K))"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    <span class="n">left</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    <span class="k">for</span> <span class="n">modes</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">((</span><span class="n">height</span> <span class="o">&gt;</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"out of plane"</span><span class="p">),</span> <span class="p">(</span><span class="n">height</span> <span class="o">&lt;=</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"in plane"</span><span class="p">)):</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>        <span class="n">right</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>            <span class="n">direct</span><span class="o">.</span><span class="n">frequencies</span><span class="p">[</span><span class="n">modes</span><span class="p">],</span> <span class="n">direct</span><span class="o">.</span><span class="n">gamma</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="n">modes</span><span class="p">],</span> <span class="n">s</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span>
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>        <span class="p">)</span>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>    <span class="n">right</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Frequency (THz)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Γ/2π at 300 K (THz)"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>    <span class="n">right</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/sheets-conductivity"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+</code></pre></div>
+<p><img alt="Thermal conductivity of graphene" src="../images/sheets-conductivity.png" /></p>
+<p><em>Graphene with a Tersoff potential. Left: the conductivity by the direct solution and in the
+relaxation-time approximation. Right: half the linewidth of each mode at 300 K by three-phonon
+scattering, for the modes that move out of the plane and in it.</em></p>
+<p>In graphene, use <a href="../heat-transport/#direct-solution"><code>method="direct"</code></a>. Most collisions pass the
+heat on, and the relaxation-time approximation counts them as a loss. At 300 K the direct
+solution is almost five times as large (<a href="../../reference/references/#lindsay2010b">Lindsay et al.
+(2010)</a>). The modes that move out of the plane scatter
+least, because a flat sheet is its own mirror image: only collisions with an even number of these
+modes are possible. In the direct solution they carry 79 % of the heat at 300 K.</p>
+<p><strong>Force constants.</strong> In a sheet at rest, the frequency of the lowest branch grows with the square
+of the wave vector near Γ, and small errors of the force constants change this branch first.</p>
+<ul>
+<li>Relax the cell of the sheet well, as above. A sheet under tension has a linear lowest branch,
+  and a compressed sheet has imaginary frequencies.</li>
+<li>Use small random displacements. MDAPY makes the force constants invariant when the whole sheet
+  is moved, but not when it is rotated, so large displacements disturb the lowest branch. With
+  displacements of 0.03 Å instead of 0.003 Å, its frequencies near Γ become imaginary, and the
+  conductivity on a mesh of 36 falls by 6 %. You can also fit the fourth order at the same time,
+  with <code>cutoff_fourth</code>.</li>
+<li>Do not choose <code>cutoff</code> or <code>cutoff_third</code> smaller than the range of the forces. With this
+  potential, the second neighbors at 2.49 Å belong to it. Without them in the third order, the
+  conductivity becomes more than ten times too large.</li>
+</ul>
+<p>Imaginary frequencies appear as negative numbers in <code>result.frequencies</code>. These modes are left out
+of the conductivity, so check that there are none except at Γ.</p>
+<p><strong>Converging the mesh.</strong> The conductivity of sheets converges slowly, because phonons with long
+waves carry much of the heat. Give the size of your sample as <code>boundary</code>. Without it, the direct
+solution for graphene still grows by 5 % between the two finest meshes of this table, which shows
+the conductivity at 300 K in W/(m K) with natural isotopes:</p>
+<table>
+<thead>
+<tr>
+<th>Mesh</th>
+<th>relaxation, 10 µm</th>
+<th>direct, 1 µm</th>
+<th>direct, 10 µm</th>
+<th>direct, no boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24</td>
+<td>597</td>
+<td>1521</td>
+<td>2389</td>
+<td>2574</td>
+</tr>
+<tr>
+<td>48</td>
+<td>606</td>
+<td>1649</td>
+<td>2910</td>
+<td>3249</td>
+</tr>
+<tr>
+<td>72</td>
+<td>608</td>
+<td>1683</td>
+<td>3113</td>
+<td>3557</td>
+</tr>
+<tr>
+<td>96</td>
+<td>609</td>
+<td>1691</td>
+<td>3201</td>
+<td>3719</td>
+</tr>
+</tbody>
+</table>
+<p>On an Apple M5 with 10 cores, the direct solution takes about 2 s on a mesh of 48 and half a minute
+on one of 96.</p>
+<p>At long waves, the in-plane modes of graphene keep a finite width while their frequency goes to
+zero (<a href="../../reference/references/#bonini2012">Bonini et al. (2012)</a>). Once the two are comparable,
+such a mode is no longer a phonon with a lifetime, and the Boltzmann equation does not describe it.
+Compare <code>result.gamma</code> with <code>result.frequencies</code> before you go to very fine meshes.</p>
+<div class="admonition warning">
+<p class="admonition-title">Four phonons in a flat sheet</p>
+<p><code>four_phonons=True</code> works for sheets too, but the result need not converge with the mesh. In
+graphene with this potential, the widths of the modes by four phonons grow in proportion to the
+mesh, and the relaxation-time conductivity at 300 K falls from 427 W/(m K) on a mesh of 8 to
+329 on one of 24 and 300 on one of 32. The reason is the quadratic lowest branch: its phonons
+with long waves are so many that this order of perturbation theory has no finite limit. If this
+branch is linear near Γ, the widths converge. How much four phonons change the conductivity of
+graphene is still debated (<a href="../../reference/references/#feng2018">Feng and Ruan (2018)</a>, <a href="../../reference/references/#han2023">Han and
+Ruan (2023)</a>).</p>
+</div>
+<p><a href="../phonon-line-shapes/"><code>line_shapes</code></a> accepts sheets in the same way, with a <code>mesh</code> in the plane.
+It needs no thickness.</p>
 <h2 id="elastic-constants-from-molecular-dynamics">Elastic constants from molecular dynamics<a class="headerlink" href="#elastic-constants-from-molecular-dynamics" title="Permanent link">&para;</a></h2>
 <p><code>md_elastic_constants</code> returns a <code>SheetElasticResult</code> in N/m, with the standard errors in
 <code>errors</code>. It first finds the mean shape of the sheet under <code>pressure</code>. By default it then
@@ -2399,14 +2578,14 @@ computes the elastic constants from the fluctuations of the stress at this shape
 is in GPa over the height of the box, as in <a href="#molecular-dynamics">molecular dynamics</a>, and
 the barostats change the sheet in its plane only.</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">md_elastic_constants</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">hot</span> <span class="o">=</span> <span class="n">md_elastic_constants</span><span class="p">(</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">replicate</span><span class="p">(</span><span class="n">sheet</span><span class="p">,</span> <span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="n">potential</span><span class="p">,</span> <span class="mf">300.0</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.0005</span><span class="p">,</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">equilibration</span><span class="o">=</span><span class="mi">20000</span><span class="p">,</span> <span class="n">production</span><span class="o">=</span><span class="mi">1000000</span><span class="p">,</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="p">)</span>  <span class="c1"># fmt: skip</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">hot</span><span class="o">.</span><span class="n">constants</span><span class="p">,</span> <span class="n">hot</span><span class="o">.</span><span class="n">errors</span>  <span class="c1"># (3, 3) N/m</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">md_elastic_constants</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">hot</span> <span class="o">=</span> <span class="n">md_elastic_constants</span><span class="p">(</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="n">replicate</span><span class="p">(</span><span class="n">sheet</span><span class="p">,</span> <span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="n">potential</span><span class="p">,</span> <span class="mf">300.0</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.0005</span><span class="p">,</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="n">equilibration</span><span class="o">=</span><span class="mi">20000</span><span class="p">,</span> <span class="n">production</span><span class="o">=</span><span class="mi">1000000</span><span class="p">,</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">hot</span><span class="o">.</span><span class="n">constants</span><span class="p">,</span> <span class="n">hot</span><span class="o">.</span><span class="n">errors</span>  <span class="c1"># (3, 3) N/m</span>
 </code></pre></div>
 <p><strong>Why fluctuations.</strong> Crystals use strains by default, but a sheet that is compressed forms
 wrinkles instead of getting shorter, and resists less than a stretched one.
@@ -2431,25 +2610,27 @@ barostats change it in its plane and keep the height of the box. <code>"iso"</co
 both directions by the same factor, <code>"aniso"</code> scales each on its own, and <code>"tri"</code> can also
 change the angle between the two vectors:</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">sheet</span><span class="p">,</span> <span class="n">potential</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">20000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">300.0</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">barostat</span><span class="o">=</span><span class="s2">"xy"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">sheet</span><span class="p">,</span> <span class="n">potential</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">20000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">300.0</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">barostat</span><span class="o">=</span><span class="s2">"xy"</span><span class="p">)</span>
 </code></pre></div>
 <p>The pressure is computed with the volume of the whole box, including the vacuum. For a
 tension of <span class="arithmatex">\(\sigma\)</span> in N/m, set the pressure to <span class="arithmatex">\(-10\, \sigma / h\)</span> GPa, where <span class="arithmatex">\(h\)</span> is the
 height of the box in Å. At zero pressure the height does not matter.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>elastic_constants</code>, <code>md_elastic_constants</code>, <code>quasi_harmonic</code>, <code>phonons</code> and
-  <code>primitive_cell</code> raise <code>InvalidParameter</code> when the box is neither periodic in every
+<li><code>elastic_constants</code>, <code>md_elastic_constants</code>, <code>quasi_harmonic</code>, <code>phonons</code>,
+  <code>thermal_conductivity</code>, <code>line_shapes</code> and <code>primitive_cell</code> raise <code>InvalidParameter</code> when the box is neither periodic in every
   direction nor that of a sheet. <code>MolecularDynamics.run</code> raises it when you use a barostat
   with such a box.</li>
 <li><code>phonons</code> raises it when <code>supercell</code> repeats the cell out of the plane, and <code>dos</code> and
   <code>thermal</code> when <code>mesh</code> has more than one wave vector along z.</li>
 <li>The methods of <code>SheetElasticResult</code> raise it when <code>axis</code> is not <code>"x"</code> or <code>"y"</code>, or when
   the elastic constants cannot be inverted.</li>
+<li><code>thermal_conductivity</code> raises it when <code>thickness</code> is missing, and like <code>line_shapes</code> when <code>mesh</code>
+  has more than one wave vector along z.</li>
 <li><code>quasi_harmonic</code> raises it when the sheet has imaginary frequencies at one of the areas,
   or when the equilibrium area is outside the areas.</li>
 <li>If you give <code>elastic_constants</code> a sheet in a box that is periodic along z too, with

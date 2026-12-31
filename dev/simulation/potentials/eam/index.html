@@ -2867,6 +2867,7 @@ the potential that you average.</p>
 <a href="../../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a> with the
 number of the line. <code>InvalidParameter</code> is raised:</p>
 <ul>
+<li>by <code>EAM</code>, for a missing file; this error is also a <code>FileNotFoundError</code>;</li>
 <li>by <code>EAM</code>, when you pass several files that are not all funcfl files, or two funcfl files
   of the same element;</li>
 <li>by <code>EAM.zhou</code>, for an unknown or repeated element, or fewer than 5 points in a table;</li>

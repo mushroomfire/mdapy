@@ -1217,10 +1217,6 @@
       
         
       
-        
-      
-        
-      
     
     
     
@@ -1285,6 +1281,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1303,14 +1305,14 @@
   
   
   
-    <a href="thermal-conductivity/" class="md-nav__link">
+    <a href="phonon-line-shapes/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    热导率
+    热导率与粘度
   
 
     
@@ -1815,7 +1817,7 @@
   <a href="#thermal-conductivity" class="md-nav__link">
     <span class="md-ellipsis">
       
-        热导率
+        热导率与粘度
       
     </span>
   </a>
@@ -1889,8 +1891,8 @@
 </li>
 <li>
 <p><a href="#thermal-conductivity"><img alt="铜的热导率随温度的变化，以及其声子的寿命" src="../../properties/images/thermal-conductivity.png" /></a></p>
-<p><strong><a href="#thermal-conductivity">热导率</a></strong></p>
-<p>由声子或用分子动力学计算材料的导热能力。</p>
+<p><strong><a href="#thermal-conductivity">热导率与粘度</a></strong></p>
+<p>计算材料的导热能力，以及液体流动的难易。</p>
 </li>
 <li>
 <p><a href="#thermodynamics"><img alt="铜镍相图，固相与液相之间的透镜形区域" src="../../properties/images/phase-diagram.png" /></a></p>
@@ -1988,7 +1990,7 @@
 <li><strong><a href="phonon-line-shapes/">声子的线形</a></strong> 由三声子散射计算每个模式的线宽、频移和谱函数。<code>line_shapes</code></li>
 </ul>
 </div>
-<h2 id="thermal-conductivity">热导率<a class="headerlink" href="#thermal-conductivity" title="Permanent link">&para;</a></h2>
+<h2 id="thermal-conductivity">热导率与粘度<a class="headerlink" href="#thermal-conductivity" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
 <li><strong><a href="thermal-conductivity/">由声子计算</a></strong> 由三声子散射计算，采用弛豫时间近似。<code>thermal_conductivity</code></li>
@@ -1996,6 +1998,7 @@
 <li><strong><a href="green-kubo/">Green–Kubo</a></strong> 由晶体或液体中热流的涨落计算。<code>green_kubo</code> · <em>MD</em></li>
 <li><strong><a href="hnemd/">HNEMD</a></strong> 由晶体在小驱动场下的热流计算。<code>hnemd</code> · <em>MD</em></li>
 <li><strong><a href="nemd/">NEMD</a></strong> 由高温热浴与低温热浴之间流过的热量计算。<code>nemd</code> · <em>MD</em></li>
+<li><strong><a href="viscosity/">液体的粘度</a></strong> 由应力的涨落计算剪切粘度和体积粘度。<code>viscosity</code> · <em>MD</em></li>
 </ul>
 </div>
 <p><code>green_kubo</code> 和 <code>hnemd</code> 需要能给出每个原子应力的势函数，即 EAM、对势、NEP、Stillinger–Weber、Tersoff 和最多一个消息层的 MIRAP 模型。<code>green_kubo</code> 还可以使用 LAMMPS。</p>
@@ -2060,7 +2063,7 @@
 <h2 id="what-comes-out">输出结果<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p>这些函数在五个模块中：<code>mdapy.properties.defects</code>、<code>.elastic</code>、<code>.phonons</code>、<code>.transport</code> 和 <code>.thermodynamics</code>。每个函数返回一个结果对象，其中有 NumPy 数组和 polars 表格，可以<a href="../analysis/visualization/plots/">绘图</a>或<a href="../analysis/fitting/curve-fitting/">拟合</a>。</p>
 <p>下面的示例把几项性质放在一起计算：<a href="../examples/elastic-anisotropy/">弹性各向异性</a>、<a href="../examples/defect-energies/">缺陷能量</a>和<a href="../examples/dft-potential/">从 DFT 得到势函数</a>。</p>
-<!-- translated from 37536432757c -->
+<!-- translated from 252f2ba64dd5 -->
 
 
 

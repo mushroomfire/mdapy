@@ -106,7 +106,7 @@ raises
   the periodic directions;
 - `InvalidParameter` when the atoms have to be matched by their ids and an id is repeated;
 - [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty) when the
-  id of an atom is not in the reference.
+  id of an atom is not in the reference; this error is also an `InvalidParameter`.
 
 ## Definition
 

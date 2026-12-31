@@ -285,16 +285,17 @@ it first. The links below are the Markdown of the pages.
 - [Bond stiffness](https://mushroomfire.github.io/mdapy/dev/properties/bond-stiffness.md): `bond_stiffness` describes the vibrations of an alloy by springs along and across its bonds.
 - [Phonons at finite temperature](https://mushroomfire.github.io/mdapy/dev/properties/thermal-phonons.md): In a hot crystal, the atoms move so far from their places that their vibrations are no longer harmonic, and the crystal has expanded.
 - [Self-consistent phonons](https://mushroomfire.github.io/mdapy/dev/properties/self-consistent-phonons.md): `self_consistent_phonons` computes the phonons of a crystal at a temperature with quantum statistics, so it includes the zero point motion of the atoms.
+
+## Properties: Thermal conductivity and viscosity
+
 - [Line shapes of phonons](https://mushroomfire.github.io/mdapy/dev/properties/phonon-line-shapes.md): In a harmonic crystal, every phonon lives forever and has one sharp frequency.
 - [Free energy curvature](https://mushroomfire.github.io/mdapy/dev/properties/free-energy-curvature.md): `SelfConsistentPhonons.curvature` tells you whether a crystal is stable at a temperature.
-
-## Properties: Thermal conductivity
-
 - [From phonons](https://mushroomfire.github.io/mdapy/dev/properties/thermal-conductivity.md): In a crystal, phonons carry heat until they scatter with other phonons.
 - [Masses, boundaries, full solution](https://mushroomfire.github.io/mdapy/dev/properties/heat-transport.md): On the page about the thermal conductivity from phonons, phonons scatter only with each other, and each one loses its heat on its own.
 - [Green–Kubo](https://mushroomfire.github.io/mdapy/dev/properties/green-kubo.md): Even in equilibrium, heat flows back and forth in a material at random.
 - [HNEMD](https://mushroomfire.github.io/mdapy/dev/properties/hnemd.md): `hnemd` computes the thermal conductivity by homogeneous nonequilibrium molecular dynamics (Fan et al. (2019)).
 - [NEMD](https://mushroomfire.github.io/mdapy/dev/properties/nemd.md): `nemd` computes the thermal conductivity of a crystal in the way one would measure it (nonequilibrium molecular dynamics, NEMD).
+- [Viscosity of liquids](https://mushroomfire.github.io/mdapy/dev/properties/viscosity.md): The stress in a liquid fluctuates even when nothing moves it.
 
 ## Properties: Thermodynamics
 

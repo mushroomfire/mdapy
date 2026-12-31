@@ -2516,7 +2516,9 @@ the nearest image is considered. For longer paths, use unwrapped positions and
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>compute</code> raises <code>InvalidParameter</code></p>
 <ul>
-<li>when the id of an atom is not in the reference;</li>
+<li>when the id of an atom is not in the reference; this error is also a
+  <a href="../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>, as in the
+  other analyses with a reference;</li>
 <li>when an id repeats in one of the two systems;</li>
 <li>when the two systems have different numbers of atoms and are not matched by ids.</li>
 </ul>

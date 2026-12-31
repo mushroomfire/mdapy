@@ -3633,6 +3633,29 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>New: <code>thermal_conductivity</code> and <code>line_shapes</code> accept
+  <a href="../../properties/sheets/#thermal-conductivity">sheets</a> such as graphene, on the processor and, for
+  the conductivity, on NVIDIA and AMD GPUs. The mesh lies in the plane, and linear triangles or
+  Gaussians conserve the energy. The conductivity of a sheet needs its <code>thickness</code> in Å.</li>
+<li>New: <code>viscosity</code> computes the shear and the bulk viscosity of a liquid from the fluctuations of its
+  stress in molecular dynamics, by the Green–Kubo relations. It works with every calculator that
+  computes the virial, chooses the time at which the integral is read, returns the error and the whole
+  integral in a <code>Viscosity</code>, and warns when the stress does not relax, as in a glass.
+  <code>viscosity_from_stress</code> does the same with a stress that you have recorded, and
+  <code>Viscosity.diffusion_correction</code> corrects a diffusion coefficient for the size of the box. See
+  <a href="../../properties/viscosity/">Viscosity of liquids</a>.</li>
+<li><a href="../../simulation/kinetic-monte-carlo/"><code>kinetic_monte_carlo</code></a> uses the events of earlier states
+  again where all atoms within <code>reuse_radius</code> are arranged as before, also turned or mirrored. The
+  events are converged again in the new state, and only the other centers are searched, up to the
+  same confidence. A walk of a single vacancy in a crystal of one element searches its first state
+  alone. <code>EventCatalog.reused</code> counts the searches taken over, and <code>reuse_radius=None</code> searches
+  every new state from the start, as before. With the default, the same <code>seed</code> gives another walk
+  than in earlier versions.</li>
+<li>New: <code>prefactor="vineyard"</code> of <code>find_events</code> and <code>kinetic_monte_carlo</code> computes the attempt
+  frequency of each relevant event from its vibrations, as <code>vineyard_rate</code> does, with
+  <code>prefactor_radius</code> for large cells. The table of events has a column <code>prefactor</code>.</li>
+<li>New: <code>parallel</code> of <code>find_events</code> and <code>kinetic_monte_carlo</code> runs several searches side by side on
+  the processor, with the same result for any number of them.</li>
 <li>New: <a href="../../properties/phonon-line-shapes/">line shapes of phonons</a>. <code>line_shapes</code> computes how
   the scattering of three phonons broadens and shifts the line of each mode, at any wave vector or
   along a path, from the third order force constants. <code>PhononLineShapes.spectral</code> is the spectral
@@ -3733,14 +3756,30 @@
   3000 K in mixed precision, a step on an A100 takes 1.36 ms with the size XL, before 3.28 ms, and
   0.51 ms with the size M, before 1.92 ms. From about 8000 atoms on a V100, the speed is as before.
   The results are the same to rounding.</li>
-<li>Faster: molecular dynamics of large systems with <a href="../../simulation/potentials/mirap/">MIRAP</a> on
+<li>
+<p>Faster: molecular dynamics of large systems with <a href="../../simulation/potentials/mirap/">MIRAP</a> on
   NVIDIA GPUs. The forces need no table of the reverse pairs, and the neighbor list is built with
   half the work on pairs. On GPUs for data centers from the A100 on, the fitting nets now run on the
   tensor cores, with the accuracy of single precision. For 125,000 atoms of diamond at 3000 K in mixed precision, a step on an A100
   takes 5.2 ms with the size S, before 7.0 ms, 10.3 ms with M, before 14.4 ms, 19.6 ms with L, before
   29.3 ms, and 53.5 ms with XL, before 80.9 ms. On a V100, whose tensor cores cannot do this, a
   step takes 14 to 44 % less time. The results are the same to rounding. In mixed precision, two atoms at
-  the same place, or nearly so, now raise an error.</li>
+  the same place, or nearly so, now raise an error.</p>
+</li>
+<li>
+<p>Fixed: <strong>results that change: LAMMPS dumps with <code>xu yu zu</code> or <code>xsu ysu zsu</code>.</strong> The mean squared
+  displacement and the other analyses that follow the atoms took each step to the nearest periodic
+  image, which was wrong for an atom that moved more than half the box between two frames. The
+  unwrapped coordinates are now used as they are: the frames have an <code>image</code> column of zeros.
+  Results with <code>unwrap=False</code>, or with shorter steps in a box that does not change, stay the same.</p>
+</li>
+<li>Fixed: <strong>results that change: molecular dynamics in LAMMPS.</strong> The <code>image</code> column was wrong for an
+  atom that had crossed the box more than 511 times along one direction, where the image flags of
+  LAMMPS start again from the other end. MDAPY now goes on counting.</li>
+<li><code>AtomicDisplacement</code>, <code>AtomicStrain</code> and the other functions with a reference raise the same error
+  for an atom that is not in the reference. It is a <code>MissingProperty</code> and an <code>InvalidParameter</code>.</li>
+<li><code>EAM</code>, <code>NEP</code> and <code>Torch</code> raise an error for a missing file that is both a <code>FileNotFoundError</code> and
+  an <code>InvalidParameter</code>, as <code>Tersoff</code>, <code>StillingerWeber</code>, <code>ADP</code> and <code>MEAM</code> do.</li>
 </ul>
 <h2 id="240rc2">2.4.0rc2<a class="headerlink" href="#240rc2" title="Permanent link">&para;</a></h2>
 <p>The second release candidate of MDAPY 2.4. It corrects two things that did not work in 2.4.0rc1,
@@ -3905,9 +3944,9 @@ corrections. New since 2.4.0a2:</p>
 <li>New: <code>ElectronicStructure.dielectric_function</code>, <a href="../../dft/dielectric-function/">optical spectra</a>
   of insulators and metals by DFT: the dielectric tensor at the frequencies of light, of
   independent electrons, with the refractive index, reflectivity, absorption, conductivity and
-  energy loss; the free carriers of metals, also of hot electrons; norm-conserving and
-  ultrasoft pseudopotentials and PAW datasets, collinear spins, and DFT+U with
-  norm-conserving ones.</li>
+  energy loss, in a <code>DielectricFunction</code>; the free carriers of metals, also of hot electrons;
+  norm-conserving and ultrasoft pseudopotentials and PAW datasets, collinear spins, and DFT+U
+  with norm-conserving ones.</li>
 <li>New: <code>DFT(rescue=True)</code>, for labels of magnetic cells: a field that does not converge is
   <a href="../../dft/scf/#rescuing-a-field">started again with other settings</a>, a smaller mixing, the
   other preconditioner and a relaxation of the moments, until one converges to the same
@@ -4002,9 +4041,9 @@ corrections. New since 2.4.0a2:</p>
   <code>electronic_stopping</code> in <code>mdapy.properties.electronic</code> takes an atom through a crystal
   at constant velocity while the electrons follow in real time by time-dependent density
   functional theory, on the GPU, and gives the energy they gain per length of the path as
-  the table that <code>ElectronicStopping</code> takes. LDA, PBE and PBEsol with norm-conserving
-  pseudopotentials, k-points, collinear spins, a log of every step and restarts. The
-  pseudopotential of the moving atom carries the phase of its motion.</li>
+  the table that <code>ElectronicStopping</code> takes, in a <code>StoppingPower</code>. LDA, PBE and PBEsol with
+  norm-conserving pseudopotentials, k-points, collinear spins, a log of every step and restarts.
+  The pseudopotential of the moving atom carries the phase of its motion.</li>
 <li><code>DFT</code> tells how deep the cores of its pseudopotentials overlap in compressed matter,
   <code>last["core_overlap"]</code>, and warns once where they do too much.</li>
 <li>Flat spin spirals of the DFT, and with them <code>exchange</code> and <code>spiral_energies</code>, take
@@ -4789,24 +4828,24 @@ before 2.4.0.</p>
   (or higher spin) of a defect or a molecule by the magnetic dipolar interaction of its
   electrons, from the orbitals of a collinear field at Γ with norm-conserving
   pseudopotentials: the tensor in MHz, D, E and the principal axes, and the tensor of the
-  unpaired electrons alone, free of spin contamination. Each electron acts on those within
-  half the thickness of the box and on none of the images. Without the part of spin-orbit
-  coupling. Checked against integrals in closed form and PyZFS on the same orbitals. See
-  <a href="../../dft/zero-field-splitting/">Zero-field splitting</a>.</li>
+  unpaired electrons alone, free of spin contamination, in a <code>ZeroFieldSplitting</code>. Each electron
+  acts on those within half the thickness of the box and on none of the images. Without the part
+  of spin-orbit coupling. Checked against integrals in closed form and PyZFS on the same
+  orbitals. See <a href="../../dft/zero-field-splitting/">Zero-field splitting</a>.</li>
 <li><code>exchange</code> and <code>spiral_energies</code> in the new <code>mdapy.properties.magnetism</code>: the
   exchange interactions of a ferromagnet of one magnetic atom per cell from the energies
   of flat spin spirals of the DFT on a mesh of wave vectors through Γ, by their Fourier
-  sum over the stars of neighbours, the spin-wave stiffness from spirals of small q, and
-  the Curie temperature in the mean field and random phase approximations. Spirals
-  whose q/2 is not a k-point, those of the stiffness, take both spins on the plane waves
-  of k, so that their energy grows smoothly from the ferromagnet. Checked against
-  classical Heisenberg models: the shells that fit the mesh come back exactly, the
-  Watson integrals to 1e-5 and the 1414 K of Pajda et al. from their shells of iron.
-  bcc iron with PBE: J₁ 30 to 31 meV, 1585 K and 819 to 862 K, a stiffness of
-  200 ± 20 meV Å² from 24³ k-points on, as a published plane-wave value (220) and
-  below those of the atomic sphere approximation and the measurements
-  (<a href="../../dft/verification/#exchange-interactions">How it was checked</a>).
-  See <a href="../../dft/exchange/">Exchange interactions</a>.</li>
+  sum over the stars of neighbours, the energies of spirals (<code>SpiralEnergies</code>), the spin-wave
+  stiffness from spirals of small q, and the Curie temperature in the mean field and random
+  phase approximations. Spirals whose q/2 is not a k-point, those of the stiffness, take both
+  spins on the plane waves of k, so that their energy grows smoothly from the ferromagnet.
+  Checked against classical Heisenberg models: the shells that fit the mesh come back exactly,
+  the Watson integrals to 1e-5 and the 1414 K of Pajda et al. from their shells of iron. bcc
+  iron with PBE: J₁ 30 to 31 meV, 1585 K and 819 to 862 K, a stiffness of 200 ± 20 meV Å² from
+  24³ k-points on, as a published plane-wave value (220) and below those of the atomic sphere
+  approximation and the measurements (<a href="../../dft/verification/#exchange-interactions">How it was
+  checked</a>). See <a href="../../dft/exchange/">Exchange
+  interactions</a>.</li>
 <li>Fixed: a program that made one <code>DFT</code> after another could, rarely, stop forever: when
   Python freed the pseudopotentials of an old one while those of a new one were prepared.
   2.3.0 has this too.</li>
@@ -5042,8 +5081,9 @@ details may still change before 2.4.0.</p>
 <li><code>ElectronicStructure.cohp(cutoff)</code>: the crystal orbital Hamilton and overlap populations
   (COHP, COOP) of every pair of atoms closer than the cutoff, and their integrals up to the
   Fermi level, from the bands on a mesh projected on the pseudo-orbitals of the atoms made
-  orthonormal, as LOBSTER's projected COHP; with collinear spin, norm-conserving,
-  ultrasoft and PAW pseudopotentials. See <a href="../../dft/bonding/">Bonds, COHP and COOP</a>.</li>
+  orthonormal, as LOBSTER's projected COHP, in a <code>CrystalOrbitalPopulations</code>; with collinear
+  spin, norm-conserving, ultrasoft and PAW pseudopotentials. See <a href="../../dft/bonding/">Bonds, COHP and
+  COOP</a>.</li>
 <li><code>ElectronicStructure.elf()</code> of magnetized spinors, with noncollinear spins or a moment
   with spin-orbit coupling: the two spins along the magnetization at each point, and a von
   Weizsäcker term that adds the turning of the magnetization, the least kinetic energy

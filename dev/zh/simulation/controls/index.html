@@ -2488,7 +2488,8 @@
 <h2 id="how-they-act">控制项怎样起作用<a class="headerlink" href="#how-they-act" title="Permanent link">&para;</a></h2>
 <p>每个控制项在一步中的什么位置起作用，可以看<a href="../ensembles/#how-mdapy-integrates">时间步的流程图</a>。</p>
 <p><strong>固定和移动的原子。</strong> 它们的速度在模拟开始时设好，之后一直不变，力和恒温器都不会改变它们。</p>
-<p><strong>使用恒压器时。</strong> 由 <code>Hold</code> 或 <code>movable</code> 列固定的原子保持它们相对于盒子的位置，所以盒子变化时会随之移动。压强是所有原子的压强，但其中的动能部分只计入原子能运动的方向。恒压器不能与 <code>Move</code> 同时使用，因为盒子变化时会带着壁一起移动；在 LAMMPS 中也不能与 <code>Hold</code> 同时使用。<code>Deform</code> 与两者都不能同时使用。</p>
+<p><strong>使用恒压器时。</strong> 由 <code>Hold</code> 或 <code>movable</code> 列固定的原子保持它们相对于盒子的位置，所以盒子变化时会随之移动。压强是所有原子的压强，但其中的动能部分只计入原子能运动的方向。恒压器不能与 <code>Move</code> 同时使用，因为盒子变化时会带着壁一起移动；在 LAMMPS 中也不能与 <code>Hold</code> 同时使用。</p>
+<p><strong>使用 <code>Deform</code> 时。</strong> 由 <code>movable</code> 列固定的原子与其他原子一样随盒子移动，速度保持为零。<code>Hold</code> 和 <code>Move</code> 都不能与 <code>Deform</code> 同时使用。</p>
 <p><strong>温度。</strong> <code>thermo</code> 里的温度，也就是恒温器控制的温度，只计算原子能够运动的方向，不包括被控制项或 <code>movable</code> 列固定或移动的方向。这种模拟的总动量不守恒，所以不再为它减去三个方向。<code>thermo</code> 里的动能和总能量则包括所有原子。</p>
 <p><strong>记录的力。</strong> <code>&lt;name&gt;_force</code> 只是势函数的力，单位 eV/Å，坐标轴与体系相同，不包括其他控制项加上的力。没有用这个控制项的模拟，对应的行是空值（null）。</p>
 <p><strong>附加的力。</strong> <code>AddForce</code> 的力对原子做功，但不计入维里，所以 <code>pressure</code> 和 <code>stress</code> 只包含势函数和速度的贡献。</p>
@@ -2525,7 +2526,7 @@
 <li>在 LAMMPS 中，用了超过 24 个控制项；或者只沿某些方向固定原子，而盒子的第一个矢量不沿 x，或第二个不在 xy 平面内。</li>
 </ul>
 <p>其他控制项的错误列在它们各自的页面上。</p>
-<!-- translated from 43bcf8f508c1 -->
+<!-- translated from dfb7fe645bf0 -->
 
 
 

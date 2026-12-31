@@ -5548,7 +5548,7 @@ image of the dimer, and at the saddle point of both images.</p>
 
 
 <a href="#mdapy.simulation.find_events" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">find_events</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mf">0.99</span><span class="p">,</span> <span class="n">centers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span> <span class="n">magnitude</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">max_barrier</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">max_searches</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">prefactor</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">distance</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">barrier_difference</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">max_step</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">find_events</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mf">0.99</span><span class="p">,</span> <span class="n">centers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span> <span class="n">magnitude</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">max_barrier</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">max_searches</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">prefactor</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">prefactor_radius</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">distance</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">barrier_difference</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">max_step</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">parallel</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -5746,15 +5746,35 @@ Default 20.0.</p>
                 <code>prefactor</code>
             </td>
             <td>
-                  <code>float64</code>
+                  <code>float64 or <span title="str">str</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Attempt frequency of every event, in THz. Default 10.0.</p>
+                <p>Attempt frequency of every event, in THz, or <code>"vineyard"</code> for that
+of each relevant event in harmonic transition state theory, as
+<code>mdapy.properties.transport.vineyard_rate</code>. Default 10.0.</p>
               </div>
             </td>
             <td>
                   <code>10.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>prefactor_radius</code>
+            </td>
+            <td>
+                  <code>float64 or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>With <code>prefactor="vineyard"</code>, only the atoms within this distance of
+the one that moves the farthest vibrate, the others held, in Å: an
+approximation for cells too large for all. Default None, every atom.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -5861,6 +5881,24 @@ dimer, in Å. Default 0.2.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
+                <code>parallel</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of searches to run side by side, each on one thread, with a
+potential of MDAPY on the processor; others compute for one at a
+time. The events do not depend on it. Default 1.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
                 <code>log</code>
             </td>
             <td>
@@ -5896,7 +5934,7 @@ to this stream. Default None, writing none.</p>
 
   
       dataclass
-   (mdapy.simulation._kmc.EventCatalog)" href="#mdapy.simulation.EventCatalog">EventCatalog</a></code>
+   (mdapy.simulation._kmc_events.EventCatalog)" href="#mdapy.simulation.EventCatalog">EventCatalog</a></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5955,6 +5993,30 @@ force is not finite.</p>
     </table>
 
 
+<p><span class="doc-section-title">Warns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="RuntimeWarning">RuntimeWarning</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>When the vibrations around an event give no prefactor, as at a saddle
+point with two unstable modes; it takes 10 THz.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
     </div>
 
 </div>
@@ -5972,7 +6034,7 @@ force is not finite.</p>
   </span>
 
 <a href="#mdapy.simulation.EventCatalog" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">EventCatalog</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">energy</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">events</span><span class="p">,</span> <span class="n">saddles</span><span class="p">,</span> <span class="n">products</span><span class="p">,</span> <span class="n">confidence</span><span class="p">,</span> <span class="n">searches</span><span class="p">,</span> <span class="n">outcomes</span><span class="p">,</span> <span class="n">computations</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">EventCatalog</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">energy</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">events</span><span class="p">,</span> <span class="n">saddles</span><span class="p">,</span> <span class="n">products</span><span class="p">,</span> <span class="n">confidence</span><span class="p">,</span> <span class="n">searches</span><span class="p">,</span> <span class="n">outcomes</span><span class="p">,</span> <span class="n">computations</span><span class="p">,</span> <span class="n">reused</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -6042,17 +6104,20 @@ with <code>energy</code> in <code>info</code>.</p>
               <div class="doc-md-description">
                 <p>One row per event found, by rising barrier: <code>barrier</code> and
 <code>reverse_barrier</code> (float64, eV, from the state and from the product
-to the saddle point), <code>rate</code> (float64, 1/ps), <code>count</code> (int32,
-searches that found it) and <code>relevant</code> (bool, whether its barrier
-lies within the window above the lowest, the events that count in the
-confidence and that kinetic Monte Carlo draws from).</p>
+to the saddle point), <code>prefactor</code> (float64, THz), <code>rate</code>
+(float64, 1/ps), <code>count</code> (int32, searches that found it, those of
+earlier states of a walk among them) and <code>relevant</code> (bool, whether
+its barrier lies within the window above the lowest, the events that
+count in the confidence and that kinetic Monte Carlo draws from).
+With <code>prefactor="vineyard"</code> an event that is not relevant has NaN
+for its prefactor and its rate.</p>
               </div>
             </td>
           </tr>
           <tr class="doc-section-item">
             <td><code><span title="mdapy.simulation.EventCatalog.saddles">saddles</span></code></td>
             <td>
-                  <code>tuple of System</code>
+                  <code>sequence of System</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -6064,7 +6129,7 @@ confidence and that kinetic Monte Carlo draws from).</p>
           <tr class="doc-section-item">
             <td><code><span title="mdapy.simulation.EventCatalog.products">products</span></code></td>
             <td>
-                  <code>tuple of System</code>
+                  <code>sequence of System</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -6081,7 +6146,9 @@ order of <code>events</code>, with <code>energy</code> in <code>info</code>.</p>
             <td>
               <div class="doc-md-description">
                 <p>Confidence reached: the expected fraction of the relevant events
-found, weighted by how often a search finds each.</p>
+found, weighted by how often a search finds each. In a walk, the
+lower of that of the centers searched in this state and that of the
+centers taken over from earlier ones.</p>
               </div>
             </td>
           </tr>
@@ -6092,7 +6159,7 @@ found, weighted by how often a search finds each.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Number of searches made.</p>
+                <p>Number of searches made in this state.</p>
               </div>
             </td>
           </tr>
@@ -6119,6 +6186,19 @@ lead back to the state on one side and elsewhere on the other).</p>
             <td>
               <div class="doc-md-description">
                 <p>Number of energies and forces computed.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.EventCatalog.reused">reused</span></code></td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of searches of earlier states of a walk that count here: those
+that found an event, from centers whose surroundings are the same. 0
+for <code>find_events</code>.</p>
               </div>
             </td>
           </tr>
@@ -6162,15 +6242,16 @@ lead back to the state on one side and elsewhere on the other).</p>
 
 
 <a href="#mdapy.simulation.kinetic_monte_carlo" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">kinetic_monte_carlo</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">steps</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mf">0.99</span><span class="p">,</span> <span class="n">centers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span> <span class="n">magnitude</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">max_barrier</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">max_searches</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">prefactor</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">distance</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">barrier_difference</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">max_step</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">kinetic_monte_carlo</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">steps</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mf">0.99</span><span class="p">,</span> <span class="n">centers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span> <span class="n">magnitude</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">max_barrier</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">max_searches</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">prefactor</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">prefactor_radius</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">distance</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">barrier_difference</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">max_step</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">reuse_radius</span><span class="o">=</span><span class="mf">8.0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">parallel</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
 
         <p>Runs adaptive kinetic Monte Carlo: at each step the events out of the
-state are found as <code>find_events</code> finds them, or taken from the first
-visit, one of the relevant events is drawn by its rate, and the time
-advances by a random residence time of the state.</p>
+state are found as <code>find_events</code> finds them, or taken over from earlier
+states where the surroundings are the same, one of the relevant events is
+drawn by its rate, and the time advances by a random residence time of the
+state.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -6364,6 +6445,22 @@ each atom still along the directions where it is False.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
+                <code>prefactor_radius</code>
+            </td>
+            <td>
+                  <code>optional</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The searches of each new state, as in <code>find_events</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.99</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
                 <code>distance</code>
             </td>
             <td>
@@ -6462,6 +6559,28 @@ None: every atom free to move.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
+                <code>reuse_radius</code>
+            </td>
+            <td>
+                  <code>float64 or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The searches from an atom count again in a later state around an atom
+whose surroundings, all atoms within this distance, are the same,
+also turned, mirrored or shifted; the events that they found are
+converged again there. A state that is an earlier one as a whole,
+moved or with atoms of a kind exchanged, takes over its events without
+a computation. In Å, larger than <code>radius</code>. None searches every new
+state afresh. Default 8.0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>8.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
                 <code>seed</code>
             </td>
             <td>
@@ -6475,6 +6594,23 @@ None: every atom free to move.</p>
             </td>
             <td>
                   <code>0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>parallel</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of searches to run side by side, as in <code>find_events</code>. The
+walk does not depend on it. Default 1.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -6543,9 +6679,9 @@ the catalog of events of each distinct state.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>For invalid options, a mask of another shape, centers with no atom
-free to move, or a calculator that does not compute energies and
-forces.</p>
+                <p>For invalid options, a <code>reuse_radius</code> not above <code>radius</code>, a mask
+of another shape, centers with no atom free to move, or a calculator
+that does not compute energies and forces.</p>
               </div>
             </td>
           </tr>

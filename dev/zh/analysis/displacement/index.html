@@ -2508,7 +2508,7 @@
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>遇到下面的情况，<code>compute</code> 会抛出 <code>InvalidParameter</code>：</p>
 <ul>
-<li>某个原子的 id 不在参考构型中；</li>
+<li>某个原子的 id 不在参考构型中，这个异常同时也是 <a href="../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>，与其他使用参考构型的分析相同；</li>
 <li>两个体系之一中有重复的 id；</li>
 <li>两个体系的原子数不同，又不是按 id 对应。</li>
 </ul>
@@ -2522,7 +2522,7 @@
 <li><a href="../msd/">均方位移</a>把轨迹中各原子的位移取平均。</li>
 <li><a href="../atomic-strain/">原子应变</a>衡量每个原子周围相对参考构型的变形。</li>
 </ul>
-<!-- translated from e20faddbb574 -->
+<!-- translated from edbb7c227acb -->
 
 
 

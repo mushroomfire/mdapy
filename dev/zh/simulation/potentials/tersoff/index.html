@@ -2581,11 +2581,12 @@ b_{ij} = \left( 1 + \beta^n \zeta_{ij}^n \right)^{-1/2n},
 <li>标签不是元素，却没有传入映射。</li>
 </ul>
 <p>某个原子的元素没有对应的条目时，<code>compute</code> 抛出 <code>InvalidParameter</code>。体系没有 <code>element</code> 列时，抛出 <code>MissingProperty</code>。</p>
+<p>在 GPU 上，每个原子在截断半径以内的近邻数有上限：双精度约 120 个，混合精度约 240 个。硅只有 4 个，只有原子塌缩到一起的结构才会有这么多近邻。这时计算会停止，并抛出 <code>RuntimeError</code>，其中写明近邻数。</p>
 <div class="admonition quote">
 <p class="admonition-title">请引用</p>
 <p><a href="../../../reference/references/#tersoff1988">Tersoff (1988)</a> 和 <a href="../../../reference/references/#tersoff1989">Tersoff (1989)</a>，以及参数来源的论文。</p>
 </div>
-<!-- translated from 8face12dda65 -->
+<!-- translated from a58e12ea0959 -->
 
 
 

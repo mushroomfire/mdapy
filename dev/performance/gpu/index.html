@@ -1540,6 +1540,45 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#stillingerweber-and-tersoff-on-an-a100" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stillinger–Weber and Tersoff on an A100
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Stillinger–Weber and Tersoff on an A100">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#si-stillinger-weber-a100" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Si, Stillinger-Weber, A100
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#si-tersoff-a100" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Si, Tersoff, A100
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2001,6 +2040,45 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#stillingerweber-and-tersoff-on-an-a100" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stillinger–Weber and Tersoff on an A100
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Stillinger–Weber and Tersoff on an A100">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#si-stillinger-weber-a100" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Si, Stillinger-Weber, A100
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#si-tersoff-a100" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Si, Tersoff, A100
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2111,15 +2189,16 @@
 
 <h1 id="molecular-dynamics-on-the-gpu">Molecular dynamics on the GPU<a class="headerlink" href="#molecular-dynamics-on-the-gpu" title="Permanent link">&para;</a></h1>
 <p>This page compares MDAPY with the KOKKOS package of LAMMPS. Both run the same molecular
-dynamics at constant energy on one NVIDIA GPU, in mixed and in double precision, with 16 000
+dynamics at constant energy on one NVIDIA GPU, in mixed and in double precision, with 4 000
 to 2 million atoms. The seven potentials are those that both programs can run on the
 <a href="../../simulation/gpu/">GPU</a>: EAM, Lennard-Jones, Morse, ADP, Stillinger–Weber, Tersoff and
 MEAM. The end of the page shows runs <a href="#on-several-gpus-of-a-node">on several GPUs</a>, also with
 NEP and MIRAP.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p>The runs used a node of the Triton cluster of Aalto University with an NVIDIA Tesla
-V100-PCIE-32GB (Volta, driver 580.173.02) and an Intel Xeon Gold 6134; MEAM ran on another
-node of the same kind. Both programs were built with CUDA 12.6.2 and GCC 13.3.0:</p>
+V100-PCIE-32GB (Volta, driver 580.173.02) and an Intel Xeon Gold 6134; MEAM,
+Stillinger–Weber and Tersoff ran on other nodes of the same kind, and the last two were measured
+again on 30 December 2026 with their new kernels. Both programs were built with CUDA 12.6.2 and GCC 13.3.0:</p>
 <ul>
 <li>MDAPY 2.4 in development, with <code>-Ccmake.define.MDAPY_CUDA=ON -Ccmake.define.CMAKE_CUDA_ARCHITECTURES=70</code>.</li>
 <li>LAMMPS stable_30Sep2026 with KOKKOS for this GPU (<code>Kokkos_ARCH_VOLTA70</code>), built once with
@@ -2130,16 +2209,13 @@ node of the same kind. Both programs were built with CUDA 12.6.2 and GCC 13.3.0:
 dashed lines in double. For KOKKOS, the faster of its neighbor lists is shown at each size.</em></p>
 <h3 id="what-they-show">What they show<a class="headerlink" href="#what-they-show" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Mixed precision</strong>: MDAPY is faster for five potentials at every size: 1.25 to 1.48 times
-  for EAM, 1.09 to 1.39 for Lennard-Jones, 1.08 to 1.20 for Morse, 2.26 to 3.02 for ADP and
-  3.33 to 3.44 for MEAM. For Stillinger–Weber and Tersoff it is 1.09 to 1.14 times as fast up
-  to 262 144 atoms, and 0.98 to 1.04 times as fast for the larger systems.</li>
-<li><strong>Double precision</strong>: MDAPY is faster for four potentials at every size: 2.27 to 2.64 times
-  for ADP, 3.25 to 3.33 for MEAM, 1.06 to 1.29 for EAM and 1.01 to 1.14 for Morse. For
-  Lennard-Jones it is 1.22 times as fast for the smallest system and 0.97 to 1.04 times as
-  fast for the others. KOKKOS is faster for Stillinger–Weber and Tersoff. There MDAPY runs at
-  0.97 to 0.99 of the speed of KOKKOS for 32 768 atoms, and at 0.76 to 0.85 from 262 144 atoms
-  on.</li>
+<li><strong>Mixed precision</strong>: MDAPY is faster for all seven potentials at every size: 1.25 to 1.48 times
+  for EAM, 1.09 to 1.39 for Lennard-Jones, 1.08 to 1.20 for Morse, 2.26 to 3.02 for ADP,
+  1.92 to 2.58 for Stillinger–Weber, 1.31 to 1.70 for Tersoff and 3.33 to 3.44 for MEAM.</li>
+<li><strong>Double precision</strong>: MDAPY is faster for six potentials at every size: 1.06 to 1.29 times
+  for EAM, 1.01 to 1.14 for Morse, 2.27 to 2.64 for ADP, 1.70 to 2.64 for Stillinger–Weber,
+  1.13 to 1.65 for Tersoff and 3.25 to 3.33 for MEAM. For Lennard-Jones it is 1.22 times as
+  fast for the smallest system and 0.97 to 1.04 times as fast for the others.</li>
 <li><strong>Repeatable runs</strong>: for the many-body potentials, MDAPY sums the forces on each atom from
   the derivatives of its pairs in a fixed order, so a run repeats to the last bit. KOKKOS adds
   the forces with atomic operations, in the order in which the threads reach them.</li>
@@ -2328,31 +2404,38 @@ neighbor lists.</p>
 </thead>
 <tbody>
 <tr>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">0.07</td>
+<td style="text-align: right;">0.18</td>
+<td style="text-align: right;">0.08</td>
+<td style="text-align: right;">0.21</td>
+</tr>
+<tr>
 <td style="text-align: right;">32,768</td>
-<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0.11</td>
 <td style="text-align: right;">0.28</td>
-<td style="text-align: right;">0.33</td>
+<td style="text-align: right;">0.14</td>
 <td style="text-align: right;">0.32</td>
 </tr>
 <tr>
 <td style="text-align: right;">262,144</td>
-<td style="text-align: right;">1.20</td>
-<td style="text-align: right;">1.38</td>
-<td style="text-align: right;">1.86</td>
-<td style="text-align: right;">1.57</td>
+<td style="text-align: right;">0.60</td>
+<td style="text-align: right;">1.33</td>
+<td style="text-align: right;">0.83</td>
+<td style="text-align: right;">1.58</td>
 </tr>
 <tr>
 <td style="text-align: right;">884,736</td>
-<td style="text-align: right;">3.79</td>
+<td style="text-align: right;">1.89</td>
 <td style="text-align: right;">3.84</td>
-<td style="text-align: right;">5.95</td>
-<td style="text-align: right;">4.79</td>
+<td style="text-align: right;">2.64</td>
+<td style="text-align: right;">4.80</td>
 </tr>
 <tr>
 <td style="text-align: right;">2,097,152</td>
-<td style="text-align: right;">9.10</td>
-<td style="text-align: right;">8.88</td>
-<td style="text-align: right;">14.14</td>
+<td style="text-align: right;">4.61</td>
+<td style="text-align: right;">8.83</td>
+<td style="text-align: right;">6.50</td>
 <td style="text-align: right;">11.06</td>
 </tr>
 </tbody>
@@ -2370,32 +2453,39 @@ neighbor lists.</p>
 </thead>
 <tbody>
 <tr>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">0.09</td>
+<td style="text-align: right;">0.15</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.17</td>
+</tr>
+<tr>
 <td style="text-align: right;">32,768</td>
-<td style="text-align: right;">0.19</td>
+<td style="text-align: right;">0.13</td>
 <td style="text-align: right;">0.21</td>
-<td style="text-align: right;">0.26</td>
+<td style="text-align: right;">0.18</td>
 <td style="text-align: right;">0.25</td>
 </tr>
 <tr>
 <td style="text-align: right;">262,144</td>
-<td style="text-align: right;">0.82</td>
-<td style="text-align: right;">0.89</td>
-<td style="text-align: right;">1.43</td>
+<td style="text-align: right;">0.62</td>
+<td style="text-align: right;">0.88</td>
+<td style="text-align: right;">0.95</td>
 <td style="text-align: right;">1.16</td>
 </tr>
 <tr>
 <td style="text-align: right;">884,736</td>
-<td style="text-align: right;">2.49</td>
-<td style="text-align: right;">2.58</td>
-<td style="text-align: right;">4.52</td>
+<td style="text-align: right;">1.91</td>
+<td style="text-align: right;">2.57</td>
+<td style="text-align: right;">3.01</td>
 <td style="text-align: right;">3.52</td>
 </tr>
 <tr>
 <td style="text-align: right;">2,097,152</td>
-<td style="text-align: right;">5.85</td>
-<td style="text-align: right;">5.94</td>
-<td style="text-align: right;">10.74</td>
-<td style="text-align: right;">8.17</td>
+<td style="text-align: right;">4.53</td>
+<td style="text-align: right;">5.91</td>
+<td style="text-align: right;">7.21</td>
+<td style="text-align: right;">8.16</td>
 </tr>
 </tbody>
 </table>
@@ -2441,6 +2531,108 @@ neighbor lists.</p>
 </tr>
 </tbody>
 </table>
+<h3 id="stillingerweber-and-tersoff-on-an-a100">Stillinger–Weber and Tersoff on an A100<a class="headerlink" href="#stillingerweber-and-tersoff-on-an-a100" title="Permanent link">&para;</a></h3>
+<p>The same silicon ran on an NVIDIA A100-SXM4-80GB (driver 610.57.04), with both programs built for
+this GPU. MDAPY is 1.92 to 2.75 times as fast as KOKKOS for Stillinger–Weber and 1.36 to 1.83 times
+for Tersoff. The tables list the time of a step in ms.</p>
+<h4 id="si-stillinger-weber-a100">Si, Stillinger-Weber, A100<a class="headerlink" href="#si-stillinger-weber-a100" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Atoms</th>
+<th style="text-align: right;">MDAPY, mixed</th>
+<th style="text-align: right;">KOKKOS, mixed</th>
+<th style="text-align: right;">MDAPY, double</th>
+<th style="text-align: right;">KOKKOS, double</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">0.08</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">0.08</td>
+<td style="text-align: right;">0.20</td>
+</tr>
+<tr>
+<td style="text-align: right;">32,768</td>
+<td style="text-align: right;">0.09</td>
+<td style="text-align: right;">0.23</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.28</td>
+</tr>
+<tr>
+<td style="text-align: right;">262,144</td>
+<td style="text-align: right;">0.32</td>
+<td style="text-align: right;">0.83</td>
+<td style="text-align: right;">0.49</td>
+<td style="text-align: right;">0.99</td>
+</tr>
+<tr>
+<td style="text-align: right;">884,736</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">2.27</td>
+<td style="text-align: right;">1.48</td>
+<td style="text-align: right;">2.88</td>
+</tr>
+<tr>
+<td style="text-align: right;">2,097,152</td>
+<td style="text-align: right;">2.30</td>
+<td style="text-align: right;">5.07</td>
+<td style="text-align: right;">3.46</td>
+<td style="text-align: right;">6.62</td>
+</tr>
+</tbody>
+</table>
+<h4 id="si-tersoff-a100">Si, Tersoff, A100<a class="headerlink" href="#si-tersoff-a100" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Atoms</th>
+<th style="text-align: right;">MDAPY, mixed</th>
+<th style="text-align: right;">KOKKOS, mixed</th>
+<th style="text-align: right;">MDAPY, double</th>
+<th style="text-align: right;">KOKKOS, double</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.16</td>
+<td style="text-align: right;">0.11</td>
+<td style="text-align: right;">0.16</td>
+</tr>
+<tr>
+<td style="text-align: right;">32,768</td>
+<td style="text-align: right;">0.11</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">0.12</td>
+<td style="text-align: right;">0.23</td>
+</tr>
+<tr>
+<td style="text-align: right;">262,144</td>
+<td style="text-align: right;">0.31</td>
+<td style="text-align: right;">0.57</td>
+<td style="text-align: right;">0.46</td>
+<td style="text-align: right;">0.69</td>
+</tr>
+<tr>
+<td style="text-align: right;">884,736</td>
+<td style="text-align: right;">0.86</td>
+<td style="text-align: right;">1.48</td>
+<td style="text-align: right;">1.33</td>
+<td style="text-align: right;">1.84</td>
+</tr>
+<tr>
+<td style="text-align: right;">2,097,152</td>
+<td style="text-align: right;">1.94</td>
+<td style="text-align: right;">3.20</td>
+<td style="text-align: right;">3.04</td>
+<td style="text-align: right;">4.13</td>
+</tr>
+</tbody>
+</table>
 <h2 id="how-it-was-measured">How it was measured<a class="headerlink" href="#how-it-was-measured" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>The systems</strong> are fcc copper at 600 K with a time step of 2 fs for EAM, Morse and MEAM,
@@ -2456,7 +2648,9 @@ neighbor lists.</p>
   the perfect crystal, and rebuild it equally often. Both use a skin of 1 Å and check the
   list at every step.</li>
 <li><strong>The time</strong> of LAMMPS is the loop time that it reports. The time of MDAPY is that of
-  <code>run</code>, which also computes the forces once at the start and records the state at the end.</li>
+  <code>run</code>, which also computes the forces once at the start and records the state at the end.
+  For Stillinger–Weber and Tersoff, the two programs took turns three times on the same GPU, and
+  the tables list the medians.</li>
 <li><strong>The neighbor lists of KOKKOS</strong>: it ran with full lists and Newton's third law off, its
   default on GPUs, and with half lists and the law on, and the faster of the two counts. Its
   Stillinger–Weber, Tersoff and MEAM need the law on, so they ran with half lists only.</li>
@@ -2464,7 +2658,8 @@ neighbor lists.</p>
 <h2 id="running-it">Running it<a class="headerlink" href="#running-it" title="Permanent link">&para;</a></h2>
 <p>The script is <code>benchmarks/gpu.py</code> in the source repository. The environment variables below
 name the LAMMPS executables, and the script leaves out an executable that is not given.
-<code>LAMMPS_POTENTIALS</code> is the potentials folder of LAMMPS.</p>
+<code>LAMMPS_POTENTIALS</code> is the potentials folder of LAMMPS. With <code>--times 3</code> the programs take turns
+three times, and the tables and the picture use the medians.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">LMP_KOKKOS_MIXED</span><span class="o">=</span>/path/to/kokkos-mixed/lmp<span class="w"> </span><span class="nv">LMP_KOKKOS_DOUBLE</span><span class="o">=</span>/path/to/kokkos/lmp<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="nv">LAMMPS_POTENTIALS</span><span class="o">=</span>/path/to/lammps/potentials<span class="w"> </span>python<span class="w"> </span>benchmarks/gpu.py<span class="w"> </span>run<span class="w"> </span>--output<span class="w"> </span>gpu.json
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>python<span class="w"> </span>benchmarks/gpu.py<span class="w"> </span>table<span class="w"> </span>gpu.json
@@ -2473,10 +2668,10 @@ name the LAMMPS executables, and the script leaves out an executable that is not
 <h2 id="on-several-gpus-of-a-node">On several GPUs of a node<a class="headerlink" href="#on-several-gpus-of-a-node" title="Permanent link">&para;</a></h2>
 <p>Here MDAPY's own dynamics runs <a href="../../simulation/processes/#with-a-gpu-each">on many processes</a>,
 with one MPI process on each GPU, and is compared with LAMMPS with KOKKOS and MPI. The runs are
-in mixed precision on 1, 2 and 4 GPUs of one node, for the largest systems of the cases above
-and a larger one for EAM. ADP and MEAM are not part of this comparison.</p>
-<p>The node belongs to the Triton cluster of Aalto University and has four NVIDIA Tesla
-V100-PCIE-32GB (driver 580.173.02), two on the PCIe of each of its two processors, without
+on 1, 2 and 4 GPUs of one node, for the largest systems of the cases above and a larger one for
+EAM. ADP and MEAM are not part of this comparison.</p>
+<p>EAM, Lennard-Jones and Morse ran in mixed precision. Their node belongs to the Triton cluster of
+Aalto University and has four NVIDIA Tesla V100-PCIE-32GB (driver 580.173.02), two on the PCIe of each of its two processors, without
 NVLink. MDAPY 2.4 in development with mpi4py and LAMMPS stable_30Sep2026 ran on OpenMPI 5.0.3
 built with CUDA. Such an MPI reads the memory of the GPUs directly, and MDAPY uses this, as
 KOKKOS does by default.</p>
@@ -2538,37 +2733,73 @@ at the <a href="#running-it_1">end of this page</a> instead.</p>
 <td style="text-align: right;">2.73</td>
 <td style="text-align: right;">2.74</td>
 </tr>
+</tbody>
+</table>
+<p>Stillinger–Weber and Tersoff ran on 31 December 2026 in mixed and in double precision, on four of
+the eight Tesla V100-SXM2-32GB of another node of Triton, with the same driver and MPI. The times are
+milliseconds per step for 2 097 152 atoms, the medians of three runs:</p>
+<table>
+<thead>
 <tr>
-<td>Si, Stillinger–Weber</td>
-<td style="text-align: right;">2,097,152</td>
-<td style="text-align: right;">9.14</td>
-<td style="text-align: right;">8.86</td>
-<td style="text-align: right;">5.21</td>
-<td style="text-align: right;">4.97</td>
-<td style="text-align: right;">3.26</td>
-<td style="text-align: right;">3.09</td>
+<th>Potential, precision</th>
+<th style="text-align: right;">1 GPU, MDAPY</th>
+<th style="text-align: right;">KOKKOS</th>
+<th style="text-align: right;">2 GPUs, MDAPY</th>
+<th style="text-align: right;">KOKKOS</th>
+<th style="text-align: right;">4 GPUs, MDAPY</th>
+<th style="text-align: right;">KOKKOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Si, Stillinger–Weber, mixed</td>
+<td style="text-align: right;">4.55</td>
+<td style="text-align: right;">8.16</td>
+<td style="text-align: right;">2.77</td>
+<td style="text-align: right;">4.54</td>
+<td style="text-align: right;">1.91</td>
+<td style="text-align: right;">2.78</td>
 </tr>
 <tr>
-<td>Si, Tersoff</td>
-<td style="text-align: right;">2,097,152</td>
-<td style="text-align: right;">5.84</td>
-<td style="text-align: right;">5.94</td>
+<td>Si, Stillinger–Weber, double</td>
+<td style="text-align: right;">6.33</td>
+<td style="text-align: right;">10.14</td>
 <td style="text-align: right;">3.73</td>
-<td style="text-align: right;">3.51</td>
+<td style="text-align: right;">5.55</td>
+<td style="text-align: right;">2.35</td>
+<td style="text-align: right;">3.22</td>
+</tr>
+<tr>
+<td>Si, Tersoff, mixed</td>
+<td style="text-align: right;">4.42</td>
+<td style="text-align: right;">5.48</td>
+<td style="text-align: right;">2.81</td>
+<td style="text-align: right;">3.14</td>
+<td style="text-align: right;">1.96</td>
+<td style="text-align: right;">2.03</td>
+</tr>
+<tr>
+<td>Si, Tersoff, double</td>
+<td style="text-align: right;">6.96</td>
+<td style="text-align: right;">7.46</td>
+<td style="text-align: right;">4.13</td>
+<td style="text-align: right;">4.13</td>
+<td style="text-align: right;">2.62</td>
 <td style="text-align: right;">2.46</td>
-<td style="text-align: right;">2.27</td>
 </tr>
 </tbody>
 </table>
 <h3 id="what-they-show_1">What they show<a class="headerlink" href="#what-they-show_1" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>On 4 GPUs</strong> MDAPY runs at 1.18 to 1.27 times the speed of KOKKOS for EAM, 1.00 for Morse,
-  0.97 for Lennard-Jones, 0.95 for Stillinger–Weber and 0.92 for Tersoff.</li>
-<li><strong>On 2 GPUs</strong> it runs at 1.25 to 1.31 times the speed for EAM, 1.06 for Morse, 1.06 for
-  Lennard-Jones, 0.95 for Stillinger–Weber and 0.94 for Tersoff.</li>
+<li><strong>On 4 GPUs</strong> MDAPY runs at 1.18 to 1.27 times the speed of KOKKOS for EAM, 1.00 for Morse and
+  0.97 for Lennard-Jones. For Stillinger–Weber it is 1.45 in mixed and 1.37 in double precision, and
+  for Tersoff 1.03 and 0.94.</li>
+<li><strong>On 2 GPUs</strong> it runs at 1.25 to 1.31 times the speed for EAM, 1.06 for Morse and 1.06
+  for Lennard-Jones. For Stillinger–Weber it is 1.64 in mixed and 1.49 in double precision, and for
+  Tersoff 1.12 and 1.00.</li>
 <li><strong>Without a CUDA-aware MPI</strong> the data goes through the memory of the host, which is slower.
   With <code>MDAPY_GPU_AWARE_MPI=0</code>, which forces this, 4 GPUs need 5.32 ms per step for EAM with
-  2 048 000 atoms, 1.83 ms for Lennard-Jones and 3.64 ms for Tersoff.</li>
+  2 048 000 atoms and 1.83 ms for Lennard-Jones.</li>
 <li><strong>NEP</strong>, measured in MDAPY alone with the UNEP-v1 model of <a href="../../reference/references/#song2024">Song et al.
   (2024)</a> for fcc copper at 600 K in mixed precision: a
   step of 864 000 atoms takes 26.1, 15.1 and 8.9 ms on 1, 2 and 4 GPUs, and a step of

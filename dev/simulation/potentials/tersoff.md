@@ -123,6 +123,10 @@ other atoms with respect to its position ([Fan et al.
 `compute` raises `InvalidParameter` for an atom of an element that has no entries, and
 `MissingProperty` when the system has no `element` column.
 
+On the GPU, an atom may have at most about 120 neighbors within the cutoff in double precision and
+240 in mixed precision. Silicon has 4, and only a structure whose atoms have fallen onto each other
+has so many. The calculation then stops with a `RuntimeError` that tells the number.
+
 !!! quote "Please cite"
     [Tersoff (1988)](../../reference/references.md#tersoff1988) and
     [Tersoff (1989)](../../reference/references.md#tersoff1989), and the paper of the

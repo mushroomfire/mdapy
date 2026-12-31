@@ -3757,15 +3757,20 @@
   3000 K in mixed precision, a step on an A100 takes 1.36 ms with the size XL, before 3.28 ms, and
   0.51 ms with the size M, before 1.92 ms. From about 8000 atoms on a V100, the speed is as before.
   The results are the same to rounding.</li>
-<li>
-<p>Faster: molecular dynamics of large systems with <a href="../../simulation/potentials/mirap/">MIRAP</a> on
+<li>Faster: molecular dynamics of large systems with <a href="../../simulation/potentials/mirap/">MIRAP</a> on
   NVIDIA GPUs. The forces need no table of the reverse pairs, and the neighbor list is built with
   half the work on pairs. On GPUs for data centers from the A100 on, the fitting nets now run on the
   tensor cores, with the accuracy of single precision. For 125,000 atoms of diamond at 3000 K in mixed precision, a step on an A100
   takes 5.2 ms with the size S, before 7.0 ms, 10.3 ms with M, before 14.4 ms, 19.6 ms with L, before
   29.3 ms, and 53.5 ms with XL, before 80.9 ms. On a V100, whose tensor cores cannot do this, a
   step takes 14 to 44 % less time. The results are the same to rounding. In mixed precision, two atoms at
-  the same place, or nearly so, now raise an error.</p>
+  the same place, or nearly so, now raise an error.</li>
+<li>
+<p>Faster: molecular dynamics with <a href="../../simulation/potentials/stillinger-weber/">Stillinger–Weber</a> and
+  <a href="../../simulation/potentials/tersoff/">Tersoff</a> on a GPU. For 4 096 to 2 million atoms of silicon on an
+  NVIDIA V100 or A100, Stillinger–Weber is 2.0 to 2.6 times as fast as before and Tersoff 1.3 to 1.6
+  times, in mixed and in double precision. The results are the same to rounding. On one GPU, both are now faster than the
+  KOKKOS package of LAMMPS at <a href="../../performance/gpu/">every size measured</a>.</p>
 </li>
 <li>
 <p>Fixed: <strong>results that change: LAMMPS dumps with <code>xu yu zu</code> or <code>xsu ysu zsu</code>.</strong> The mean squared

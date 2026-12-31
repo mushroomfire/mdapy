@@ -1679,8 +1679,8 @@
 <tr>
 <td><a href="gpu/">GPU 上的分子动力学</a></td>
 <td>七种势函数，与 LAMMPS 的 KOKKOS 包比较；多块 GPU 上的 MIRAP 和 NEP，只有 MDAPY</td>
-<td>16 000 到 840 万个原子</td>
-<td>一个节点上的一到四块 NVIDIA V100</td>
+<td>4 000 到 840 万个原子</td>
+<td>一个节点上的一到四块 NVIDIA V100，一块 A100</td>
 </tr>
 <tr>
 <td><a href="mpi/">多进程分子动力学</a></td>
@@ -1704,7 +1704,7 @@
 </table>
 <p>各页所用的机器不同，所以只能比较同一页中的时间。例如，“分析”一页所用的节点与“读写文件”和“构建结构”两页的不是同一种。</p>
 <p>在分析、读写文件和构建结构这三页，先检查一个程序的结果与 MDAPY 的一致，然后才计时。DFT 一页在时间旁边列出了两个程序的能量。</p>
-<!-- translated from 9a6d99660c1b -->
+<!-- translated from ec83af263c05 -->
 
 
 

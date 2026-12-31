@@ -1,7 +1,7 @@
 # Molecular dynamics on the GPU
 
 This page compares MDAPY with the KOKKOS package of LAMMPS. Both run the same molecular
-dynamics at constant energy on one NVIDIA GPU, in mixed and in double precision, with 16 000
+dynamics at constant energy on one NVIDIA GPU, in mixed and in double precision, with 4 000
 to 2 million atoms. The seven potentials are those that both programs can run on the
 [GPU](../simulation/gpu.md): EAM, Lennard-Jones, Morse, ADP, Stillinger–Weber, Tersoff and
 MEAM. The end of the page shows runs [on several GPUs](#on-several-gpus-of-a-node), also with
@@ -10,8 +10,9 @@ NEP and MIRAP.
 ## Results
 
 The runs used a node of the Triton cluster of Aalto University with an NVIDIA Tesla
-V100-PCIE-32GB (Volta, driver 580.173.02) and an Intel Xeon Gold 6134; MEAM ran on another
-node of the same kind. Both programs were built with CUDA 12.6.2 and GCC 13.3.0:
+V100-PCIE-32GB (Volta, driver 580.173.02) and an Intel Xeon Gold 6134; MEAM,
+Stillinger–Weber and Tersoff ran on other nodes of the same kind, and the last two were measured
+again on 30 December 2026 with their new kernels. Both programs were built with CUDA 12.6.2 and GCC 13.3.0:
 
 - MDAPY 2.4 in development, with `-Ccmake.define.MDAPY_CUDA=ON
   -Ccmake.define.CMAKE_CUDA_ARCHITECTURES=70`.
@@ -25,16 +26,13 @@ dashed lines in double. For KOKKOS, the faster of its neighbor lists is shown at
 
 ### What they show
 
-- **Mixed precision**: MDAPY is faster for five potentials at every size: 1.25 to 1.48 times
-  for EAM, 1.09 to 1.39 for Lennard-Jones, 1.08 to 1.20 for Morse, 2.26 to 3.02 for ADP and
-  3.33 to 3.44 for MEAM. For Stillinger–Weber and Tersoff it is 1.09 to 1.14 times as fast up
-  to 262 144 atoms, and 0.98 to 1.04 times as fast for the larger systems.
-- **Double precision**: MDAPY is faster for four potentials at every size: 2.27 to 2.64 times
-  for ADP, 3.25 to 3.33 for MEAM, 1.06 to 1.29 for EAM and 1.01 to 1.14 for Morse. For
-  Lennard-Jones it is 1.22 times as fast for the smallest system and 0.97 to 1.04 times as
-  fast for the others. KOKKOS is faster for Stillinger–Weber and Tersoff. There MDAPY runs at
-  0.97 to 0.99 of the speed of KOKKOS for 32 768 atoms, and at 0.76 to 0.85 from 262 144 atoms
-  on.
+- **Mixed precision**: MDAPY is faster for all seven potentials at every size: 1.25 to 1.48 times
+  for EAM, 1.09 to 1.39 for Lennard-Jones, 1.08 to 1.20 for Morse, 2.26 to 3.02 for ADP,
+  1.92 to 2.58 for Stillinger–Weber, 1.31 to 1.70 for Tersoff and 3.33 to 3.44 for MEAM.
+- **Double precision**: MDAPY is faster for six potentials at every size: 1.06 to 1.29 times
+  for EAM, 1.01 to 1.14 for Morse, 2.27 to 2.64 for ADP, 1.70 to 2.64 for Stillinger–Weber,
+  1.13 to 1.65 for Tersoff and 3.25 to 3.33 for MEAM. For Lennard-Jones it is 1.22 times as
+  fast for the smallest system and 0.97 to 1.04 times as fast for the others.
 - **Repeatable runs**: for the many-body potentials, MDAPY sums the forces on each atom from
   the derivatives of its pairs in a fixed order, so a run repeats to the last bit. KOKKOS adds
   the forces with atomic operations, in the order in which the threads reach them.
@@ -84,19 +82,21 @@ neighbor lists.
 
 | Atoms | MDAPY, mixed | KOKKOS, mixed | MDAPY, double | KOKKOS, double |
 |---:|---:|---:|---:|---:|
-| 32,768 | 0.25 | 0.28 | 0.33 | 0.32 |
-| 262,144 | 1.20 | 1.38 | 1.86 | 1.57 |
-| 884,736 | 3.79 | 3.84 | 5.95 | 4.79 |
-| 2,097,152 | 9.10 | 8.88 | 14.14 | 11.06 |
+| 4,096 | 0.07 | 0.18 | 0.08 | 0.21 |
+| 32,768 | 0.11 | 0.28 | 0.14 | 0.32 |
+| 262,144 | 0.60 | 1.33 | 0.83 | 1.58 |
+| 884,736 | 1.89 | 3.84 | 2.64 | 4.80 |
+| 2,097,152 | 4.61 | 8.83 | 6.50 | 11.06 |
 
 #### Si, Tersoff
 
 | Atoms | MDAPY, mixed | KOKKOS, mixed | MDAPY, double | KOKKOS, double |
 |---:|---:|---:|---:|---:|
-| 32,768 | 0.19 | 0.21 | 0.26 | 0.25 |
-| 262,144 | 0.82 | 0.89 | 1.43 | 1.16 |
-| 884,736 | 2.49 | 2.58 | 4.52 | 3.52 |
-| 2,097,152 | 5.85 | 5.94 | 10.74 | 8.17 |
+| 4,096 | 0.09 | 0.15 | 0.10 | 0.17 |
+| 32,768 | 0.13 | 0.21 | 0.18 | 0.25 |
+| 262,144 | 0.62 | 0.88 | 0.95 | 1.16 |
+| 884,736 | 1.91 | 2.57 | 3.01 | 3.52 |
+| 2,097,152 | 4.53 | 5.91 | 7.21 | 8.16 |
 
 #### Cu, MEAM
 
@@ -106,6 +106,32 @@ neighbor lists.
 | 256,000 | 12.37 | 42.59 | 18.02 | 59.98 |
 | 864,000 | 41.14 | 137.07 | 58.70 | 190.70 |
 | 2,048,000 | 97.42 | 325.15 | 139.00 | 458.73 |
+
+### Stillinger–Weber and Tersoff on an A100
+
+The same silicon ran on an NVIDIA A100-SXM4-80GB (driver 610.57.04), with both programs built for
+this GPU. MDAPY is 1.92 to 2.75 times as fast as KOKKOS for Stillinger–Weber and 1.36 to 1.83 times
+for Tersoff. The tables list the time of a step in ms.
+
+#### Si, Stillinger-Weber, A100
+
+| Atoms | MDAPY, mixed | KOKKOS, mixed | MDAPY, double | KOKKOS, double |
+|---:|---:|---:|---:|---:|
+| 4,096 | 0.08 | 0.20 | 0.08 | 0.20 |
+| 32,768 | 0.09 | 0.23 | 0.10 | 0.28 |
+| 262,144 | 0.32 | 0.83 | 0.49 | 0.99 |
+| 884,736 | 1.00 | 2.27 | 1.48 | 2.88 |
+| 2,097,152 | 2.30 | 5.07 | 3.46 | 6.62 |
+
+#### Si, Tersoff, A100
+
+| Atoms | MDAPY, mixed | KOKKOS, mixed | MDAPY, double | KOKKOS, double |
+|---:|---:|---:|---:|---:|
+| 4,096 | 0.10 | 0.16 | 0.11 | 0.16 |
+| 32,768 | 0.11 | 0.20 | 0.12 | 0.23 |
+| 262,144 | 0.31 | 0.57 | 0.46 | 0.69 |
+| 884,736 | 0.86 | 1.48 | 1.33 | 1.84 |
+| 2,097,152 | 1.94 | 3.20 | 3.04 | 4.13 |
 
 ## How it was measured
 
@@ -123,6 +149,8 @@ neighbor lists.
   list at every step.
 - **The time** of LAMMPS is the loop time that it reports. The time of MDAPY is that of
   `run`, which also computes the forces once at the start and records the state at the end.
+  For Stillinger–Weber and Tersoff, the two programs took turns three times on the same GPU, and
+  the tables list the medians.
 - **The neighbor lists of KOKKOS**: it ran with full lists and Newton's third law off, its
   default on GPUs, and with half lists and the law on, and the faster of the two counts. Its
   Stillinger–Weber, Tersoff and MEAM need the law on, so they ran with half lists only.
@@ -131,7 +159,8 @@ neighbor lists.
 
 The script is `benchmarks/gpu.py` in the source repository. The environment variables below
 name the LAMMPS executables, and the script leaves out an executable that is not given.
-`LAMMPS_POTENTIALS` is the potentials folder of LAMMPS.
+`LAMMPS_POTENTIALS` is the potentials folder of LAMMPS. With `--times 3` the programs take turns
+three times, and the tables and the picture use the medians.
 
 ```bash
 LMP_KOKKOS_MIXED=/path/to/kokkos-mixed/lmp LMP_KOKKOS_DOUBLE=/path/to/kokkos/lmp \
@@ -144,11 +173,11 @@ python benchmarks/gpu.py plot gpu.json gpu.png
 
 Here MDAPY's own dynamics runs [on many processes](../simulation/processes.md#with-a-gpu-each),
 with one MPI process on each GPU, and is compared with LAMMPS with KOKKOS and MPI. The runs are
-in mixed precision on 1, 2 and 4 GPUs of one node, for the largest systems of the cases above
-and a larger one for EAM. ADP and MEAM are not part of this comparison.
+on 1, 2 and 4 GPUs of one node, for the largest systems of the cases above and a larger one for
+EAM. ADP and MEAM are not part of this comparison.
 
-The node belongs to the Triton cluster of Aalto University and has four NVIDIA Tesla
-V100-PCIE-32GB (driver 580.173.02), two on the PCIe of each of its two processors, without
+EAM, Lennard-Jones and Morse ran in mixed precision. Their node belongs to the Triton cluster of
+Aalto University and has four NVIDIA Tesla V100-PCIE-32GB (driver 580.173.02), two on the PCIe of each of its two processors, without
 NVLink. MDAPY 2.4 in development with mpi4py and LAMMPS stable_30Sep2026 ran on OpenMPI 5.0.3
 built with CUDA. Such an MPI reads the memory of the GPUs directly, and MDAPY uses this, as
 KOKKOS does by default.
@@ -164,18 +193,29 @@ at the [end of this page](#running-it_1) instead.
 | Cu, EAM of Zhou et al. | 8,388,608 | 47.65 | 63.57 | 24.98 | 32.64 | 13.46 | 17.08 |
 | Ar, Lennard-Jones | 1,048,576 | 2.34 | 2.60 | 1.62 | 1.72 | 1.18 | 1.15 |
 | Cu, Morse | 2,048,000 | 6.73 | 7.73 | 4.26 | 4.50 | 2.73 | 2.74 |
-| Si, Stillinger–Weber | 2,097,152 | 9.14 | 8.86 | 5.21 | 4.97 | 3.26 | 3.09 |
-| Si, Tersoff | 2,097,152 | 5.84 | 5.94 | 3.73 | 3.51 | 2.46 | 2.27 |
+
+Stillinger–Weber and Tersoff ran on 31 December 2026 in mixed and in double precision, on four of
+the eight Tesla V100-SXM2-32GB of another node of Triton, with the same driver and MPI. The times are
+milliseconds per step for 2 097 152 atoms, the medians of three runs:
+
+| Potential, precision | 1 GPU, MDAPY | KOKKOS | 2 GPUs, MDAPY | KOKKOS | 4 GPUs, MDAPY | KOKKOS |
+|---|---:|---:|---:|---:|---:|---:|
+| Si, Stillinger–Weber, mixed | 4.55 | 8.16 | 2.77 | 4.54 | 1.91 | 2.78 |
+| Si, Stillinger–Weber, double | 6.33 | 10.14 | 3.73 | 5.55 | 2.35 | 3.22 |
+| Si, Tersoff, mixed | 4.42 | 5.48 | 2.81 | 3.14 | 1.96 | 2.03 |
+| Si, Tersoff, double | 6.96 | 7.46 | 4.13 | 4.13 | 2.62 | 2.46 |
 
 ### What they show
 
-- **On 4 GPUs** MDAPY runs at 1.18 to 1.27 times the speed of KOKKOS for EAM, 1.00 for Morse,
-  0.97 for Lennard-Jones, 0.95 for Stillinger–Weber and 0.92 for Tersoff.
-- **On 2 GPUs** it runs at 1.25 to 1.31 times the speed for EAM, 1.06 for Morse, 1.06 for
-  Lennard-Jones, 0.95 for Stillinger–Weber and 0.94 for Tersoff.
+- **On 4 GPUs** MDAPY runs at 1.18 to 1.27 times the speed of KOKKOS for EAM, 1.00 for Morse and
+  0.97 for Lennard-Jones. For Stillinger–Weber it is 1.45 in mixed and 1.37 in double precision, and
+  for Tersoff 1.03 and 0.94.
+- **On 2 GPUs** it runs at 1.25 to 1.31 times the speed for EAM, 1.06 for Morse and 1.06
+  for Lennard-Jones. For Stillinger–Weber it is 1.64 in mixed and 1.49 in double precision, and for
+  Tersoff 1.12 and 1.00.
 - **Without a CUDA-aware MPI** the data goes through the memory of the host, which is slower.
   With `MDAPY_GPU_AWARE_MPI=0`, which forces this, 4 GPUs need 5.32 ms per step for EAM with
-  2 048 000 atoms, 1.83 ms for Lennard-Jones and 3.64 ms for Tersoff.
+  2 048 000 atoms and 1.83 ms for Lennard-Jones.
 - **NEP**, measured in MDAPY alone with the UNEP-v1 model of [Song et al.
   (2024)](../reference/references.md#song2024) for fcc copper at 600 K in mixed precision: a
   step of 864 000 atoms takes 26.1, 15.1 and 8.9 ms on 1, 2 and 4 GPUs, and a step of

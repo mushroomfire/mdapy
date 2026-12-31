@@ -74,6 +74,10 @@ public:
     void gemm_batched(Op ta, Op tb, int m, int n, int k, const float* a, int lda, long long stride_a, const float* b,
                       int ldb, long long stride_b, float beta, float* c, int ldc, long long stride_c, int batch);
 
+    void gemm_batched(Op ta, Op tb, int m, int n, int k, const Complex* a, int lda, long long stride_a,
+                      const Complex* b, int ldb, long long stride_b, Complex beta, Complex* c, int ldc,
+                      long long stride_c, int batch);
+
     // b = b r^-1: b is (m, n), r (n, n) upper triangular (its lower part is
     // not read).
     void trsm(int m, int n, const Complex* r, int ldr, Complex* b, int ldb);

@@ -331,6 +331,7 @@ plugins:
             Electron diffraction: 电子衍射
             Transmission electron microscopy: 透射电子显微术
             Scanning transmission electron microscopy: 扫描透射电子显微术
+            Atom probe tomography: 原子探针层析
             Diffraction contrast: 衍射衬度
             Defects and deformation: 缺陷与变形
             Dislocation analysis: 位错分析
@@ -945,6 +946,7 @@ nav:
           - Transmission electron microscopy: analysis/electron-microscopy.md
           - Scanning transmission electron microscopy: analysis/scanning-microscopy.md
           - Diffraction contrast: analysis/diffraction-contrast.md
+          - Atom probe tomography: analysis/atom-probe.md
       - Defects and deformation:
           - Dislocation analysis: analysis/dislocations.md
           - Dislocation cores: analysis/dislocation-cores.md
@@ -1052,6 +1054,7 @@ nav:
               - Structure identification: reference/api/identification.md
               - Local order: reference/api/local-order.md
               - Electron microscopy: reference/api/microscopy.md
+              - Atom probe tomography: reference/api/atom-probe.md
               - Defects and deformation: reference/api/defects.md
               - Dynamics and trajectories: reference/api/dynamics.md
               - Binning and statistics: reference/api/statistics.md

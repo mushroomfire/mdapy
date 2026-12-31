@@ -1666,6 +1666,15 @@ def filled(ground: dict) -> list[np.ndarray]:
     return out
 
 
+def own_rows(comm, rows: int) -> range:
+    """Of rows pairs of spin and k-point, (s, k) at s nk + k, those that this
+    process of an mpi4py communicator (None for one) holds the bands of, as
+    run shares them where they are not fewer than the processes."""
+    if comm is None:
+        return range(rows)
+    return range(comm.Get_rank(), rows, comm.Get_size())
+
+
 def propagation(
     cell,
     positions,
@@ -1683,6 +1692,8 @@ def propagation(
     kernels: str = "mdapy",
     field: float = 0.0,
     symmetry: symmetries.Symmetry | None = None,
+    comm=None,
+    **together: int,
 ):
     """The electrons of a ground state in real time, the atoms moving at
     velocities (N, 3), bohr per atomic unit of time: a Propagation of the GPU
@@ -1695,7 +1706,12 @@ def propagation(
     projectors of an atom that moves without the phase of its motion. field:
     the largest vector potential of the run (atomic units); symmetry: the
     operations that keep it, under which the k-points are irreducible, of
-    atoms at rest."""
+    atoms at rest. comm: an mpi4py communicator of processes that share the
+    rows of spin and k-point as those of run (own_rows), each with the bands of
+    its own, the others not read, and make every call together. together:
+    dense_waves, the most plane waves of k-points that are worked on together
+    (0 for none), and dense_bytes, the memory of their matrices, by default
+    those of the GPU part."""
     _dft = loader.module()
     cell = np.ascontiguousarray(cell, dtype=float)
     grid = [int(n) for n in ground["grid"]]
@@ -1708,8 +1724,14 @@ def propagation(
     qmax = math.sqrt(2 * cutoff) + 1.0 + np.linalg.norm(velocities, axis=1).max()
     qmax += field
     occupied = filled(ground)
+    rows = own_rows(comm, len(occupied))
+    none = np.zeros((0, 0), dtype=complex)
+    occupied = [f if i in rows else f[:0] for i, f in enumerate(occupied)]
     if bands is not None:
-        bands = [np.ascontiguousarray(b[: len(f)]) for b, f in zip(bands, occupied)]
+        bands = [
+            np.ascontiguousarray(b[: len(f)]) if len(f) else none
+            for b, f in zip(bands, occupied)
+        ]
     kinds = np.ascontiguousarray(kinds, dtype=np.int32)
     return _dft.Propagation(
         cell, grid, cutoff, density_cutoff,
@@ -1728,6 +1750,8 @@ def propagation(
         symmetry=None
         if symmetry is None or len(symmetry) == 1
         else symmetries.payload(symmetry),
+        group=None if comm is None or comm.Get_size() == 1 else _group(comm),
+        **together,
     )  # fmt: skip
 
 
@@ -1956,6 +1980,16 @@ def _split(comm, pairs):
     if members == 1:
         return pool_tuple, None, split
 
+    return pool_tuple, _group(within), split
+
+
+def _group(within):
+    """The processes of an mpi4py communicator of several as a group of the GPU
+    part: (rank, size, sum, exchange, gather, barrier, device, nccl)."""
+    from mpi4py import MPI
+
+    member, members = within.Get_rank(), within.Get_size()
+
     # in place, on the pinned buffers of the run
     def total(x):  # the same bits on every process: reduced on one, sent to all
         if member == 0:
@@ -1988,11 +2022,7 @@ def _split(comm, pairs):
                 "(pip install nvidia-nccl-cu12)"
             )
     device = nccl is None and _GROUP_TRANSPORT != "host" and shared
-    return (
-        pool_tuple,
-        (member, members, total, exchange, gather, within.Barrier, device, nccl),
-        split,
-    )
+    return member, members, total, exchange, gather, within.Barrier, device, nccl
 
 
 def _paw(pseudos, kinds, paw_atoms, spins, magmoms, functional, onecenter):

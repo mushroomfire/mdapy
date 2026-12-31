@@ -10,6 +10,7 @@ path, and the force that holds it back. The electrons are on the GPU
 (src/dft/propagation); the runs, their averages, their log and their files
 are here."""
 
+import contextlib
 import hashlib
 import json
 import math
@@ -27,6 +28,7 @@ from numpy.typing import ArrayLike
 from mdapy import units
 from mdapy.calculators._base import Calculator
 from mdapy.calculators._dft.calculator import BOHR, DFT, HARTREE
+from mdapy.core._together import together
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
@@ -219,6 +221,50 @@ def _read(path: Path, key: str, of: str = "a stopping") -> dict[str, np.ndarray]
     return arrays
 
 
+class _Processes:
+    """The processes of a calculator that take a run in real time together: the
+    first reads and writes the files, and writes the log."""
+
+    def __init__(self, comm: Any):
+        self.__comm = None if comm is None or comm.Get_size() == 1 else comm
+        self.first = comm is None or comm.Get_rank() == 0
+
+    def agreed(self, value: Any) -> Any:
+        """The value of the first process on all of them."""
+        return value if self.__comm is None else self.__comm.bcast(value, root=0)
+
+    def read(self, path: Path | None, key: str, of: str = "a stopping") -> dict | None:
+        """``_read`` of the first process on all of them; None without a path."""
+        if path is None:
+            return None
+        found = error = None
+        if self.first:
+            try:
+                found = _read(path, key, of)
+            except InvalidParameter as wrong:
+                error = wrong
+        found, error = self.agreed((found, error))
+        if error is not None:
+            raise error
+        return found
+
+    def write(self, path: Path, arrays: dict[str, Any]) -> None:
+        """``_write`` of the arrays of the first process and the bands_ of all."""
+        if self.__comm is not None:
+            own = {k: v for k, v in arrays.items() if k.startswith("bands_")}
+            every = self.__comm.gather(own, root=0)
+            for bands in every or ():
+                arrays = {**arrays, **bands}
+        if self.first:
+            _write(path, arrays)
+
+    @staticmethod
+    def bands(run: Any) -> dict[str, np.ndarray]:
+        """The bands of a run that this process holds, for ``write``."""
+        found = {f"bands_{i}": run.bands(i) for i in range(run.rows)}
+        return {k: v for k, v in found.items() if v.size}
+
+
 def _record(run: Any, atom: int, direction: np.ndarray) -> tuple[float, float, float]:
     """The energy (hartree), the force against the velocity (eV/Å) and the
     error of the norm of the bands now."""
@@ -235,12 +281,12 @@ def _record(run: Any, atom: int, direction: np.ndarray) -> tuple[float, float, f
 def _run(
     dft: Any, taken: dict, ground: dict, atom: int, direction: np.ndarray, energy: float,
     speed: float, steps: int, distance: float, corrections: int, log: Any,
-    file: Path | None, key: str,
+    file: Path | None, key: str, processes: _Processes,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:  # fmt: skip
     """The path, the gain and the force of one energy; of file, what it
     holds, gone on from where it stopped."""
     path = np.linspace(0.0, distance, steps + 1)
-    held = None if file is None else _read(file, key)
+    held = processes.read(file, key)
     if held is not None and len(held["energy"]) == steps + 1:
         log.comment(f"energy {energy:g} eV: done before, from {file}")
         totals = held["energy"]
@@ -274,11 +320,13 @@ def _run(
             continue
         kept = {"key": np.array(key), "energy": np.array(totals), "force": np.array(forces)}  # fmt: skip
         if step == steps:
-            _write(file, kept)
-        elif time.monotonic() - saved > _SAVE:
+            processes.write(file, kept)
+        elif processes.agreed(time.monotonic() - saved > _SAVE):
             history, _ = run.history
-            kept.update({f"bands_{i}": run.bands(i) for i in range(run.rows)})
-            _write(file, {**kept, "time": np.array(run.time), "history": history})
+            kept.update(processes.bands(run))
+            processes.write(
+                file, {**kept, "time": np.array(run.time), "history": history}
+            )
             saved = time.monotonic()
     totals = np.array(totals)
     return path, (totals - totals[0]) * HARTREE, np.array(forces)
@@ -306,12 +354,13 @@ def _atom(system: System, projectile: Any) -> int:
 
 
 def _ground(
-    dft: Any, taken: dict, folder: Path | None, log: Any, of: str = "a stopping"
-) -> dict:
+    dft: Any, taken: dict, folder: Path | None, log: Any, processes: _Processes,
+    of: str = "a stopping",
+) -> dict:  # fmt: skip
     """The ground state, from the folder of a restart if it is there."""
     key = taken["key"]
     file = None if folder is None else folder / "ground.npz"
-    held = None if file is None else _read(file, key, of)
+    held = processes.read(file, key, of)
     if held is not None:
         log.comment(f"ground state from {file}")
         return held
@@ -322,7 +371,7 @@ def _ground(
 
     ground = dft._real_time_ground(taken, on_step)
     if file is not None:
-        _write(file, {**ground, "key": np.array(key)})
+        processes.write(file, {**ground, "key": np.array(key)})
     return ground
 
 
@@ -473,13 +522,14 @@ def electronic_stopping(
     if restart is not None:
         folder = Path(restart)
         folder.mkdir(parents=True, exist_ok=True)
+    processes = _Processes(dft.comm)
     going_on = folder is not None and (folder / "ground.npz").exists()
-    out = _Log(log, append=going_on)
-    try:
+    out = _Log(log if processes.first else None, append=going_on)
+    with together(dft.comm), contextlib.closing(out):
         if out.on:
             out.title("electronic stopping")
             out.comment(f"machine: {_machine()}", *_lines(taken, plans, distance))
-        ground = _ground(dft, taken, folder, out)
+        ground = _ground(dft, taken, folder, out, processes)
         out.columns(_COLUMNS)
         runs = []
         for energy, speed, steps in plans:
@@ -489,15 +539,13 @@ def electronic_stopping(
             file = None if folder is None else folder / f"{energy!r}_eV.npz"
             runs.append(
                 _run(dft, taken, ground, atom, line, energy, speed, steps, distance,
-                     int(corrections), out, file, key)
+                     int(corrections), out, file, key, processes)
             )  # fmt: skip
             a, b = _average(*runs[-1], skip)
             out.comment(
                 f"energy {energy:g} eV: stopping {a:.5f} eV/Å from the energy, {b:.5f} "
                 "eV/Å from the force"
             )
-    finally:
-        out.close()
     found = [_average(*r, skip) for r in runs]
     return StoppingPower(
         projectile=str(system.table["element"][atom]),

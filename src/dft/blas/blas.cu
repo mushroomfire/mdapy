@@ -1333,6 +1333,21 @@ MDAPY_BATCHED(double, cublasDgemmStridedBatched, "D")
 MDAPY_BATCHED(float, cublasSgemmStridedBatched, "S")
 #undef MDAPY_BATCHED
 
+void Blas::gemm_batched(Op ta, Op tb, int m, int n, int k, const Complex* a, int lda, long long stride_a,
+                        const Complex* b, int ldb, long long stride_b, Complex beta, Complex* c, int ldc,
+                        long long stride_c, int batch) {
+    if (m < 1 || n < 1 || batch < 1) return;
+    MDAPY_PROBE("Zbatched", ta, tb, m, n, k);
+    const Complex one = make_cuDoubleComplex(1.0, 0.0);
+    if (kernels_ == Kernels::Mdapy)
+        own_parts(ta, tb, m, n, k, own(one), own(a), lda, stride_a, own(b), ldb, stride_b, own(beta), own(c), ldc,
+                  stride_c, batch);
+    else
+        check_blas(cublasZgemmStridedBatched(vendor(), vendor_op(ta), vendor_op(tb), m, n, k, &one, a, lda, stride_a, b,
+                                             ldb, stride_b, &beta, c, ldc, stride_c, batch),
+                   "gemmStridedBatched");
+}
+
 #define MDAPY_COPY(T, VENDOR)                                                      \
     void Blas::copy(int n, const T* x, int incx, T* y, int incy) {                 \
         if (kernels_ == Kernels::Mdapy)                                            \

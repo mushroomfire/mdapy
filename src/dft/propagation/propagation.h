@@ -5,8 +5,8 @@
 //
 // The bands of a ground state carried in real time by the time-dependent
 // equations of Kohn and Sham, the atoms moving at constant velocities, on one
-// GPU, in hartree atomic units, norm-conserving, without spin or with
-// collinear spins:
+// GPU, or on those of several processes that share the k-points, in hartree
+// atomic units, norm-conserving, without spin or with collinear spins:
 //   i d psi_b / dt = H[n(t), R(t)] psi_b,  n(t) = sum_b w_b |psi_b(t)|^2,
 // the occupations those of the ground state, exchange and correlation those of
 // the density at the time (adiabatic). A step is the exponential at its
@@ -20,7 +20,8 @@
 // exponential is a sum of Chebyshev polynomials of H (chebyshev.h) on the
 // spectrum that a few steps of Lanczos bound: applications of H alone, on
 // blocks of bands, unitary to its tolerance, which the norms of the bands
-// show.
+// show. The k-points of a cell of few plane waves are worked on together, as
+// dense matrices (many_k.h).
 //
 // The energy is that of the self-consistent field without its term of the
 // smearing,
@@ -41,10 +42,13 @@
 #pragma once
 
 #include <cstddef>
+#include <memory>
 #include <vector>
 
 #include "dft/core/device.h"
+#include "dft/core/group.h"
 #include "dft/hamiltonian/hamiltonian.h"
+#include "dft/hamiltonian/many_k.h"
 #include "dft/lattice/lattice.h"
 #include "dft/scf/ewald.h"
 #include "dft/scf/ions.h"
@@ -74,6 +78,20 @@ struct PropagationInput {
     bool carried = true;           // the projectors of an atom with its motion (Hamiltonian::set_velocities)
     SymmetryInput symmetry;        // that keeps A(t), of atoms at rest; the k-points are irreducible under it
     Kernels kernels = Kernels::Mdapy;
+    // k-points of up to this many plane waves are worked on together
+    // (many_k.h), the matrices of a group in at most these bytes
+    int dense_waves = 1800;
+    std::size_t dense_bytes = std::size_t{1} << 30;
+    // The processes that share the rows, as those of a band group (group.h):
+    // each gives the occupations of its own rows alone, none of the others,
+    // and all of them make every call together.
+    int group_rank = 0, group_size = 1;
+    BandGroup::Sum group_sum;
+    BandGroup::Exchange group_exchange;
+    BandGroup::Gather group_gather;
+    BandGroup::Barrier group_barrier;
+    bool group_device = false;
+    std::vector<char> group_nccl;
 };
 
 struct PropagationEnergies {
@@ -109,6 +127,11 @@ public:
     //   sum_j max(0, w_j - sum_i w_i |<phi_j|psi_i>|^2),
     // which means something where A is that of the start.
     double excited(std::size_t row, const Complex* start);
+    // the sum of x over the processes
+    double over_processes(double x) const {
+        if (group_.shared()) group_.sum_host(&x, 1);
+        return x;
+    }
 
     double time() const noexcept { return time_; }
     int applications() const noexcept { return applications_; }  // of H, in the last step, to each band
@@ -137,10 +160,16 @@ private:
     void place(double time, bool core);
     // the density of the bands into rho_, its potential into hxc and its energies
     void potential_of_bands(DeviceArray<double>& hxc);
-    // V_loc + the sum of factors of up to three V_Hxc of spin s to the Hamiltonian
+    // V_loc + the sum of factors of up to three V_Hxc of spin s into veff_
+    void combine_potential(std::size_t s, const double* const* hxc, const double* factors);
+    // the same to the Hamiltonian
     void set_potential(std::size_t s, const double* const* hxc, const double* factors);
     // psi = exp(-i dt H) psi of the k-point and the potential set
     void exponential(std::size_t row, double dt);
+    // psi = exp(-i dt H) psi of size numbers, apply(in, out) out = H in, of a
+    // spectrum within low and high
+    template <class Apply>
+    void chebyshev(Apply&& apply, Complex* psi, std::size_t size, double low, double high, double dt);
     // the forces of the density on V_loc and the core charge, and of the ions
     void add_local_forces(std::vector<double>& forces);
     // the bounds of the spectrum of the k-point and the potential set
@@ -148,14 +177,25 @@ private:
     // whether the vector potential has moved the spectrum by half of the margin
     // since its bounds were found
     bool left_bounds(const Vec3& a) const;
+    // the same of the k-points worked on together: whether they are, and their
+    // steps, density and measure
+    bool together() const noexcept { return many_ != nullptr; }
+    std::vector<const Complex*> bands_of(const std::vector<std::size_t>& rows) const;
+    void advance_together(double dt, const Vec3& a, const double* const* hxc, const double* factors, bool bounds);
+    double measure_together(PropagationEnergies& out, bool forces, bool momentum);
+    // int V_loc n
+    double local_energy();
 
     PropagationInput input_;
+    BandGroup group_;
     std::vector<DeviceArray<Complex>> bands_;
     std::vector<std::vector<double>> occupations_, weights_;  // weights_: k-point, 2 / spins and occupation
     Hamiltonian h_;
     Potentials pot_;
     Ions ions_;
     Symmetrizer symmetrizer_;
+    std::unique_ptr<ManyK> many_;
+    std::vector<std::vector<std::size_t>> groups_;  // of many_, the rows of each
     Vec3 a_{}, bounded_a_{};  // the vector potential now, and that of the bounds
     bool moving_ = false;     // some atom
     std::size_t points_ = 0;
@@ -173,7 +213,7 @@ private:
     std::vector<double> low_, high_;  // of the spectrum, of each row
     int steps_ = 0;                   // since the bounds were found
     int applications_ = 0;
-    DeviceArray<Complex> next_, work_, sum_, components_;
+    DeviceArray<Complex> next_, work_, sum_, components_, padded_;
 };
 
 }  // namespace mdapy::dft

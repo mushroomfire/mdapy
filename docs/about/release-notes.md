@@ -9,6 +9,11 @@
   results `SwapMonteCarloResult`, `EventCatalog` and `KineticMonteCarloResult`, are now in
   [`mdapy.simulation.monte_carlo`](../simulation/monte-carlo.md) and no longer in
   `mdapy.simulation`.
+- New: [atom probe tomography](../analysis/atom-probe.md) in `mdapy.analysis.atom_probe`. `cut_tip`
+  cuts a tip out of a crystal or an alloy, and `evaporate` lets its atoms leave in the order of their
+  fields and computes where the ions hit the detector, with `Lateral` or `RollUp` energies if you like.
+  `reconstruct` builds the volume back from these or from measured `DetectorHits`, and `degrade` applies
+  the loss and the noise of an instrument to any structure.
 - New: `laser_excitation` in `mdapy.properties.electronic` computes the energy that a crystal absorbs
   from a femtosecond laser pulse, by time-dependent density-functional theory in real time on NVIDIA
   and AMD GPUs, with LDA, PBE or PBEsol, without spin or with collinear moments, and with electrons
@@ -30,6 +35,9 @@
   and of Thomas and Fermi with von Weizsäcker's term. The last two take electrons at a temperature.
   It needs local pseudopotentials and is accurate for a few simple metals only. The page compares it
   with Kohn-Sham DFT for aluminum.
+- Faster: `laser_excitation` and `electronic_stopping` propagate the k-points of small cells
+  together, and with the `comm` of the calculator several GPUs share the k-points and the
+  spins.
 - New: `mdapy.properties.defects.relax_dislocation` relaxes the [core of a dislocation with few
   atoms](../properties/flexible-boundary.md), for example with DFT. The outer atoms of the
   cylinder follow the core by the Green function of the lattice, as in an infinite crystal. A

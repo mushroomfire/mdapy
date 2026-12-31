@@ -161,6 +161,10 @@ class Comm:
     def bcast(self, value: Any, root: int = 0) -> Any:
         return self.allgather(value)[root]
 
+    def gather(self, value: Any, root: int = 0) -> list | None:
+        parts = self.allgather(value)
+        return parts if self.__rank == root else None
+
     def Barrier(self) -> None:  # noqa: N802
         self.__world.barrier.wait()
 

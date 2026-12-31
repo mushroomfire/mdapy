@@ -182,4 +182,4 @@ $$
 
 如果使用这个函数，请引用 [Schleife 等 (2015)](../reference/references.md#schleife2015)，他们针对铝中的氢和氦把这种方法与实验作了比较；也请引用[计算方法](#how-it-is-computed)中提到的论文。
 
-<!-- translated from e7f9293a0a85 -->
+<!-- translated from b53b97743cc7 -->

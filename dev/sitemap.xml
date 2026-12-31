@@ -309,6 +309,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/analysis/rings/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/analysis/scanning-microscopy/</loc>
+        <lastmod>2026-12-31</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/analysis/scanning-microscopy/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/analysis/scanning-microscopy/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/analysis/smooth-trajectory/</loc>
         <lastmod>2026-12-31</lastmod>
         <changefreq>daily</changefreq>
@@ -2561,6 +2568,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/analysis/rings/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devanalysis/rings/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/analysis/scanning-microscopy/</loc>
+        <lastmod>2026-12-31</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/analysis/scanning-microscopy/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devanalysis/scanning-microscopy/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/analysis/smooth-trajectory/</loc>

@@ -3631,6 +3631,22 @@
 <td>样品在每个波矢处的弱相位在像中有多强、符号如何；<code>Lens.contrast_transfer</code></td>
 </tr>
 <tr>
+<td>扫描透射电子显微术（STEM）</td>
+<td>会聚的探针在样品上逐点移动，后面的探测器记录电子数；<code>ScanningMicroscopy</code></td>
+</tr>
+<tr>
+<td>高角环形暗场像、环形明场像（HAADF, ABF）</td>
+<td>前者来自大角度的环形探测器，重原子亮；后者来自探针圆盘以内的环形探测器，也能看到轻原子；<code>Scan.image</code></td>
+</tr>
+<tr>
+<td>积分质心、积分差分相位衬度（iCOM, iDPC）</td>
+<td>样品的相位，由样品后面电子的质心积分得到，或由探测器各分区之差积分得到；<code>Scan.phase</code></td>
+</tr>
+<tr>
+<td>4D-STEM</td>
+<td>扫描中每一点的衍射花样；<code>Scan.patterns</code></td>
+</tr>
+<tr>
 <td>冻结声子（frozen phonons）</td>
 <td>对振动原子的多个构型平均强度，电子穿过时原子看作静止；<code>vibrations</code>，或模拟的各帧</td>
 </tr>
@@ -4600,7 +4616,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from fca25e6f96f9 -->
+<!-- translated from cb84c72e9464 -->
 
 
 

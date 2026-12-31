@@ -3647,6 +3647,11 @@
   high-resolution images as a <code>Micrograph</code> through a <code>Lens</code> with aberrations, aperture, partial
   coherence and noise, and the <code>DiffractionPattern</code> for every thickness. <code>ConvergentBeamDiffraction</code>
   computes patterns of a focused beam, and <code>specimen</code> cuts and turns a block of any crystal for the beam.</li>
+<li>New: <a href="../../analysis/scanning-microscopy/">scanning transmission electron microscopy</a>.
+  <code>ScanningMicroscopy</code> moves a focused probe over a sample and returns a <code>Scan</code> with the images of ring
+  detectors (BF, ABF, HAADF), the phase from the center of mass (iCOM) or from a segmented <code>Detector</code>
+  (iDPC), and on request the diffraction pattern at every point (4D-STEM), on the processor and on
+  NVIDIA and AMD GPUs.</li>
 <li>New: <code>mdapy.elements.electron_form_factors</code> takes <code>parametrization="lobato"</code>, the scattering factors
   of <a href="../../reference/references/#lobato2026">Lobato et al. (2026)</a> for H to Og at any angle.</li>
 <li><a href="../../dft/dft/"><code>DFT</code></a> on AMD GPUs takes about a fifth less memory: 19.7 instead of 23.6 GiB for 128

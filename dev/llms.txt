@@ -352,6 +352,7 @@ it first. The links below are the Markdown of the pages.
 - [Powder diffraction](https://mushroomfire.github.io/mdapy/dev/analysis/powder-diffraction.md): A powder diffraction experiment measures the intensity that a sample of many small crystals scatters at each angle 2θ.
 - [Electron diffraction](https://mushroomfire.github.io/mdapy/dev/analysis/electron-diffraction.md): Selected area electron diffraction (SAED) in a transmission electron microscope shows the structure of a thin sample along the direction of the beam.
 - [Transmission electron microscopy](https://mushroomfire.github.io/mdapy/dev/analysis/electron-microscopy.md): A transmission electron microscope sends a beam of fast electrons through a thin sample and magnifies the wave that leaves it.
+- [Scanning transmission electron microscopy](https://mushroomfire.github.io/mdapy/dev/analysis/scanning-microscopy.md): A scanning transmission electron microscope (STEM) focuses its electrons to a probe narrower than an atom and moves it from point to point over a thin sample.
 
 ## Analysis: Defects and deformation
 

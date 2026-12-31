@@ -18,9 +18,10 @@ from mdapy.calculators import NEP, LennardJones, Overlay, _gpu
 from mdapy.core.threads import num_threads
 from mdapy.errors import FileFormatError, InvalidParameter
 from mdapy.neighbor import NeighborList
-from mdapy.simulation import MolecularDynamics, swap_monte_carlo
-from mdapy.simulation._swap import _Swaps
+from mdapy.simulation import MolecularDynamics
 from mdapy.simulation.controls import SwapAtoms
+from mdapy.simulation.monte_carlo import swap_monte_carlo
+from mdapy.simulation.monte_carlo._swap import _Swaps
 from simulation.test_swap import _KT, Exact, alloy, chain_of, excess, ring, transitions
 
 from calculators.nep_files import write_nep

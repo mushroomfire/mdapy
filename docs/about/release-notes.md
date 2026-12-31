@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The Monte Carlo functions `swap_monte_carlo`, `find_events` and `kinetic_monte_carlo`, and their
+  results `SwapMonteCarloResult`, `EventCatalog` and `KineticMonteCarloResult`, are now in
+  [`mdapy.simulation.monte_carlo`](../simulation/monte-carlo.md) and no longer in
+  `mdapy.simulation`.
 - New: `laser_excitation` in `mdapy.properties.electronic` computes the energy that a crystal absorbs
   from a femtosecond laser pulse, by time-dependent density-functional theory in real time on NVIDIA
   and AMD GPUs, with LDA, PBE or PBEsol, without spin or with collinear moments, and with electrons
@@ -647,7 +651,7 @@ In structures, files and other programs:
   every so many steps, at the temperature of the thermostat or one of their own. The two
   atoms take their velocities along, so that the kinetic energy and the momentum stay.
   In MDAPY's dynamics, on the processor and on the GPU.
-- New: `mdapy.simulation.swap_monte_carlo`, the [Monte Carlo of swaps](../simulation/swap-monte-carlo.md)
+- New: `mdapy.simulation.monte_carlo.swap_monte_carlo`, the [Monte Carlo of swaps](../simulation/swap-monte-carlo.md)
   of atoms of different elements, which brings the order of an alloy to equilibrium at a
   temperature and at constant composition, with an EAM potential on the processor
   or on the GPU. Swaps far enough apart are decided at once, with the same result on any number
@@ -1402,7 +1406,7 @@ details may still change before 2.4.0.
   same run as MDAPY's EAM of the same file, to the rounding of the forces. What the
   LAMMPS engine refuses says how to get it. See
   [A LAMMPS potential in MDAPY's dynamics](../simulation/in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
-- `find_events` and `kinetic_monte_carlo` in `mdapy.simulation`: adaptive kinetic Monte
+- `find_events` and `kinetic_monte_carlo` in `mdapy.simulation.monte_carlo`: adaptive kinetic Monte
   Carlo. Dimer searches from random pushes near chosen centres find the events out of a
   state, each joined to the state and a product, until the events found reach the
   confidence of EON; the walk draws one relevant event by its rate in harmonic transition

@@ -693,7 +693,7 @@ class EAM(Calculator):
         max_distance: float = 0.0,
     ) -> Any:
         """The Monte Carlo of swaps of the atoms where they are, of the pairs
-        of species given (simulation/_swap.py), from a list that holds every
+        of species given (simulation/monte_carlo/_swap.py), from a list that holds every
         pair within the cutoff; max_distance: of the atoms that swap, 0 for any."""
         place = (
             self._species(system),

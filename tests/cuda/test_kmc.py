@@ -13,7 +13,7 @@ from mdapy.analysis import CoordinationNumber
 from mdapy.build import add_vacancies, build_crystal
 from mdapy.calculators import EAM, _gpu
 from mdapy.properties.transport import vineyard_rate
-from mdapy.simulation import find_events, kinetic_monte_carlo
+from mdapy.simulation.monte_carlo import find_events, kinetic_monte_carlo
 
 cuda = _gpu.module()
 if cuda is None:

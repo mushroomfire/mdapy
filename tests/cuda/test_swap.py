@@ -14,8 +14,9 @@ import pytest
 from mdapy.calculators import EAM, _gpu
 from mdapy.core.threads import CancelToken
 from mdapy.errors import Cancelled, InvalidParameter
-from mdapy.simulation import MolecularDynamics, swap_monte_carlo
+from mdapy.simulation import MolecularDynamics
 from mdapy.simulation.controls import SwapAtoms
+from mdapy.simulation.monte_carlo import swap_monte_carlo
 
 cuda = _gpu.module()
 if cuda is None:

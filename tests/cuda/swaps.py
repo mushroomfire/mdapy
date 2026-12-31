@@ -10,7 +10,8 @@ import numpy as np
 import pytest
 from simulation.test_swap import chain_of
 
-from mdapy.simulation import MolecularDynamics, swap_monte_carlo
+from mdapy.simulation import MolecularDynamics
+from mdapy.simulation.monte_carlo import swap_monte_carlo
 
 
 def energy_of(potential, system, chain):

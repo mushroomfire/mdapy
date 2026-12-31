@@ -133,6 +133,7 @@ def test_charges_of_robins_equation():
     The plain mean over the atoms is 5 % larger with Robin's charges at every size. That
     is the roughness of a crystal surface: the lower atoms of a step carry more of the
     charge there, and the factor falls to 1.0005 when the atoms are moved to one height.
+    The rest of the pattern differs by 2.8 % for the same reason (0.5 % at one height).
     Weighted with the charges, the mean is the force, which the potential and the
     total charge fix: that ratio is 1.0045 here, and nears 1 as the ball grows.
     """
@@ -153,7 +154,7 @@ def test_charges_of_robins_equation():
     mine = left["surface_field"][atoms] * field.max()
     assert np.corrcoef(robin, mine)[0, 1] > 0.998
     scale = (robin @ mine) / (mine @ mine)
-    assert np.sqrt(np.mean((robin / scale - mine) ** 2)) < 0.02 * mine.mean()
+    assert np.sqrt(np.mean((robin / scale - mine) ** 2)) < 0.035 * mine.mean()
     force = np.average(mine, weights=charges)
     assert np.average(robin, weights=q) == pytest.approx(force, rel=0.007)
 

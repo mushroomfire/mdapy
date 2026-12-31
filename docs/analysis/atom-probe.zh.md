@@ -90,7 +90,9 @@ with plot.style():
         for element in ("Al", "Sc"):
             slab = (abs(y) < 4) & (sample["element"] == element)
             ax.plot(x[slab], z[slab], ".", ms=2, mew=0)
-        ax.set(aspect="equal", title=name, xlabel="x (Å)", xlim=(-40, 40), ylim=(-60, 2))
+        ax.set(
+            aspect="equal", title=name, xlabel="x (Å)", xlim=(-40, 40), ylim=(-60, 2)
+        )
     axes[0].set_ylabel("z (Å)")
     plot.save(fig, "images/atom-probe-precipitate", formats=("png",))
 ```
@@ -153,7 +155,11 @@ sample  # System: 1000 atoms (Al1000)
 
 ```python
 blurred = atom_probe.evaporate(
-    tip, {"Al": 1.9, "Sc": 1.9}, 500, emission=atom_probe.Lateral(0.3, 0.095), voltage=1.0
+    tip,
+    {"Al": 1.9, "Sc": 1.9},
+    500,
+    emission=atom_probe.Lateral(0.3, 0.095),
+    voltage=1.0,
 )
 ```
 
@@ -315,4 +321,4 @@ $$
 - [空间分箱](spatial-binning.md)计算成分分布。
 - [扫描透射电子显微术](scanning-microscopy.md)显示同一结构中的原子列。
 
-<!-- translated from fa02e1f21073 -->
+<!-- translated from 1279c5392787 -->

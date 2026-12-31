@@ -193,11 +193,17 @@ those of [`TransmissionMicroscopy`](electron-microscopy.md#parameters).
 **Accuracy.** A detector counts too few electrons if `k_max` ends close to its outer angle: for gold,
 a detector from 80 to 125 mrad counts 13 % too few with `k_max` at 125 mrad, and less than 1 % too
 few with the default. An explicit `k_max` may be smaller than the default, but not smaller than the
-angle of a detector.
+angle of a detector. In a perfect crystal without vibrations, the planes should coincide with the
+layers of atoms, so set `slice_thickness` to the distance between the layers: for copper, planes 1 Å
+apart change the HAADF signal by 8 %. With vibrations the difference is about 2 % or less.
 
 **Cost.** The time is proportional to the number of points, to the area of the window, to `k_max`
 squared, and to the number of planes. An aperture that is twice as large needs four times as many
-points.
+points. When the window is as wide as the whole sample, every probe is a sum of the same few plane
+waves, and only these go through the sample, once for all points and for all foci of the
+`focal_spread`. This gives the same signals several times faster. It is used by itself if the plane
+waves are fewer than the points and fit into the memory. A periodic cell of a crystal 20 to 30 Å
+wide is therefore a good sample.
 
 ## Results
 

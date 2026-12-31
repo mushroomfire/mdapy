@@ -71,6 +71,13 @@ class RelaxedDislocationResult(Result):
     surface_force: float
 
 
+def _same_atoms(start: System, system: System) -> None:
+    if len(start) != len(system) or not np.allclose(
+        start.box.matrix, system.box.matrix, atol=1e-6
+    ):
+        raise InvalidParameter("start must have the atoms and the box of system")
+
+
 def _regions(system: System, reference: System) -> np.ndarray:
     """The indices of the free atoms, the input checked."""
     if len(system) != len(reference):
@@ -127,6 +134,11 @@ class _Response:
             out += (part - change @ out[self.free] / product) * step
         return out
 
+    def reaching(self, displacements: np.ndarray) -> np.ndarray:
+        """(3 N,) the displacements of all atoms when those of the free ones
+        are (3 free,)."""
+        return self.green @ np.linalg.solve(self.green[self.free], displacements)
+
     def learn(self, step: np.ndarray, change: np.ndarray) -> None:
         """That the forces fell by change (3 free,) along a step."""
         product = step[self.free] @ change
@@ -140,6 +152,7 @@ def relax_dislocation(
     calculator: Calculator,
     force_constants: Phonons | ForceConstants,
     *,
+    start: System | None = None,
     max_force: float = 1e-3,
     max_steps: int = 200,
     max_step: float = 0.2,
@@ -153,7 +166,8 @@ def relax_dislocation(
     Parameters
     ----------
     system : System
-        The cylinder of ``dislocation_cylinder``. The atoms whose ``movable``
+        The cylinder of ``dislocation_cylinder``, its atoms in the elastic
+        field of the dislocation; give other places to start from as start. The atoms whose ``movable``
         is True are free: their forces vanish at the end. The others, the
         shell of thickness ``fixed``, move with them, and their forces are
         ignored. The shell must be so thick that the surface hardly acts on
@@ -166,6 +180,12 @@ def relax_dislocation(
         The force constants of the crystal, in a cell with the axes and the
         period along z of the cylinder. One cell along z is enough in the
         supercell.
+    start : System, optional
+        The same atoms in another configuration to begin with, such as one
+        whose core was moved a little at random, or the result of an earlier
+        relaxation. Only the places of the free atoms count: the outer atoms
+        follow them, so that they do not depend on the way to the result.
+        Default None, which begins with system.
     max_force : float64, optional
         Convergence: the largest force on a free atom, in eV/Å. Default 1e-3.
     max_steps : int32, optional
@@ -190,7 +210,7 @@ def relax_dislocation(
     Raises
     ------
     InvalidParameter
-        If the cylinders do not belong together, have no free or no outer
+        If the cylinders or start do not belong together, have no free or no outer
         atoms, the force constants are not those of their crystal or not
         stable, the sublattices of the crystal shift under strain (as in
         diamond) and ``dislocation_cylinder`` was not given its
@@ -212,6 +232,8 @@ def relax_dislocation(
             f"max_steps must be a non-negative integer, not {max_steps!r}"
         )
     free = _regions(system, reference)
+    if start is not None:
+        _same_atoms(start, system)
     lattice = LineLattice(force_constants)
     height = system.box.matrix[2, 2]
     if abs(lattice.period - height) > 1e-3:
@@ -258,6 +280,12 @@ def relax_dislocation(
             return forces, float(np.linalg.norm(forces[free], axis=1).max())
 
         current = system
+        if start is not None:
+            apart = start["positions"][free] - system["positions"][free]
+            current = system.with_columns(
+                positions=system["positions"]
+                + response.reaching(apart.ravel()).reshape(-1, 3)
+            )
         forces, largest = evaluate(current)
         history = [largest]
         writer.row(0, largest)

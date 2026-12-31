@@ -246,11 +246,28 @@ def test_silicon_needs_the_shifts_of_its_sublattices():
     assert off[0] < 1.3e-2 and off[1] > 4 * off[0]
 
 
-def test_same_core_from_a_result():
-    fe, _, reference, _, result = iron()
-    again = relax_dislocation(result.system, reference, fe.calculator, fe.constants)
+def test_same_core_from_any_start():
+    """The outer atoms are those that belong to the free ones: neither a core
+    sheared at the start nor a finished one leaves a trace in them."""
+    fe, system, reference, _, _ = iron()
+    arguments = (system, reference, fe.calculator, fe.constants)
+    result = relax_dislocation(*arguments, max_force=1e-6)
+    x, _ = around(reference, reference)
+    shear = 0.05 * np.exp(-(x[:, 0] ** 2 + x[:, 1] ** 2) / 100) * np.sign(x[:, 1])
+    moved = system["positions"] + shear[:, None] * [1.0, 0.0, 1.0]
+    moved[~system["movable"][:, 0]] += 1.0  # not used
+    sheared = system.with_columns(positions=moved)
+    other = relax_dislocation(*arguments, start=sheared, max_force=1e-6).system
+    np.testing.assert_allclose(
+        other["positions"], result.system["positions"], atol=3e-6
+    )
+    again = relax_dislocation(*arguments, start=result.system, max_force=1e-5)
     assert again.steps == 0 and again.converged
-    np.testing.assert_array_equal(again.system["positions"], result.system["positions"])
+    np.testing.assert_allclose(
+        again.system["positions"], result.system["positions"], atol=1e-9
+    )
+    with pytest.raises(InvalidParameter, match="start must have"):
+        relax_dislocation(*arguments, start=sheared.filter(np.arange(len(x)) > 0))
 
 
 # -------------------------------------------------------------- options and errors

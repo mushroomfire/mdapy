@@ -132,6 +132,7 @@ hide:
 - **[漫散射](diffuse-scattering.md)** 计算 Bragg 峰之间和峰周围的强度。
 - **[粉末衍射](powder-diffraction.md)** 计算 X 射线或中子的粉末衍射图。
 - **[电子衍射](electron-diffraction.md)** 计算沿某个晶带轴的选区衍射花样。
+- **[透射电子显微术](electron-microscopy.md)** 计算高分辨像，以及包含多次散射的衍射花样。
 
 </div>
 

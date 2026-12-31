@@ -150,9 +150,10 @@ I(\mathbf K) = \frac{1}{N} \Big| \sum_j f_j(s)\, e^{2\pi i \mathbf K \cdot
 $$
 
 where $f_j$ is the scattering factor of atom $j$ for electrons ([Peng et al.
-1996](../reference/references.md#peng1996)). This is the kinematic intensity, in which
-each electron is scattered only once. The wavelength of electrons accelerated through a
-voltage $U$ is the relativistic $\lambda = h / \sqrt{2 m_e e U (1 + eU / 2 m_e c^2)}$.
+1996](../reference/references.md#peng1996)). This is the kinematic intensity, in which each electron
+is scattered only once. [Transmission electron microscopy](electron-microscopy.md) includes multiple
+scattering. The wavelength of electrons accelerated through a voltage $U$ is the relativistic
+$\lambda = h / \sqrt{2 m_e e U (1 + eU / 2 m_e c^2)}$.
 
 The method is that of [Coleman, Spearot and Capolungo
 (2013)](../reference/references.md#coleman2013). `compute saed` of LAMMPS uses the same
@@ -164,5 +165,7 @@ as its `dR_Ewald`. The two agree to round-off.
 
 ## See also
 
+- [Transmission electron microscopy](electron-microscopy.md) computes patterns that depend on
+  the thickness, patterns of a convergent beam, and images.
 - [Powder diffraction](powder-diffraction.md) computes the pattern of a powder for X-rays
   or neutrons.

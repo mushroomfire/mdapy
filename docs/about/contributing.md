@@ -320,6 +320,7 @@ pip install ovito==3.18.0 freud-analysis==3.6.1 phonopy==4.8.6 phono3py==4.8.2 \
 | Package | Tested with it |
 |---|---|
 | [OVITO](https://www.ovito.org) | structure analyses, colors and pictures, against OVITO |
+| [abTEM](https://abtem.github.io/doc) | electron microscopy, against abTEM; `pip install abtem==1.1.0` brings it with ASE |
 | [freud](https://freud.readthedocs.io) | analyses and conversions, against freud |
 | [phonopy](https://phonopy.github.io/phonopy) | phonons and their files, against phonopy; its dependency symfc for fitted force constants, against symfc |
 | [phono3py](https://phonopy.github.io/phono3py) | the thermal conductivity, against phono3py; installed with phonopy and symfc, as a newer phono3py upgrades them |

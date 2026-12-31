@@ -324,6 +324,7 @@ plugins:
             Diffuse scattering: 漫散射
             Powder diffraction: 粉末衍射
             Electron diffraction: 电子衍射
+            Transmission electron microscopy: 透射电子显微术
             Defects and deformation: 缺陷与变形
             Dislocation analysis: 位错分析
             Dislocation cores: 位错芯
@@ -429,6 +430,7 @@ plugins:
             Interoperability: 互操作
             Transport: 输运
             Local order: 局域有序
+            Electron microscopy: 电子显微术
             Dynamics and trajectories: 动力学与轨迹
             Binning and statistics: 分箱与统计
             Visualization: 可视化
@@ -927,6 +929,7 @@ nav:
           - Diffuse scattering: analysis/diffuse-scattering.md
           - Powder diffraction: analysis/powder-diffraction.md
           - Electron diffraction: analysis/electron-diffraction.md
+          - Transmission electron microscopy: analysis/electron-microscopy.md
       - Defects and deformation:
           - Dislocation analysis: analysis/dislocations.md
           - Dislocation cores: analysis/dislocation-cores.md
@@ -1032,6 +1035,7 @@ nav:
           - Analysis:
               - Structure identification: reference/api/identification.md
               - Local order: reference/api/local-order.md
+              - Electron microscopy: reference/api/microscopy.md
               - Defects and deformation: reference/api/defects.md
               - Dynamics and trajectories: reference/api/dynamics.md
               - Binning and statistics: reference/api/statistics.md

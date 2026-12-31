@@ -23,7 +23,7 @@ elements.element_from_mass(26.98)  # 'Al'
 | `covalent_radii(elements)`、`vdw_radii(elements)` | 化学符号或原子序数对应的半径，单位 Å |
 | `element_from_mass(mass, *, tolerance=0.01, candidates=None)` | 原子量与给定质量（amu）相符的元素 |
 | `xray_form_factors(elements, q)` | H 到 Cf 的 X 射线形状因子，单位为电子数，散射矢量 `q` 从 0 到 75.40 1/Å |
-| `electron_form_factors(elements, q)` | H 到 Cf 的电子形状因子，单位 Å，`q` 从 0 到 25.13 1/Å |
+| `electron_form_factors(elements, q, *, parametrization="peng")` | 电子形状因子，单位 Å，散射矢量 `q` = 2π/d。`"peng"` 含 H 到 Cf，`q` 从 0 到 25.13 1/Å（[Peng 等 1996](references.md#peng1996)）；`"lobato"` 含 H 到 Og，`q` 不限（[Lobato 等 2026](references.md#lobato2026)） |
 | `neutron_scattering_lengths(elements, mass_numbers=None)` | 天然元素或同位素的中子相干散射长度，单位 fm |
 
 化学符号区分大小写：`"Cu"` 是铜，`"CU"` 则会抛出 [`InvalidParameter`](api/utilities.md#mdapy.errors.InvalidParameter)。如果某个元素没有所需的数据，例如 `"X"` 的质量或表中没有的半径，这些函数也会抛出同样的错误。

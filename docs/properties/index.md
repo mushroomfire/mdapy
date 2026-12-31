@@ -70,6 +70,8 @@ magnetic anisotropy, are in [DFT](../dft/index.md).
   roughly which stress moves it. `peierls_nabarro`
 - **[Grain boundary energy](grain-boundary-energy.md)** Tries many structures of a boundary
   and finds the one of lowest energy. `grain_boundary_energy`
+- **[Grain boundary structure search](grain-boundary-search.md)** Anneals random starts in larger
+  cells, with more or fewer atoms at the boundary. `grain_boundary_search`
 - **[Charged defects](charged-defects.md)** Formation energies and transition levels in
   semiconductors and insulators, corrected for the size of the cell.
   `finite_size_correction`, `defect_formation_energy`, `charge_transition_levels`

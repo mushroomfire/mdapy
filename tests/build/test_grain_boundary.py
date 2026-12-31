@@ -250,7 +250,7 @@ def test_the_two_boundaries_are_alike(structure, case):
     geometry = _Bicrystal(unit, boundary)
     for cuts in itertools.product(*(range(len(g.cuts)) for g in geometry.grains)):
         for shift in ((0.0, 0.0), (0.31, -0.73)):
-            table, box, center = geometry._Bicrystal__stacked(12.0, shift, cuts)
+            table, box, center = geometry.stacked(12.0, shift, cuts)
             assert same_atoms(2 * center - table[0], table[0], box.matrix)
 
 
@@ -314,7 +314,7 @@ def test_atoms_removed_at_the_boundary():
         # a pair at each boundary, two at the same distance
         distances = NeighborList.build(system, num_neighbors=1).distances
         nearest.append(distances.min())
-        table = geometry._Bicrystal__stacked(20.0, (0, 0), (0, 0))
+        table = geometry.stacked(20.0, (0, 0), (0, 0))
         assert same_atoms(
             2 * table[2] - system["positions"], system["positions"], system.box.matrix
         )
@@ -474,7 +474,7 @@ def test_the_symmetry_of_twins(plane):
     assert geometry.central and geometry.pure and len(geometry.operations) == 24
     lattice, count = geometry.period[:, :2], (4, 4)
     for cuts in itertools.product(*(range(len(g.cuts)) for g in geometry.grains)):
-        table, box, center = geometry._Bicrystal__stacked(12.0, (0.31, -0.73), cuts)
+        table, box, center = geometry.stacked(12.0, (0.31, -0.73), cuts)
         assert same_atoms(2 * center - table[0], table[0], box.matrix)
         distinct = geometry.distinct(count, cuts)
         assert len(distinct) < 16

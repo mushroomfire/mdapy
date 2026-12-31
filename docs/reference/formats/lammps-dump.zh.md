@@ -64,14 +64,14 @@ last.info["timestep"]  # 200
 | `q` | `charge` | |
 | `mass` | `mass` | |
 | `x y z`，否则 `xs ys zs`，否则 `xu yu zu`，否则 `xsu ysu zsu` | `positions` | 分数（缩放）坐标转为笛卡尔坐标 |
-| `ix iy iz` | `image`，但原子位置取自 `xu yu zu` 或 `xsu ysu zsu` 时除外 | |
+| `ix iy iz` | `image`；原子位置取自 `xu yu zu` 或 `xsu ysu zsu` 时，为 `ix`、`iy` 和 `iz` 三列 | |
 | `vx vy vz` | `velocities` | real：Å/fs 到 Å/ps，只移动小数点，没有舍入误差 |
 | `fx fy fz` | `forces` | real：kcal/mol/Å 到 eV/Å |
 | `name[1]` ... `name[k]` | `name`，数组列 | |
 
 只有当文件中三个分量齐全时，MDAPY 才把它们合并为一个矢量列。其他的列都保留原来的名称和数值，没有用作原子位置的坐标也是如此。名称以 `i_` 或 `i2_` 开头的列，以及 `proc` 和 `procp1`，读为 `int64`，其余读为 `float64`。各行保持文件中的顺序。
 
-**解折叠坐标。** `xu yu zu` 和 `xsu ysu zsu` 已经包含了周期镜像，旁边的镜像标志不能再加一次，因此它们保留为普通的列 `ix`、`iy` 和 `iz`。如果 dump 中是 `x y z ix iy iz`，无论原子在两帧之间移动多远，[均方位移](../../analysis/msd.md#parameters)等分析都能跟踪它们。如果是解折叠坐标，设置 `unwrap=False` 后也能做到。
+**解折叠坐标。** `xu yu zu` 和 `xsu ysu zsu` 已经包含了周期镜像，旁边的镜像标志不能再加一次，因此它们保留为普通的列 `ix`、`iy` 和 `iz`，而 MDAPY 加上的 `image` 列全为零。这样，无论原子在两帧之间移动多远，[均方位移](../../analysis/msd.md#parameters)等分析都能跟踪它们，与 `x y z ix iy iz` 的情况相同。
 
 写出时，各列的顺序如下：
 
@@ -79,7 +79,7 @@ last.info["timestep"]  # 200
 2. 体系中有的 `mol`、`q`、`mass`、`ix iy iz`、`vx vy vz` 和 `fx fy fz`。
 3. 其余的数值列，名称不变；数组列写为 `name[1]` 到 `name[k]`，布尔值写为 0 和 1。
 
-如果体系有普通的列 `ix`、`iy` 和 `iz`，说明原子位置已经包含镜像。这时 MDAPY 把位置写为 `xu yu zu`，而不是 `x y z`，读回的结果就不变。如果体系同时还有 `image` 列，这三列就不写出。
+如果体系有普通的列 `ix`、`iy` 和 `iz`，说明原子位置已经包含镜像。这时 MDAPY 把位置写为 `xu yu zu`，而不是 `x y z`，读回的结果就不变。如果体系同时还有不全为零的 `image` 列，例如用 `wrap` 处理之后，MDAPY 就写出 `x y z` 和这一列的标志，不写这三列。
 
 第一帧以 `ITEM: UNITS` 开头。时间步取自 `info["timestep"]`，没有时为 0。只有 `info` 中有 `time` 时，才写出 `ITEM: TIME`。`info` 的其他内容不写出。dump 不保存各列的类型，因此除 `id`、`type`、`mol`、`ix iy iz` 和上面提到的整数列以外，其他数值列读回时都是 `float64`。要保留类型，请使用 [MDAPY 格式](mdapy.md)。
 
@@ -97,4 +97,4 @@ last.info["timestep"]  # 200
   <https://docs.lammps.org/read_dump.html>
 - LAMMPS 中的三斜盒子：<https://docs.lammps.org/Howto_triclinic.html>
 
-<!-- translated from 8a751320022c -->
+<!-- translated from 8b19c64f995d -->

@@ -60,12 +60,17 @@ frame to frame through the periodic boundaries:
   frame. Every atom must then move less than half the box between two frames.
 
 With `unwrap=False`, MDAPY uses the positions as they are. Choose this for positions that
-are already unwrapped, such as `xu yu zu` of a LAMMPS dump.
+are already unwrapped. A LAMMPS dump with `xu yu zu` does not need it, because MDAPY gives its
+frames [image flags of zero](../reference/formats/lammps-dump.md#columns).
 
 **Boxes that change.** The box may change from frame to frame. With image flags, the
 unwrapped position of an atom is its position plus its flags times the box vectors of that
 frame, as in LAMMPS and OVITO. An atom that has crossed the box several times therefore
 moves by that many times the change of the box, even if it does not diffuse.
+
+**Diffusion in a small box.** A periodic box slows the diffusion in a liquid, by 10 % or more
+for a few hundred atoms. The [viscosity](../properties/viscosity.md#diffusion) of the liquid
+gives the correction.
 
 ## From molecular dynamics
 
@@ -73,7 +78,8 @@ The frames of [`MolecularDynamics`](../simulation/records.md) have the `image` c
 which counts how often each atom has crossed the box. The count goes on from the image
 flags of the system that the run began with. This holds for runs in MDAPY, on the GPU and
 in LAMMPS. The atoms are therefore followed exactly, however far they move between two
-frames:
+frames. Only in LAMMPS is there a limit: between two rows of `thermo`, an atom may cross the
+box at most 511 times.
 
 ```python
 from mdapy.build import build_crystal

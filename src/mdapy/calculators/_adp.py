@@ -134,6 +134,7 @@ class ADP(Calculator):
     """
 
     _takes_wider_lists = True
+    _concurrent = True
     # on one thread under MPI, each pair once among the processes
     _pairs_once = True
 

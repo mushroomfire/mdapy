@@ -32,31 +32,21 @@ from mdapy.core import Result
 
 HERE = Path(__file__).resolve().parent
 NOTES = HERE.parents[1] / "docs" / "about" / "release-notes.md"
-#: Public modules beyond the subpackages of mdapy.
-MORE_MODULES = (
-    "mdapy.calculators.testing",
-    "mdapy.mlip.checks",
-    "mdapy.properties.defects",
-    "mdapy.properties.elastic",
-    "mdapy.properties.phonons",
-    "mdapy.properties.thermodynamics",
-    "mdapy.properties.transport",
-    "mdapy.simulation.controls",
-    "mdapy.visualization.plot",
-)
 #: What may change within a major release, as it only changes how a picture
 #: looks: docs/about/compatibility.md. Each goes when the snapshot of its release is here.
 LOOKS: set[str] = set()
 
 
+def walked() -> list[str]:
+    """The modules of mdapy with no part of their name private."""
+    found = pkgutil.walk_packages(mdapy.__path__, "mdapy.")
+    return ["mdapy", *sorted(m.name for m in found if "._" not in m.name)]
+
+
 def modules() -> list[str]:
-    """The names of the public modules."""
-    found = [
-        "mdapy." + m.name
-        for m in pkgutil.iter_modules(mdapy.__path__)
-        if not m.name.startswith("_")
-    ]
-    return ["mdapy", *sorted(found + list(MORE_MODULES))]
+    """The names of the public modules, less those inside mdapy.core, whose names
+    are public in mdapy, mdapy.core or mdapy.analysis."""
+    return [name for name in walked() if not name.startswith("mdapy.core.")]
 
 
 def public(module) -> list[str]:
@@ -283,7 +273,8 @@ def compare(old: dict, new: dict) -> tuple[list[str], list[str]]:
             broken.append(f"{name} is gone")
             continue
         new_kind, new_params = new[place]
-        if new_kind != kind:
+        if new_kind != kind and (kind, new_kind) != ("field", "property"):
+            # a field of a result that became a property is read the same way
             broken.append(f"{name} was a {kind}, is a {new_kind}")
         elif kind == "exception":
             if new_params != params:
@@ -318,6 +309,16 @@ def unnamed(added: list[str], text: str) -> list[str]:
         if not re.search(rf"\b{re.escape(word)}\b", text):
             missing.append(addition)
     return missing
+
+
+def test_every_public_module_is_compared():
+    """Those left out define nothing that the others do not have."""
+    here = {id(getattr(m, n)) for m in map(importlib.import_module, modules())
+            for n in public(m)}  # fmt: skip
+    assert "mdapy.properties.magnetism" in modules()
+    for name in set(walked()) - set(modules()):
+        module = importlib.import_module(name)
+        assert all(id(getattr(module, n)) in here for n in public(module)), name
 
 
 def test_the_api_keeps_what_the_last_release_had():
@@ -393,9 +394,11 @@ def test_compare_and_the_notes():
         "m.C": ("class", []),
         "m.E": ("exception", ["MdapyError"]),
         "m.R.x": ("field", []),
+        "m.R.y": ("field", []),
     }
     new = {
         "m.f": ("function", ["a", "*", "seed=None"]),
+        "m.R.y": ("property", []),
         "m.C": ("function", []),
         "m.E": ("exception", ["ValueError"]),
         "m.g": ("function", []),

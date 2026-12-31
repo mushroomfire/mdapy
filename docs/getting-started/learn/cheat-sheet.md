@@ -177,6 +177,7 @@ conductivity](../../properties/thermal-conductivity.md).
 | the thermal conductivity | `thermal_conductivity(constants, temperatures, mesh=11)`, then `result.kappa` |
 | the third-order force constants for it | `force_constants(cell, frames, cutoff_third=4.5)` of `displaced_supercells(cell, supercell=4, method="random", count=2)` |
 | the thermal conductivity from molecular dynamics | `green_kubo(system, potential, 300.0)`, then `result.kappa` |
+| the viscosity of a liquid | `viscosity(liquid, potential, 1600.0, runs=4)`, then `result.shear` in mPa s |
 
 ## Compute with DFT
 
@@ -240,7 +241,7 @@ frames](../../mlip/selection.md).
 | `mdapy.properties.elastic` | `elastic_constants`, `pressure_elastic_constants`, `third_order_elastic_constants`, `thermal_elastic_constants`, `md_elastic_constants` |
 | `mdapy.properties.electronic` | `electronic_structure` |
 | `mdapy.properties.phonons` | `phonons`, `force_constants`, `thermal_phonons`, `bond_stiffness` and others |
-| `mdapy.properties.transport` | `thermal_conductivity`, `green_kubo`, `hnemd`, `nemd` |
+| `mdapy.properties.transport` | `thermal_conductivity`, `green_kubo`, `hnemd`, `nemd`, `viscosity` |
 | `mdapy.properties.thermodynamics` | `quasi_harmonic`, `free_energy`, `melting_point`, phase diagrams, `shock_hugoniot` |
 | `mdapy.fitting` | `Spline`, `GridSpline`, `fit_polynomial`, `fit_curve`, `fit_eos` and others |
 | `mdapy.mlip` | `perturb`, `generate_structures`, `check_frames`, `predict`, `farthest_point_sampling`, descriptors |

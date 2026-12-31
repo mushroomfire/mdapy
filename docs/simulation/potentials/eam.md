@@ -279,6 +279,7 @@ A malformed file raises
 [`FileFormatError`](../../reference/api/utilities.md#mdapy.errors.FileFormatError) with the
 number of the line. `InvalidParameter` is raised:
 
+- by `EAM`, for a missing file; this error is also a `FileNotFoundError`;
 - by `EAM`, when you pass several files that are not all funcfl files, or two funcfl files
   of the same element;
 - by `EAM.zhou`, for an unknown or repeated element, or fewer than 5 points in a table;

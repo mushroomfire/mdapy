@@ -80,7 +80,9 @@ struct ProjectorColumn {
     std::int64_t table;
     int l, m;
     double tau[3];  // fractions of the cell vectors
-    double velocity[3] = {0.0, 0.0, 0.0};  // of the atom, bohr per atomic unit of time
+    // what is taken from k+G in the form factor: the velocity of the atom, bohr
+    // per atomic unit of time, less the vector potential
+    double velocity[3] = {0.0, 0.0, 0.0};
 };
 // what the kernels of the projectors take of the cell and the k-point
 struct ReciprocalCell {
@@ -249,9 +251,16 @@ public:
     // of the atom at rest times exp(i v.r), which see an electron with the
     // momentum it has beside the atom, k + G - v; without the factor an atom and
     // the electrons that move along with it would not be the atom at rest
-    // (Galilei). From the next set_k on; not in the stress or the velocity
-    // operator.
+    // (Galilei). From the next set_k on; in the velocity operator too, not in
+    // the stress.
     void set_velocities(const std::vector<Vec3>& velocities);
+    // A uniform vector potential A (Cartesian, atomic units with the 1/c in it,
+    // of electrons of charge -1): p becomes p + A in the kinetic energy and in
+    // the projectors, which see k + G + A less the velocity of their atom, with
+    // the phase of k + G; the plane waves stay those of k. From the next set_k
+    // on, for complex bands of one component; apply_velocity is then dH/dA,
+    // the stress is without it.
+    void set_vector_potential(const Vec3& a);
     const Lattice& lattice() const noexcept { return lattice_; }
     // dp = D p of count columns of projections (projections(), count) on the
     // device, D of the strengths set last
@@ -550,6 +559,7 @@ private:
     std::vector<SpeciesProjectors> species_;
     std::vector<Atom> atoms_;
     std::vector<Vec3> velocities_;  // of the atoms; empty at rest
+    Vec3 vector_potential_{};
     Fft fft_;
     Blas blas_;
     int projectors_ = 0;
@@ -563,7 +573,7 @@ private:
     // the k-point set last; while k_set_, what follows is of it
     Vec3 k_{};
     bool k_set_ = false;
-    DeviceArray<double> kinetic_, q_;  // |k+G|^2 / 2 and the Cartesian k+G (n, 3)
+    DeviceArray<double> kinetic_, q_;  // |k+G+A|^2 / 2 and the Cartesian k+G+A (n, 3)
     DeviceArray<std::int64_t> box_;
     DeviceArray<Complex> beta_;     // (plane waves, projectors); of a group, (part_rows_, projectors)
     const BandGroup* group_ = nullptr;

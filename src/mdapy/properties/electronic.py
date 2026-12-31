@@ -11,7 +11,8 @@ anisotropy by the force theorem, the crystal orbital Hamilton and
 overlap populations of pairs of atoms, the coupling of the electrons to the
 phonons, the zero-field splitting of a high spin, the hyperfine tensors of
 the nuclei, the electrons at a temperature of their own for the
-two-temperature model, the electronic stopping power of a fast atom, and files
+two-temperature model, the electronic stopping power of a fast atom, the
+energy absorbed from a laser pulse, and files
 of the bands, the densities of states and the fields, cube files and those of
 VASP among them.
 
@@ -41,6 +42,7 @@ from mdapy.properties._electronic import (
     hot_electrons,
 )
 from mdapy.properties._electronic_files import read_electronic, write_electronic
+from mdapy.properties._laser import LaserExcitation, LaserPulse, laser_excitation
 from mdapy.properties._stopping import StoppingPower, electronic_stopping
 from mdapy.properties._volumetric_files import read_volumetric, write_cube
 
@@ -56,6 +58,8 @@ __all__ = [
     "ElectronicThermalProperties",
     "HotElectrons",
     "HyperfineTensors",
+    "LaserExcitation",
+    "LaserPulse",
     "MagneticAnisotropy",
     "MeshError",
     "OrbitalPopulations",
@@ -67,6 +71,7 @@ __all__ = [
     "electronic_stopping",
     "electronic_structure",
     "hot_electrons",
+    "laser_excitation",
     "read_electronic",
     "read_volumetric",
     "write_cube",

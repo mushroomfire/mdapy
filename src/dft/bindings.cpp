@@ -449,6 +449,42 @@ void bind_blas(nb::module_& m) {
         nb::arg("a").noconvert(), nb::arg("kernels") = "mdapy", nb::arg("host_limit") = -1);
 }
 
+// the operations of symmetry.payload of the Python part, of a cell of atoms
+mdapy::dft::SymmetryInput symmetry_of(const nb::dict& d, std::size_t atoms) {
+    mdapy::dft::SymmetryInput out;
+    // inverse_transposes (K, 9), translations (K, 3),
+    // atoms (K, N), harmonics (K, sum (2l+1)^2), lmax
+    auto w = nb::cast<nb::ndarray<const int, nb::ndim<2>, nb::c_contig, nb::device::cpu>>(d["inverse_transposes"]);
+    auto t = nb::cast<Rows>(d["translations"]);
+    auto at = nb::cast<nb::ndarray<const int, nb::ndim<2>, nb::c_contig, nb::device::cpu>>(d["atoms"]);
+    auto hm = nb::cast<Rows>(d["harmonics"]);
+    const std::size_t ops = w.shape(0);
+    if (w.shape(1) != 9 || t.shape(0) != ops || at.shape(0) != ops || hm.shape(0) != ops ||
+        at.shape(1) != atoms)
+        throw std::invalid_argument("the operations of the symmetry and their parts");
+    out.lmax = nb::cast<int>(d["lmax"]);
+    for (std::size_t k = 0; k < ops; ++k) {
+        std::array<int, 9> matrix{};
+        for (int j = 0; j < 9; ++j)
+            matrix[static_cast<std::size_t>(j)] = w.data()[9 * k + static_cast<std::size_t>(j)];
+        out.inverse_transposes.push_back(matrix);
+        out.translations.push_back(Vec3{t.data()[3 * k], t.data()[3 * k + 1], t.data()[3 * k + 2]});
+        out.atoms.emplace_back(at.data() + k * at.shape(1), at.data() + (k + 1) * at.shape(1));
+        out.harmonics.emplace_back(hm.data() + k * hm.shape(1), hm.data() + (k + 1) * hm.shape(1));
+    }
+    if (d.contains("axial")) {  // tau det(C) C^T (K, 9), of the magnetization
+        auto ax = nb::cast<Rows>(d["axial"]);
+        if (ax.shape(0) != ops || ax.shape(1) != 9) throw std::invalid_argument("the magnetization of each operation");
+        for (std::size_t k = 0; k < ops; ++k) {
+            std::array<double, 9> inverse{};
+            for (int j = 0; j < 9; ++j)
+                inverse[static_cast<std::size_t>(j)] = ax.data()[9 * k + static_cast<std::size_t>(j)];
+            out.axial.push_back(inverse);
+        }
+    }
+    return out;
+}
+
 // the orbitals of an excited state, each (spin, name, occupation, band)
 std::vector<mdapy::dft::FollowedOrbital> followed_of(const nb::list& rows) {
     std::vector<mdapy::dft::FollowedOrbital> out;
@@ -928,6 +964,10 @@ NB_MODULE(_dft, m) {
              nb::arg("kernels") = "mdapy", nb::arg("spinor") = false, nb::arg("spin_orbit").none() = nb::none())
         .def_prop_ro("spinor", &mdapy::dft::Hamiltonian::spinor)
         .def_prop_ro("rows", &mdapy::dft::Hamiltonian::rows)
+        // from the next set_k on
+        .def("set_vector_potential", [](mdapy::dft::Hamiltonian& h, std::array<double, 3> v) {
+            h.set_vector_potential(Vec3{v[0], v[1], v[2]});
+        })
         // the four functions V, Bx, By, Bz of spinors, (4, n1, n2, n3)
         .def("set_spinor_potential", [](mdapy::dft::Hamiltonian& h, nb::ndarray<const double, nb::ndim<4>, nb::c_contig,
                                                                                 nb::device::cpu> v) {
@@ -1702,37 +1742,7 @@ NB_MODULE(_dft, m) {
             if (!paw.is_none())
                 for (nb::handle item : nb::cast<nb::list>(paw)) in.paw.push_back(paw_of(item));
             if (!symmetry.is_none()) {
-                // symmetry.payload: inverse_transposes (K, 9), translations (K, 3),
-                // atoms (K, N), harmonics (K, sum (2l+1)^2), lmax
-                nb::dict d = nb::cast<nb::dict>(symmetry);
-                auto w = nb::cast<nb::ndarray<const int, nb::ndim<2>, nb::c_contig, nb::device::cpu>>(d["inverse_transposes"]);
-                auto t = nb::cast<Rows>(d["translations"]);
-                auto at = nb::cast<nb::ndarray<const int, nb::ndim<2>, nb::c_contig, nb::device::cpu>>(d["atoms"]);
-                auto hm = nb::cast<Rows>(d["harmonics"]);
-                const std::size_t ops = w.shape(0);
-                if (w.shape(1) != 9 || t.shape(0) != ops || at.shape(0) != ops || hm.shape(0) != ops ||
-                    at.shape(1) != in.atoms.size())
-                    throw std::invalid_argument("the operations of the symmetry and their parts");
-                in.symmetry.lmax = nb::cast<int>(d["lmax"]);
-                for (std::size_t k = 0; k < ops; ++k) {
-                    std::array<int, 9> matrix{};
-                    for (int j = 0; j < 9; ++j)
-                        matrix[static_cast<std::size_t>(j)] = w.data()[9 * k + static_cast<std::size_t>(j)];
-                    in.symmetry.inverse_transposes.push_back(matrix);
-                    in.symmetry.translations.push_back(Vec3{t.data()[3 * k], t.data()[3 * k + 1], t.data()[3 * k + 2]});
-                    in.symmetry.atoms.emplace_back(at.data() + k * at.shape(1), at.data() + (k + 1) * at.shape(1));
-                    in.symmetry.harmonics.emplace_back(hm.data() + k * hm.shape(1), hm.data() + (k + 1) * hm.shape(1));
-                }
-                if (d.contains("axial")) {  // tau det(C) C^T (K, 9), of the magnetization
-                    auto ax = nb::cast<Rows>(d["axial"]);
-                    if (ax.shape(0) != ops || ax.shape(1) != 9) throw std::invalid_argument("the magnetization of each operation");
-                    for (std::size_t k = 0; k < ops; ++k) {
-                        std::array<double, 9> inverse{};
-                        for (int j = 0; j < 9; ++j)
-                            inverse[static_cast<std::size_t>(j)] = ax.data()[9 * k + static_cast<std::size_t>(j)];
-                        in.symmetry.axial.push_back(inverse);
-                    }
-                }
+                in.symmetry = symmetry_of(nb::cast<nb::dict>(symmetry), in.atoms.size());
             }
             if (!hubbard.is_none()) {
                 // DFT+U: (function, U in hartree) of each species, -1 for none
@@ -2304,8 +2314,10 @@ NB_MODULE(_dft, m) {
     // spin and k-point, (s, k) at s nk + k; and the bands: those of state, a State
     // of a run of the same cell, k-points and spins, the first count of each,
     // which it then no longer holds, or bands, a list of (count, plane waves)
-    // complex. advance(dt, corrections) takes a step; measure() gives the
-    // energies and the forces.
+    // complex. symmetry, the payload of the operations that keep the vector
+    // potential, with k-points irreducible under them. advance(dt, corrections)
+    // takes a step; measure() gives the energies, the forces and, where asked,
+    // the momentum dE/dA.
     nb::class_<mdapy::dft::Propagation>(m, "Propagation")
         .def("__init__",
              [](mdapy::dft::Propagation* self, Matrix a, std::array<int, 3> grid, double cutoff, double density_cutoff,
@@ -2313,7 +2325,7 @@ NB_MODULE(_dft, m) {
                 nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu> charges, Rows velocities,
                 Rows kpoints, nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu> weights, Rows local,
                 nb::object core, const std::string& functional, int spins, nb::list occupations, nb::object state,
-                nb::object bands, double tolerance, bool carried, const std::string& kernels) {
+                nb::object bands, double tolerance, bool carried, const std::string& kernels, nb::object symmetry) {
                  mdapy::dft::PropagationInput in;
                  in.carried = carried;
                  in.lattice = lattice_of(a);
@@ -2339,6 +2351,7 @@ NB_MODULE(_dft, m) {
                  in.functional = functional_of(functional);
                  in.spins = spins;
                  in.tolerance = tolerance;
+                 if (!symmetry.is_none()) in.symmetry = symmetry_of(nb::cast<nb::dict>(symmetry), in.atoms.size());
                  in.kernels = mdapy::dft::kernels_of(kernels);
                  std::vector<std::vector<double>> filled;
                  for (nb::handle item : occupations) filled.push_back(doubles_of(item));
@@ -2377,15 +2390,45 @@ NB_MODULE(_dft, m) {
              nb::arg("charges"), nb::arg("velocities"), nb::arg("kpoints"), nb::arg("weights"), nb::arg("local"),
              nb::arg("core").none(), nb::arg("functional"), nb::arg("spins"), nb::arg("occupations"),
              nb::arg("state").none() = nb::none(), nb::arg("bands").none() = nb::none(), nb::arg("tolerance") = 1e-10,
-             nb::arg("carried") = true, nb::arg("kernels") = "mdapy")
-        .def("advance", &mdapy::dft::Propagation::advance, nb::arg("dt"), nb::arg("corrections") = 0,
-             nb::call_guard<nb::gil_scoped_release>())
+             nb::arg("carried") = true, nb::arg("kernels") = "mdapy", nb::arg("symmetry").none() = nb::none())
+        // a step in the vector potential middle at its midpoint and end at its
+        // end (three numbers each), by default that of now
+        .def("advance", [](mdapy::dft::Propagation& p, double dt, int corrections,
+                           std::optional<std::array<double, 3>> middle, std::optional<std::array<double, 3>> end) {
+            const Vec3 a = p.vector_potential();
+            const Vec3 a_middle = middle ? Vec3{(*middle)[0], (*middle)[1], (*middle)[2]} : a;
+            const Vec3 a_end = end ? Vec3{(*end)[0], (*end)[1], (*end)[2]} : a;
+            nb::gil_scoped_release release;
+            p.advance(dt, corrections, a_middle, a_end);
+        }, nb::arg("dt"), nb::arg("corrections") = 0, nb::arg("middle").none() = nb::none(),
+             nb::arg("end").none() = nb::none())
+        .def_prop_rw(
+            "vector_potential",
+            [](const mdapy::dft::Propagation& p) {
+                const Vec3& a = p.vector_potential();
+                return std::array<double, 3>{a[0], a[1], a[2]};
+            },
+            [](mdapy::dft::Propagation& p, std::array<double, 3> a) { p.set_vector_potential(Vec3{a[0], a[1], a[2]}); })
+        // the electrons that left the bands of start, a list as bands
+        .def("excited", [](mdapy::dft::Propagation& p, nb::list start) {
+            if (nb::len(start) != p.rows()) throw std::invalid_argument("the bands of every spin and k-point");
+            double out = 0.0;
+            for (std::size_t r = 0; r < p.rows(); ++r) {
+                auto c = nb::cast<Coefficients>(start[r]);
+                if (p.bands(r).size() == 0) continue;
+                if (c.size() != p.bands(r).size()) throw std::invalid_argument("bands of other plane waves or counts");
+                DeviceArray<Complex> held;
+                held.upload(as_device(c.data()), c.size());
+                out += p.excited(r, held.data());
+            }
+            return out;
+        })
         // hartree and hartree / bohr
-        .def("measure", [](mdapy::dft::Propagation& p) {
+        .def("measure", [](mdapy::dft::Propagation& p, bool forces, bool momentum) {
             mdapy::dft::PropagationEnergies e;
             {
                 nb::gil_scoped_release release;
-                e = p.measure();
+                e = p.measure(forces, momentum);
             }
             nb::dict out;
             out["energy"] = e.energy;
@@ -2395,9 +2438,10 @@ NB_MODULE(_dft, m) {
             out["ewald"] = e.ewald;
             out["electrons"] = e.electrons;
             out["norm_error"] = e.norm_error;
-            out["forces"] = array_of(e.forces, {e.forces.size() / 3, 3});
+            if (forces) out["forces"] = array_of(e.forces, {e.forces.size() / 3, 3});
+            if (momentum) out["momentum"] = array_of(std::vector<double>{e.momentum[0], e.momentum[1], e.momentum[2]}, {3});
             return out;
-        })
+        }, nb::arg("forces") = true, nb::arg("momentum") = false)
         .def_prop_ro("time", &mdapy::dft::Propagation::time)
         .def_prop_ro("applications", &mdapy::dft::Propagation::applications)
         .def_prop_ro("density", [](mdapy::dft::Propagation& p) {  // (spins, points)

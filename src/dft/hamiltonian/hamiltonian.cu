@@ -204,8 +204,9 @@ __global__ void projector_gradient_kernel(std::size_t n, int columns, const int*
     const Column col = cols[c];
     const double f0 = rc.k[0] + miller[3 * g], f1 = rc.k[1] + miller[3 * g + 1],
                  f2 = rc.k[2] + miller[3 * g + 2];
-    const double q[3] = {f0 * rc.b[0] + f1 * rc.b[3] + f2 * rc.b[6], f0 * rc.b[1] + f1 * rc.b[4] + f2 * rc.b[7],
-                         f0 * rc.b[2] + f1 * rc.b[5] + f2 * rc.b[8]};
+    const double q[3] = {f0 * rc.b[0] + f1 * rc.b[3] + f2 * rc.b[6] - col.velocity[0],
+                         f0 * rc.b[1] + f1 * rc.b[4] + f2 * rc.b[7] - col.velocity[1],
+                         f0 * rc.b[2] + f1 * rc.b[5] + f2 * rc.b[8] - col.velocity[2]};
     const double modulus = ::sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2]);
     const double* t = tables + col.table;
     double du = 0.0;
@@ -1310,6 +1311,18 @@ void Hamiltonian::set_k(const Vec3& k) {
             for (std::size_t d = 0; d < 3; ++d) q[3 * g + d] = x[d];
         }
     }
+    const Vec3& field = vector_potential_;
+    const bool in_field = field != Vec3{};
+    if (in_field) {
+        if (spiral_ || gamma_ || spinor_) throw std::logic_error("a vector potential on complex bands of one component");
+        std::vector<double> kinetic(n);
+        for (std::size_t g = 0; g < n; ++g) {
+            double* x = q.data() + 3 * g;
+            for (std::size_t d = 0; d < 3; ++d) x[d] += field[d];
+            kinetic[g] = 0.5 * (x[0] * x[0] + x[1] * x[1] + x[2] * x[2]);
+        }
+        kinetic_.assign(kinetic.data(), n);
+    }
     q_.assign(q.data(), q.size());
     std::vector<int> miller(3 * n);
     for (std::size_t g = 0; g < n; ++g)
@@ -1358,6 +1371,13 @@ void Hamiltonian::set_k(const Vec3& k) {
                     for (std::size_t d = 0; d < 3; ++d) columns[c].velocity[d] = v[d];
         }
         const double most = std::sqrt(2.0 * reached) + fastest;
+        reached = 0.5 * most * most;
+    }
+    if (in_field) {
+        for (Column& c : columns)
+            for (std::size_t d = 0; d < 3; ++d) c.velocity[d] -= field[d];
+        const double most = std::sqrt(2.0 * reached) +
+                            std::sqrt(field[0] * field[0] + field[1] * field[1] + field[2] * field[2]);
         reached = 0.5 * most * most;
     }
     DeviceArray<Column>& cols = columns_;
@@ -1528,6 +1548,12 @@ void Hamiltonian::move_atoms(const std::vector<Vec3>& positions) {
 void Hamiltonian::set_velocities(const std::vector<Vec3>& velocities) {
     if (velocities.size() != atoms_.size()) throw std::invalid_argument("a velocity for every atom");
     velocities_ = velocities;
+    k_set_ = false;
+}
+
+void Hamiltonian::set_vector_potential(const Vec3& a) {
+    if (a == vector_potential_) return;
+    vector_potential_ = a;
     k_set_ = false;
 }
 

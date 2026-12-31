@@ -36,8 +36,8 @@ Functions of `mdapy.properties.electronic`, with a `DFT`.
 | warm dense matter and Hugoniot | `shock_hugoniot` | `dft/warm-dense-matter.md` |
 | absorption and emission of a color center | `DFT(excitation=)` | `dft/excited-states.md` |
 
-These take many time steps of about 1e-5 ps, far longer than a ground state, and much GPU
-memory: run a small cell first and use `restart=` for long runs.
+`laser_excitation` and `electronic_stopping` follow the electrons in thousands of tiny time
+steps, far longer than a ground state: run a small cell first and use `restart=`.
 
 ## From a ground state (GPU)
 

@@ -95,7 +95,9 @@ $$
 
 某个原子的元素没有对应的条目时，`compute` 抛出 `InvalidParameter`。体系没有 `element` 列时，抛出 `MissingProperty`。
 
+在 GPU 上，每个原子在截断半径以内的近邻数有上限：双精度约 120 个，混合精度约 240 个。硅只有 4 个，只有原子塌缩到一起的结构才会有这么多近邻。这时计算会停止，并抛出 `RuntimeError`，其中写明近邻数。
+
 !!! quote "请引用"
     [Tersoff (1988)](../../reference/references.md#tersoff1988) 和 [Tersoff (1989)](../../reference/references.md#tersoff1989)，以及参数来源的论文。
 
-<!-- translated from 8face12dda65 -->
+<!-- translated from a58e12ea0959 -->

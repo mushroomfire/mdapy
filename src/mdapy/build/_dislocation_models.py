@@ -339,7 +339,9 @@ def dislocation_cylinder(
             positions += np.einsum("nixc,nxc->ni", shifts[atoms], gradient)
         crystal = crystal.with_info(**{SHIFTED: True})
     movable = np.repeat((distance[keep] <= radius - float(fixed))[:, None], 3, axis=1)
-    side = 2 * radius + width + 10.0
+    # DFT asks for 10 Å without atoms; a dislocation moves the atoms of its glide
+    # plane by up to half a Burgers vector, and a relaxation a little further
+    side = 2 * radius + width + 10.0 + np.linalg.norm(sum(b for _, b in lines))
     lz = crystal.box.matrix[2, 2]
     corner = np.array([middle[0] - side / 2, middle[1] - side / 2, 0.0])
     box = Box(np.diag([side, side, lz]), origin=corner, pbc=(False, False, True))

@@ -313,6 +313,14 @@ def test_cylinder(name):
     )
 
 
+@pytest.mark.parametrize("name", ["fcc edge", "bcc edge", "bcc screw", "diamond 60"])
+def test_cylinder_leaves_the_vacuum_of_dft(name):
+    for radius in (15.0, 15.5, 16.0, 16.5):
+        system = dislocation_cylinder(name, *CU[:2], radius)
+        empty = system.box.matrix.diagonal() - np.ptp(system["positions"], axis=0)
+        assert empty[:2].min() > 11.0
+
+
 def test_cylinder_length_and_elements():
     one = dislocation_cylinder("bcc screw", *FE[:2], 15.0, elements="Fe")
     three = dislocation_cylinder("bcc screw", *FE[:2], 15.0, elements="Fe", length=3)

@@ -228,7 +228,7 @@ wide is therefore a good sample.
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `detector` | str | | | the name of a detector without segments; for `phase`, of one with at least three, or None for the center of mass |
+| `detector` | str | | | the name of a detector, whose segments `image` adds; for `phase`, of one with at least three segments, or None for the center of mass |
 | `depth` | int32 | -1 | | which of the thicknesses; the last is the thickest |
 | `pixel` | float64 | None | Å | the largest size of a pixel. None returns the points of the scan |
 | `blur` | float64 | 0.0 | Å | the standard deviation of the size of the source and of the movement of the sample |

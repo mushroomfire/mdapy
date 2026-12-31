@@ -167,7 +167,7 @@ with plot.style():
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `detector` | str | | | 不分区的探测器的名称；用于 `phase` 时，是至少有三个分区的探测器的名称，None 表示用质心 |
+| `detector` | str | | | 探测器的名称，`image` 会把它的各个分区相加；用于 `phase` 时，是至少有三个分区的探测器的名称，None 表示用质心 |
 | `depth` | int32 | -1 | | 用第几个厚度，最后一个最厚 |
 | `pixel` | float64 | None | Å | 像素的最大尺寸。None 表示返回扫描的各点 |
 | `blur` | float64 | 0.0 | Å | 电子源的大小和样品的移动，以标准差表示 |
@@ -221,4 +221,4 @@ $$
 - [原子振动](atomic-vibrations.md)从模拟中计算均方位移。
 - [多晶](../structures/build/polycrystals.md)和[位错](../structures/build/dislocations.md)介绍如何构建样品。
 
-<!-- translated from 38819e829041 -->
+<!-- translated from 167f4abdbbb6 -->

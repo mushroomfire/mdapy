@@ -1087,6 +1087,8 @@
       
         
       
+        
+      
     
     
     
@@ -1907,6 +1909,7 @@
 <li><strong><a href="defect-energies/">缺陷能量</a></strong> 空位、间隙原子、表面或层错的能量，以及某个面内任意滑移的能量。<code>vacancy_formation_energy</code>、<code>interstitial_formation_energy</code>、<code>surface_energy</code>、<code>stacking_fault_energy</code>、<code>gamma_surface</code></li>
 <li><strong><a href="peierls-nabarro/">Peierls–Nabarro 模型</a></strong> 位错芯有多宽，大约多大的应力能使位错运动。<code>peierls_nabarro</code></li>
 <li><strong><a href="grain-boundary-energy/">晶界能</a></strong> 尝试一个晶界的多种结构，找出能量最低的一种。<code>grain_boundary_energy</code></li>
+<li><strong><a href="grain-boundary-search/">晶界结构搜索</a></strong> 在更大的晶胞中对随机初始结构退火，晶界处的原子数也可以变化。<code>grain_boundary_search</code></li>
 <li><strong><a href="charged-defects/">带电缺陷</a></strong> 半导体和绝缘体中缺陷的形成能和跃迁能级，经晶胞尺寸修正。<code>finite_size_correction</code>、<code>defect_formation_energy</code>、<code>charge_transition_levels</code></li>
 <li><strong><a href="luminescence/">缺陷发光</a></strong> 缺陷发射和吸收的光，及其 Huang–Rhys 因子。<code>huang_rhys</code>、<code>configuration_coordinate</code></li>
 <li><strong><a href="elastic-dipole/">弹性偶极子</a></strong> 点缺陷怎样使周围的晶体变形，以及它的弛豫体积。<code>elastic_dipole</code></li>
@@ -2063,7 +2066,7 @@
 <h2 id="what-comes-out">输出结果<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p>这些函数在五个模块中：<code>mdapy.properties.defects</code>、<code>.elastic</code>、<code>.phonons</code>、<code>.transport</code> 和 <code>.thermodynamics</code>。每个函数返回一个结果对象，其中有 NumPy 数组和 polars 表格，可以<a href="../analysis/visualization/plots/">绘图</a>或<a href="../analysis/fitting/curve-fitting/">拟合</a>。</p>
 <p>下面的示例把几项性质放在一起计算：<a href="../examples/elastic-anisotropy/">弹性各向异性</a>、<a href="../examples/defect-energies/">缺陷能量</a>和<a href="../examples/dft-potential/">从 DFT 得到势函数</a>。</p>
-<!-- translated from 252f2ba64dd5 -->
+<!-- translated from 4583059a15dd -->
 
 
 

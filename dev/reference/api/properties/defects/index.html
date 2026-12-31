@@ -1877,6 +1877,39 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.defects.grain_boundary_search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        grain_boundary_search
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.defects.GrainBoundarySearchResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GrainBoundarySearchResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.defects.GrainBoundaryStructure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GrainBoundaryStructure
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3107,6 +3140,39 @@
     <span class="md-ellipsis">
       
         GrainBoundaryResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.defects.grain_boundary_search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        grain_boundary_search
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.defects.GrainBoundarySearchResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GrainBoundarySearchResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.defects.GrainBoundaryStructure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GrainBoundaryStructure
       
     </span>
   </a>
@@ -6050,6 +6116,725 @@ failed.</p>
             <td>
               <div class="doc-md-description">
                 <p>(C,) float64, the excess volume in Å of each start, relaxed.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.defects.grain_boundary_search" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">grain_boundary_search</span>
+
+
+<a href="#mdapy.properties.defects.grain_boundary_search" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">grain_boundary_search</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">boundary</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">starts</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">repeats</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">excess_atoms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">10000</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">region</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.001</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">10000</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>The structures of a grain boundary from random starts, each relaxed, annealed by
+molecular dynamics and relaxed again: the periods in the cell, the translation of the
+grains, the number of atoms at the boundary and the temperature are drawn at random.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>crystal</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The cell with any atoms in it, cubic or for a TwinBoundary hexagonal, as for
+build_bicrystal, at the lattice constants of the calculator. It has an inversion
+center.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>boundary</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="GrainBoundary
+
+
+  
+      dataclass
+   (mdapy.build._grain_boundary.GrainBoundary)" href="../../build/#mdapy.build.GrainBoundary">GrainBoundary</a> or <a class="autorefs autorefs-internal" title="TwinBoundary
+
+
+  
+      dataclass
+   (mdapy.build._grain_boundary.TwinBoundary)" href="../../build/#mdapy.build.TwinBoundary">TwinBoundary</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The boundary.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>calculator</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Calculator (mdapy.calculators.Calculator)" href="../../calculators/#mdapy.calculators.Calculator">Calculator</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The potential, with energies, forces and the virial.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperature</code>
+            </td>
+            <td>
+                  <code>float64 or (float64, float64)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The temperature of the annealing in K, or the least and the greatest between
+which each start draws one.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>starts</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of starts. The first of a longer search are those of a shorter one.
+Default 100.</p>
+              </div>
+            </td>
+            <td>
+                  <code>100</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>repeats</code>
+            </td>
+            <td>
+                  <code>sequence of (int32, int32)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The periods of the boundary along the first two box vectors, of which each start
+draws one pair. Default all from (1, 1) to (3, 3).</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>excess_atoms</code>
+            </td>
+            <td>
+                  <code>float64 or (float64, float64)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms at the boundary beyond whole lattice planes, as a fraction of a plane
+from 0 to 1, or the least and the greatest between which each start draws them;
+for crystals of one kind of atoms. Default None, any number.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>steps</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Steps of the molecular dynamics of each start; over the last 30 % it cools to a
+tenth of its temperature. Default 10000.</p>
+              </div>
+            </td>
+            <td>
+                  <code>10000</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>timestep</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Time step in ps. Default 0.002.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.002</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>seed</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Seed of the random numbers, positive. Default 1.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>region</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Atoms within this distance of the boundary in Å move in the annealing; those
+beyond move with their grain as one rigid body. At most half the thickness.
+Default 10.</p>
+              </div>
+            </td>
+            <td>
+                  <code>10.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>thickness</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Thickness of each grain in Å in the search; the lowest boundary is relaxed again
+with twice this. Default 30.</p>
+              </div>
+            </td>
+            <td>
+                  <code>30.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_force</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Convergence of the minimizations in eV/Å. Default 1e-3.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.001</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_steps</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Largest number of steps of each minimization. Default 10000.</p>
+              </div>
+            </td>
+            <td>
+                  <code>10000</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>progress</code>
+            </td>
+            <td>
+                  <code><span title="callable">callable</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Called as <code>progress(done, total)</code> with the starts done.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cancel</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CancelToken (mdapy.core.threads.CancelToken)" href="../../utilities/#mdapy.CancelToken">CancelToken</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Stops the search, which raises Cancelled.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="GrainBoundarySearchResult
+
+
+  
+      dataclass
+   (mdapy.properties._grain_boundary_search.GrainBoundarySearchResult)" href="#mdapy.properties.defects.GrainBoundarySearchResult">GrainBoundarySearchResult</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The lowest structure, the different structures found, and the energies of the
+starts before and after the annealing.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For options that are not positive, a region above half the thickness, or a
+boundary that grain_boundary_energy refuses.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If no start relaxed.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Cancelled (mdapy.errors.Cancelled)" href="../../utilities/#mdapy.errors.Cancelled">Cancelled</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If cancelled.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.defects.GrainBoundarySearchResult" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">GrainBoundarySearchResult</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.defects.GrainBoundarySearchResult" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">GrainBoundarySearchResult</span><span class="p">(</span><span class="n">lowest</span><span class="p">,</span> <span class="n">structures</span><span class="p">,</span> <span class="n">converged</span><span class="p">,</span> <span class="n">thickness_change</span><span class="p">,</span> <span class="n">repeats</span><span class="p">,</span> <span class="n">excess_atoms</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">relaxed_energies</span><span class="p">,</span> <span class="n">annealed_energies</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The structures of a grain boundary found by a search with annealing.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.GrainBoundarySearchResult.lowest">lowest</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="GrainBoundaryStructure
+
+
+  
+      dataclass
+   (mdapy.properties._grain_boundary_search.GrainBoundaryStructure)" href="#mdapy.properties.defects.GrainBoundaryStructure">GrainBoundaryStructure</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The structure of least energy, relaxed again with grains of twice the thickness
+of the search.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.GrainBoundarySearchResult.structures">structures</span></code></td>
+            <td>
+                  <code>tuple of GrainBoundaryStructure</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The different structures found, by energy, with the thickness of the search.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.GrainBoundarySearchResult.converged">converged</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the energy of <code>lowest</code> is that of the same structure in the search, to
+5 mJ/m² or 1 %.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.GrainBoundarySearchResult.thickness_change">thickness_change</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The energy of <code>lowest</code> less that of the same structure in the search, in J/m².</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.GrainBoundarySearchResult.repeats">repeats</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, 2) int64, the periods of the boundary in the cell of each start.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.GrainBoundarySearchResult.excess_atoms">excess_atoms</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S,) float64, the atoms at the boundary beyond whole lattice planes in each
+start, as a fraction of a plane.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.GrainBoundarySearchResult.temperatures">temperatures</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S,) float64, the temperature in K at which each start was annealed.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.GrainBoundarySearchResult.relaxed_energies">relaxed_energies</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S,) float64, the energy in J/m² to which each start relaxed before the
+annealing; NaN where it failed.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.GrainBoundarySearchResult.annealed_energies">annealed_energies</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S,) float64, the energy in J/m² to which it relaxed after the annealing; NaN
+where it failed.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.defects.GrainBoundaryStructure" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">GrainBoundaryStructure</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.defects.GrainBoundaryStructure" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">GrainBoundaryStructure</span><span class="p">(</span><span class="n">energy</span><span class="p">,</span> <span class="n">excess_volume</span><span class="p">,</span> <span class="n">excess_atoms</span><span class="p">,</span> <span class="n">repeat</span><span class="p">,</span> <span class="n">annealed</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">system</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>One structure of a grain boundary, relaxed.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.GrainBoundaryStructure.energy">energy</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The energy per area of boundary in J/m².</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.GrainBoundaryStructure.excess_volume">excess_volume</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The volume the boundary adds per area, in Å.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.GrainBoundaryStructure.excess_atoms">excess_atoms</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms at the boundary beyond whole lattice planes, as a fraction of a plane,
+from 0 to 1: the [n] of the literature.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.GrainBoundaryStructure.repeat">repeat</span></code></td>
+            <td>
+                  <code>tuple of 2 int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Periods of the boundary in the cell along the first two box vectors.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.GrainBoundaryStructure.annealed">annealed</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether it came from the molecular dynamics; False where its start relaxed to it
+directly.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.GrainBoundaryStructure.temperature">temperature</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The temperature of the annealing of its start in K.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.GrainBoundaryStructure.system">system</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The relaxed structure, with the <code>grain</code> column and two like boundaries.</p>
               </div>
             </td>
           </tr>

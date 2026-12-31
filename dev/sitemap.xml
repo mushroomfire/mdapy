@@ -1289,6 +1289,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/properties/grain-boundary-energy/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/properties/grain-boundary-search/</loc>
+        <lastmod>2026-12-31</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/properties/grain-boundary-search/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/properties/grain-boundary-search/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/properties/green-kubo/</loc>
         <lastmod>2026-12-31</lastmod>
         <changefreq>daily</changefreq>
@@ -3520,6 +3527,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/properties/grain-boundary-energy/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devproperties/grain-boundary-energy/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/properties/grain-boundary-search/</loc>
+        <lastmod>2026-12-31</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/properties/grain-boundary-search/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devproperties/grain-boundary-search/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/properties/green-kubo/</loc>

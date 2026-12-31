@@ -16,7 +16,7 @@
         <link rel="prev" href="../peierls-nabarro/">
       
       
-        <link rel="next" href="../charged-defects/">
+        <link rel="next" href="../grain-boundary-search/">
       
       
         
@@ -1087,6 +1087,8 @@
       
         
       
+        
+      
     
     
     
@@ -1396,6 +1398,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../grain-boundary-search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    晶界结构搜索
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2592,7 +2622,7 @@
 <p>如果 <code>converged</code> 为 <code>False</code>，还会收到一条警告。这时请增大 <code>thickness</code>。</p>
 <h2 id="limits">局限<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>真实的能量可能更低。</strong> 搜索返回它尝试过的能量最低的结构，因此得到的能量是真实值的上界。对铜的 Σ5 (310) 和 (210)，Frolov 等人在高温模拟中发现了分裂的风筝形结构，能量为 0.911 和 0.936 J/m²。对 (210)，这低于这里找到的风筝形结构，而本搜索找不到它们。</li>
+<li><strong>真实的能量可能更低。</strong> 搜索返回它尝试过的能量最低的结构，因此得到的能量是真实值的上界。对铜的 Σ5 (310) 和 (210)，Frolov 等人在高温模拟中发现了分裂的风筝形结构，能量为 0.911 和 0.936 J/m²。对 (210)，这低于这里找到的风筝形结构，而本搜索找不到它们。请用<a href="../grain-boundary-search/">晶界结构搜索</a>寻找它们。</li>
 <li><strong>有些晶界在几个周期上发生重构</strong>，单个周期的晶胞容纳不下这样的结构。增大 <code>repeat</code> 就可以容纳，并且可以只移除晶面的一部分。不过，所有只移除整个晶面的初始结构仍按晶界周期重复，它们弛豫后的结构也是如此。</li>
 <li><strong>晶粒太薄</strong>时，<code>energies</code> 中可能有错误的能量，甚至低到零。盒子中有两个晶界，它们可以相互吸引、移动并相遇，最后留下完美晶体或单个平板。镁的 {10-12} 孪晶在 15 Å 厚的晶粒中就是这样。最终结果不受影响，因为如果晶界移过了晶粒的中心，MDAPY 会舍弃这个结构。</li>
 <li><strong>温度为 0 K。</strong></li>
@@ -2679,10 +2709,11 @@
 \]</div>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="../grain-boundary-search/">晶界结构搜索</a>还对初始结构退火，晶胞更大，晶界处的原子数也可以任意。</li>
 <li><a href="../../structures/build/grain-boundaries/">晶界</a>介绍怎样构建晶界。</li>
 <li><a href="../defect-energies/">缺陷能量</a>介绍表面和层错。</li>
 </ul>
-<!-- translated from 96f74dc7b6c1 -->
+<!-- translated from 6fff8cfa002c -->
 
 
 
@@ -2735,13 +2766,13 @@
         
         
           
-          <a href="../charged-defects/" class="md-footer__link md-footer__link--next" aria-label="下一页: 带电缺陷">
+          <a href="../grain-boundary-search/" class="md-footer__link md-footer__link--next" aria-label="下一页: 晶界结构搜索">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 下一页
               </span>
               <div class="md-ellipsis">
-                带电缺陷
+                晶界结构搜索
               </div>
             </div>
             <div class="md-footer__button md-icon">

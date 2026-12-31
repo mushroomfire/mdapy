@@ -263,6 +263,7 @@ it first. The links below are the Markdown of the pages.
 - [Defect energies](https://mushroomfire.github.io/mdapy/dev/properties/defect-energies.md): These functions compute what a defect costs: a vacancy, an interstitial, a surface, a stacking fault, or any slip in a plane.
 - [Peierls–Nabarro model](https://mushroomfire.github.io/mdapy/dev/properties/peierls-nabarro.md): How wide is the core of a dislocation, and how easily does it move?
 - [Grain boundary energy](https://mushroomfire.github.io/mdapy/dev/properties/grain-boundary-energy.md): The orientation of two grains and the plane between them do not yet determine a grain boundary.
+- [Grain boundary structure search](https://mushroomfire.github.io/mdapy/dev/properties/grain-boundary-search.md): `grain_boundary_energy` relaxes many starts at 0 K, so each start falls into the nearest minimum.
 - [Charged defects](https://mushroomfire.github.io/mdapy/dev/properties/charged-defects.md): These functions turn the energies of cells with a charged point defect into formation energies and transition levels:
 - [Luminescence of defects](https://mushroomfire.github.io/mdapy/dev/properties/luminescence.md): When a point defect emits or absorbs light, the atoms around it move to new positions, and part of the energy goes into phonons.
 - [Elastic dipoles](https://mushroomfire.github.io/mdapy/dev/properties/elastic-dipole.md): A point defect strains the crystal around it: a vacancy pulls the neighbors in, and an interstitial pushes them apart.

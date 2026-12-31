@@ -2920,6 +2920,14 @@ the top of the page finds any name.</p>
 <td>of a grain boundary: the volume it adds to the crystal per area (Å): <code>GrainBoundaryResult.excess_volume</code></td>
 </tr>
 <tr>
+<td>atoms at a grain boundary, [n]</td>
+<td>the atoms at a grain boundary beyond whole lattice planes, as a fraction of a plane from 0 to 1: <code>GrainBoundaryStructure.excess_atoms</code>, from <code>grain_boundary_search</code>. See <a href="../../properties/grain-boundary-search/">Grain boundary structure search</a></td>
+</tr>
+<tr>
+<td>annealing</td>
+<td>molecular dynamics at a high temperature that ends with cooling, so that atoms find a structure of lower energy, as in <code>grain_boundary_search</code></td>
+</tr>
+<tr>
 <td>finite-size correction</td>
 <td>of a charged defect: what is added to the energy of its cell to give that of one defect in an endless crystal, the energy of the point charge with its images and background in the dielectric medium, and the alignment of the potential: <code>FiniteSizeResult</code>, from <code>finite_size_correction</code>. See <a href="../../properties/charged-defects/">Charged defects</a></td>
 </tr>

@@ -2920,6 +2920,14 @@
 <td>晶界给晶体增加的单位面积体积（Å）：<code>GrainBoundaryResult.excess_volume</code></td>
 </tr>
 <tr>
+<td>晶界处的原子数 [n]</td>
+<td>晶界处超出整数个点阵平面的原子，以一个平面原子数的分数表示，从 0 到 1：<code>GrainBoundaryStructure.excess_atoms</code>，来自 <code>grain_boundary_search</code>。见<a href="../../properties/grain-boundary-search/">晶界结构搜索</a></td>
+</tr>
+<tr>
+<td>退火（annealing）</td>
+<td>先在高温下做分子动力学，最后降温，让原子找到能量更低的结构，例如 <code>grain_boundary_search</code></td>
+</tr>
+<tr>
 <td>有限尺寸修正（finite-size correction）</td>
 <td>带电缺陷的修正：加到其晶胞能量上以得到无限晶体中单个缺陷的能量，即点电荷与其镜像和背景在介质中的能量以及势的对齐：<code>FiniteSizeResult</code>，来自 <code>finite_size_correction</code>。见<a href="../../properties/charged-defects/">带电缺陷</a></td>
 </tr>
@@ -4560,7 +4568,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 6041fceca406 -->
+<!-- translated from 8fa9529ba210 -->
 
 
 

@@ -3730,6 +3730,13 @@
   derivatives of the elastic constants with respect to pressure. <code>ElasticResult</code> has the new methods
   <code>sound_velocities</code>, <code>strain_modes</code> and <code>is_stable</code>. See <a href="../../properties/elastic-pressure/">Elastic constants under
   pressure</a>.</li>
+<li>New: <code>grain_boundary_search</code> finds structures of a grain boundary that the relaxations of
+  <code>grain_boundary_energy</code> do not reach. Each random start has its own cell, shift of the grains,
+  number of atoms at the boundary and temperature, and is annealed with molecular dynamics. The
+  result is a <code>GrainBoundarySearchResult</code>, which contains each different structure as a
+  <code>GrainBoundaryStructure</code>. For Σ5 (310) and (210) of copper it finds the published split kites and
+  filled kites with their energies. See <a href="../../properties/grain-boundary-search/">Grain boundary structure
+  search</a>.</li>
 <li>Improved: <code>force_constants</code> with third order needs less memory, about half for a crystal of low
   symmetry.</li>
 <li>Fixed: <code>elastic_constants</code>, <code>thermal_elastic_constants</code> and <code>quasi_harmonic</code> with a potential on

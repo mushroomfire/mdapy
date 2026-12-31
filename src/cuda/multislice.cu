@@ -221,12 +221,13 @@ __global__ void spread_kernel(const SpreadArgs a, const double* __restrict__ x,
 
 struct SliceArgs {
     int nx, ny, reach_x, reach_y, kept;  // kept = 2 reach_x + 1
+    int fine_x, fine_y;                  // reaches of the potentials
     int elements;                        // of the planes of a potential
     int from, to;                        // the planes of the pair that a block makes
     int wide, high;                      // points of the sample, for waves in windows
 };
 
-// The lines of the grid of the atoms along x to the waves up to 2 reach_x.
+// The lines of the grid of the atoms along x to the waves up to fine_x.
 template <class R>
 __global__ void atoms_kernel(const LineArgs l, const SliceArgs s, const R over_scale,
                              const Cx<R>* __restrict__ roots, const int* __restrict__ places,
@@ -239,10 +240,11 @@ __global__ void atoms_kernel(const LineArgs l, const SliceArgs s, const R over_s
         return Cx<R>{over_scale * number(v.x), over_scale * number(v.y)};
     });
     run_passes<R, -1, true>(shared, b.shape(l), l.pass, l.passes, roots, b.valid);
-    Cx<R>* to = out + b.first * (2 * s.kept - 1);
+    const int columns = 2 * s.fine_x + 1;
+    Cx<R>* to = out + b.first * columns;
     each_of_rows(l, b, [&](unsigned c, int f) {
-        const int h = column_of(f, l.n, 2 * s.reach_x);
-        if (h >= 0) to[c * (2 * s.kept - 1) + h] = shared[c * b.sc + places[f]];
+        const int h = column_of(f, l.n, s.fine_x);
+        if (h >= 0) to[c * columns + h] = shared[c * b.sc + places[f]];
     });
 }
 
@@ -255,7 +257,7 @@ __global__ void potential_kernel(const LineArgs l, const SliceArgs s,
                                  const R* __restrict__ factors, const Cx<R>* __restrict__ atoms,
                                  Cx<R>* __restrict__ out) {
     Cx<R>* shared = shared_memory<R>();
-    const int columns = 2 * s.kept - 1;
+    const int columns = 2 * s.fine_x + 1, wide = s.fine_x + 1;
     const Columns b(l, columns);
     const long long size = static_cast<long long>(l.n) * columns;
     Cx<R>* sum = s.elements > 1 ? shared + (static_cast<std::size_t>(l.n) << l.log_c) : shared;
@@ -266,15 +268,15 @@ __global__ void potential_kernel(const LineArgs l, const SliceArgs s,
             return from[static_cast<long long>(j) * columns + c];
         });
         run_passes<R, -1, true>(shared, b.shape(l), l.pass, l.passes, roots, b.valid);
-        const R* factor = factors + static_cast<long long>(present[e]) * (2 * s.reach_y + 1) * s.kept;
+        const R* factor = factors + static_cast<long long>(present[e]) * (s.fine_y + 1) * wide;
         each_of_columns(l, b, [&](unsigned c, int f) {
             const int k = f <= l.n - f ? f : l.n - f;
             const int column = b.first + static_cast<int>(c);
-            const int h = column < s.kept ? column : columns - column;
+            const int h = column <= s.fine_x ? column : columns - column;
             const unsigned at = (static_cast<unsigned>(places[f]) << l.log_c) + c;
             Cx<R> value = none<R>();
             if (k <= limits[h]) {
-                value = scaled(factor[static_cast<long long>(k) * s.kept + h], shared[at]);
+                value = scaled(factor[static_cast<long long>(k) * wide + h], shared[at]);
             }
             sum[at] = e == 0 ? value : add(sum[at], value);
         });
@@ -294,10 +296,10 @@ __global__ void phase_kernel(const LineArgs l, const SliceArgs s, const Cx<R>* _
                              const Cx<R>* __restrict__ potential, Cx<R>* __restrict__ out) {
     Cx<R>* shared = shared_memory<R>();
     const Rows b(l, 2LL * s.ny);
-    const int columns = 2 * s.kept - 1;
+    const int columns = 2 * s.fine_x + 1;
     const Cx<R>* from = potential + b.first * columns;
     load_rows(shared, l, b, [&](unsigned c, int j) {
-        const int h = column_of(j, l.n, 2 * s.reach_x);
+        const int h = column_of(j, l.n, s.fine_x);
         return h < 0 ? none<R>() : from[c * columns + h];
     });
     const Lines lines = b.shape(l);
@@ -350,17 +352,17 @@ __global__ void cut_kernel(const LineArgs l, const SliceArgs s, const R scale,
     });
 }
 
-// The phase shift of each wave by an atom of each element.
+// The phase shift of each wave of the potentials by an atom of each element.
 template <class R>
 __global__ void factors_kernel(const analysis::SliceSample s, const int* __restrict__ fine_limits,
                                const double* __restrict__ phases,
                                const double* __restrict__ unspread_x,
                                const double* __restrict__ unspread_y, R* __restrict__ factors) {
     const long long w = blockIdx.x * static_cast<long long>(blockDim.x) + threadIdx.x;
-    const long long columns = 2 * s.reach_x + 1, disc = (2 * s.reach_y + 1) * columns;
-    if (w >= disc) return;
+    const long long columns = s.fine_reach_x + 1, size = (s.fine_reach_y + 1) * columns;
+    if (w >= size) return;
     for (int e = 0; e < s.elements; ++e) {
-        factors[e * disc + w] = static_cast<R>(atom_phase(s, fine_limits, phases, unspread_x, unspread_y, e,
+        factors[e * size + w] = static_cast<R>(atom_phase(s, fine_limits, phases, unspread_x, unspread_y, e,
                                                           static_cast<int>(w / columns),
                                                           static_cast<int>(w % columns)));
     }
@@ -729,7 +731,7 @@ template <class Real>
 struct Multislice<Real>::State {
     using Complex = Cx<Real>;
 
-    int nx, ny, reach_x, reach_y, kept, planes, elements, width;
+    int nx, ny, reach_x, reach_y, kept, fine_reach_x, fine_reach_y, planes, elements, width;
     SliceArgs wave;  // the grid of the waves
     double beta, scale;
     std::size_t most;
@@ -749,6 +751,7 @@ struct Multislice<Real>::State {
 
     explicit State(const analysis::SliceSample& s)
         : nx(s.nx), ny(s.ny), reach_x(s.reach_x), reach_y(s.reach_y), kept(2 * s.reach_x + 1),
+          fine_reach_x(s.fine_reach_x), fine_reach_y(s.fine_reach_y),
           planes(s.planes), elements(s.elements), width(s.width), beta(s.beta), most(most_shared()),
           offsets(s.offsets, s.offsets + static_cast<std::ptrdiff_t>(s.planes) * s.elements + 1),
           line_x(s.nx), line_y(s.ny), fine_x(2 * s.nx), fine_y(2 * s.ny), wave_x(s.wave_nx),
@@ -766,17 +769,17 @@ struct Multislice<Real>::State {
                 "a narrower sample, or with a smaller k_max, in mixed precision, or on the processor");
         }
         limits.upload(s.limits, static_cast<std::size_t>(reach_x + 1));
-        fine_limits.upload(s.fine_limits, static_cast<std::size_t>(kept));
-        const std::size_t disc = static_cast<std::size_t>(2 * reach_y + 1) * static_cast<std::size_t>(kept);
-        factors.resize(static_cast<std::size_t>(elements) * disc);
+        fine_limits.upload(s.fine_limits, static_cast<std::size_t>(fine_reach_x + 1));
+        const std::size_t fine = static_cast<std::size_t>(fine_reach_y + 1) * static_cast<std::size_t>(fine_reach_x + 1);
+        factors.resize(static_cast<std::size_t>(elements) * fine);
         const std::size_t waves = static_cast<std::size_t>(2 * wave.reach_y + 1) * static_cast<std::size_t>(wave.kept);
         propagator.resize(waves);
         wave_limits.upload(s.wave_limits, static_cast<std::size_t>(wave.reach_x + 1));
         Buffer<double> phases, unspread_x, unspread_y;
         phases.upload(s.phases, static_cast<std::size_t>(elements) * static_cast<std::size_t>(s.radii));
-        unspread_x.upload(s.unspread_x, static_cast<std::size_t>(kept));
-        unspread_y.upload(s.unspread_y, static_cast<std::size_t>(2 * reach_y + 1));
-        factors_kernel<Real><<<blocks(static_cast<long long>(disc)), kBlock>>>(
+        unspread_x.upload(s.unspread_x, static_cast<std::size_t>(fine_reach_x + 1));
+        unspread_y.upload(s.unspread_y, static_cast<std::size_t>(fine_reach_y + 1));
+        factors_kernel<Real><<<blocks(static_cast<long long>(fine)), kBlock>>>(
             s, fine_limits.data(), phases.data(), unspread_x.data(), unspread_y.data(), factors.data());
         MDAPY_LAUNCHED();
         propagator_kernel<Real><<<blocks(static_cast<long long>(waves)), kBlock>>>(s, wave, propagator.data());
@@ -822,6 +825,8 @@ struct Multislice<Real>::State {
         s.reach_x = reach_x;
         s.reach_y = reach_y;
         s.kept = kept;
+        s.fine_x = fine_reach_x;
+        s.fine_y = fine_reach_y;
         return s;
     }
 
@@ -844,7 +849,7 @@ struct Multislice<Real>::State {
         s.elements = found;
         const std::size_t fine = 4 * static_cast<std::size_t>(nx) * static_cast<std::size_t>(ny);
         const std::size_t lines = 2 * static_cast<std::size_t>(ny);
-        const std::size_t columns = static_cast<std::size_t>(2 * kept - 1);
+        const std::size_t columns = static_cast<std::size_t>(2 * fine_reach_x + 1);
         grid.resize(fine);
         atoms.resize(static_cast<std::size_t>(found) * lines * columns);
         potential.resize(lines * columns);

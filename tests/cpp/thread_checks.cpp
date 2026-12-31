@@ -2009,6 +2009,7 @@ void electron_waves() {
     sample.limits = limits.data();
     sample.planes = planes;
     sample.elements = 1;
+    sample.fine_reach_x = sample.fine_reach_y = 2 * reach;
     sample.fine_limits = fine_limits.data();
     sample.lx = sample.ly = 10.0;
     sample.wavelength = 0.025;

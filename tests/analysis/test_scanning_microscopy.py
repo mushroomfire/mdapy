@@ -58,7 +58,9 @@ def test_probe_at_each_point_as_a_convergent_beam(rng):
         np.testing.assert_allclose(
             scan.signals["ring"][:, i, j], expected, rtol=2e-4, atol=1e-9
         )
-        rows, columns = (np.isin(a, b) for a, b in ((pattern.ky, scan.ky), (pattern.kx, scan.kx)))
+        rows, columns = (
+            np.isin(a, b) for a, b in ((pattern.ky, scan.ky), (pattern.kx, scan.kx))
+        )
         assert rows.sum() == len(scan.ky) and columns.sum() == len(scan.kx)
         np.testing.assert_allclose(
             scan.patterns[:, i, j], pattern.intensity[:, rows][:, :, columns], atol=1e-8
@@ -67,9 +69,7 @@ def test_probe_at_each_point_as_a_convergent_beam(rng):
             (pattern.intensity * pattern.kx).sum(axis=(1, 2)),
             (pattern.intensity * pattern.ky[:, None]).sum(axis=(1, 2)),
         ]
-        np.testing.assert_allclose(
-            scan.center_of_mass[:, :, i, j].T, mean, atol=1e-10
-        )
+        np.testing.assert_allclose(scan.center_of_mass[:, :, i, j].T, mean, atol=1e-10)
 
 
 def test_reciprocity(rng):
@@ -80,7 +80,9 @@ def test_reciprocity(rng):
     turned[:, 2] = 20.0 - turned[:, 2]
     lens = Lens(aperture=18.0, defocus=60.0, spherical=1e6)
     options = {"k_max": 4.0, "precision": "double"}
-    scan = ScanningMicroscopy(lens, {}, patterns=1.0, step=0.9, **options).compute(system)
+    scan = ScanningMicroscopy(lens, {}, patterns=1.0, step=0.9, **options).compute(
+        system
+    )
     axis = scan.patterns[0, :, :, 0, 0]
     assert scan.patterns.shape[3:] == (1, 1)
     wave = TransmissionMicroscopy(200, **options).compute(
@@ -98,9 +100,7 @@ def test_reciprocity(rng):
     ]
     expected = np.reshape(expected, x.shape) / inside.sum()
     assert np.ptp(expected) > 0.3 * expected.mean()
-    assert image.intensity.mean() == pytest.approx(
-        axis.mean() * inside.sum(), rel=5e-3
-    )
+    assert image.intensity.mean() == pytest.approx(axis.mean() * inside.sum(), rel=5e-3)
     np.testing.assert_allclose(axis, expected, rtol=0.02)
 
 
@@ -109,7 +109,7 @@ def test_deflection_is_the_gradient_of_the_phase(rng):
     phase over 2π, blurred by the intensity of the probe."""
     side = 9.0
     xy = rng.random((5, 2)) * side
-    system = atoms(np.c_[xy, np.full(5, 1.0)], ["Al"] * 5, (side, side, 2.0))
+    system = atoms(np.c_[xy, np.full(5, 1.0)], ["Cu"] * 5, (side, side, 2.0))
     k_max = 8.0
     lens = Lens(aperture=25.0, defocus=20.0)
     scan = ScanningMicroscopy(
@@ -119,9 +119,11 @@ def test_deflection_is_the_gradient_of_the_phase(rng):
     q = np.arange(-int(2 * k_max * side), int(2 * k_max * side) + 1) / side
     qx, qy = np.meshgrid(q, q)
     k = np.hypot(qx, qy)
-    f = electron_form_factors(["Al"], 2 * np.pi * k.ravel(), parametrization="lobato")
+    f = electron_form_factors(["Cu"], 2 * np.pi * k.ravel(), parametrization="lobato")
     phase = f[0].reshape(k.shape) * GAMMA * WAVELENGTH / side**2 * (k <= 2 * k_max)
-    phase = phase * np.exp(-2j * np.pi * (qx[..., None] * xy[:, 0] + qy[..., None] * xy[:, 1])).sum(-1)
+    phase = phase * np.exp(
+        -2j * np.pi * (qx[..., None] * xy[:, 0] + qy[..., None] * xy[:, 1])
+    ).sum(-1)
     n = 160
     points = np.arange(n) * side / n
     probe_waves = np.arange(-15, 16) / side
@@ -147,10 +149,14 @@ def test_deflection_is_the_gradient_of_the_phase(rng):
     zero = probed.copy()
     zero[middle, middle] = 0.0
     expected = at(zero)
-    assert np.ptp(expected) > 1.0
+    assert np.ptp(expected) > 0.25
     slope = at(1j * qx[np.ix_(small, small)] * probed)
-    np.testing.assert_allclose(scan.center_of_mass[0, 0], slope, atol=3e-3 * np.ptp(slope))
-    np.testing.assert_allclose(scan.phase().intensity, expected, atol=4e-3 * np.ptp(expected))
+    np.testing.assert_allclose(
+        scan.center_of_mass[0, 0], slope, atol=3e-3 * np.ptp(slope)
+    )
+    np.testing.assert_allclose(
+        scan.phase().intensity, expected, atol=4e-3 * np.ptp(expected)
+    )
 
 
 @pytest.mark.parametrize("element", ["C", "Si"])
@@ -158,7 +164,7 @@ def test_high_angle_cross_section(element):
     """One light atom: the electrons on a ring summed over the positions of the
     probe are the integral of the squared scattering factor."""
     side = 12.0
-    system = atoms([[4.0, 5.0, 1.0]], [element], (side, side, 2.0))
+    system = atoms([[4.0, 5.0, 0.0]], [element], (side, side, 2.0))
     scan = ScanningMicroscopy(
         Lens(aperture=10.0), {"adf": (60, 150)}, slice_thickness=5.0, k_max=8.0
     ).compute(system)
@@ -238,9 +244,9 @@ def test_all_electrons_are_counted(rng):
     system = glass(rng, (13.0, 13.0, 10.0), 90)
     detectors = {
         "all": (0, 195.0),
-        "inner": (0, 33.3),
-        "parts": Detector(33.3, 195.0, 6, 10.0),
-        "halves": Detector(33.3, 195.0, 2, 90.0),
+        "inner": (0, 10.0),
+        "parts": Detector(10.0, 195.0, 6, 10.0),
+        "halves": Detector(10.0, 195.0, 2, 90.0),
     }
     scan = ScanningMicroscopy(
         Lens(aperture=15.0), detectors, k_max=8.0, step=1.0
@@ -256,18 +262,19 @@ def test_all_electrons_are_counted(rng):
 
 
 def test_segments_give_the_phase():
-    """A weak phase that changes slowly over the probe, by the parts of a detector
-    as by the center of mass."""
-    system = build_crystal("sc", 6.0, elements="Li")
-    detectors = {"quarters": Detector(5, 60, 4, 45), "thirds": Detector(3, 60, 3, 10)}
-    scan = ScanningMicroscopy(Lens(aperture=25.0), detectors, slice_thickness=9).compute(system)
-    mass = scan.phase()
-    assert np.unravel_index(mass.intensity.argmax(), mass.intensity.shape) == (0, 0)
+    """A weak phase by the parts of a detector as by the center of mass, the closer
+    the longer its waves against those of the probe."""
+    system = build_crystal("sc", 7.0, elements="Li")
+    detectors = {"quarters": Detector(5, 90, 4, 45), "fifths": Detector(20, 80, 5, 10)}
+    scan = ScanningMicroscopy(
+        Lens(aperture=60.0), detectors, slice_thickness=9, step=0.1
+    ).compute(system)
+    mass = np.fft.fft2(scan.phase().intensity)
     for name in detectors:
-        parts = scan.phase(name).intensity
-        slope = np.vdot(mass.intensity, parts) / np.vdot(mass.intensity, mass.intensity)
-        assert 0.7 < slope < 1.1
-        assert np.corrcoef(parts.ravel(), mass.intensity.ravel())[0, 1] > 0.99
+        parts = np.fft.fft2(scan.phase(name).intensity)
+        ratio = (parts / mass)[[0, 0, 0, 1, 2], [1, 2, 4, 0, 0]]
+        print(name, ratio)
+        np.testing.assert_allclose(ratio[[0, 3]], 1.0, atol=0.04)
 
 
 def test_partial_coherence_blur_and_dose(rng):

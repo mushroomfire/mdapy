@@ -26,10 +26,12 @@ sample = specimen(bicrystal, (1, 0, 0), (45, 45, 100), center=(0, 0, middle))
 
 microscope = TransmissionMicroscopy(300, depths=[25, 50, 75, 100], vibrations=0.02)
 wave = microscope.compute(sample)
-lens = Lens(defocus=-60, spherical=-1.5e5, aperture=28, focal_spread=30, angular_spread=0.1)
+lens = Lens(
+    defocus=-60, spherical=-1.5e5, aperture=28, focal_spread=30, angular_spread=0.1
+)
 images = [wave.image(lens, depth=i, pixel=0.2, blur=0.25) for i in range(4)]
 images[0].intensity.shape  # (225, 225)，行沿 y，列沿 x
-images[0].x[:3]            # 前几个像素的中心：0.1、0.3 和 0.5 Å
+images[0].x[:3]  # 前几个像素的中心：0.1、0.3 和 0.5 Å
 
 with plot.style():
     fig, axes = plot.figure("double", 50, ncols=4)
@@ -116,7 +118,9 @@ with plot.style():
     ax.legend(ncols=2, loc=(0.3, 0.66))
     for ax, pattern, title in zip(axes[1:], (still, moving), ("still", "vibrating")):
         level = np.log10(pattern.intensity[0] / pattern.intensity[0].max() + 1e-9)
-        ax.imshow(level, cmap="gray", origin="lower", vmin=-4.5, vmax=0, extent=(-2, 2, -2, 2))
+        ax.imshow(
+            level, cmap="gray", origin="lower", vmin=-4.5, vmax=0, extent=(-2, 2, -2, 2)
+        )
         ax.set(xticks=[], yticks=[], title=title)
     plot.save(fig, "images/electron-microscopy-diffraction", formats=("png",))
 ```
@@ -156,7 +160,7 @@ with plot.style():
 
 `ConvergentBeamDiffraction` 有同样的关键字参数。两者的 `compute(system, *, progress=None, cancel=None)` 接受一个体系或多帧，都需要 `element` 列。
 
-**精度。** 对于 Al、Cu、Au 和 W 晶体，厚度不超过 200 Å、300 kV、带热位移时，`k_max` 和 `slice_thickness` 的默认值各自使一束的电子份额改变至多 0.015。重原子不振动、排成完整的原子柱时要求更高，误差可达 0.06。拿不准时，用 `k_max=8` 和 `slice_thickness=0.5` 再算一次。散射到 `k_max` 以外的电子不再参与计算，所以强度之和略小于 1。混合精度用单精度计算波，对同样的晶体，与双精度相差不到 2 × 10⁻⁵。
+**精度。** 对于 Al、Cu、Au 和 W 晶体，厚度不超过 200 Å、300 kV、带热位移时，`k_max` 和 `slice_thickness` 的默认值各自使一束的电子份额改变至多 0.008。重原子不振动、排成完整的原子柱时要求更高，误差可达 0.03。拿不准时，用 `k_max=8` 和 `slice_thickness=0.5` 再算一次。散射到 `k_max` 以外的电子不再参与计算，所以强度之和略小于 1。混合精度用单精度计算波，对同样的晶体，与双精度相差约 1 × 10⁻⁵。
 
 **计算量。** 所需时间与样品面积乘以 `k_max` 的平方成正比，也与平面数成正比，原子数几乎没有影响。
 
@@ -208,7 +212,7 @@ with plot.style():
 
 ## 定义 { #definition }
 
-原子是相互独立的：样品的势等于各个中性原子的势之和，由 [Lobato 等 (2026)](../reference/references.md#lobato2026) 的相对论电子散射因子 $f_e$ 得到，适用于任意散射角。样品分成间距为 $\Delta$ 的平面，每个原子由它上下两个平面分担。一个平面使波的相位改变，改变量是相互作用常数 $\sigma$ 乘以平面的投影势：
+原子是相互独立的：样品的势等于各个中性原子的势之和，由 [Lobato 等 (2026)](../reference/references.md#lobato2026) 的相对论电子散射因子 $f_e$ 得到，适用于任意散射角。样品分成间距为 $\Delta$ 的平面。原子的势中变化平缓的部分，按原子到上下两个平面的距离由二者分担；原子核附近变化剧烈的部分则放在较近的平面上，否则原子散射到大角度的电子会偏少。势的波矢 $\mathbf k$ 取到 `k_max` 的 2.75 倍。一个平面使波的相位改变，改变量是相互作用常数 $\sigma$ 乘以平面的投影势：
 
 $$
 \psi \rightarrow e^{i\sigma v(\mathbf r)}\,\psi, \qquad
@@ -243,4 +247,4 @@ $$
 - [原子振动](atomic-vibrations.md)从模拟中计算均方位移。
 - [晶界](../structures/build/grain-boundaries.md)和[位错](../structures/build/dislocations.md)介绍如何构建样品。
 
-<!-- translated from 07b75e9a4c34 -->
+<!-- translated from 373e62f4cc6a -->

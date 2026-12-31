@@ -36,8 +36,8 @@ struct SliceSample {
     int reach_x, reach_y;  // largest waves
     const int* limits;     // (reach_x + 1): the largest |k| at each |h|
     int planes, elements;
-    // (2 reach_x + 1): the largest |k| at each |h| of the potential, up to 2 reach_y
-    const int* fine_limits;
+    int fine_reach_x, fine_reach_y;  // largest waves of the potentials
+    const int* fine_limits;          // (fine_reach_x + 1), of these
     double lx, ly;                  // Å
     double wavelength;              // Å
     double tilt_x, tilt_y;          // the wave of the beam across the planes, 1/Å
@@ -49,7 +49,7 @@ struct SliceSample {
     double radius;
     int width;    // of the spreading of the atoms, in points
     double beta;  // the shape of its kernel exp(beta (sqrt(1 - z^2) - 1))
-    // (2 reach_x + 1) and (2 reach_y + 1): one over the transform of the kernel
+    // (fine_reach_x + 1) and (fine_reach_y + 1): one over the transform of the kernel
     const double* unspread_x;
     const double* unspread_y;
     // the atoms by plane and within it by element: those of element e of plane
@@ -139,11 +139,11 @@ private:
     void spread(int plane, int element, int part, std::vector<Complex>& grid) const;
     void transmission(int first, int parts, Complex* out, const Control& control);
 
-    int nx_, ny_, reach_x_, reach_y_, planes_, elements_, width_;
+    int nx_, ny_, reach_x_, reach_y_, fine_reach_x_, fine_reach_y_, planes_, elements_, width_;
     int wave_nx_, wave_ny_, wave_reach_x_, wave_reach_y_;
     double beta_;
     std::vector<int> limits_, fine_limits_, wave_limits_;
-    std::vector<Real> factors_;
+    std::vector<Real> factors_;  // elements x (fine_reach_y + 1) x (fine_reach_x + 1)
     std::vector<double> x_, y_, weights_;
     std::vector<std::int64_t> offsets_;
     std::vector<Complex> propagator_;  // over the points along y

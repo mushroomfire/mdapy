@@ -88,7 +88,7 @@ def multislice(xy, plane, elements, size, shape, k_max, voltage, step, planes):
                 -2j * np.pi * np.outer(x, fx)
             )
             volts += sums * np.where(
-                fine <= 2 * k_max + 1e-12, factor(e, fine), 0.0
+                fine <= 2.75 * k_max + 1e-12, factor(e, fine), 0.0
             ) * (POTENTIAL / size[0] / size[1])  # fmt: skip
         phase = sigma * np.fft.ifft2(volts, norm="forward").real
         t = np.zeros(k.shape, dtype=complex)
@@ -323,23 +323,70 @@ def test_two_beams_exchange_the_electrons():
     np.testing.assert_allclose(direct, 1 - expected, atol=0.05)
 
 
-def test_planes_share_the_atoms_to_second_order(rng):
-    # light atoms a third of the way between two planes, for slices half as thick
-    # too: a quarter of the error
+def test_atoms_between_planes(rng):
+    # light atoms at any depth: the waves of an image are right, and all the more
+    # for thinner slices
     size = (6.0, 7.0, 24.0)
-    positions = rng.random((12, 3)) * size
-    positions[:, 2] = np.floor(positions[:, 2]) + 1 / 3
-    system = mp.System(positions=positions, box=size, elements=np.full(12, "H"))
-    waves = {
-        n: TransmissionMicroscopy(
+    system = mp.System(
+        positions=rng.random((12, 3)) * size, box=size, elements=np.full(12, "Li")
+    )
+    waves = {}
+    for n in (12, 24, 48, 1536):
+        result = TransmissionMicroscopy(
             200, k_max=4.0, slice_thickness=24.0 / n, precision="double"
+        ).compute(system)
+        k = np.hypot(result.kx, result.ky[:, None])
+        waves[n] = result.amplitudes[0, 0][(k > 0) & (k < 1.2)]
+    error = [
+        np.linalg.norm(waves[n] - waves[1536]) / np.linalg.norm(waves[1536])
+        for n in (12, 24, 48)
+    ]
+    assert error[0] < 0.08 and error[1] < 0.02 and error[2] < 0.005
+
+
+def test_an_atom_scatters_alike_at_any_depth():
+    # shared by two planes as a whole, its two parts would be out of phase at high
+    # angles and the intensity lower by up to all of it
+    rings = []
+    for z in (4.0, 4.2, 4.5, 4.9):
+        system = mp.System(
+            positions=[[3.0, 4.0, z]], box=(8.0, 8.0, 8.0), elements=["Cu"]
         )
-        .compute(system)
-        .amplitudes[0, 0]
-        for n in (24, 48, 768)
-    }
-    coarse, fine = (np.linalg.norm(waves[n] - waves[768]) for n in (24, 48))
-    assert 3.6 < coarse / fine < 4.4
+        pattern = TransmissionMicroscopy(200, k_max=7.0).compute(system).diffraction()
+        k = np.hypot(pattern.kx, pattern.ky[:, None])
+        rings.append(
+            [
+                pattern.intensity[0][(k >= low) & (k < high)].sum()
+                for low, high in ((0.1, 1.5), (1.5, 3.0), (3.0, 7.0))
+            ]
+        )
+    np.testing.assert_allclose(rings, np.tile(rings[0], (4, 1)), rtol=0.06)
+
+
+@pytest.mark.parametrize(
+    "element, limits", [("Au", (0.02, 0.08)), ("Cu", (0.01, 0.04))]
+)
+def test_scattering_close_to_a_heavy_nucleus(element, limits):
+    # the potential in full, on a grid of 0.008 Å
+    side = 5.0
+    n = 640
+    system = mp.System(
+        positions=[[0.0, 0.0, 1.0]],
+        box=mp.Box((side, side, 2.0), pbc=(True, True, False)),
+        elements=[element],
+    )
+    pattern = TransmissionMicroscopy(200, k_max=6.0).compute(system).diffraction()
+    k = np.fft.fftfreq(n) * n / side
+    k = np.hypot(k, k[:, None])
+    volts = factor(element, k) * (k <= 60.0) * POTENTIAL / side**2
+    phase = beam(200)[1] * np.fft.ifft2(volts, norm="forward").real
+    expected = np.abs(np.fft.fft2(np.exp(1j * phase), norm="forward")) ** 2
+    ours = np.hypot(pattern.kx, pattern.ky[:, None])
+    for (low, high), limit in zip(((0.1, 3.0), (3.0, 6.0)), limits):
+        share = pattern.intensity[0][(ours >= low) & (ours < high)].sum()
+        assert share == pytest.approx(
+            expected[(k >= low) & (k < high)].sum(), rel=limit
+        )
 
 
 def test_mixed_precision_of_a_thick_sample():

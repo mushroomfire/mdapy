@@ -246,6 +246,39 @@ def test_silicon_needs_the_shifts_of_its_sublattices():
     assert off[0] < 1.3e-2 and off[1] > 4 * off[0]
 
 
+def test_solute_in_the_core():
+    """The force constants are those of the pure crystal, the atoms are not."""
+    fe, burgers = crystal("bcc"), np.array([0, 0, crystal("bcc").a * SQRT3 / 2])
+    alloy = EAM.zhou(["Fe", "Mo"])
+
+    def cylinder(radius, solute=True):
+        system, reference = cylinders(fe, radius, 11.2)
+        x, _ = around(system, reference)
+        near = np.lexsort(
+            (*np.round(x[:, ::-1].T, 3), np.hypot(x[:, 0], x[:, 1]).round(3))
+        )
+        elements = np.full(len(x), "Fe", dtype=object)
+        elements[near[0]] = "Mo" if solute else "Fe"
+        return system.with_columns(element=elements.tolist()), reference
+
+    def relaxed(radius, solute=True):
+        system, reference = cylinder(radius, solute)
+        fixed = minimize(system, alloy, max_force=1e-4).system
+        return around(fixed, reference)
+
+    system, reference = cylinder(12 + 11.2)
+    core = relax_dislocation(system, reference, alloy, fe.constants, max_force=1e-4)
+    assert core.converged and core.system["element"].tolist().count("Mo") == 1
+    large = relaxed(70.0)
+
+    def off(field):
+        return differences(field, large, 6.0, burgers[2], burgers)
+
+    flexible = off(around(core.system, reference))
+    fixed, pure = off(relaxed(12 + 11.2)), off(relaxed(12 + 11.2, solute=False))
+    assert flexible < 0.3 * fixed and flexible < 0.1 * pure
+
+
 def test_same_core_from_any_start():
     """The outer atoms are those that belong to the free ones: neither a core
     sheared at the start nor a finished one leaves a trace in them."""

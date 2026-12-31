@@ -107,12 +107,13 @@ struct BlasMaps {
     void gemm(int ta, int tb, int m, int n, int k, const T* a, int lda, const T* b, int ldb, T* c,
               int ldc, bool add) {
         const T one = 1, beta = add ? T(1) : T(0);
+        const auto op = [&](int transposed) { return transposed ? blas.transposed : blas.none; };
         int status;
         if constexpr (std::is_same_v<T, float>) {
-            status = blas.sgemm(blas.handle, ta, tb, m, n, k, &one, a, lda, b, ldb, &beta, c,
+            status = blas.sgemm(blas.handle, op(ta), op(tb), m, n, k, &one, a, lda, b, ldb, &beta, c,
                                 ldc);
         } else {
-            status = blas.dgemm(blas.handle, ta, tb, m, n, k, &one, a, lda, b, ldb, &beta, c,
+            status = blas.dgemm(blas.handle, op(ta), op(tb), m, n, k, &one, a, lda, b, ldb, &beta, c,
                                 ldc);
         }
         if (blas.failed == 0) blas.failed = status;

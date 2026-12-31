@@ -873,11 +873,13 @@ private:
         each_team<double>([&](auto lanes) {
             constexpr int Lanes = decltype(lanes)::value;
             if (most >= Lanes) team_readout<double, Lanes>(model_, true, room, room, team_);
-            if (!team_.ok) return false;
-            with_team_shape<Lanes>(team_.shape, [&](auto shape) {
-                allow_shared(mirap_swap_team<decltype(shape)::width, Lanes>, team_.forward_bytes);
-            });
-            return true;
+            return team_.ok;
+        });
+        if (!team_.ok) return;
+        with_team<double>(team_, [&](auto shape, auto lanes) {
+            using Shape = decltype(shape);
+            constexpr int Lanes = decltype(lanes)::value;
+            allow_shared(mirap_swap_team<Shape::width, Lanes>, team_.forward_bytes);
         });
     }
 
@@ -922,13 +924,10 @@ private:
 
     void readout(const Group& g) {
         if (team_.ok) {
-            each_team<double>([&](auto lanes) {
+            with_team<double>(team_, [&](auto shape, auto lanes) {
+                using Shape = decltype(shape);
                 constexpr int Lanes = decltype(lanes)::value;
-                if (team_.lanes != Lanes) return false;
-                with_team_shape<Lanes>(team_.shape, [&](auto shape) {
-                    launch_team<decltype(shape)::width, Lanes>(g);
-                });
-                return true;
+                launch_team<Shape::width, Lanes>(g);
             });
             return;
         }

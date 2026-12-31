@@ -1472,17 +1472,6 @@ void plan_team(const MirapProgram& p, bool local, int largest, std::size_t share
     });
 }
 
-// Calls f(shape, lanes) with the shape and the atoms of a team as constants.
-template <class Real, class F>
-void with_team(const TeamReadout<Real>& t, F&& f) {
-    each_team<Real>([&](auto lanes) {
-        constexpr int Lanes = decltype(lanes)::value;
-        if (t.lanes != Lanes) return false;
-        with_team_shape<Lanes>(t.shape, [&](auto shape) { f(shape, lanes); });
-        return true;
-    });
-}
-
 // The radial functions of a pair at length r under the cutoff rc and the
 // takeover of the pair (the table, none null): the envelope chi, its slope, f
 // and df; dq of the takeover.

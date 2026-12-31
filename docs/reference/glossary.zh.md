@@ -269,6 +269,9 @@
 | 气泡项（bubble） | 自由能曲率中只来自能量三阶导数的一项，会降低频率的平方：`FreeEnergyCurvature.bubble` |
 | 热位移（thermal displacements） | 晶体每个原子由振动引起的 ⟨u<sub>α</sub>u<sub>β</sub>⟩（Å²），含零点运动，(T, n, 3, 3)，来自 `Phonons.thermal_displacements` |
 | 热流（heat flux） | 原子在单位时间内通过单位面积携带的能量，(eV Å/ps) 乘体积，即 LAMMPS `compute heat/flux` 给出的量；Green–Kubo 热导率对其关联函数积分 |
+| Green–Kubo 关系（Green–Kubo relation） | 把输运系数写成平衡态下某个关联函数对时间的积分：热导率用热流（`green_kubo`），粘度用应力（`viscosity`） |
+| 剪切粘度（shear viscosity） | 流动液体中的剪切应力除以剪切速率（mPa s）：`viscosity` 返回的 `Viscosity.shear`。见[液体的粘度](../properties/viscosity.md) |
+| 体积粘度（bulk viscosity） | 液体压强中与体积变化速率成正比的部分（mPa s）：`viscosity` 返回的 `Viscosity.bulk` |
 | `kappa` | 声子在弛豫时间近似下或直接求解得到的热导率（W/(m K)），(T, 3, 3)，来自 `thermal_conductivity` |
 | `thickness` | 二维薄片的厚度（Å），热导率按它计算，是 `thermal_conductivity` 的参数，例如石墨的层间距 3.35 Å。见[二维材料](../properties/sheets.md#thermal-conductivity) |
 | `gamma` | `ThermalConductivity` 和 `PhononLineShapes` 中：三声子散射给出的每个模式自能虚部（THz），即其线宽的一半 |
@@ -610,4 +613,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 9236d7c71e06 -->
+<!-- translated from f21ab1c2c434 -->

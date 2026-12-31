@@ -6,6 +6,13 @@
   [sheets](../properties/sheets.md#thermal-conductivity) such as graphene, on the processor and, for
   the conductivity, on NVIDIA and AMD GPUs. The mesh lies in the plane, and linear triangles or
   Gaussians conserve the energy. The conductivity of a sheet needs its `thickness` in Å.
+- New: `viscosity` computes the shear and the bulk viscosity of a liquid from the fluctuations of its
+  stress in molecular dynamics, by the Green–Kubo relations. It works with every calculator that
+  computes the virial, chooses the time at which the integral is read, returns the error and the whole
+  integral in a `Viscosity`, and warns when the stress does not relax, as in a glass.
+  `viscosity_from_stress` does the same with a stress that you have recorded, and
+  `Viscosity.diffusion_correction` corrects a diffusion coefficient for the size of the box. See
+  [Viscosity of liquids](../properties/viscosity.md).
 - New: [line shapes of phonons](../properties/phonon-line-shapes.md). `line_shapes` computes how
   the scattering of three phonons broadens and shifts the line of each mode, at any wave vector or
   along a path, from the third order force constants. `PhononLineShapes.spectral` is the spectral

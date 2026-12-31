@@ -8,8 +8,9 @@ atomic units, with the conventions of Quantum ESPRESSO, so that totals compare
 to a microhartree:
   - integrals by Simpson's rule on the radial mesh with its weights rab, an
     even number of points closed by the three-point rule on the last
-    interval, the local parts up to the first point beyond 10 bohr, made odd,
-    and the projectors of a species all up to the largest of their cutoffs;
+    interval, the local parts up to the first point beyond 10 bohr (for psp8
+    the whole mesh, pp.reach), made odd, and the projectors of a species all
+    up to the largest of their cutoffs;
   - the local potential with the long-range -Z/r taken out by -Z erf(r)/r and
     added back in reciprocal space, and its G = 0 limit of the potential plus
     Z/r;
@@ -34,7 +35,6 @@ import weakref
 import numpy as np
 
 DQ = 0.01  # 1/bohr, the step of the tables of the projectors
-_RCUT = 10.0  # bohr, the reach of the integrals of the local parts
 
 # id of the pseudopotential -> its tables, without the factor of the volume, by
 # (what, points). They go with the pseudopotential, taken out in one step and
@@ -99,10 +99,10 @@ def simpson_weights(rab: np.ndarray, n: int | None = None) -> np.ndarray:
     return w
 
 
-def reach(r: np.ndarray) -> int:
+def reach(r: np.ndarray, limit: float = 10.0) -> int:
     """The points of the mesh that the local parts are integrated over: up to
-    the first beyond 10 bohr, an odd number."""
-    beyond = np.nonzero(r > _RCUT)[0]
+    the first beyond limit in bohr, an odd number."""
+    beyond = np.nonzero(r > limit)[0]
     n = int(beyond[0]) + 1 if len(beyond) else len(r)
     return 2 * ((n + 1) // 2) - 1
 
@@ -175,7 +175,7 @@ def local_table(pp, nq: int, volume: float) -> np.ndarray:
     (4 pi / Omega) int r (r V(r) + Z erf(r)) dr."""
 
     def make():
-        n = reach(pp.r)
+        n = reach(pp.r, pp.reach)
         r, rab, z = pp.r[:n], pp.rab[:n], pp.valence
         base = r * pp.local[:n] + z * np.vectorize(math.erf)(r)
         weighted = base * simpson_weights(rab)
@@ -193,7 +193,7 @@ def local_table(pp, nq: int, volume: float) -> np.ndarray:
 def alpha(pp, volume: float) -> float:
     """The G = 0 term of the local potential, (4 pi / Omega) int r (r V(r) + Z)
     dr."""
-    n = reach(pp.r)
+    n = reach(pp.r, pp.reach)
     r, rab = pp.r[:n], pp.rab[:n]
     return 4 * math.pi / volume * simpson(r * (r * pp.local[:n] + pp.valence), rab)
 
@@ -235,7 +235,7 @@ def density_table(
     pp.core, pp.core_tau and neutral_atom(pp)."""
 
     def make():
-        n = reach(pp.r)
+        n = reach(pp.r, pp.reach)
         r, rab = pp.r[:n], pp.rab[:n]
         g = f[:n] * (4 * math.pi * r * r if weight_r2 else 1.0)
         return transforms(g[None], [0], r, simpson_weights(rab), DQ * np.arange(nq))[0]
@@ -265,7 +265,7 @@ def neutral_atom(pp) -> np.ndarray:
     the width of an atom."""
 
     def make():
-        n = reach(pp.r)
+        n = reach(pp.r, pp.reach)
         if not np.any(pp.atom):
             return pp.valence * pp.r**2 * np.exp(-0.25 * pp.r**2) / (2 * math.sqrt(math.pi))  # fmt: skip
         missing = pp.valence - simpson(pp.atom, pp.rab, n)
@@ -376,7 +376,7 @@ def orbital_table(pp, qmax: float, volume: float) -> np.ndarray:
     nq = int(qmax / DQ) + 4
 
     def make():
-        n = reach(pp.r)
+        n = reach(pp.r, pp.reach)
         r, rab = pp.r[:n], pp.rab[:n]
         if not pp.orbitals:
             return np.empty((0, nq))

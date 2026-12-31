@@ -8,6 +8,8 @@
   that are hot at the start. A `LaserPulse` is linear, circular or elliptic, or comes from any vector
   potential. The `LaserExcitation` holds the energy, the work of the field, the electric current and
   the number of excited electrons at each step. The atoms stay at rest.
+- New: [`DFT`](../dft/dft.md) reads [local pseudopotentials](../dft/functionals.md#local-pseudopotentials)
+  in ABINIT's format psp8, such as those of the BLPS library.
 - New: `mdapy.properties.defects.relax_dislocation` relaxes the [core of a dislocation with few
   atoms](../properties/flexible-boundary.md), for example with DFT. The outer atoms of the
   cylinder follow the core by the Green function of the lattice, as in an infinite crystal. A

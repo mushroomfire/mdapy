@@ -159,6 +159,7 @@ def gaussian_pseudopotential(ell):
     sqrt(pi / 2) q^l exp(-q^2 / 2)."""
 
     class P:
+        reach = 10.0
         r = 0.01 * np.arange(1601)
         rab = np.full(1601, 0.01)
         kkbeta = 1601
@@ -261,7 +262,7 @@ def gaussian_tables(ell):
         "angular": ell, "occupation": 1.0, "r_chi": r ** (ell + 1) * np.exp(-r * r / 2),
     })  # fmt: skip
     return type("P", (), {
-        "r": r, "rab": np.full(1601, 0.01), "kkbeta": 1601, "orbitals": (orbital,),
+        "reach": 10.0, "r": r, "rab": np.full(1601, 0.01), "kkbeta": 1601, "orbitals": (orbital,),
         "ultrasoft": False,
         "augmentation": {(0, 1, ell): r ** (ell + 2) * np.exp(-r * r),
                          (0, 0, 0): r**2 * np.exp(-r * r)},
@@ -312,7 +313,9 @@ def test_the_norms_of_the_orbitals_as_quantum_espresso():
     orbitals = (orbital(0, 1.0), orbital(1, 1.0 + 5e-7), orbital(2, 1.0 + 2e-6),
                 orbital(2, 0.8), orbital(1, 0.8, -1.0), orbital(0, 0.0))  # fmt: skip
     plain = type(
-        "P", (), {"r": r, "rab": rab, "orbitals": orbitals, "ultrasoft": False}
+        "P",
+        (),
+        {"reach": 10.0, "r": r, "rab": rab, "orbitals": orbitals, "ultrasoft": False},
     )
     np.testing.assert_allclose(
         radial.orbital_scales(plain), [1, 1, 1 / (1 + 2e-6), 1.25, 1, 1], rtol=1e-9
@@ -320,7 +323,7 @@ def test_the_norms_of_the_orbitals_as_quantum_espresso():
     # with an overlap: the projectors of l = 2 alone enter the norm of a d
     q = np.array([[0.3, 0.1, 0.0], [0.1, -0.2, 0.0], [0.0, 0.0, 5.0]])
     augmented = type("P", (), {
-        "r": r, "rab": rab, "orbitals": (orbital(2, 0.8),), "ultrasoft": True, "kkbeta": 801,
+        "reach": 10.0, "r": r, "rab": rab, "orbitals": (orbital(2, 0.8),), "ultrasoft": True, "kkbeta": 801,
         "projectors": (beta(2), beta(2), beta(1)), "q": q,
     })  # fmt: skip
     chi = orbitals[3].r_chi
@@ -341,6 +344,7 @@ def test_the_transforms_of_densities():
     exp(-q^2 / 4) / Omega, between the points of its table too."""
 
     class P:
+        reach = 10.0
         r = 0.01 * np.arange(1201)
         rab = np.full(1201, 0.01)
 
@@ -368,6 +372,7 @@ def test_the_free_atom_made_neutral():
         return chi / math.sqrt(radial.simpson(chi * chi, P.rab))
 
     class P:
+        reach = 10.0
         rab = np.full(1201, 0.01)
         valence = 9.0
 
@@ -412,6 +417,7 @@ def test_the_local_potential_of_a_bare_erf():
     -(4 pi / Omega) Z exp(-q^2/4) / q^2, and at q = 0 pi Z / Omega."""
 
     class P:
+        reach = 10.0
         r = 0.01 * np.arange(1201)
         rab = np.full(1201, 0.01)
         valence = 3.0
@@ -434,6 +440,7 @@ def test_the_slopes_of_the_tables():
     stay continuous across the points of the tables."""
 
     class P:
+        reach = 10.0
         r = 0.01 * np.arange(1201)
         rab = np.full(1201, 0.01)
         valence = 3.0

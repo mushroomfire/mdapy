@@ -2618,7 +2618,8 @@
 <p>对 32 000 个原子的 CrCoNi，Xeon Gold 6248 用一个线程时，每秒尝试的交换次数在尺寸 S 下是 630，M 是 180，L 是 60。用全部 40 个核时，分别是 11 000、3900 和 1500，这是该体系最快的情况。只有 4000 个原子时，相距足够远、能同时尝试的交换很少，用 20 个线程时是 4800、1700 和 690，再增加线程只对 L 有用，能快四分之一。算一次全部原子的能量和力，所用的时间在 32 000 个原子时相当于约 500 到 700 次尝试，在 4000 个原子时相当于 35 到 90 次。</p>
 <p>有消息层的模型，例如尺寸 XL，不能使用，因为通过这些层，一次交换会影响到两倍远的原子。<a href="../potentials/mirap/#magnetic-models">磁性模型</a>也不能使用。如果模型有<a href="../potentials/mirap/#the-model-of-a-system">成分专家</a>，它们按整个盒子的成分混合，而交换不改变这个成分。</p>
 <h2 id="on-the-gpu">在 GPU 上<a class="headerlink" href="#on-the-gpu" title="Permanent link">&para;</a></h2>
-<p>势函数在 GPU 上时，例如 <code>EAM.zhou(["Cu", "Au"], device="cuda")</code> 或 <code>NEP("nep.txt", device="cuda")</code>，<code>swap_monte_carlo</code> 和 <code>SwapAtoms</code> 都在 GPU 上做交换，而且总是用双精度计算。如果势函数使用混合精度，也只有动力学部分以混合精度运行。</p>
+<p>势函数在 GPU 上时，例如 <code>EAM.zhou(["Cu", "Au"], device="cuda")</code> 或 <code>NEP("nep.txt", device="cuda")</code>，<code>swap_monte_carlo</code> 和 <code>SwapAtoms</code> 都在 GPU 上做交换。对 EAM 和 NEP，交换总是用双精度计算；如果势函数使用混合精度，也只有动力学部分以混合精度运行。对 MIRAP，交换使用势函数自己的精度：在 GPU 上默认是混合精度，传入 <code>precision="double"</code> 则是双精度。</p>
+<p>混合精度下，MIRAP 的读出和拟合网络用单精度计算，而交换所改变的各个累加量以双精度保存。在 1024 个原子的 VTa 中，一次交换的能量变化与双精度相差约 1e-5 eV。误差不随交换次数增长：平均每个原子接受 50 次交换后，全部原子的总能量误差仍在 2e-5 eV 以内。</p>
 <p><code>seed</code> 相同时，GPU 上的交换与 CPU 上的相同，只有能量变化的舍入误差起作用时例外。如果盒子的宽度超过势函数截断半径的两倍，在 GPU 上重复同一段模拟，结果逐位相同。</p>
 <p><strong>EAM。</strong> 原子数达到一万左右时，用 GPU 才划算。NVIDIA V100 在 6912 个原子中每秒尝试 12 万次交换，与最多用 20 个线程的 Xeon Gold 6248 相当。在 55 296 个原子中是 80 万次，是 Xeon 的四倍；在 442 368 个原子中是 370 万次，是六倍。在分子动力学中，一轮交换除交换本身外，还需要大约四到七步的时间。所以应当一次做很多交换，而不是频繁地做少量交换。</p>
 <p><strong>NEP。</strong> 原子数达到几千时，用 GPU 就划算。对上面的 CrCoNi，V100 在 6912 个原子中每秒尝试 21 000 次交换，是最多用 20 个线程的 Xeon Gold 6230 的四倍。在 55 296 个原子中是 120 000 次，是七倍；在 442 368 个原子中是 290 000 次，是十六倍。一轮交换除交换本身外，还需要 7 到 10 步的时间，原子数为 N 时相当于 N/40 到 N/13 次尝试，所以这里把 <code>swaps</code> 设为 N/5 左右也合适。对一百万个原子，<code>swap_monte_carlo</code> 需要 3.9 GB 显存。使用混合精度的分子动力学，有交换时需要 9.4 GB，没有交换时需要 6.6 GB。</p>
@@ -2627,45 +2628,80 @@
 <thead>
 <tr>
 <th>原子数</th>
-<th>S, GPU</th>
-<th>S, CPU</th>
-<th>M, GPU</th>
-<th>M, CPU</th>
-<th>L, GPU</th>
-<th>L, CPU</th>
+<th>尺寸</th>
+<th>GPU，混合精度</th>
+<th>GPU，双精度</th>
+<th>CPU</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>6912</td>
-<td>8 700</td>
+<td>S</td>
+<td>10 000</td>
+<td>9 300</td>
 <td>5 800</td>
-<td>4 400</td>
+</tr>
+<tr>
+<td></td>
+<td>M</td>
+<td>5 700</td>
+<td>4 800</td>
 <td>2 100</td>
-<td>2 600</td>
+</tr>
+<tr>
+<td></td>
+<td>L</td>
+<td>3 400</td>
+<td>2 800</td>
 <td>820</td>
 </tr>
 <tr>
 <td>55 296</td>
-<td>54 000</td>
+<td>S</td>
+<td>58 000</td>
+<td>55 000</td>
 <td>9 600</td>
-<td>26 000</td>
+</tr>
+<tr>
+<td></td>
+<td>M</td>
+<td>34 000</td>
+<td>28 000</td>
 <td>3 100</td>
+</tr>
+<tr>
+<td></td>
+<td>L</td>
+<td>20 000</td>
 <td>12 000</td>
 <td>990</td>
 </tr>
 <tr>
 <td>442 368</td>
-<td>120 000</td>
+<td>S</td>
+<td>150 000</td>
+<td>115 000</td>
 <td>8 300</td>
-<td>41 000</td>
+</tr>
+<tr>
+<td></td>
+<td>M</td>
+<td>56 000</td>
+<td>39 000</td>
 <td>2 300</td>
-<td>17 000</td>
+</tr>
+<tr>
+<td></td>
+<td>L</td>
+<td>27 000</td>
+<td>16 000</td>
 <td>570</td>
 </tr>
 </tbody>
 </table>
-<p>一轮交换除交换本身外，还需要 4 到 7 步的时间。对一百万个原子，<code>swap_monte_carlo</code> 用 S 时需要 2.5 GB 显存，用 M 时 4.6 GB，用 L 时 6.1 GB。使用混合精度的分子动力学，用 S 时需要 8.9 GB，交换再增加 2.0 GB。势函数第一次做交换时，MDAPY 会重新读取模型，S 需要 0.6 s，L 需要 2.4 s。</p>
+<p>多数消费级和工作站 GPU 的双精度很慢，因此提速更明显。在 8192 个原子的 VTa 中，RTX A2000 用 S 时，混合精度每秒尝试 12 500 次交换，双精度 4200 次；用 L 时分别是 5900 次和 690 次。</p>
+<p>一轮交换除交换本身外，还需要 4 到 7 步的时间。对一百万个原子，<code>swap_monte_carlo</code> 用双精度时，S 需要 2.5 GB 显存，M 需要 4.6 GB，L 需要 6.1 GB。使用混合精度的分子动力学，用 S 时需要 8.9 GB，交换再增加 2.0 GB。势函数第一次做交换时，MDAPY 会重新读取模型，S 需要 0.6 s，L 需要 2.4 s。</p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>swap_monte_carlo(system, calculator, *, temperature, swaps, pairs=None, mask=None, max_distance=None, record_every=None, seed=0, log=None, progress=None, cancel=None)</code>：</p>
 <table>
@@ -2837,7 +2873,7 @@
 <p class="admonition-title">请引用</p>
 <p><a href="../../reference/references/#metropolis1953">Metropolis 等 (1953)</a>；在分子动力学中做交换时，还有 <a href="../../reference/references/#sadigh2012">Sadigh 等 (2012)</a>。</p>
 </div>
-<!-- translated from dfb85966a995 -->
+<!-- translated from 0648acb0fbc7 -->
 
 
 

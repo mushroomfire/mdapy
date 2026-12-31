@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- New: `laser_excitation` in `mdapy.properties.electronic` computes the energy that a crystal absorbs
+  from a femtosecond laser pulse, by time-dependent density-functional theory in real time on NVIDIA
+  and AMD GPUs, with LDA, PBE or PBEsol, without spin or with collinear moments, and with electrons
+  that are hot at the start. A `LaserPulse` is linear, circular or elliptic, or comes from any vector
+  potential. The `LaserExcitation` holds the energy, the work of the field, the electric current and
+  the number of excited electrons at each step. The atoms stay at rest.
+- [Swap Monte Carlo](../simulation/swap-monte-carlo.md#on-the-gpu) with a
+  [`MIRAP`](../simulation/potentials/mirap.md) on the GPU takes the precision of the potential,
+  mixed by default; before it was always double. In 442,368 atoms of CrCoNi an NVIDIA V100 attempts
+  1.3 times as many swaps a second with S as in double precision, 1.4 times with M and 1.7 times
+  with L. In 8,192 atoms an RTX A2000, slow in double precision, attempts 3 times as many with S and
+  8.5 times with L. Swaps in double precision are faster too, by up to a fifth. Pass
+  `precision="double"` to the potential to keep double precision.
 - New: [`DFT`](../dft/dft.md) reads [local pseudopotentials](../dft/functionals.md#local-pseudopotentials)
   in ABINIT's format psp8, such as those of the BLPS library.
 - New: [orbital-free DFT](../dft/orbital-free.md). `OrbitalFreeDFT` computes energies, forces and

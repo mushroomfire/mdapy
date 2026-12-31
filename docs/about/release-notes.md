@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- [`DFT`](../dft/dft.md) takes boxes that are not periodic along a vector where the atoms leave at least
+  10 Å empty, with one k-point along it. `phonons`, `elastic_constants` and `quasi_harmonic` of a
+  [sheet](../properties/sheets.md#with-dft) can therefore use it, also with `electrons=True`.
 - New: [transmission electron microscopy](../analysis/electron-microscopy.md) from atomic structures,
   in `mdapy.analysis.microscopy`. `TransmissionMicroscopy` computes the wave of the electrons behind a
   sample by the multislice method, on the processor and on NVIDIA and AMD GPUs. The `ExitWave` returns

@@ -202,7 +202,9 @@ The keys of `last`:
 | `hubbard_energy` | float64 | eV | the energy of U |
 | `hubbard_occupations` | list of (S, 2l + 1, 2l + 1) float64 | | for each atom with U, the occupations of its orbitals in each spin channel; with noncollinear spins (2, 2, 2l + 1, 2l + 1) complex128, one block for each pair of spins |
 
-The system must be periodic along a, b and c and have an `element` column. The energy is the
+The system must have an `element` column. Plane waves repeat the box in every direction. Along a
+vector that is not periodic, for a sheet, a slab or a molecule, the atoms must therefore leave
+at least 10 Å empty, and one k-point is used. The energy is the
 free energy of the smearing, called TOTEN in VASP.
 
 The labels of a training set are comparable only if they were computed alike. `provenance`
@@ -271,7 +273,7 @@ with `system.with_columns(result)`.
 | Raised by | Error | When |
 |---|---|---|
 | `DFT` | `InvalidParameter` | a cutoff, width, tolerance or mesh that is not positive; an unknown smearing, or `"methfessel-paxton"` with `functional="hse"`; a folder that does not exist |
-| `compute` | `InvalidParameter` | a box that is not periodic along a, b and c; an element without a pseudopotential; a list of moments whose length is not the number of atoms |
+| `compute` | `InvalidParameter` | less than 10 Å of vacuum along a vector that is not periodic, or several `kpoints` along it; an element without a pseudopotential; a list of moments whose length is not the number of atoms |
 | | `ValueError` | the pseudopotential does not contain the orbital named in `hubbard` |
 | | `MissingProperty` | the system has no `element` column |
 | | `MemoryError` | the GPU runs out of memory. The message says how much the bands take at most, how much is free after the run has stopped and how much other processes use. It also says what helps: a larger `kspacing`, a lower `encut`, sharing the k-points among several GPUs with `comm`, or running fewer calculations on the same GPU |

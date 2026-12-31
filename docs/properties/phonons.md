@@ -332,8 +332,8 @@ calculation of this box gives it. Only the components of `epsilon` and of the ch
 fields in the plane matter.
 
 The periodic images of the sheet also act on the forces in the supercell. A vacuum at least
-as thick as the supercell is wide keeps this effect small. [With DFT](sheets.md#with-dft)
-shows how to compute the forces, because `DFT` does not take the box of a sheet.
+as thick as the supercell is wide keeps this effect small. See also [With
+DFT](sheets.md#with-dft).
 
 ### Infrared intensities { #infrared-intensities }
 

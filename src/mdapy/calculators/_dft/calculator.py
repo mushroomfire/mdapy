@@ -25,6 +25,7 @@ from mdapy import units
 from mdapy.calculators._base import WITHOUT_VIRIAL, Calculator, CalculatorResult
 from mdapy.calculators._dft import loader
 from mdapy.core._together import together
+from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter, MissingProperty
 
@@ -103,6 +104,10 @@ _RELAX_TIGHT = 0.05
 # Å, the least vacuum of the dipole correction: the density of a surface
 # reaches a few Å into it, and the jump of the sawtooth must find none
 _LEAST_VACUUM = 5.0
+
+# Å, the least empty space along a vector of the box that is not periodic: the
+# density of an atom ends 3 to 5 Å from it, so that those of the images do not meet
+_LEAST_OPEN = 10.0
 
 # the residual norm (hartree) of every band of a pass at a fixed density: the
 # error of an eigenvalue is its square over the gap to the bands not solved
@@ -378,6 +383,26 @@ def _description(elements, species, mesh, setup) -> str:
     if setup["gamma"]:
         text += ", real bands at Gamma"
     return text
+
+
+def _with_images(system: System) -> System:
+    """The system in a box periodic along a, b and c, as plane waves need it. Along
+    a vector that was not periodic the atoms must leave at least 10 Å empty."""
+    box = system.box
+    if box.pbc.all():
+        return system
+    fractional = box.to_fractional(system["positions"])
+    heights = 1.0 / np.linalg.norm(np.linalg.inv(box.matrix), axis=0)
+    for axis in np.flatnonzero(~box.pbc):
+        along = fractional[:, axis]
+        empty = float(heights[axis] * (1.0 - np.ptp(along)))
+        if empty < _LEAST_OPEN:
+            raise InvalidParameter(
+                f"DFT repeats the box along {'abc'[axis]} although it is not periodic, "
+                f"and the atoms leave {max(empty, 0.0):.1f} Å empty there, less than the "
+                f"{_LEAST_OPEN:g} Å that keep the images apart: make the box higher"
+            )
+    return system.with_box(Box(box.matrix, origin=box.origin))
 
 
 class DFT(Calculator):
@@ -1223,7 +1248,7 @@ class DFT(Calculator):
 
     def _kpoint_mesh(self, system: System) -> tuple[int, int, int]:
         """The mesh of k-points of a cell, kpoints or that of kspacing."""
-        return tuple(int(k) for k in self.__mesh(system.box.matrix))
+        return tuple(int(k) for k in self.__mesh(system.box))
 
     def _spirals(
         self,
@@ -1681,14 +1706,22 @@ class DFT(Calculator):
             self.gpu % count if self.comm is not None and count > 0 else self.gpu
         )
 
-    def __mesh(self, cell: np.ndarray) -> tuple[int, int, int]:
+    def __mesh(self, box: Box) -> tuple[int, int, int]:
         if self.kpoints is not None:
+            for name, k, periodic in zip("abc", self.kpoints, box.pbc):
+                if k > 1 and not periodic:
+                    raise InvalidParameter(
+                        f"kpoints must be 1 along {name}, where the box is not periodic, "
+                        f"not {k}"
+                    )
             return self.kpoints
         # |b_i| / kspacing up, b with 2 pi, in 1/Å
-        b = 2 * math.pi * np.linalg.inv(cell).T
+        b = 2 * math.pi * np.linalg.inv(box.matrix).T
         return tuple(
             max(1, math.ceil(float(np.linalg.norm(v)) / self.kspacing - 1e-8))
-            for v in b
+            if periodic
+            else 1
+            for v, periodic in zip(b, box.pbc)
         )
 
     def _first_moments(self, system: System) -> np.ndarray | None:
@@ -1746,12 +1779,13 @@ class DFT(Calculator):
         *,
         neighbors: Any = None,
     ) -> CalculatorResult:
-        """Computes the energy, the forces and the virial of a periodic cell.
+        """Computes the energy, the forces and the virial of a cell.
 
         Parameters
         ----------
         system : System
-            Periodic along a, b and c, with an ``element`` column.
+            With an ``element`` column. Along a vector of the box that is not
+            periodic, at least 10 Å must be empty.
         properties : iterable of str, optional
             Of ``energy``, ``forces`` and ``virial``; the energy and the
             forces always come.
@@ -1776,7 +1810,8 @@ class DFT(Calculator):
         Raises
         ------
         InvalidParameter
-            If the box is not periodic along a, b and c, or a
+            If the box has too little empty space along a vector that is
+            not periodic, or ``kpoints`` more than one point, or a
             pseudopotential is missing.
         MissingProperty
             If the system lacks the element column.
@@ -1800,8 +1835,8 @@ class DFT(Calculator):
         self.__select_device()
         if "element" not in system.table.columns:
             raise MissingProperty("DFT needs the element column")
-        if not all(system.box.pbc):
-            raise InvalidParameter("DFT needs a box periodic along a, b and c")
+        mesh = self.__mesh(system.box)
+        system = _with_images(system)
         elements = system.table["element"].cast(str).to_list()
         species = list(dict.fromkeys(elements))
         files = [self.__pseudopotential(e) for e in species]
@@ -1835,7 +1870,6 @@ class DFT(Calculator):
         kinds = [species.index(e) for e in elements]
         cell = system.box.matrix
         fractional = system.box.to_fractional(system["positions"]) % 1.0
-        mesh = self.__mesh(cell)
         moments = self.__moments(elements)
         electrons = _electrons(pseudos, kinds, self.charge)
         fixed_moment = self.total_magnetization
@@ -4102,7 +4136,7 @@ class DFT(Calculator):
             )
         cell = system.box.matrix / BOHR
         fractional = system.box.to_fractional(system["positions"]) % 1.0
-        mesh = self.__mesh(system.box.matrix)
+        mesh = self.__mesh(system.box)
         options = dict(
             smearing=self.smearing, sigma=self.sigma / HARTREE, bands=self.bands,
             beta=self.mixing or (0.7 if moments is None else 0.4),

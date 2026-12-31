@@ -317,6 +317,75 @@ def test_out_of_the_memory_of_the_gpu(folder, monkeypatch):
     assert "8 bands" in str(caught.value) and "(comm)" in str(caught.value)
 
 
+def graphene(height, z, pbc):
+    a = 2.47
+    cell = np.array([[a, 0, 0], [-a / 2, a * 3**0.5 / 2, 0], [0, 0, height]])
+    fractions = np.array([[1 / 3, 2 / 3, z / height], [2 / 3, 1 / 3, z / height]])
+    return mdapy.System(fractions @ cell, mdapy.Box(cell, pbc=pbc), elements=["C", "C"])
+
+
+@pytest.fixture(scope="module")
+def carbon():
+    espresso.pseudo("C_std.upf")
+    return DFT(encut=20 * HARTREE, kspacing=0.6, smearing="methfessel-paxton", sigma=0.3,
+               functional="pbe_pw", tolerance=1e-9,
+               pseudopotentials=os.environ["MDAPY_PSEUDO_DIR"])  # fmt: skip
+
+
+def test_a_box_open_along_the_vacuum(carbon):
+    # the box of a sheet is computed as the periodic one with its vacuum, also of
+    # a sheet at the end of its box, on one k-point along the vacuum
+    properties = ("energy", "forces", "virial")
+    sheet = graphene(12.0, 0.1, (True, True, False))
+    sheet = sheet.with_columns(
+        positions=sheet["positions"] + np.array([[0.0, 0.0, -0.3], [0.02, 0.0, 0.0]])
+    )
+    opened = carbon.compute(sheet, properties)
+    closed = sheet.with_box(mdapy.Box(sheet.box.matrix))
+    periodic = carbon.compute(closed, properties)
+    assert opened.energy == pytest.approx(periodic.energy, abs=1e-7)
+    np.testing.assert_allclose(opened.forces, periodic.forces, atol=1e-5)
+    np.testing.assert_allclose(opened.virial, periodic.virial, atol=1e-4)
+    # 0.6 1/Å asks for 2 along a periodic vector of 6 Å
+    low = graphene(6.0, 3.0, True)
+    assert carbon._kpoint_mesh(low) == (5, 5, 2)
+    assert carbon._kpoint_mesh(low.with_box(
+        mdapy.Box(low.box.matrix, pbc=(True, True, False))
+    )) == (5, 5, 1)  # fmt: skip
+    with pytest.raises(InvalidParameter, match=r"leave 6\.0 Å empty there"):
+        carbon.compute(low.with_box(mdapy.Box(low.box.matrix, pbc=(True, True, False))))
+
+
+def test_the_properties_of_a_sheet(carbon):
+    from mdapy.properties.elastic import elastic_constants
+    from mdapy.properties.phonons import displaced_supercells, force_constants, phonons
+
+    sheet = graphene(12.0, 6.0, (True, True, False))
+    strain = 0.005
+    ours = elastic_constants(sheet, carbon, strain=strain, relax=False).constants
+    # by the stresses of the box periodic along z too, times its height in N/m, for
+    # the strains along x and y (this mesh is too coarse for the hexagonal symmetry)
+    there = np.zeros((2, 2))
+    for axis in (0, 1):
+        for sign in (1, -1):
+            turn = np.eye(3)
+            turn[axis, axis] += sign * strain
+            moved = mdapy.System(sheet["positions"] @ turn, mdapy.Box(sheet.box.matrix @ turn),
+                                 elements=["C", "C"])  # fmt: skip
+            stress = carbon.compute(moved, ("virial",)).stress * 12.0 * 0.1
+            there[:, axis] += sign * np.diag(stress)[:2] / (2 * strain)
+    ours = ours[:2, :2]
+    np.testing.assert_allclose(ours + ours.T, there + there.T, rtol=1e-3)
+    # the phonons as from the forces in the periodic box
+    here = phonons(sheet, carbon, supercell=2).frequencies([0.0, 0.0, 0.0])
+    frames = []
+    for big in displaced_supercells(sheet, supercell=2):
+        closed = big.with_box(mdapy.Box(big.box.matrix, origin=big.box.origin))
+        frames.append(closed.with_columns(forces=carbon.compute(closed).forces))
+    there = force_constants(sheet, frames).phonons().frequencies([0.0, 0.0, 0.0])
+    np.testing.assert_allclose(here, there, atol=0.1)
+
+
 def test_errors(folder, tmp_path):
     with pytest.raises(InvalidParameter, match="encut must be positive"):
         DFT(0.0, pseudopotentials=folder)
@@ -326,10 +395,12 @@ def test_errors(folder, tmp_path):
         DFT(300.0, pseudopotentials=folder, kpoints=(2, 2))
     with pytest.raises(InvalidParameter, match="is not a folder"):
         DFT(300.0, pseudopotentials=tmp_path / "nowhere")
-    with pytest.raises(InvalidParameter, match="periodic along a, b and c"):
+    with pytest.raises(InvalidParameter, match=r"along c .* leave 2\.\d Å empty"):
         cell = silicon_cell()
         system = mdapy.System(FRACTIONS @ cell, mdapy.Box(cell, pbc=(True, True, False)),
                               elements=["Si", "Si"])  # fmt: skip
+        calculator(folder, kpoints=(2, 2, 1)).compute(system)
+    with pytest.raises(InvalidParameter, match="kpoints must be 1 along c"):
         calculator(folder).compute(system)
     with pytest.raises(InvalidParameter, match="one pseudopotential of Xe"):
         xenon = mdapy.System(FRACTIONS @ silicon_cell(), mdapy.Box(silicon_cell()),

@@ -14,6 +14,14 @@ The names of this page are in `mdapy.analysis.microscopy`.
 
 ::: mdapy.analysis.microscopy.DiffractionPattern
 
+## Scanning transmission electron microscopy
+
+::: mdapy.analysis.microscopy.ScanningMicroscopy
+
+::: mdapy.analysis.microscopy.Detector
+
+::: mdapy.analysis.microscopy.Scan
+
 ## Lens and sample
 
 ::: mdapy.analysis.microscopy.Lens

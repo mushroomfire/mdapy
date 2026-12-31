@@ -684,14 +684,19 @@ def test_mirap_tells_a_list_kept_past_its_skin(precision, name):
 @pytest.mark.parametrize("name", ["plain", "two_messages"])
 def test_mirap_tells_atoms_at_one_place(name):
     """In mixed precision the forces are sums of integers, which hold no infinite
-    number: two atoms at the same place are told, and the next step is right."""
+    number: two atoms at the same place are told, and the next step is right. On
+    AMD GPUs they are sums of floating-point numbers, and are no numbers there."""
     potential = MIRAP(MIRAP_FILES / f"{name}.txt", device="cuda", precision="mixed")
     system = shaken(3.56, ("Cr", "Co", "Ni"), 3)
     before = potential.compute(system, ("forces",)).forces
     x = np.array(system["positions"])
     x[1] = x[0]
-    with pytest.raises(RuntimeError, match="same place"):
-        potential.compute(system.with_columns(positions=x), ("forces",))
+    clash = system.with_columns(positions=x)
+    if cuda.__name__.endswith("_hip"):
+        assert np.isnan(potential.compute(clash, ("forces",)).forces[:2]).all()
+    else:
+        with pytest.raises(RuntimeError, match="same place"):
+            potential.compute(clash, ("forces",))
     assert np.array_equal(potential.compute(system, ("forces",)).forces, before)
 
 

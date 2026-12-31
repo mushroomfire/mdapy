@@ -68,6 +68,12 @@ struct SliceSample {
     const double* y;
     const double* weights;
     const std::int64_t* offsets;  // (planes kinds + 1)
+    // The waves go on a grid of these points, as far apart as those of the
+    // sample, and see the part of it that starts at a corner of their own: all
+    // of it, or a window as wide as a probe needs. Their reach and limits as
+    // those above.
+    int wave_nx, wave_ny, wave_reach_x, wave_reach_y;
+    const int* wave_limits;
 };
 
 // The phase shift of the wave |k|, |h| of a part of the potential by an atom of a
@@ -95,6 +101,24 @@ struct LensSample {
     const double* illumination;
 };
 
+// Probes at every pair of nx places along x and ny along y, each the sum of the
+// same beams, plane waves, turned by its place.
+struct BeamSum {
+    std::int64_t beams;
+    const std::int32_t* columns;  // of along_x and of along_y, for each beam
+    const std::int32_t* rows;
+    const std::complex<double>* amplitudes;
+    int waves_x, waves_y;
+    std::int64_t nx, ny;
+    const std::complex<double>* along_x;  // (nx x waves_x)
+    const std::complex<double>* along_y;  // (ny x waves_y)
+    std::int64_t detectors;
+    const double* weights;  // (detectors x rows x columns), as those of detect
+    // The place of a wave (rows x columns) among those kept of the patterns, or -1
+    std::int64_t kept;
+    const std::int32_t* places;
+};
+
 template <class Real>
 class Multislice {
 public:
@@ -102,26 +126,48 @@ public:
 
     explicit Multislice(const SliceSample& sample);
 
-    // The waves started, and the shape of their spectra.
+    // The points of the sample, the waves started, and the shape of their spectra.
+    int points_x() const { return nx_; }
+    int points_y() const { return ny_; }
     std::int64_t count() const { return count_; }
-    std::size_t rows() const { return static_cast<std::size_t>(2 * reach_y_ + 1); }
-    std::size_t columns() const { return static_cast<std::size_t>(2 * reach_x_ + 1); }
+    std::size_t rows() const { return static_cast<std::size_t>(2 * wave_reach_y_ + 1); }
+    std::size_t columns() const { return static_cast<std::size_t>(2 * wave_reach_x_ + 1); }
     // Computes and keeps the transmission of count planes from first on, instead
     // of those kept before.
     void load(int first, int count, const Control& control);
-    // Starts count waves from their spectra at the first plane.
+    // Starts count waves from their spectra at the first plane, on the whole
+    // sample or the window at its corner.
     void start(std::int64_t count, const Complex* spectra);
+    // Starts count probes of one spectrum: each at a place (x, y) from the corner
+    // of its window, in points, the corner (column, row) a point of the sample.
+    void probes(std::int64_t count, const Complex* spectrum, const double* places,
+                const std::int32_t* corners);
     // Takes the waves through count planes from first on, all loaded, and after
     // each but the last of the sample to the place of the next.
     void propagate(int first, int count, const Control& control);
     // Their spectra now.
     void spectra(Complex* out, const Control& control) const;
+    // The sums (count x detectors) of their intensities times the weights
+    // (detectors x rows x columns) of each wave.
+    void detect(std::int64_t detectors, const double* weights, double* out,
+                const Control& control) const;
+    // Makes room for the spectra of so many beams at so many stops, and keeps
+    // there those of the waves now, the beams from first on.
+    void hold(std::int64_t beams, std::int64_t stops);
+    void keep(std::int64_t stop, std::int64_t first, const Control& control);
+    // The signals (ny x nx x detectors) of the probes and their patterns
+    // (kept x ny x nx), from the beams kept at a stop.
+    void combine(std::int64_t stop, const BeamSum& sum, double* signals, float* patterns,
+                 const Control& control) const;
 
 private:
     // The largest |k| of a column of waves h.
     int limit(std::size_t column) const {
-        return limits_[column <= static_cast<std::size_t>(reach_x_) ? column : columns() - column];
+        return wave_limits_[column <= static_cast<std::size_t>(wave_reach_x_) ? column
+                                                                             : columns() - column];
     }
+    void enter(std::int64_t count, const Complex* spectra, const Complex* along_x,
+               const Complex* along_y);
     bool empty(int plane) const;
     // One of the two parts of the potentials.
     struct Part {
@@ -139,17 +185,23 @@ private:
     void transmission(int first, int parts, Complex* out, const Control& control);
 
     int nx_, ny_, reach_x_, reach_y_, planes_, elements_, width_;
+    int wave_nx_, wave_ny_, wave_reach_x_, wave_reach_y_;
     double beta_;
     std::vector<int> limits_;
     Part slow_, rest_;
+    std::vector<int> wave_limits_;
     std::vector<double> x_, y_, weights_;
     std::vector<std::int64_t> offsets_;
     std::vector<Complex> propagator_;  // over the points along y
-    Lines<Real> lines_x_, lines_y_, fine_x_, fine_y_;
+    Lines<Real> lines_x_, lines_y_, fine_x_, fine_y_, wave_x_, wave_y_;
     int first_ = 0, loaded_ = 0;
     std::vector<Complex> transmissions_;  // (loaded x ny x nx), unset of empty planes
     std::int64_t count_ = 0;
-    std::vector<Complex> waves_;  // (count x ny x columns)
+    std::vector<std::int32_t> corners_;  // (count x 2), columns and rows
+    std::vector<Complex> waves_;         // (count x wave_ny x columns)
+    std::vector<std::int64_t> disc_;     // the waves within the limits, in a spectrum
+    std::int64_t beams_ = 0, stops_ = 0;
+    std::vector<Complex> matrix_;  // (stops x beams x waves of the disc)
 };
 
 // image (ny x nx), overwritten: the sum over the points of the illumination of

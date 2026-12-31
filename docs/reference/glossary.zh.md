@@ -409,6 +409,10 @@
 | 离焦量（defocus） | 透镜焦点在样品出射面之前多远，欠焦为正；`Lens` |
 | 球差（spherical aberration, C<sub>S</sub>） | 透镜对大角度射线偏折过强的系数，即波前的 C30；`Lens` |
 | 衬度传递函数（contrast transfer function） | 样品在每个波矢处的弱相位在像中有多强、符号如何；`Lens.contrast_transfer` |
+| 扫描透射电子显微术（STEM） | 会聚的探针在样品上逐点移动，后面的探测器记录电子数；`ScanningMicroscopy` |
+| 高角环形暗场像、环形明场像（HAADF, ABF） | 前者来自大角度的环形探测器，重原子亮；后者来自探针圆盘以内的环形探测器，也能看到轻原子；`Scan.image` |
+| 积分质心、积分差分相位衬度（iCOM, iDPC） | 样品的相位，由样品后面电子的质心积分得到，或由探测器各分区之差积分得到；`Scan.phase` |
+| 4D-STEM | 扫描中每一点的衍射花样；`Scan.patterns` |
 | 冻结声子（frozen phonons） | 对振动原子的多个构型平均强度，电子穿过时原子看作静止；`vibrations`，或模拟的各帧 |
 
 ## 图片 { #pictures }
@@ -627,4 +631,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from d882b18c3a69 -->
+<!-- translated from f1c807c3adbe -->

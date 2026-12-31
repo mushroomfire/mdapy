@@ -3821,8 +3821,8 @@
   LAMMPS start again from the other end. MDAPY now goes on counting.</li>
 <li><code>AtomicDisplacement</code>, <code>AtomicStrain</code> and the other functions with a reference raise the same error
   for an atom that is not in the reference. It is a <code>MissingProperty</code> and an <code>InvalidParameter</code>.</li>
-<li><code>EAM</code>, <code>NEP</code> and <code>Torch</code> raise an error for a missing file that is both a <code>FileNotFoundError</code> and
-  an <code>InvalidParameter</code>, as <code>Tersoff</code>, <code>StillingerWeber</code>, <code>ADP</code> and <code>MEAM</code> do.</li>
+<li><code>EAM</code>, <code>NEP</code>, <code>MIRAP</code> and <code>Torch</code> raise an error for a missing file that is both a
+  <code>FileNotFoundError</code> and an <code>InvalidParameter</code>, as <code>Tersoff</code>, <code>StillingerWeber</code>, <code>ADP</code> and <code>MEAM</code> do.</li>
 </ul>
 <h2 id="240rc2">2.4.0rc2<a class="headerlink" href="#240rc2" title="Permanent link">&para;</a></h2>
 <p>The second release candidate of MDAPY 2.4. It corrects two things that did not work in 2.4.0rc1,

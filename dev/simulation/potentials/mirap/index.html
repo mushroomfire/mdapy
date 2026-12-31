@@ -2694,8 +2694,9 @@ The <a href="../../../performance/gpu/#mirap">performance page</a> also lists th
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>MIRAP</code> raises
 <a href="../../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a> when the
-file is malformed or cannot be decompressed, and <code>FileNotFoundError</code> when it does not exist.
-It raises <code>InvalidParameter</code> for a MIRAP-X model without <code>device="cuda"</code>.</p>
+file is malformed or cannot be decompressed. It raises <code>InvalidParameter</code> for a MIRAP-X
+model without <code>device="cuda"</code> and for a missing file, where the error is also a
+<code>FileNotFoundError</code>.</p>
 <p><code>compute</code> raises <code>MissingProperty</code> when the system has no <code>element</code> column or, for a
 magnetic model, no <code>magmoms</code> column. It raises <code>InvalidParameter</code> for:</p>
 <ul>

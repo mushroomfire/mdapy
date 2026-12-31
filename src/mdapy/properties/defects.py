@@ -9,7 +9,8 @@ a grain boundary found by annealing; the elastic dipole of a point defect and it
 volume, and the activation volume of an event;
 the formation energies of charged point defects and their transition levels; the
 luminescence and absorption lineshapes of a defect from its phonons; the gamma
-surface of a plane, and the core of a dislocation in it by the Peierls-Nabarro model.
+surface of a plane, and the core of a dislocation in it by the Peierls-Nabarro model;
+the core of a dislocation relaxed in a small cylinder with a flexible boundary.
 
 >>> from mdapy.properties.defects import vacancy_formation_energy
 """
@@ -44,6 +45,10 @@ from mdapy.properties._elastic_dipole import ElasticDipoleResult, elastic_dipole
 from mdapy.properties._fault_free_energy import (
     FaultFreeEnergyResult,
     stacking_fault_free_energy,
+)
+from mdapy.properties._flexible_boundary import (
+    RelaxedDislocationResult,
+    relax_dislocation,
 )
 from mdapy.properties._grain_boundary import (
     GrainBoundaryResult,
@@ -85,6 +90,7 @@ __all__ = [
     "InterstitialResult",
     "LineshapeResult",
     "PeierlsNabarroResult",
+    "RelaxedDislocationResult",
     "StackingFaultResult",
     "SurfaceResult",
     "TransitionLevelsResult",
@@ -103,6 +109,7 @@ __all__ = [
     "huang_rhys",
     "interstitial_formation_energy",
     "peierls_nabarro",
+    "relax_dislocation",
     "stacking_fault_energy",
     "stacking_fault_free_energy",
     "surface_energy",

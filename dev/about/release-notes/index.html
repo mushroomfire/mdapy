@@ -3631,6 +3631,11 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>New: <a href="../../analysis/atom-probe/">atom probe tomography</a> in <code>mdapy.analysis.atom_probe</code>. <code>cut_tip</code>
+  cuts a tip out of a crystal or an alloy, and <code>evaporate</code> lets its atoms leave in the order of their
+  fields and computes where the ions hit the detector, with <code>Lateral</code> or <code>RollUp</code> energies if you like.
+  <code>reconstruct</code> builds the volume back from these or from measured <code>DetectorHits</code>, and <code>degrade</code> applies
+  the loss and the noise of an instrument to any structure.</li>
 <li>New: <code>laser_excitation</code> in <code>mdapy.properties.electronic</code> computes the energy that a crystal absorbs
   from a femtosecond laser pulse, by time-dependent density-functional theory in real time on NVIDIA
   and AMD GPUs, with LDA, PBE or PBEsol, without spin or with collinear moments, and with electrons

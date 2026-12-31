@@ -114,3 +114,17 @@ class StraightDislocation:
         logs.imag -= 2 * np.pi * beyond[:, None]
         weights = self.b.T @ np.asarray(burgers, dtype=float)
         return ((logs * weights) @ self.a.T).imag / np.pi
+
+    def gradient(
+        self, x1: np.ndarray, x2: np.ndarray, burgers: np.ndarray
+    ) -> np.ndarray:
+        """(N, 2, 3) the derivatives along x1 and x2 of the three components
+        of the displacements, the same on both sides of any cut."""
+        out = np.empty((len(x1), 2, 3))
+        h = 1e-5 * np.hypot(x1, x2)
+        for side, cut in ((x1 >= 0, np.pi), (x1 < 0, 0.0)):  # the cut lies behind
+            a, b, d = x1[side], x2[side], h[side]
+            along = self(a + d, b, burgers, cut) - self(a - d, b, burgers, cut)
+            up = self(a, b + d, burgers, cut) - self(a, b - d, burgers, cut)
+            out[side] = np.stack([along, up], axis=1) / (2 * d[:, None, None])
+        return out

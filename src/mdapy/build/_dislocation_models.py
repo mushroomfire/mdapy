@@ -256,6 +256,7 @@ def dislocation_cylinder(
     fixed: float = 6.0,
     dissociation: float = 0.0,
     displaced: bool = True,
+    force_constants: Any = None,
 ) -> System:
     """A cylinder of crystal around a straight dislocation along its axis,
     displaced as anisotropic elasticity predicts, the atoms of its outer
@@ -286,6 +287,12 @@ def dislocation_cylinder(
     displaced : bool, optional
         False leaves the atoms where the perfect crystal has them: the same
         atoms in the same order, the reference of the core. Default True.
+    force_constants : Phonons or ForceConstants, optional
+        The force constants of the crystal in a cell with the axes and the
+        period along z of the cylinder. They add the shifts of the
+        sublattices against each other under the strain of the dislocation,
+        which a crystal such as diamond has and elasticity does not contain.
+        Default None, without these shifts.
 
     Returns
     -------
@@ -320,6 +327,17 @@ def dislocation_cylinder(
     for point, burgers in lines if displaced else ():
         x = reference[:, :2] - point
         positions += setup.field(x[:, 0], x[:, 1], burgers)
+    if force_constants is not None:
+        # loaded here, as the properties build on the crystals of this package
+        from mdapy.properties._line_lattice import SHIFTED, LineLattice
+
+        lattice = LineLattice(force_constants)
+        shifts, atoms = lattice.shifts(), lattice.sites(crystal)[1]
+        for point, burgers in lines if displaced else ():
+            x = reference[:, :2] - point
+            gradient = setup.field.gradient(x[:, 0], x[:, 1], burgers)
+            positions += np.einsum("nixc,nxc->ni", shifts[atoms], gradient)
+        crystal = crystal.with_info(**{SHIFTED: True})
     movable = np.repeat((distance[keep] <= radius - float(fixed))[:, None], 3, axis=1)
     side = 2 * radius + width + 10.0
     lz = crystal.box.matrix[2, 2]

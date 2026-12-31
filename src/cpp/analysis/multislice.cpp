@@ -1,0 +1,457 @@
+// Copyright (c) 2022-2026, Yongchao Wu
+// This Source Code Form is subject to the terms of the Mozilla Public License,
+// v. 2.0. If a copy of the MPL was not distributed with this file, You can
+// obtain one at https://mozilla.org/MPL/2.0/.
+
+#include "analysis/multislice.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+
+namespace mdapy::analysis {
+
+namespace {
+
+constexpr double kPi = 3.14159265358979323846;
+
+inline std::size_t size(std::int64_t n) { return static_cast<std::size_t>(n); }
+
+// The place on a grid of n points of the column c of the waves 0, ..., reach,
+// -reach, ..., -1.
+inline std::size_t place(std::size_t c, int reach, int n) {
+    const std::size_t kept = size(2 * reach + 1);
+    return c <= size(reach) ? c : c + size(n) - kept;
+}
+
+// The lines of a block of a plan and room for their transform: neighbouring
+// rows of an array, or neighbouring columns.
+template <class Real>
+class Block {
+public:
+    static constexpr std::size_t W = Lines<Real>::kLanes;
+    using Complex = std::complex<Real>;
+
+    explicit Block(const Lines<Real>& plan)
+        : plan_(plan), data_(plan.block()), other_(plan.block()) {}
+
+    Real* point(std::size_t j) { return data_.data() + 2 * W * j; }
+    void zero() { std::fill(data_.begin(), data_.end(), Real(0)); }
+    void transform(bool inverse) { plan_.transform(data_.data(), other_.data(), inverse); }
+
+    static void put(Real* at, const Complex& value) {
+        at[0] = value.real();
+        at[W] = value.imag();
+    }
+    static Complex get(const Real* at) { return Complex(at[0], at[W]); }
+
+    // The waves of rows of kept columns, zero beyond them.
+    void take_rows(const Complex* from, std::size_t lines, std::size_t kept, int reach) {
+        zero();
+        for (std::size_t c = 0; c < kept; ++c) {
+            Real* to = point(place(c, reach, plan_.size()));
+            for (std::size_t l = 0; l < lines; ++l) put(to + l, from[l * kept + c]);
+        }
+    }
+    void give_rows(Complex* to, std::size_t lines, std::size_t kept, int reach) {
+        for (std::size_t c = 0; c < kept; ++c) {
+            const Real* from = point(place(c, reach, plan_.size()));
+            for (std::size_t l = 0; l < lines; ++l) to[l * kept + c] = get(from + l);
+        }
+    }
+    // Every point of columns of an array of pitch columns, from the first on.
+    void take_columns(const Complex* from, std::size_t lines, std::size_t pitch) {
+        if (lines < W) zero();
+        for (std::size_t y = 0; y < size(plan_.size()); ++y, from += pitch) {
+            Real* to = point(y);
+            for (std::size_t l = 0; l < lines; ++l) put(to + l, from[l]);
+        }
+    }
+    void give_columns(Complex* to, std::size_t lines, std::size_t pitch) {
+        for (std::size_t y = 0; y < size(plan_.size()); ++y, to += pitch) {
+            const Real* from = point(y);
+            for (std::size_t l = 0; l < lines; ++l) to[l] = get(from + l);
+        }
+    }
+
+private:
+    const Lines<Real>& plan_;
+    std::vector<Real> data_, other_;
+};
+
+// Calls body(array, first, lines, block, second) for each block of the n lines
+// of each of count arrays, with two blocks of the plan to work in.
+template <class Real, class Body>
+void each_block(const Lines<Real>& plan, std::int64_t count, std::size_t n, const Control& control,
+                Body body) {
+    constexpr std::size_t W = Block<Real>::W;
+    const auto blocks = static_cast<std::int64_t>((n + W - 1) / W);
+    parallel_for(
+        count * blocks, 1,
+        [&](std::int64_t begin, std::int64_t end) {
+            Block<Real> block(plan), second(plan);
+            for (std::int64_t b = begin; b < end; ++b) {
+                const std::size_t first = size(b % blocks) * W;
+                body(size(b / blocks), first, std::min(W, n - first), block, second);
+            }
+        },
+        control);
+}
+
+}  // namespace
+
+template <class Real>
+Multislice<Real>::Multislice(const SliceSample& s)
+    : nx_(s.nx), ny_(s.ny), reach_x_(s.reach_x), reach_y_(s.reach_y), planes_(s.planes),
+      elements_(s.elements), width_(s.width), beta_(s.beta),
+      limits_(s.limits, s.limits + s.reach_x + 1),
+      fine_limits_(s.fine_limits, s.fine_limits + 2 * s.reach_x + 1), x_(s.x, s.x + s.atoms),
+      y_(s.y, s.y + s.atoms),
+      weights_(s.weights, s.weights + s.atoms),
+      offsets_(s.offsets, s.offsets + static_cast<std::ptrdiff_t>(s.planes) * s.elements + 1),
+      lines_x_(s.nx), lines_y_(s.ny), fine_x_(2 * s.nx), fine_y_(2 * s.ny) {
+    factors_.resize(size(elements_) * rows() * columns());
+    std::transform(s.factors, s.factors + factors_.size(), factors_.begin(),
+                   [](double f) { return static_cast<Real>(f); });
+    propagator_.resize(rows() * columns());
+    const double over_ny = 1.0 / ny_;
+    std::transform(s.propagator, s.propagator + propagator_.size(), propagator_.begin(),
+                   [over_ny](const std::complex<double>& c) { return Complex(over_ny * c); });
+}
+
+template <class Real>
+bool Multislice<Real>::empty(int plane) const {
+    const std::int64_t first = static_cast<std::int64_t>(plane) * elements_;
+    return offsets_[size(first)] == offsets_[size(first + elements_)];
+}
+
+// The atoms of an element of a plane, their weights spread over the points of
+// the grid near them, into the real parts (part 0) or the imaginary ones (1).
+template <class Real>
+void Multislice<Real>::spread(int plane, int element, int part, std::vector<Complex>& grid) const {
+    const std::size_t block = size(static_cast<std::int64_t>(plane) * elements_ + element);
+    std::vector<double> fx(size(width_)), fy(size(width_));
+    std::vector<std::size_t> ix(size(width_)), iy(size(width_));
+    const double half = 0.5 * width_;
+    const auto along = [&](double at, int n, std::vector<double>& f,
+                           std::vector<std::size_t>& index) {
+        const double first = std::ceil(at - half);
+        for (std::size_t i = 0; i < f.size(); ++i) {
+            const double point = first + static_cast<double>(i), z = (point - at) / half;
+            f[i] = std::exp(beta_ * (std::sqrt(std::max(0.0, 1.0 - z * z)) - 1.0));
+            index[i] = static_cast<std::size_t>(point - n * std::floor(point / n)) % size(n);
+        }
+    };
+    // a complex number is its two parts one after the other
+    Real* data = reinterpret_cast<Real*>(grid.data()) + part;
+    for (std::int64_t atom = offsets_[block]; atom < offsets_[block + 1]; ++atom) {
+        along(x_[size(atom)], 2 * nx_, fx, ix);
+        along(y_[size(atom)], 2 * ny_, fy, iy);
+        for (std::size_t j = 0; j < fy.size(); ++j) {
+            const double f = weights_[size(atom)] * fy[j];
+            Real* line = data + 2 * iy[j] * size(2 * nx_);
+            for (std::size_t k = 0; k < fx.size(); ++k) {
+                line[2 * ix[k]] += static_cast<Real>(f * fx[k]);
+            }
+        }
+    }
+}
+
+// The transmission of the plane first, and with parts 2 of the next, whose
+// potentials go through the transforms as the real and the imaginary part. The
+// potentials hold the waves up to twice the reach, on a grid twice as fine: the
+// waves of exp(i phase) within the reach come from products of these too.
+template <class Real>
+void Multislice<Real>::transmission(int first, int parts, Complex* out, const Control& control) {
+    constexpr std::size_t W = Block<Real>::W;
+    using Work = Block<Real>;
+    const std::size_t nx = size(nx_), ny = size(ny_), kept = columns();
+    const std::size_t fine_nx = 2 * nx, fine_ny = 2 * ny, fine_kept = 2 * kept - 1;
+    std::vector<int> present;
+    for (int e = 0; e < elements_; ++e) {
+        std::int64_t count = 0;
+        for (int p = first; p < first + parts; ++p) {
+            const std::size_t block = size(static_cast<std::int64_t>(p) * elements_ + e);
+            count += offsets_[block + 1] - offsets_[block];
+        }
+        if (count > 0) present.push_back(e);
+    }
+    // the atoms of each element, transformed along x
+    std::vector<std::vector<Complex>> atoms(present.size());
+    std::vector<Complex> grid(fine_nx * fine_ny);
+    for (std::size_t e = 0; e < present.size(); ++e) {
+        std::fill(grid.begin(), grid.end(), Complex(0));
+        for (int part = 0; part < parts; ++part) spread(first + part, present[e], part, grid);
+        atoms[e].resize(fine_ny * fine_kept);
+        const auto forward = [&](std::size_t, std::size_t y, std::size_t lines, Work& block,
+                                 Work&) {
+            block.zero();
+            for (std::size_t l = 0; l < lines; ++l) {
+                const Complex* from = grid.data() + (y + l) * fine_nx;
+                for (std::size_t x = 0; x < fine_nx; ++x) Work::put(block.point(x) + l, from[x]);
+            }
+            block.transform(false);
+            block.give_rows(atoms[e].data() + y * fine_kept, lines, fine_kept, 2 * reach_x_);
+        };
+        each_block(fine_x_, 1, fine_ny, control, forward);
+    }
+    // the potential: the sum of the elements times their factors, back along y
+    std::vector<Complex> potential(fine_ny * fine_kept);
+    const auto weigh = [&](std::size_t, std::size_t c, std::size_t lines, Work& block, Work& sum) {
+        sum.zero();
+        for (std::size_t e = 0; e < present.size(); ++e) {
+            block.take_columns(atoms[e].data() + c, lines, fine_kept);
+            block.transform(false);
+            const Real* factors = factors_.data() + size(present[e]) * rows() * kept;
+            for (std::size_t l = 0; l < lines; ++l) {
+                const std::size_t h = std::min(c + l, fine_kept - (c + l));
+                const int most = fine_limits_[h];
+                for (int k = -most; k <= most; ++k) {
+                    const Real f = factors[size(std::abs(k)) * kept + h];
+                    const Real* from = block.point(size(k < 0 ? k + 2 * ny_ : k)) + l;
+                    Real* to = sum.point(size(k < 0 ? k + 2 * ny_ : k)) + l;
+                    to[0] += f * from[0];
+                    to[W] += f * from[W];
+                }
+            }
+        }
+        sum.transform(true);
+        sum.give_columns(potential.data() + c, lines, fine_kept);
+    };
+    each_block(fine_y_, 1, fine_kept, control, weigh);
+    // exp(i phase) of each plane, transformed along x
+    std::vector<Complex> phases[2];
+    for (int p = 0; p < parts; ++p) phases[p].resize(fine_ny * kept);
+    const auto turn = [&](std::size_t, std::size_t y, std::size_t lines, Work& block, Work& both) {
+        both.take_rows(potential.data() + y * fine_kept, lines, fine_kept, 2 * reach_x_);
+        both.transform(true);
+        for (int p = 0; p < parts; ++p) {
+            for (std::size_t x = 0; x < fine_nx; ++x) {
+                const Real* phase = both.point(x) + size(p) * W;
+                Real* to = block.point(x);
+                for (std::size_t l = 0; l < W; ++l) {
+                    to[l] = std::cos(phase[l]);
+                    to[W + l] = std::sin(phase[l]);
+                }
+            }
+            block.transform(false);
+            block.give_rows(phases[p].data() + y * kept, lines, kept, reach_x_);
+        }
+    };
+    each_block(fine_x_, 1, fine_ny, control, turn);
+    // only the waves within the reach, back to the points of the waves
+    const Real scale = static_cast<Real>(0.25 / (static_cast<double>(nx_) * ny_));
+    for (int p = 0; p < parts; ++p) {
+        std::vector<Complex>& phase = phases[p];
+        std::vector<Complex> within(ny * kept);
+        const auto cut = [&](std::size_t, std::size_t c, std::size_t lines, Work& block, Work&) {
+            Work in(lines_y_);
+            block.take_columns(phase.data() + c, lines, kept);
+            block.transform(false);
+            for (std::size_t l = 0; l < lines; ++l) {
+                const int most = limit(c + l);
+                for (int k = -most; k <= most; ++k) {
+                    const Real* from = block.point(size(k < 0 ? k + 2 * ny_ : k)) + l;
+                    Work::put(in.point(size(k < 0 ? k + ny_ : k)) + l, scale * Work::get(from));
+                }
+            }
+            in.transform(true);
+            in.give_columns(within.data() + c, lines, kept);
+        };
+        each_block(fine_y_, 1, kept, control, cut);
+        Complex* result = out + size(p) * nx * ny;
+        const auto back = [&](std::size_t, std::size_t y, std::size_t lines, Work& block, Work&) {
+            block.take_rows(within.data() + y * kept, lines, kept, reach_x_);
+            block.transform(true);
+            for (std::size_t l = 0; l < lines; ++l) {
+                Complex* to = result + (y + l) * nx;
+                for (std::size_t x = 0; x < nx; ++x) to[x] = Work::get(block.point(x) + l);
+            }
+        };
+        each_block(lines_x_, 1, ny, control, back);
+    }
+}
+
+template <class Real>
+void Multislice<Real>::load(int first, int count, const Control& control) {
+    if (first < 0 || count < 0 || first + count > planes_) {
+        throw std::invalid_argument("multislice: no such planes");
+    }
+    const std::size_t plane = size(nx_) * size(ny_);
+    loaded_ = 0;
+    transmissions_.resize(size(count) * plane);
+    for (int p = 0; p < count; p += 2) {
+        const int parts = std::min(2, count - p);
+        if (empty(first + p) && empty(first + p + parts - 1)) continue;
+        transmission(first + p, parts, transmissions_.data() + size(p) * plane, control);
+    }
+    first_ = first;
+    loaded_ = count;
+}
+
+template <class Real>
+void Multislice<Real>::start(std::int64_t count, const std::complex<double>* spectra) {
+    const std::size_t ny = size(ny_), kept = columns(), all = rows();
+    count_ = count;
+    waves_.resize(size(count) * ny * kept);
+    const auto back = [&](std::size_t wave, std::size_t c, std::size_t lines, Block<Real>& block,
+                          Block<Real>&) {
+        block.zero();
+        for (std::size_t r = 0; r < all; ++r) {
+            const std::complex<double>* from = spectra + (wave * all + r) * kept + c;
+            const int k = static_cast<int>(std::min(r, all - r));
+            Real* to = block.point(place(r, reach_y_, ny_));
+            for (std::size_t l = 0; l < lines; ++l) {
+                if (k <= limit(c + l)) block.put(to + l, Complex(from[l]));
+            }
+        }
+        block.transform(true);
+        block.give_columns(waves_.data() + wave * ny * kept + c, lines, kept);
+    };
+    each_block(lines_y_, count, kept, {}, back);
+}
+
+template <class Real>
+void Multislice<Real>::propagate(int first, int count, const Control& control) {
+    constexpr std::size_t W = Block<Real>::W;
+    if (first < first_ || count < 0 || first + count > first_ + loaded_) {
+        throw std::invalid_argument("multislice: the planes are not loaded");
+    }
+    const std::size_t nx = size(nx_), ny = size(ny_), kept = columns();
+    const Real over_nx = static_cast<Real>(1.0 / nx_);
+    for (int p = first; p < first + count; ++p) {
+        const Complex* transmission = transmissions_.data() + size(p - first_) * nx * ny;
+        const auto through = [&](std::size_t wave, std::size_t y, std::size_t lines,
+                                 Block<Real>& block, Block<Real>&) {
+            Complex* at = waves_.data() + (wave * ny + y) * kept;
+            block.take_rows(at, lines, kept, reach_x_);
+            block.transform(true);
+            for (std::size_t x = 0; x < nx; ++x) {
+                Real* value = block.point(x);
+                for (std::size_t l = 0; l < lines; ++l) {
+                    const Complex t = transmission[(y + l) * nx + x];
+                    const Real re = value[l], im = value[W + l];
+                    value[l] = over_nx * (re * t.real() - im * t.imag());
+                    value[W + l] = over_nx * (re * t.imag() + im * t.real());
+                }
+            }
+            block.transform(false);
+            block.give_rows(at, lines, kept, reach_x_);
+        };
+        const auto onward = [&](std::size_t wave, std::size_t c, std::size_t lines,
+                                Block<Real>& block, Block<Real>& turned) {
+            Complex* at = waves_.data() + wave * ny * kept + c;
+            block.take_columns(at, lines, kept);
+            block.transform(false);
+            turned.zero();
+            for (std::size_t l = 0; l < lines; ++l) {
+                const int most = limit(c + l);
+                for (int k = -most; k <= most; ++k) {
+                    const std::size_t row = size(k < 0 ? k + 2 * reach_y_ + 1 : k);
+                    const Complex f = propagator_[row * kept + c + l];
+                    const Real fr = f.real(), fi = f.imag();
+                    const Real* from = block.point(size(k < 0 ? k + ny_ : k)) + l;
+                    Real* to = turned.point(size(k < 0 ? k + ny_ : k)) + l;
+                    to[0] = from[0] * fr - from[W] * fi;
+                    to[W] = from[0] * fi + from[W] * fr;
+                }
+            }
+            turned.transform(true);
+            turned.give_columns(at, lines, kept);
+        };
+        const std::int64_t done = 2 * static_cast<std::int64_t>(p - first);
+        if (!empty(p)) each_block(lines_x_, count_, ny, stage(control, done, 2 * count), through);
+        each_block(lines_y_, count_, kept, stage(control, done + 1, 2 * count), onward);
+    }
+}
+
+template <class Real>
+void Multislice<Real>::spectra(std::complex<double>* out, const Control& control) const {
+    const std::size_t ny = size(ny_), kept = columns(), all = rows();
+    const double scale = 1.0 / ny_;
+    const auto forward = [&](std::size_t wave, std::size_t c, std::size_t lines, Block<Real>& block,
+                             Block<Real>&) {
+        block.take_columns(waves_.data() + wave * ny * kept + c, lines, kept);
+        block.transform(false);
+        for (std::size_t r = 0; r < all; ++r) {
+            const Real* from = block.point(place(r, reach_y_, ny_));
+            std::complex<double>* to = out + (wave * all + r) * kept + c;
+            const int k = static_cast<int>(std::min(r, all - r));
+            for (std::size_t l = 0; l < lines; ++l) {
+                to[l] = 0.0;
+                if (k <= limit(c + l)) to[l] = scale * std::complex<double>(block.get(from + l));
+            }
+        }
+    };
+    each_block(lines_y_, count_, kept, control, forward);
+}
+
+double lens_phase(const LensSample& lens, double defocus, double kx, double ky) {
+    // C (λk)^(n + 1) cos(m (φ - φ_nm)) / (n + 1), by powers of w = λ (kx + i ky)
+    const std::complex<double> w(lens.wavelength * kx, lens.wavelength * ky);
+    const double w2 = std::norm(w);
+    double sum = 0.5 * defocus * w2;
+    for (std::int64_t t = 0; t < lens.terms; ++t) {
+        const double* a = lens.aberrations + 4 * t;
+        const int n = static_cast<int>(a[0]), m = static_cast<int>(a[1]);
+        std::complex<double> power(std::cos(m * a[3]), -std::sin(m * a[3]));
+        for (int i = 0; i < m; ++i) power *= w;
+        double term = a[2] / (n + 1) * power.real();
+        for (int i = 0; i < (n + 1 - m) / 2; ++i) term *= w2;
+        sum += term;
+    }
+    return 2.0 * kPi / lens.wavelength * sum;
+}
+
+void lens_image(int nx, int ny, int reach_x, int reach_y, const std::complex<double>* spectrum,
+                const LensSample& lens, double* image, const Control& control) {
+    constexpr std::size_t W = Block<double>::W;
+    using Work = Block<double>;
+    const Lines<double> lines_x(nx), lines_y(ny);
+    const std::size_t width = size(nx), height = size(ny);
+    const std::size_t kept = size(2 * reach_x + 1), rows = size(2 * reach_y + 1);
+    const auto wave = [](std::size_t c, int reach) {
+        const int h = static_cast<int>(c);
+        return static_cast<double>(h <= reach ? h : h - (2 * reach + 1));
+    };
+    std::vector<std::complex<double>> mixed(height * kept);
+    std::fill(image, image + width * height, 0.0);
+    for (std::int64_t s = 0; s < lens.points; ++s) {
+        const double* at = lens.illumination + 4 * s;
+        const auto pass = [&](std::size_t, std::size_t c, std::size_t lines, Work& block, Work&) {
+            block.zero();
+            for (std::size_t r = 0; r < rows; ++r) {
+                const double ky = wave(r, reach_y) / lens.ly + at[3];
+                double* to = block.point(place(r, reach_y, ny));
+                for (std::size_t l = 0; l < lines; ++l) {
+                    const std::complex<double> value = spectrum[r * kept + c + l];
+                    const double kx = wave(c + l, reach_x) / lens.lx + at[2];
+                    if (value == 0.0 || std::sqrt(kx * kx + ky * ky) > lens.aperture) continue;
+                    const double phase = lens_phase(lens, at[1], kx, ky);
+                    const std::complex<double> turn(std::cos(phase), -std::sin(phase));
+                    Work::put(to + l, value * turn);
+                }
+            }
+            block.transform(true);
+            block.give_columns(mixed.data() + c, lines, kept);
+        };
+        each_block(lines_y, 1, kept, stage(control, 2 * s, 2 * lens.points), pass);
+        const auto add = [&](std::size_t, std::size_t y, std::size_t lines, Work& block, Work&) {
+            block.take_rows(mixed.data() + y * kept, lines, kept, reach_x);
+            block.transform(true);
+            for (std::size_t x = 0; x < width; ++x) {
+                const double* from = block.point(x);
+                for (std::size_t l = 0; l < lines; ++l) {
+                    const double re = from[l], im = from[W + l];
+                    image[(y + l) * width + x] += at[0] * (re * re + im * im);
+                }
+            }
+        };
+        each_block(lines_x, 1, height, stage(control, 2 * s + 1, 2 * lens.points), add);
+    }
+}
+
+template class Multislice<float>;
+template class Multislice<double>;
+
+}  // namespace mdapy::analysis

@@ -119,6 +119,19 @@ surface on the free atoms, measured in the perfect cylinder. It is subtracted in
 which removes most of its effect, so the shell can be thinner. In a cylinder of tungsten with a
 shell of only 4.6 Å, this lowered the error of the atoms from 2.4e-3 to 6e-5 Å.
 
+**With DFT in a metal.** The surface acts much deeper here. In slabs of aluminum 33 Å thick, the
+forces of the undisplaced atoms were still about 0.02 eV/Å at a depth of 14 Å, so no shell of
+reasonable size keeps them away, and the subtraction is essential. It is not exact: beyond 7 Å
+from the surface, 1e-3 to 8e-3 eV/Å were left when the slab was sheared by 2 to 5 %. When its
+inner atoms were displaced at random by 0.05 Å, 0.01 eV/Å was left, about 1 % of the forces that
+the displacements made. Forces much smaller than this mean little, so use `max_force` of about
+3e-3 eV/Å, and repeat the relaxation with a larger `radius` to see what changes.
+
+The elastic constants also need a [dense k-point
+mesh](../dft/convergence.md#elastic-constants-of-a-metal), and the cylinder needs one along its
+line. For aluminum, 12 k-points along the period of 2.85 Å left errors of up to 15 GPa in the
+elastic constants, and 20 left up to 6 GPa.
+
 **The force constants.** They only decide how the outer atoms follow, so they need not be very
 accurate. For the screw dislocation in aluminum, a supercell so small that the elastic
 constants came out wrong by 13 GPa changed the atoms by 1e-3 Å. An error of 5 % in one of the
@@ -146,6 +159,10 @@ the compact one of tungsten:
     after a relaxation, for example where the
     [disregistry](../analysis/dislocation-cores.md) reaches half of the Burgers vector. If it has
     moved by more than one row of atoms, take more free atoms: at least 12 Å beyond each partial.
+
+On a GPU, the potentials compute in mixed precision by default, and rounding then keeps the
+largest force from falling below about 1e-4 eV/Å. For a smaller `max_force` use
+`precision="double"`.
 
 ## Another start
 

@@ -27,10 +27,12 @@ A feature is merged only when it has all of the following:
    thresholds;
 3. its own page, placed according to the [layout of the documentation](#documentation-layout)
    and written according to the [template of feature pages](#feature-pages);
-4. entries in the [Glossary](../reference/glossary.md) for any new terms.
+4. entries in the [Glossary](../reference/glossary.md) for any new terms;
+5. its place in the [skill for AI assistants](../getting-started/assistants.md), in
+   `src/mdapy/.agents/skills/mdapy`, updated in the same change.
 
-If your change affects what the [skill for AI assistants](../getting-started/assistants.md)
-says, update `src/mdapy/.agents/skills/mdapy` as well. `tests/test_skill.py` checks it.
+A change to a feature that the skill describes updates the skill too. `tests/test_skill.py`
+fails when a public function or class is not named there.
 
 If your change adds a public name, such as a function or a parameter, also name it under
 "Unreleased" in the [release notes](release-notes.md). One line is enough, and `tests/api` checks

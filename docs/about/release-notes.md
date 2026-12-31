@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The [skill for AI assistants](../getting-started/assistants.md) covers the features added since it
+  was written, such as experiment images, Monte Carlo, orbital-free DFT, real-time TDDFT and positron
+  lifetimes.
 - The Monte Carlo functions `swap_monte_carlo`, `find_events` and `kinetic_monte_carlo`, and their
   results `SwapMonteCarloResult`, `EventCatalog` and `KineticMonteCarloResult`, are now in
   [`mdapy.simulation.monte_carlo`](../simulation/monte-carlo.md) and no longer in

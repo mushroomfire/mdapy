@@ -91,3 +91,27 @@ thermal = vibrations.thermal([300.0])  # free energy, entropy, heat capacity
   crystal until it melts gives a temperature some 20 % too high.
 - `free_energy`, phase diagrams, `thermal_conductivity`, `green_kubo`, `nemd`: long runs; read
   their pages, linked from `properties/index.md`, and plan their cost before starting them.
+
+## More properties
+
+Phonons beyond the above and transport: [phonons.md](phonons.md). Electrons and magnetism:
+[electrons.md](electrons.md). Positrons: [experiments.md](experiments.md).
+
+| What | Function (`mdapy.properties.*`) | Page |
+|---|---|---|
+| self-interstitial; gamma surface | `interstitial_formation_energy`, `gamma_surface` | `properties/defect-energies.md` |
+| fault free energy at T | `stacking_fault_free_energy` | `properties/stacking-fault-temperature.md` |
+| grain boundary energy; search with annealing | `grain_boundary_energy`, `grain_boundary_search` | `properties/grain-boundary-search.md` |
+| dislocation core: model; few atoms with a flexible boundary (DFT too) | `peierls_nabarro`; `relax_dislocation` | `properties/peierls-nabarro.md`, `properties/flexible-boundary.md` |
+| elastic dipole, activation volume | `elastic_dipole`, `activation_volume` | `properties/elastic-dipole.md`, `properties/activation-volume.md` |
+| charged defects (DFT) | `defect_formation_energy`, `finite_size_correction`, `charge_transition_levels`, `band_filling` | `properties/charged-defects.md` |
+| light of defects (DFT) | `huang_rhys`, `configuration_coordinate`, `configuration_displacement` | `properties/luminescence.md` |
+| elastic constants under pressure, of third order | `pressure_elastic_constants`, `third_order_elastic_constants` | `properties/elastic-pressure.md` |
+| chemical potential difference of an alloy (`EAM`, `NEP`, `MIRAP`; processor, GPU) | `chemical_potential_difference` | `properties/chemical-potential.md` |
+| phase diagrams | `binary_phase_diagram`, `pressure_temperature_diagram` | `properties/phase-diagram.md`, `properties/pressure-temperature.md` |
+| Hugoniot from equilibrium runs | `shock_hugoniot` | `properties/shock-hugoniot.md` |
+
+- A gliding dislocation may leave the middle of the cylinder of `relax_dislocation`: check.
+  The Peierls stress of `peierls_nabarro` is an order of magnitude only.
+- Result classes: `GrainBoundaryStructure`, `ElasticResult`, `SheetElasticResult`,
+  `MeltingAttempt`, `TieLine` and others, returned by these functions.

@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <utility>
 
 namespace mdapy::analysis {
 
@@ -25,7 +26,9 @@ inline std::size_t place(std::size_t c, int reach, int n) {
 }
 
 // The lines of a block of a plan and room for their transform: neighbouring
-// rows of an array, or neighbouring columns.
+// rows of an array, or neighbouring columns. The room is that of an earlier block
+// of the thread where it can be, for blocks are many and short-lived; what it holds
+// is undefined.
 template <class Real>
 class Block {
 public:
@@ -33,7 +36,13 @@ public:
     using Complex = std::complex<Real>;
 
     explicit Block(const Lines<Real>& plan)
-        : plan_(plan), data_(plan.block()), other_(plan.block()) {}
+        : plan_(plan), data_(taken(plan.block())), other_(taken(plan.block())) {}
+    ~Block() {
+        spare().push_back(std::move(other_));
+        spare().push_back(std::move(data_));
+    }
+    Block(const Block&) = delete;
+    Block& operator=(const Block&) = delete;
 
     Real* point(std::size_t j) { return data_.data() + 2 * W * j; }
     void zero() { std::fill(data_.begin(), data_.end(), Real(0)); }
@@ -75,6 +84,18 @@ public:
     }
 
 private:
+    static std::vector<std::vector<Real>>& spare() {
+        thread_local std::vector<std::vector<Real>> room;
+        return room;
+    }
+    static std::vector<Real> taken(std::size_t n) {
+        if (spare().empty()) return std::vector<Real>(n);
+        std::vector<Real> room = std::move(spare().back());
+        spare().pop_back();
+        room.resize(n);
+        return room;
+    }
+
     const Lines<Real>& plan_;
     std::vector<Real> data_, other_;
 };

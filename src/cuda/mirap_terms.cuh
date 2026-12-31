@@ -872,6 +872,23 @@ struct Activated {
     }
 };
 
+#if !defined(MDAPY_GPU_HIP)
+// The activations a of a layer from its z, (width, pitch).
+__global__ void mirap_activate(std::int64_t n, std::int64_t pitch, int width, const float* z,
+                               float* a) {
+    const std::int64_t fours = (n + 3) / 4;
+    const std::int64_t t = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (t >= fours * width) return;
+    const std::int64_t i = t % fours * 4, at = t / fours * pitch + i;
+    const int count = n - i < 4 ? static_cast<int>(n - i) : 4;
+    float v[4];
+    get_four(z + at, count, v);
+#pragma unroll
+    for (int x = 0; x < 4; ++x) v[x] = Activated{}(v[x]);
+    put_four(a + at, count, v);
+}
+#endif
+
 // The places of the rows of four atoms from i (count of them; the first
 // again past them) in a table of rows of width numbers by species.
 struct SpeciesRows {

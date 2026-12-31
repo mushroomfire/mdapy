@@ -686,9 +686,10 @@ void mix_moments(Atoms& atoms, const double* weights);
 // The moments at the end of the turn whose middle is the last one found.
 void end_turn(Atoms& atoms);
 
-// The Monte Carlo of swaps of monte_carlo/swap.h with the embedded atom method
-// or a neuroevolution potential on the device, in double precision: from the same places, species and seed
-// the draws of the processor, and its decisions but for rounding.
+// The Monte Carlo of swaps of monte_carlo/swap.h with the embedded atom method,
+// a neuroevolution potential or MIRAP on the device, in double precision (MIRAP in
+// mixed too): from the same places, species and seed the draws of the processor,
+// and its decisions but for rounding.
 class SwapChain {
 public:
     // pairs and max_distance as of monte_carlo::SwapChain; no pairs for changes
@@ -699,10 +700,11 @@ public:
     // model prepared (NepModel::prepare)
     SwapChain(const calculators::NepModel& model, const std::vector<std::pair<int, int>>& pairs,
               std::uint64_t seed, double max_distance);
-    // model of the elements and of the composition of the atoms; at_once and team
+    // model of the elements and of the composition of the atoms; precision, at_once and team
     // as make_mirap_swaps (cuda/swap.cuh) takes them
     SwapChain(const calculators::MirapModel& model, const std::vector<std::pair<int, int>>& pairs,
-              std::uint64_t seed, double max_distance, std::int64_t at_once, int team);
+              std::uint64_t seed, double max_distance, Precision precision, std::int64_t at_once,
+              int team);
     ~SwapChain();
     // The atoms where they are, which start the chain again with the batches of
     // batch_size: from a list of the host that holds every pair within the

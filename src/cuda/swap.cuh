@@ -203,7 +203,7 @@ __device__ inline void settle(const SwapView& v, int index, bool accept, double 
     v.origin[b] = from;
 }
 
-// The energies that the swaps of a potential need, in double precision.
+// The energies that the swaps of a potential need.
 class DeviceSwapEnergy {
 public:
     virtual ~DeviceSwapEnergy() = default;
@@ -226,9 +226,10 @@ public:
 
 std::unique_ptr<DeviceSwapEnergy> make_eam_swaps(const calculators::EamPotential& potential);
 std::unique_ptr<DeviceSwapEnergy> make_nep_swaps(const calculators::NepModel& model);
-// at_once: the atoms whose energies are computed together, about; team: the most
+// In mixed precision the readout and the net are in single. at_once: the atoms whose energies are computed together, about; team: the most
 // atoms whose readouts are computed by one block, 32, 16 or 0 for a thread each.
 std::unique_ptr<DeviceSwapEnergy> make_mirap_swaps(const calculators::MirapModel& model,
-                                                   std::int64_t at_once, int team);
+                                                   Precision precision, std::int64_t at_once,
+                                                   int team);
 
 }  // namespace mdapy::cuda

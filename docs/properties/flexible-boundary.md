@@ -132,6 +132,19 @@ mesh](../dft/convergence.md#elastic-constants-of-a-metal), and the cylinder need
 line. For aluminum, 12 k-points along the period of 2.85 Å left errors of up to 15 GPa in the
 elastic constants, and 20 left up to 6 GPa.
 
+The picture shows the screw dislocation of aluminum with PBE: 218 atoms, 80 of them free,
+relaxed to 3e-3 eV/Å in 10 steps. A step took about 6 minutes on one NVIDIA A100 when it
+continued from the bands of the step before (`restart=True`), and 15 from free atoms. The core
+became wider than in the elastic field it started from. Its two partials overlap, so the
+distance between them depends on how it is measured, and it is close to that in the literature
+([how it compares](../dft/verification.md#a-dislocation-core-in-aluminum)).
+
+![The screw dislocation of aluminum with DFT](images/flexible-boundary-dft.png)
+
+*Left: the core as differential displacements. Right: the disregistry across the glide plane
+before and after the relaxation. The gray lines mark a quarter and three quarters of the Burgers
+vector.*
+
 **The force constants.** They only decide how the outer atoms follow, so they need not be very
 accurate. For the screw dislocation in aluminum, a supercell so small that the elastic
 constants came out wrong by 13 GPa changed the atoms by 1e-3 Å. An error of 5 % in one of the

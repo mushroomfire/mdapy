@@ -2227,6 +2227,12 @@ Commun.* **156**, 143 (2004).
 [doi:10.1016/S0010-4655(03)00467-3](https://doi.org/10.1016/S0010-4655(03)00467-3)
 { #wolff2004 }
 
+**Woodward et al. (2008).** C. Woodward, D. R. Trinkle, L. G. Hector Jr., D. L. Olmsted,
+Prediction of dislocation cores in aluminum from density functional theory, *Phys. Rev. Lett.*
+**100**, 045507 (2008).
+[doi:10.1103/PhysRevLett.100.045507](https://doi.org/10.1103/PhysRevLett.100.045507)
+{ #woodward2008 }
+
 **Wu and Shao (2023).** Y.-C. Wu and J.-L. Shao, mdapy: A flexible and
 efficient analysis software for molecular dynamics simulations, *Comput.
 Phys. Commun.* **290**, 108764 (2023).

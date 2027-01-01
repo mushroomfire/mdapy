@@ -19,6 +19,9 @@ enable_language(CUDA)
 find_package(CUDAToolkit REQUIRED)
 set(CMAKE_CUDA_STANDARD 17)
 set(CMAKE_CUDA_STANDARD_REQUIRED ON)
+# nvcc leaves the small cubins of a fat binary uncompressed, and the many units
+# of the kernels make many: all of them compressed, for the size of the wheels
+string(APPEND CMAKE_CUDA_FLAGS " -Xfatbin=-compress-all")
 include("${CMAKE_CURRENT_LIST_DIR}/gpu_sources.cmake")
 add_library(mdapy_cuda_kernels STATIC ${MDAPY_GPU_KERNELS} ${MDAPY_GPU_HOST_SOURCES})
 set_target_properties(mdapy_cuda_kernels PROPERTIES POSITION_INDEPENDENT_CODE ON

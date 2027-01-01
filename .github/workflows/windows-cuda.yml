@@ -35,10 +35,11 @@ jobs:
           CMAKE_GENERATOR: Ninja
           CIBW_BUILD: "cp311-win_amd64 cp312-win_amd64"
           CIBW_ARCHS: AMD64
-          # A PR checks both Python ABIs on one architecture. Releases use
-          # the complete architecture list in cuda12/pyproject.toml.
+          # A PR checks both Python ABIs on one architecture, a recent one: the
+          # headers of CUDA have code for the newest only. Master and releases
+          # use the complete architecture list in cuda12/pyproject.toml.
           # Both share a build directory: the kernels do not depend on Python.
-          CIBW_CONFIG_SETTINGS: ${{ github.event_name == 'pull_request' && 'build-dir=build/wheel cmake.define.CMAKE_CUDA_ARCHITECTURES=89-real' || 'build-dir=build/wheel' }}
+          CIBW_CONFIG_SETTINGS: ${{ github.event_name == 'pull_request' && 'build-dir=build/wheel cmake.define.CMAKE_CUDA_ARCHITECTURES=100-real' || 'build-dir=build/wheel' }}
           CIBW_TEST_REQUIRES: nvidia-cublas-cu12 nvidia-cufft-cu12 nvidia-cusolver-cu12
           CIBW_TEST_COMMAND: python -I {package}/check_import.py nvidia
       - uses: actions/upload-artifact@v4

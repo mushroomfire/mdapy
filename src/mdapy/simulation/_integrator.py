@@ -33,6 +33,7 @@ from mdapy.calculators._base import (
     WITHOUT_VIRIAL,
     Calculator,
 )
+from mdapy.calculators._overlay import Overlay
 from mdapy.calculators._springs import Springs
 from mdapy.core.box import Box, _det
 from mdapy.core.system import System
@@ -251,6 +252,22 @@ def _msst_velocities(
     return np.where(np.abs(half * d) > 1.0e-06, exact, small)
 
 
+def _in_frame(calculator: Any, rotation: np.ndarray) -> Any:
+    """The calculator of atoms whose places are those of the system times rotation:
+    the sites of Springs turned with them, also in an Overlay; any other
+    calculator, which the axes do not matter to, and None as they are."""
+    if isinstance(calculator, Springs):
+        if np.array_equal(rotation, np.eye(3)):
+            return calculator
+        sites = np.einsum("ij,jk->ik", calculator.sites, rotation)
+        return Springs(sites, calculator.constants)
+    if isinstance(calculator, Overlay):
+        parts = [_in_frame(part, rotation) for part in calculator.calculators]
+        if any(a is not b for a, b in zip(parts, calculator.calculators)):
+            return Overlay(parts)
+    return calculator
+
+
 def _minimum_image(d: np.ndarray, h: np.ndarray, pbc: Any) -> np.ndarray:
     """Displacements in their minimum image as LAMMPS takes it in a box h of
     its form: along z, then y, then x, the tilts carried."""
@@ -299,6 +316,7 @@ _BATH_STREAM = 1
 _SWAP_STREAM = 7  # of a SwapAtoms: kStream of monte_carlo/draw.h
 _CHANGE_STREAM = 10  # of a ChangeElements: kChangeStream there
 _ELECTRON_STREAM = 4  # of a TwoTemperature (2 and 3 are those of PIMD)
+_FORCE_BIAS_STREAM = 12  # of force-bias Monte Carlo: kForceBiasStream there
 _DEPOSIT_STREAM = 8  # of a Deposit (5 and 6 are those of magnetic moments)
 # the places drawn for an atom that arrives before the film counts as grown to
 # the plane
@@ -408,6 +426,7 @@ class _HostAtoms:
         self.watched: tuple = ()
         self.sums: list = []
         self.__baths: list = []
+        self.__bias: Any = None  # force-bias Monte Carlo, as set_force_bias takes it
         # the electronic stopping of a run, as set_stopping takes it, and the
         # energy the atoms lose to it in a unit of time at the last computation
         self.stopping: Any = None
@@ -495,6 +514,9 @@ class _HostAtoms:
         self.prescribed = longer(self.prescribed, 0.0)
         self.watched = tuple(longer(mask, False) for mask in self.watched)
         self.__baths = [(longer(m, False), *rest) for m, *rest in self.__baths]
+        if self.__bias is not None:
+            most, lightest, mask, moving, rotation = self.__bias
+            self.__bias = most, lightest, mask, longer(moving, True), rotation
         if self.stopping is not None:
             energies, values, old, least, needed, mask, cutoff = self.stopping
             self.stopping = (energies, values, np.concatenate([old, kinds]), least,
@@ -639,6 +661,31 @@ class _HostAtoms:
         and velocity."""
         self._masses = self._masses[origin]
         self._v = self._v[origin]
+
+    def set_force_bias(self, spec: Any) -> None:
+        """Force-bias Monte Carlo: (the largest move in Å of an atom of a mass,
+        that mass, the atoms that move, a mask of every row there has been or
+        None for all, the axes of the system along which each does, (rows, 3)
+        bool, the rotation from the system to the frame), or None."""
+        self.__bias = spec
+
+    def force_bias(self, kt: float, seed: int, draw: int) -> None:
+        """One move of every atom, drawn towards the force of the last computation."""
+        most, lightest, _, moving, rotation = self.__bias
+        if not _fused(self._x):
+            self._x = np.array(self._x, dtype=float, order="C")
+        _native.force_bias(
+            self._x, self._forces, self._masses, moving[self._rows], self._ids,
+            rotation, most, lightest, kt, seed, draw,
+        )  # fmt: skip
+
+    def force_bias_squares(self) -> float:
+        """The sum over the atoms and the axes along which they move of the square
+        of the force times the largest move, in eV²."""
+        most, lightest, _, moving, rotation = self.__bias
+        pull = np.einsum("ij,kj->ik", self._forces, rotation) * moving[self._rows]
+        pull *= most * np.sqrt(np.sqrt(lightest / self._masses))[:, None]
+        return float(self._total(np.einsum("ij,ij->", pull, pull)))
 
     def change(
         self, masses: np.ndarray, free: bool, elements: Callable[[], System]
@@ -1123,7 +1170,6 @@ class _Native:
         # their order, and how many rows there have been
         self.__rows = np.arange(n, dtype=np.int64)
         self.__ever = n
-        self.__calculator = calculator
         self.__masses = masses
         self.__table = table.drop([c for c in _MOVING if c in table.columns])
         self.__info = {
@@ -1135,6 +1181,7 @@ class _Native:
         lammps_box = box.to_lammps()
         self.__swapped = _det(box.matrix) < 0
         self.__rotation = lammps_box.rotation
+        self.__calculator = calculator = _in_frame(calculator, self.__rotation)
         self.__pbc = box.pbc
         lengths = lammps_box.hi - lammps_box.lo
         xy, xz, yz = (float(t) for t in lammps_box.tilt)
@@ -1208,6 +1255,17 @@ class _Native:
         self.__changes: Any = None
         self.__change_counts: tuple[int, int, float] = (0, 0, 0.0)
         self.__change_numbers = np.zeros(0, dtype=np.int64)
+        # force-bias Monte Carlo: whether it is set, its ForceBias, if it is that of
+        # a run, the atoms there are now that move (None all) and along how many
+        # directions, its seed and the moves drawn of it; the energy added since
+        # the run began in eV and the temperature sampled last
+        self.__biased = False
+        self.__biasing: Any = None
+        self.__bias_mask: np.ndarray | None = None
+        self.__bias_count = 0
+        self.__bias_seed = self.__bias_drawn = 0
+        self.__bias_energy = 0.0
+        self.__bias_temperature: float | None = None
         # the Deposit of the run, its plane (normal, offset) and the two sides
         # it repeats along, in the frame, its box in the axes of the system, the
         # events drawn of its seed, the atoms arrived and left and the energy
@@ -1554,7 +1612,7 @@ class _Native:
             f"{bath.name}_energy": heat
             for (bath, _), heat in zip(self.__baths, self.__heat)
             if bath.name is not None
-        } | self.__switch_record() | self.__field_record() | self.__hugoniot_record() | self.__msst_record() | self.__indenter_record() | self.__stopping_record() | self.__electron_record() | self.__spin_record() | self.__swap_record() | self.__change_record() | self.__deposit_record()  # fmt: skip
+        } | self.__switch_record() | self.__field_record() | self.__hugoniot_record() | self.__msst_record() | self.__indenter_record() | self.__stopping_record() | self.__electron_record() | self.__spin_record() | self.__swap_record() | self.__change_record() | self.__bias_record() | self.__deposit_record()  # fmt: skip
 
     # -- magnetic moments --------------------------------------------------
 
@@ -1941,12 +1999,7 @@ class _Native:
                 f"a barostat needs the virial, which {type(target).__name__} does "
                 "not compute"
             )
-        if isinstance(target, Springs) and not np.array_equal(
-            self.__rotation, np.eye(3)
-        ):
-            # the sites in the frame of the dynamics, as the atoms
-            target = Springs(self.__to_frame(target.sites), target.constants)
-        self.__atoms.set_switch(target)
+        self.__atoms.set_switch(_in_frame(target, self.__rotation))
         self.__atoms.weight = switch.weight(0.0)
         self.__switch = switch
 
@@ -2143,6 +2196,108 @@ class _Native:
             | {f"{control.name}_mu_{e}": m for e, m in ensemble.acting(numbers).items()}
         )
 
+    # -- force-bias Monte Carlo -----------------------------------------------------
+
+    def set_force_bias(
+        self, max_move: float, mask: np.ndarray | None, seed: int, drawn: int = 0
+    ) -> None:
+        """Force-bias Monte Carlo of the atoms of a mask, None for all, that
+        goes on after the moves drawn of a seed."""
+        if self.__spins is not None:
+            raise InvalidParameter(
+                "force-bias Monte Carlo of atoms with magnetic moments is not supported"
+            )
+        lightest = float(self.__masses.min(initial=math.inf))
+        if self.__depositing is not None:  # so that the others keep their moves
+            arriving = atomic_masses(list(self.__depositing.elements))
+            lightest = min(lightest, float(arriving.min()))
+        if self.__changes is not None:
+            lightest = min(lightest, float(min(self.__changes.masses)))
+        self.__bias_mask = mask
+        self.__bias_seed, self.__bias_drawn = seed, drawn
+        self.__bias_energy, self.__bias_temperature = 0.0, None
+        self.__count_biased()
+        if not self.__bias_count:
+            raise InvalidParameter("force-bias Monte Carlo needs atoms that move")
+        every = None if mask is None else self.__spread(mask)
+        moving = np.ones((self.__ever, 3), dtype=bool)
+        if every is not None:
+            moving &= every[:, None]
+        if self.__free is not None:
+            moving &= self.__free
+        self.__atoms.set_force_bias(
+            (float(max_move), lightest, every, moving,
+             np.ascontiguousarray(self.__rotation, dtype=float))
+        )  # fmt: skip
+        self.__biased = True
+
+    def __count_biased(self) -> None:
+        """The directions along which the atoms there are now move."""
+        mask = self.__bias_mask
+        if self.__free is None:
+            self.__bias_count = 3 * (self.__n if mask is None else int(mask.sum()))
+        else:
+            free = self.__free[self.__rows]
+            self.__bias_count = int((free if mask is None else free[mask]).sum())
+
+    def force_bias(
+        self, moves: int, temperature: float, before: Callable[[], None] | None = None
+    ) -> tuple[float, float]:
+        """Moves of force-bias Monte Carlo, each of every atom, with the forces
+        and the energy of the places at the end; before: called before each. The
+        energy in eV and the temperature sampled in K."""
+        kt = _KB * temperature
+        if not self.__computed:
+            self.__compute()
+        for k in range(moves):
+            if before is not None:
+                before()
+            self.__atoms.force_bias(kt, self.__bias_seed, self.__bias_drawn)
+            self.__bias_drawn += 1
+            self.__compute(k == moves - 1)
+        return self.__energy, self.__sampled_temperature(temperature)
+
+    def __sampled_temperature(self, temperature: float) -> float:
+        """The temperature at which atoms near equilibrium feel the forces they
+        do: T (1 + e), where S = <(F D / kT)²> / 15 = e (1 + e). Long moves leave
+        the energy of a harmonic crystal too high by e, (D / σ)² / 15 for an
+        atom that vibrates by σ, and <F²> is k T (1 + e) times its stiffness."""
+        kt = _KB * temperature
+        s = self.__atoms.force_bias_squares() / (self.__bias_count * 15.0 * kt * kt)
+        return 0.5 * temperature * (1.0 + math.sqrt(1.0 + 4.0 * s))
+
+    def __set_biasing(self, control: Any) -> None:
+        """The ForceBias of a run, or None for none."""
+        self.__biasing = control
+        if control is not None:
+            stream = self.__stream(_FORCE_BIAS_STREAM, control.seed)
+            self.set_force_bias(control.max_move, control.mask, *stream)
+
+    def __moving_now(self, step: int) -> bool:
+        """Whether the ForceBias moves the atoms at the end of a step."""
+        biasing = self.__biasing
+        return biasing is not None and (step - self.__first) % biasing.every == 0
+
+    def __bias_now(self, step: int) -> None:
+        """The moves of the ForceBias at the end of a step, whose energy is
+        known. The velocities stay: in equilibrium they do not depend on the
+        places, which alone are drawn."""
+        control, before = self.__biasing, self.__energy
+        temperature = self.__at_temperature(control, step)
+        energy, self.__bias_temperature = self.force_bias(control.moves, temperature)
+        self.__bias_energy += energy - before
+
+    def __bias_record(self) -> dict[str, Any]:
+        """The moves of a named ForceBias: the energy they added since the run
+        began, and the temperature they sampled, null before the first."""
+        control = self.__biasing
+        if control is None or control.name is None:
+            return {}
+        return {
+            f"{control.name}_energy": self.__bias_energy,
+            f"{control.name}_sampled_temperature": self.__bias_temperature,
+        }
+
     # -- atoms that arrive and leave ---------------------------------------------
 
     @property
@@ -2260,6 +2415,8 @@ class _Native:
         self.__dof = self.__freedoms()
         if self.__swapping is not None:
             self.__make_swaps()
+        if self.__biasing is not None:
+            self.__count_biased()
         # the friction of the electrons counted when the forces before were
         # computed, for the half steps on both sides: that of the half to come
         # is of the forces now
@@ -2300,6 +2457,8 @@ class _Native:
         self.__masses = self.__masses[kept]
         if self.__swap_mask is not None:
             self.__swap_mask = self.__swap_mask[kept]
+        if self.__bias_mask is not None:
+            self.__bias_mask = self.__bias_mask[kept]
         atoms.erase(kept)
 
     def __arrive(self) -> None:
@@ -2366,6 +2525,8 @@ class _Native:
                 setattr(self, name, np.concatenate([values, free]))
         if self.__swap_mask is not None:
             self.__swap_mask = np.append(self.__swap_mask, np.ones(count, dtype=bool))
+        if self.__bias_mask is not None:
+            self.__bias_mask = np.append(self.__bias_mask, np.ones(count, dtype=bool))
         kinds = None
         if self.__stopping is not None:
             kinds = np.searchsorted(sorted(self.__stopping.stopping), elements)
@@ -2544,6 +2705,9 @@ class _Native:
         )
         self.__set_swaps(
             next((c for c in controls if isinstance(c, _controls.SwapAtoms)), None)
+        )
+        self.__set_biasing(
+            next((c for c in controls if isinstance(c, _controls.ForceBias)), None)
         )
         self.__keep = bool(run.get("keep_momentum", False))
         if self.__keep:
@@ -2922,6 +3086,7 @@ class _Native:
                     _controls.SpinLangevin,
                     _controls.SwapAtoms,
                     _controls.ChangeElements,
+                    _controls.ForceBias,
                     _controls.Deposit,
                     _controls._HeatField,
                 ),
@@ -3020,6 +3185,8 @@ class _Native:
             made.append((_SWAP_STREAM, self.__swap_seed, batches))
         if self.__changing is not None:
             made.append((_CHANGE_STREAM, self.__changes.seed, self.__changes.batches))
+        if self.__biasing is not None:
+            made.append((_FORCE_BIAS_STREAM, self.__bias_seed, self.__bias_drawn))
         if self.__depositing is not None:
             made.append((_DEPOSIT_STREAM, self.__deposit_seed, self.__deposit_events))
         for stream, seed, draws in made:
@@ -3054,15 +3221,22 @@ class _Native:
         self.__spin_bath = None
         self.__swapping = self.__swaps = self.__swap_mask = None
         self.__changing = self.__changes = None
+        if self.__biased:
+            self.__atoms.set_force_bias(None)
+            self.__biased = False
+        self.__biasing = self.__bias_mask = None
         self.__depositing = None
         if self.__controlled:
             self.__reset_controls()
 
     def advance(self, count: int) -> None:
         # the energy and the virial at the last step, for a record after it, and
-        # before atoms arrive, for what they add
+        # before atoms arrive or a ForceBias moves them, for what that adds
         for k in range(count):
-            self.__one_step(k == count - 1 or self.__arriving(self.__step + 1))
+            after = self.__step + 1
+            self.__one_step(
+                k == count - 1 or self.__arriving(after) or self.__moving_now(after)
+            )
 
     @property
     def __touched(self) -> bool:
@@ -3194,6 +3368,8 @@ class _Native:
             and (step - self.__first) % self.__changing.every == 0
         ):
             self.__change(step, full)
+        if self.__moving_now(step):
+            self.__bias_now(step)
         if self.__deform is not None:
             self.__apply_deform(step)  # at the end of the step, as fix deform 1
             self.__spin_fresh = False

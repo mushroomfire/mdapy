@@ -42,6 +42,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 | [`Switch`](switching.md) | 没有，请用 `engine="mdapy"` |
 | [`SpinLangevin`](spin-lattice.md) | 没有。把 LAMMPS 的势函数和磁性势函数一起放进 `Overlay`，用 MDAPY 自带的分子动力学运行 |
 | [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) | 没有。它需要 MDAPY 的 `EAM`、`NEP` 或 `MIRAP`。LAMMPS 有自己的 `fix atom/swap`，可以用 `md.command` 定义 |
+| [`ForceBias`](force-bias.md#between-the-steps-of-molecular-dynamics) | 没有，请用 `engine="mdapy"`，或者用 `md.command` 定义 LAMMPS 自己的 `fix tfmc` |
 | [`Deposit`](deposition.md) | 没有，请用 `engine="mdapy"` |
 
 ## 在 MDAPY 自带的分子动力学中使用 LAMMPS 势函数 { #a-lammps-potential-in-mdapys-dynamics }
@@ -50,7 +51,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 
 - [路径积分](pimd.md)（`beads`）和 `movable` 列；
 - `mass` 列中的质量与 LAMMPS 所用的不同，例如同位素的质量；
-- [`Switch`](switching.md) 和 [`Deposit`](deposition.md)；
+- [`Switch`](switching.md)、[`ForceBias`](force-bias.md#between-the-steps-of-molecular-dynamics) 和 [`Deposit`](deposition.md)；
 - `fix ttm` 做不到的 [`TwoTemperature`](two-temperature.md)，即以下任一情况：热容、热导率或耦合系数随温度变化，由电子接收 [`ElectronicStopping`](electronic-stopping.md) 的能量，与电子耦合的原子有几种质量，或者用在[带真空的盒子](two-temperature.md#in-a-box-with-vacuum)中；
 - 任意取向的盒子中的[壁面](walls.md)，以及只沿某些方向[固定](controls.md)的原子；
 - 任意一侧的移动壁面；
@@ -127,4 +128,4 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 
 其他错误见[运行分子动力学](running.md#errors)。
 
-<!-- translated from 778dc7cffa98 -->
+<!-- translated from ceeaa4413cf2 -->

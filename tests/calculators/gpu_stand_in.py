@@ -488,6 +488,33 @@ class Atoms:
         cell = _cells(x, lo, step, cells)
         return np.bincount(cell, minlength=int(np.prod(cells))).astype(float)
 
+    def __biased(self, bit, rotation):
+        """The axes of the system along which each atom takes part in force-bias
+        Monte Carlo, and the rotation, which that of movable must be."""
+        axes = np.ones((self.m, 3), dtype=bool)
+        if bit >= 0:
+            axes &= ((self.groups[: self.m] >> bit) & 1 == 1)[:, None]
+        if self.movable is not None:
+            assert (self.rotation == rotation).all()
+            axes &= self.movable[: self.m]
+        return axes
+
+    def force_bias(self, bit, rotation, most, lightest, kt, seed, draw):
+        m = self.m
+        x = np.array(self.x[:m], dtype=float, order="C")
+        _core.core.force_bias(
+            x, np.ascontiguousarray(self.result[1][:m]), self.masses[:m],
+            self.__biased(bit, rotation), self.index[:m], rotation, most, lightest, kt,
+            seed, draw,
+        )  # fmt: skip
+        self.x[:m] = x
+
+    def force_bias_squares(self, bit, rotation, most, lightest):
+        m = self.m
+        f = (self.result[1][:m] @ rotation.T) * self.__biased(bit, rotation)
+        reach = most * (lightest / self.masses[:m]) ** 0.25
+        return float(((f * reach[:, None]) ** 2).sum())
+
     def electron_bath(self, bit, c1, c2, kt, lo, step, cells, seed, counter):
         n = self.m
         v = self.v[:n]

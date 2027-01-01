@@ -1068,6 +1068,11 @@ create_box {len(potential.elements)} box
                     'md.command("fix ... atom/swap ...") swaps atoms, with its '
                     "package MC"
                 )
+            elif isinstance(control, _controls.ForceBias):
+                raise InvalidParameter(
+                    f"a ForceBias needs {_IN_MDAPY}; in LAMMPS, "
+                    'md.command("fix ... tfmc ...") makes such moves, with its package MC'
+                )
             elif isinstance(control, _controls.ChangeElements):
                 raise InvalidParameter(
                     "a ChangeElements needs MDAPY's own dynamics with an EAM, a NEP "
@@ -1238,7 +1243,10 @@ def _planned(
             "nve or nph"
         )
     for control in checked:
-        if not isinstance(control, (_controls.SwapAtoms, _controls.ChangeElements)):
+        if not isinstance(
+            control,
+            (_controls.SwapAtoms, _controls.ChangeElements, _controls.ForceBias),
+        ):
             continue
         kind = type(control).__name__
         if ensemble in ("nphug", "msst"):
@@ -1714,7 +1722,9 @@ class MolecularDynamics:
         mean; the same of the changes of a named ``ChangeElements``, with
         ``<name>_n_<element>`` (int64), the number of places with each of its
         elements, and ``<name>_mu_<element>`` (eV), the chemical potential that
-        acts on each constrained one; with a ``Deposit`` atoms (int64), their number, and of a named
+        acts on each constrained one; ``<name>_energy`` (eV) and
+        ``<name>_sampled_temperature`` (K) of a named ``ForceBias``, the energy its
+        moves added since its run began and the temperature they sampled; with a ``Deposit`` atoms (int64), their number, and of a named
         one ``<name>_arrived``, ``<name>_left`` (int64) and
         ``<name>_energy`` (eV), the atoms that arrived and those taken out
         since its run began and the energy both added; with magnetic moments
@@ -2024,12 +2034,12 @@ class MolecularDynamics:
             None, keeping none.
         controls : sequence of controls, optional
             Hold, Move, AddForce, Langevin, Deform, AdaptiveTimestep,
-            SwapAtoms or ChangeElements: what is done to groups of atoms, the
-            box or the time step during the run: atoms held, moved at a
+            SwapAtoms, ChangeElements or ForceBias: what is done to groups of
+            atoms, the box or the time step during the run: atoms held, moved at a
             velocity, pushed, or kept at a temperature, the box deformed at
             constant rates, the time step set by the fastest atom, atoms of
             different elements that trade places, or atoms that change their
-            element, by Monte Carlo. Held and moved atoms take no part in the
+            element, by Monte Carlo, atoms moved by force-bias Monte Carlo. Held and moved atoms take no part in the
             thermostat, and the temperature counts the directions that move
             freely; moved atoms not with a barostat, nor held ones in LAMMPS,
             neither with a deformation, baths not with the thermostat of "nvt"
@@ -2178,12 +2188,12 @@ class MolecularDynamics:
             the start and the end. Default 100.
         controls : sequence of controls, optional
             Hold, Move, AddForce, Langevin, Deform, AdaptiveTimestep,
-            SwapAtoms or ChangeElements: what is done to groups of atoms, the
-            box or the time step during the run: atoms held, moved at a
+            SwapAtoms, ChangeElements or ForceBias: what is done to groups of
+            atoms, the box or the time step during the run: atoms held, moved at a
             velocity, pushed, or kept at a temperature, the box deformed at
             constant rates, the time step set by the fastest atom, atoms of
             different elements that trade places, or atoms that change their
-            element, by Monte Carlo. Held and moved atoms take no part in the
+            element, by Monte Carlo, atoms moved by force-bias Monte Carlo. Held and moved atoms take no part in the
             thermostat, and the temperature counts the directions that move
             freely; moved atoms not with a barostat, nor held ones in LAMMPS,
             neither with a deformation, baths not with the thermostat of "nvt"

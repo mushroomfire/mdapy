@@ -97,7 +97,9 @@ layer begins when the first is nearly full.*
   films grow at 0.1 to 10 nm/s, at least a hundred million times more slowly. The simulated
   atoms find a place where they land, but have no time to diffuse before the next ones
   arrive. [Swaps of atoms](#an-alloy-film) make up for a part of this: they rearrange the
-  elements, but do not tell how long that takes.
+  elements, but do not tell how long that takes. [Force-bias Monte
+  Carlo](force-bias.md#between-the-steps-of-molecular-dynamics) between two arrivals relaxes
+  the positions, also without a time.
 - **The real temperature of the film.** Each atom brings its kinetic energy and its binding
   energy to the surface, about 3.5 eV in copper, and all of this heat has to flow down to
   the bath. At the rates of a simulation the top of the film is therefore hotter than the
@@ -286,8 +288,8 @@ is passed to `run` or `iterate` as `controls`, one in a run:
   that it does not slow them. `Deposit` works only with `ensemble="nve"`: a thermostat or
   barostat of all the atoms would also slow the atoms in flight.
 - **The new atoms** do not belong to any `Hold`, `Move`, `AddForce` or `Langevin` of the
-  run. An `ElectronicStopping` acts on them, and a `SwapAtoms` may swap them, whatever its
-  mask.
+  run. An `ElectronicStopping` acts on them, a `SwapAtoms` may swap them and a
+  `ForceBias` moves them, whatever the mask.
 - **The cost.** At each arrival MDAPY builds a neighbor list and computes the forces once
   more. This takes as long as two or three steps on the processor and three to six steps on
   the GPU, however many `atoms` arrive together.
@@ -310,8 +312,8 @@ In a run with a `Deposit`, `thermo` also records:
 
 You can use `<name>_energy` to check the time step. Without a bath, `total_energy` less
 `<name>_energy` stays constant, apart from the error of the time step. With baths, also
-subtract the `<name>_energy` of each named `Langevin`, and with an `ElectronicStopping` add
-`electronic_loss`.
+subtract the `<name>_energy` of each named `Langevin` and `ForceBias`, and with an
+`ElectronicStopping` add `electronic_loss`.
 
 `md.departed` is a `polars.DataFrame` that lists the atoms removed in all the runs:
 

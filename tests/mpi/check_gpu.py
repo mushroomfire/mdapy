@@ -25,7 +25,7 @@ from mdapy.calculators import EAM, MIRAP, NEP, LennardJones, StillingerWeber, Te
 from mdapy.simulation import MolecularDynamics, _domain
 from mdapy.simulation._controls import _HeatField
 from mdapy.simulation._domain_device import DomainDeviceAtoms
-from mdapy.simulation.controls import Deform, Hold, Langevin, Move
+from mdapy.simulation.controls import Deform, ForceBias, Hold, Langevin, Move
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 from calculators.mirap_files_of_any_size import write_mirap  # noqa: E402
@@ -141,6 +141,10 @@ CASES = {
                                            Langevin(~(bottom | top), 300.0, seed=9)]}),
     "deform": (crystal, eam, {"ensemble": "nvt", "temperature": 300,
                               "controls": [Deform(xx=1e-3)]}),
+    # between the steps, moves drawn towards the forces
+    "force bias": (crystal, eam, {"ensemble": "nvt", "temperature": 300, "controls": [
+        Hold(bottom), ForceBias(every=10, moves=4, max_move=0.1, mask=~(bottom | top),
+                                seed=3, name="mc")]}),
     "lj": (crystal, lj, {"ensemble": "nvt", "temperature": 300}),
     # the atoms of each process the centres, the forces on the ghosts sent back
     "sw": (sige, sw, {"ensemble": "npt", "temperature": 600, "pressure": 0.0}),

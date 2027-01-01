@@ -9,8 +9,8 @@ what is done to groups of atoms, each a boolean mask over the atoms of the
 system, to the box, the time step or the potential while the run lasts, and
 the walls and indenters that push the atoms, the electronic stopping of
 fast atoms, the electrons of a two-temperature model, the bath of the
-magnetic moments, the Monte Carlo of swaps of atoms and of changes of element, and the atoms that
-arrive at a surface.
+magnetic moments, the Monte Carlo of swaps of atoms, of changes of element and
+of moves drawn towards the forces, and the atoms that arrive at a surface.
 
 >>> from mdapy.simulation.controls import Deform, Hold
 """
@@ -22,6 +22,7 @@ from mdapy.simulation._controls import (
     Deform,
     Deposit,
     ElectronicStopping,
+    ForceBias,
     Hold,
     Indenter,
     Langevin,
@@ -39,6 +40,7 @@ __all__ = [
     "Deform",
     "Deposit",
     "ElectronicStopping",
+    "ForceBias",
     "Hold",
     "Indenter",
     "Langevin",

@@ -47,6 +47,7 @@ directly. [LAMMPS on many processes with MPI](../examples/mpi.md) uses MPI.
 | [`Switch`](switching.md) | none. Use `engine="mdapy"` |
 | [`SpinLangevin`](spin-lattice.md) | none. Add the potential of LAMMPS and a magnetic one in an `Overlay`, which runs in MDAPY's dynamics |
 | [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) | none. It needs an `EAM`, a `NEP` or a `MIRAP` of MDAPY. LAMMPS has its own `fix atom/swap`, which you can define with `md.command` |
+| [`ForceBias`](force-bias.md#between-the-steps-of-molecular-dynamics) | none. Use `engine="mdapy"`, or define LAMMPS's own `fix tfmc` with `md.command` |
 | [`Deposit`](deposition.md) | none. Use `engine="mdapy"` |
 
 ## A LAMMPS potential in MDAPY's dynamics
@@ -57,7 +58,8 @@ energy and the virial at each step. This adds:
 
 - [path integrals](pimd.md) (`beads`) and the `movable` column;
 - a `mass` column with other masses than those that LAMMPS takes, for example of isotopes;
-- [`Switch`](switching.md) and [`Deposit`](deposition.md);
+- [`Switch`](switching.md), [`ForceBias`](force-bias.md#between-the-steps-of-molecular-dynamics)
+  and [`Deposit`](deposition.md);
 - a [`TwoTemperature`](two-temperature.md) that `fix ttm` cannot do: with a heat capacity, a
   conductivity or a coupling that depends on the temperature, together with an
   [`ElectronicStopping`](electronic-stopping.md) whose energy the electrons take, with

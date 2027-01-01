@@ -67,3 +67,26 @@ perfect = positron_lifetime(iron)
 defect = positron_lifetime(add_vacancies(iron, count=1, seed=1))
 perfect.lifetime, defect.lifetime  # ps
 ```
+
+## Atom probe tomography
+
+`mdapy.analysis.atom_probe` (page `analysis/atom-probe.md`) turns a structure into what the
+instrument would give. `evaporate` runs on the processor or, with `device="cuda"`, on NVIDIA
+and AMD GPUs; the rest on the processor.
+
+- `cut_tip`: a needle with its axis along a crystal direction, as the input of `evaporate`.
+- `evaporate`: atoms leave one by one, in the order of field over evaporation field, and fly
+  to the detector; `emission=Lateral(...)` or `RollUp(...)` starts them with an energy.
+- `DetectorHits`: its result, or measured hits put in by hand; `.map()` counts them.
+- `reconstruct`: hits back to positions. `degrade`: only the losses and the noise, on any
+  structure, for the question whether order or clusters survive the measurement.
+- Measured files: `mdapy.io.read("run.pos")` or `"run.epos"` gives the ions with
+  `mass_to_charge` (Da), an ePOS file also `detector_x`, `detector_y` (mm), `voltage` and
+  `pulse_voltage` (kV). They have no elements: `read_ranges("run.rrng")` (or `.rng`) and
+  `Ranges.atoms(ions)` add them. Ions outside the ranges are left out, and the atoms of a
+  molecular ion share one place, so drop duplicates before an analysis of distances.
+  `write_ranges` writes such a file.
+
+The voltage and the image compression are not predictions: they depend on the whole needle
+and the electrode, which the model leaves out. Take the compression from the poles of the map.
+The evaporation fields are the user's; MDAPY has no table.

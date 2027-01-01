@@ -385,11 +385,23 @@ EvaporationResult evaporate(const EvaporationSample& s, std::int64_t ions, Charg
         const std::int64_t before = sites.count;
         std::vector<std::int64_t> slots{next.slot};
         const auto close = [&](std::int64_t from) {
-            for (std::int64_t k = from; k < sites.count; ++k) {
-                if (k == next.slot || sites.atom[at(k)] == Needle::kGone) continue;
-                const double dx = sites.x[at(k)] - x[0], dy = sites.y[at(k)] - x[1],
-                             dz = sites.z[at(k)] - x[2];
-                if (dx * dx + dy * dy + dz * dz < s.reach * s.reach) slots.push_back(k);
+            constexpr std::int64_t kRun = 32;  // most runs of slots are far away
+            for (std::int64_t run = from; run < sites.count; run += kRun) {
+                const std::int64_t length = std::min(kRun, sites.count - run);
+                double r2[kRun];
+                int hits = 0;
+                for (std::int64_t i = 0; i < length; ++i) {
+                    const double dx = sites.x[at(run + i)] - x[0], dy = sites.y[at(run + i)] - x[1],
+                                 dz = sites.z[at(run + i)] - x[2];
+                    r2[i] = dx * dx + dy * dy + dz * dz;
+                }
+                for (std::int64_t i = 0; i < length; ++i) hits += r2[i] < s.reach * s.reach ? 1 : 0;
+                if (hits == 0) continue;
+                for (std::int64_t i = 0; i < length; ++i) {
+                    const std::int64_t k = run + i;
+                    if (k == next.slot || sites.atom[at(k)] == Needle::kGone) continue;
+                    if (r2[i] < s.reach * s.reach) slots.push_back(k);
+                }
             }
         };
         close(0);

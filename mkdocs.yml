@@ -456,6 +456,7 @@ plugins:
             LAMMPS data: LAMMPS data
             LAMMPS dump: LAMMPS dump
             PDB: PDB
+            POS and ePOS: POS 和 ePOS
             VASP OUTCAR: VASP OUTCAR
             VASP POSCAR: VASP POSCAR
             MDAPY files: MDAPY 文件
@@ -1075,6 +1076,7 @@ nav:
           - LAMMPS data: reference/formats/lammps-data.md
           - LAMMPS dump: reference/formats/lammps-dump.md
           - PDB: reference/formats/pdb.md
+          - POS and ePOS: reference/formats/pos.md
           - VASP OUTCAR: reference/formats/outcar.md
           - VASP POSCAR: reference/formats/poscar.md
           - MDAPY files: reference/formats/mdapy.md

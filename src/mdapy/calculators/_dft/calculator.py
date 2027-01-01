@@ -2467,6 +2467,8 @@ class DFT(Calculator):
             "bands": int(r["bands"]),
             "fermi": float(r["fermi"]) * HARTREE,
             "energy": energy,  # eV
+            # -TS of the occupations in it, eV
+            "entropy": float(r["entropy"]) * HARTREE,
             "total_magnetization": fixed_moment,
             "excited": self.excitation is not None,
             "symmetric": int(r["operations"]) > 1,

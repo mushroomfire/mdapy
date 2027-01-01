@@ -23,7 +23,9 @@ class RPAEnergy(Result):
     ----------
     energy : float64
         The energy in eV: that of the self-consistent field with ``semilocal``
-        replaced by ``exchange`` and ``correlation``.
+        replaced by ``exchange`` and ``correlation``, and with a smearing of
+        fractional occupations extrapolated to zero width, by half of their
+        entropy term.
     error : float64
         The uncertainty in eV of ``correlation`` from the cutoff of the
         response, by how much the limit changes when it is taken from the upper

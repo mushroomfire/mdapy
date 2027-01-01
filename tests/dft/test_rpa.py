@@ -336,7 +336,7 @@ def test_the_energy_of_a_structure(monkeypatch, on_processor):
     for atom in ground["pseudos"]:
         atom.ultrasoft, atom.functional = False, "PBE"
     field = {
-        **ground, "fermi": 0.0, "energy": -200.0, "bands": 4, "hubbard": None,
+        **ground, "fermi": 0.0, "energy": -200.0, "entropy": -0.2, "bands": 4, "hubbard": None,
         "mesh": np.array([1, 1, 1]),
     }  # fmt: skip
     monkeypatch.setattr(DFT, "_fixed_density", lambda self, system: field)
@@ -348,7 +348,7 @@ def test_the_energy_of_a_structure(monkeypatch, on_processor):
     assert result.exchange == pytest.approx(direct["exchange"] * HARTREE)
     assert result.semilocal == pytest.approx(-2.0 * HARTREE)
     parts = result.exchange + result.correlation - result.semilocal
-    assert result.energy == pytest.approx(-200.0 + parts)
+    assert result.energy == pytest.approx(-199.9 + parts)
     assert result.cutoffs[0] == pytest.approx(30.0)
     with pytest.raises(InvalidParameter, match="cutoff must be positive"):
         structure.rpa(cutoff=40.0)
@@ -494,6 +494,15 @@ def test_silicon_with_and_without_its_symmetry():
         fixed["energy"] - some.semilocal + some.exchange + some.correlation
     )
     assert some.plasma_frequency.tolist() == np.zeros((3, 3)).tolist()
+
+
+def test_silicon_of_two_equal_spins():
+    given = {"smearing": "fermi-dirac", "sigma": 0.02}
+    one = _silicon(**given).rpa(frequencies=6, exchange_mesh=2)
+    two = _silicon(magmoms={"Si": 0.0}, **given).rpa(frequencies=6, exchange_mesh=2)
+    assert two.exchange == pytest.approx(one.exchange, abs=1e-5)
+    np.testing.assert_allclose(two.correlations, one.correlations, atol=1e-5)
+    np.testing.assert_allclose(two.dielectric, one.dielectric, rtol=1e-6, atol=1e-6)
 
 
 def test_all_bands_are_those_of_the_iterations():

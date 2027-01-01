@@ -1676,7 +1676,8 @@ class ElectronicStructure:
         found = calculator._rpa(fixed, counts, exchange_mesh, cutoff, int(frequencies))
         replaced = found["exchange"] + found["correlation"] - found["semilocal"]
         return RPAEnergy(
-            energy=fixed["energy"] + replaced,
+            # with half of -TS: what is left changes least with the smearing
+            energy=fixed["energy"] - 0.5 * fixed["entropy"] + replaced,
             plasma_frequency=found["plasma"],
             **{
                 name: found[name]

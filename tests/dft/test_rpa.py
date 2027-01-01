@@ -392,7 +392,7 @@ def _random(spins, counts, occupations, cutoff=1.6):
 
 
 def _metallic(e):
-    return 1 / (1 + np.exp((e - np.sort(e)[3]) / 0.05))
+    return 1 / (1 + np.exp(np.minimum((e - np.sort(e)[3]) / 0.05, 700)))
 
 
 @pytest.mark.parametrize("spins", [1, 2])

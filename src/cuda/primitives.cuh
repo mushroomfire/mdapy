@@ -17,6 +17,13 @@
 #include <hipcub/hipcub.hpp>
 namespace cub = hipcub;
 #else
+#if defined(_MSC_VER)
+// The guard of a header of CCCL that CUDA 12.9 cannot compile on Windows for
+// GPUs of architecture 10.0 and later: it gives the 64-bit operands of cluster
+// launch control to the assembler as long, which has 32 bits there. CUB includes
+// it with all instructions of PTX and calls none of its functions.
+#define _CUDA_PTX_CLUSTERLAUNCHCONTROL_H_
+#endif
 #include <cub/cub.cuh>
 #endif
 

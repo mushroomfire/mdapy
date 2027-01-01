@@ -12,7 +12,7 @@ import numpy as np
 import pytest
 
 import mdapy
-from mdapy import Box, System
+from mdapy import Box, System, _core
 from mdapy.analysis import PowderDiffraction
 from mdapy.analysis.xray import DetectorDiffraction, FlatDetector, XrayBeam
 from mdapy.build import build_crystal
@@ -541,6 +541,32 @@ def test_frames_photons_profile_and_ring():
     assert np.isfinite(single.profile(1)[1]).all()
 
 
+def test_a_flat_spectrum_of_two_points_is_one_of_many():
+    """And the picture is the mean over the energies, each of its own."""
+    system = cluster(30, 60.0)
+    detector = FlatDetector(40.0, 0.2, (9, 9), center=(-100, 40))
+    energies = np.linspace(8, 24, 33)
+    few, many = (
+        DetectorDiffraction(
+            XrayBeam(spectrum=(e, np.ones(len(e))), polarization=None),
+            detector, tolerance=1e-5,
+        ).compute(system)
+        for e in (energies[[0, -1]], energies)
+    )  # fmt: skip
+    assert few.nodes["band"] > 64
+    np.testing.assert_allclose(few.intensity, many.intensity, rtol=1e-4)
+    t, w = np.polynomial.legendre.leggauss(400)
+    alone = [
+        DetectorDiffraction(
+            XrayBeam(energy=16 + 8 * e, polarization=None), detector, tolerance=1e-5
+        )
+        .compute(system)
+        .intensity
+        for e in t
+    ]
+    np.testing.assert_allclose(few.intensity, np.tensordot(w / 2, alone, 1), rtol=1e-4)
+
+
 def test_progress_and_cancel():
     system = cluster(200, 60.0)
     beam, detector = XrayBeam(energy=10.0), FlatDetector(50.0, 2.0, (20, 20))
@@ -554,6 +580,80 @@ def test_progress_and_cancel():
         token.cancel()
         with pytest.raises(Cancelled):
             run.compute(system, cancel=token)
+
+
+class Processor:
+    """Stands for the GPU part: its calls by the kernels of the processor, so that what
+    the Python side hands over is tested without a GPU."""
+
+    def __init__(self):
+        self.DetectorPictureSingle = self.DetectorPictureDouble = self.Picture
+
+    @staticmethod
+    def detector_direct(plan, x, s, first, intensity, single, progress):
+        _core.analysis.detector_direct(plan, x, s, first, intensity, progress)
+
+    class Picture:
+        def __init__(self, plan, scale, low, inner, count, fractional, strength, first,
+                     grid, half, factors, width, beta):  # fmt: skip
+            self.plan = plan
+            self.tiles = (np.array(scale), *map(np.array, (low, inner, count)))
+            self.atoms = fractional, strength, first
+            self.grid, self.half, self.kernel = grid, np.array(half), (width, beta)
+            self.factors = factors
+            self.sums = np.zeros(plan["nx"] * plan["ny"])
+
+        def mark(self, marks, progress):
+            _core.analysis.detector_mark(self.plan, *self.tiles, marks, progress)
+
+        def add(self, tile, middle, progress):
+            x, s, first = self.atoms
+            cubes = []
+            for a, b in zip(first[:-1], first[1:]):
+                spread = _core.analysis.es_spread(
+                    x[a:b], s[a:b], np.array(middle), np.array(self.grid), *self.kernel
+                )
+                cube = np.fft.fftn(spread.view(complex)[..., 0])
+                for axis, (h, f) in enumerate(zip(self.half, self.factors)):
+                    cube = cube.take(np.arange(-h, h + 1), axis=axis, mode="wrap")
+                    cube *= f.reshape([-1 if i == axis else 1 for i in range(3)])
+                cubes.append(cube)
+            cubes = np.array(cubes)
+            _core.analysis.detector_gather(
+                self.plan, *self.tiles, np.array(tile),
+                cubes.view(float).reshape(*cubes.shape, 2), np.array(middle) - self.half,
+                *self.kernel, self.sums, progress,
+            )  # fmt: skip
+
+        def intensity(self, out):
+            out += self.sums
+
+
+@pytest.mark.parametrize("method", ["direct", "transform"])
+def test_what_the_gpu_part_is_given(method, monkeypatch):
+    part = Processor()
+    monkeypatch.setattr("mdapy.calculators._gpu.cuda", lambda: part)
+    system = cluster(300, 60.0)
+    beam = XrayBeam(energy=12.0, bandwidth=0.01)
+    detector = FlatDetector(50.0, 2.0, (30, 20))
+    want = DetectorDiffraction(beam, detector, method=method).compute(system)
+    run = DetectorDiffraction(beam, detector, method=method, device="cuda")
+    seen = []
+    got = run.compute(system, progress=lambda d, n: seen.append((d, n)))
+    np.testing.assert_allclose(got.intensity, want.intensity, rtol=1e-9)
+    assert [d for d, _ in seen] == sorted(d for d, _ in seen)
+    assert seen[-1] == (1000, 1000)
+    token = mdapy.CancelToken()
+    token.cancel()
+    with pytest.raises(Cancelled):
+        run.compute(system, cancel=token)
+
+    def full(*arguments):
+        raise MemoryError("the GPU has too little memory")
+
+    part.detector_direct = part.DetectorPictureSingle = full
+    with pytest.raises(MemoryError, match="300 atoms in mixed precision"):
+        run.compute(system)
 
 
 def test_refusals():
@@ -583,7 +683,8 @@ def test_refusals():
             FlatDetector(10, 1, (2, 2), **arguments)
     for arguments in (
         {"taper": 2}, {"tolerance": 1}, {"method": "fast"}, {"weights": {"Cu": None}},
-        {"weights": {"Cu": 1}, "anomalous": {"Cu": (1, 1)}},
+        {"weights": {"Cu": 1}, "anomalous": {"Cu": (1, 1)}}, {"device": "gpu"},
+        {"precision": "single"},
     ):  # fmt: skip
         with pytest.raises(InvalidParameter):
             DetectorDiffraction(beam, detector, **arguments)

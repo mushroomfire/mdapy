@@ -1742,15 +1742,18 @@ void detector_pictures() {
         mdapy::analysis::detector_mark(p, t, &mark);
         check(mark == 1, "the only tile of the wave vectors has nodes");
         mdapy::analysis::detector_direct(p, atom, &strength, atoms, direct.data());
-        std::int64_t corner[3], size[3];
+        mdapy::analysis::DetectorModes around{};
+        around.width = 7;
+        around.beta = 16.1;
+        std::int64_t count = 2;
         for (int a = 0; a < 3; ++a) {
-            corner[a] = t.low[a] - 4;
-            size[a] = t.inner[a] + 9;
+            around.corner[a] = t.low[a] - 4;
+            around.size[a] = t.inner[a] + 9;
+            count *= around.size[a];
         }
-        std::vector<double> modes(static_cast<std::size_t>(2 * size[0] * size[1] * size[2]), 0.0);
+        std::vector<double> modes(static_cast<std::size_t>(count), 0.0);
         for (std::size_t i = 0; i < modes.size(); i += 2) modes[i] = 1.0;
-        const std::int64_t tile[3] = {0, 0, 0};
-        mdapy::analysis::detector_gather(p, t, tile, modes.data(), corner, size, 7, 16.1, grid.data());
+        mdapy::analysis::detector_gather(p, t, around, modes.data(), grid.data());
         if (threads == kThreads[0]) {
             first_direct = direct;
             first_grid = grid;

@@ -100,6 +100,14 @@ struct HeldPlan {
     void check(std::size_t size) const {
         if (size != group.shape(0)) throw std::invalid_argument("detector: a number for each pixel");
     }
+    // That the atoms of element t are those from first[t] to first[t + 1].
+    void check_atoms(const std::int64_t* first, std::size_t count, std::size_t atoms, std::size_t strengths) const {
+        if (count != static_cast<std::size_t>(plan.types) + 1 || first[0] != 0 ||
+            first[count - 1] != static_cast<std::int64_t>(atoms) || !std::is_sorted(first, first + count) ||
+            strengths != atoms) {
+            throw std::invalid_argument("detector: the atoms of the elements");
+        }
+    }
 };
 
 inline analysis::DetectorTiles detector_tiles(const double* scale, const std::int64_t* low, const std::int64_t* inner,
@@ -113,6 +121,26 @@ inline analysis::DetectorTiles detector_tiles(const double* scale, const std::in
         t.count[a] = count[a];
     }
     return t;
+}
+
+// The modes around a tile, checked to hold what the kernel of its nodes reaches.
+inline analysis::DetectorModes detector_modes(const analysis::DetectorTiles& tiles, const std::int64_t* tile,
+                                              const std::int64_t* corner, const std::int64_t* size, int width,
+                                              double beta) {
+    analysis::DetectorModes m{};
+    m.width = width;
+    m.beta = beta;
+    for (int a = 0; a < 3; ++a) {
+        m.tile[a] = tile[a];
+        m.corner[a] = corner[a];
+        m.size[a] = size[a];
+        const std::int64_t from = tiles.low[a] + tile[a] * tiles.inner[a];
+        // ceil(m - width / 2) and width points from it, from <= m < from + inner
+        if (corner[a] > from - width / 2 || corner[a] + size[a] < from + tiles.inner[a] + width / 2 + 1) {
+            throw std::invalid_argument("detector: the modes do not cover the tile");
+        }
+    }
+    return m;
 }
 
 }  // namespace mdapy::bindings

@@ -97,64 +97,22 @@ void detector_mark(const DetectorPlan& p, const DetectorTiles& t, std::uint8_t* 
     for (std::int64_t i = 0; i < count; ++i) marks[i] = seen[static_cast<std::size_t>(i)].load();
 }
 
-void detector_gather(const DetectorPlan& p, const DetectorTiles& t, const std::int64_t* tile,
-                     const double* cubes, const std::int64_t* corner, const std::int64_t* size, int width,
-                     double beta, double* intensity, const Control& control) {
-    if (width < 2 || width > kDetectorWidth) throw InvalidInput("the width of the kernel must be from 2 to 16 points");
-    const double half = 0.5 * width;
-    const std::int64_t cube = size[0] * size[1] * size[2];
+void detector_gather(const DetectorPlan& p, const DetectorTiles& t, const DetectorModes& modes,
+                     const double* cubes, double* intensity, const Control& control) {
+    if (modes.width < 2 || modes.width > kDetectorWidth) {
+        throw InvalidInput("the width of the kernel must be from 2 to 16 points");
+    }
+    struct Wave {
+        double x, y;
+    };
+    const Wave* waves = reinterpret_cast<const Wave*>(cubes);
     parallel_for(
         pixels(p), 256,
         [&](std::int64_t begin, std::int64_t end) {
-            double weight[3][kDetectorWidth];
             for (std::int64_t i = begin; i < end; ++i) {
-                const std::int64_t first = p.begin[p.group[i]], last = p.begin[p.group[i] + 1];
-                double sum = 0.0;
-                each_ray(p, i, [&](double share, const double* d) {
-                    double from = p.k[first], to = p.k[last - 1];
-                    if (!detector_interval(t, tile, d, from, to)) return;
-                    for (std::int64_t ik = detector_lower(p.k, first, last, from); ik < last && p.k[ik] <= to; ++ik) {
-                        std::int64_t start[3];
-                        bool inside = true;
-                        double q2 = 0.0;
-                        for (int a = 0; a < 3; ++a) {
-                            const double q = p.k[ik] * d[a], m = q * t.scale[a];
-                            inside = inside && detector_tile_of(t, a, m) == tile[a];
-                            q2 += q * q;
-                            const double lower = std::ceil(m - half);
-                            start[a] = static_cast<std::int64_t>(lower) - corner[a];
-                            for (int b = 0; b < width; ++b) {
-                                const double z = (lower + b - m) / half, s = 1.0 - z * z;
-                                weight[a][b] = s > 0.0 ? std::exp(beta * (std::sqrt(s) - 1.0)) : 0.0;
-                            }
-                        }
-                        if (!inside) continue;
-                        double re = 0.0, im = 0.0;
-                        for (int type = 0; type < p.types; ++type) {
-                            double are = 0.0, aim = 0.0;
-                            for (int b0 = 0; b0 < width; ++b0) {
-                                for (int b1 = 0; b1 < width; ++b1) {
-                                    const double* row =
-                                        cubes + 2 * (type * cube + ((start[0] + b0) * size[1] + start[1] + b1) * size[2] + start[2]);
-                                    double rre = 0.0, rim = 0.0;
-                                    for (int b2 = 0; b2 < width; ++b2) {
-                                        rre += row[2 * b2] * weight[2][b2];
-                                        rim += row[2 * b2 + 1] * weight[2][b2];
-                                    }
-                                    const double w = weight[0][b0] * weight[1][b1];
-                                    are += w * rre;
-                                    aim += w * rim;
-                                }
-                            }
-                            const double* form = p.form + kDetectorForm * type;
-                            const double f = detector_form(form, q2 / (kFourPi * kFourPi)), loss = form[11];
-                            re += f * are + loss * aim;
-                            im += f * aim - loss * are;
-                        }
-                        sum += share * p.wk[ik] * (re * re + im * im);
-                    }
-                });
-                intensity[i] += sum;
+                const int ix = static_cast<int>(i % p.nx), iy = static_cast<int>(i / p.nx);
+                intensity[i] += modes.width == 7 ? detector_pixel<double, 7>(p, t, modes, ix, iy, waves)
+                                                 : detector_pixel<double, 0>(p, t, modes, ix, iy, waves);
             }
         },
         control);
@@ -180,10 +138,7 @@ void detector_direct(const DetectorPlan& p, const double* positions, const doubl
                                 are += strength[j] * std::cos(phase);
                                 aim -= strength[j] * std::sin(phase);
                             }
-                            const double* form = p.form + kDetectorForm * type;
-                            const double f = detector_form(form, s2), loss = form[11];
-                            re += f * are + loss * aim;
-                            im += f * aim - loss * are;
+                            detector_add(p.form + kDetectorForm * type, s2, are, aim, re, im);
                         }
                         sum += share * p.wk[ik] * (re * re + im * im);
                     }

@@ -22,12 +22,14 @@ from mdapy.analysis._fourier import (
     _kernel_transform,
     _NonUniformTransform,
     _Report,
+    _smooth,
 )
 from mdapy.analysis._scattering import _anomalous_terms, _finite
 from mdapy.analysis.xray import _rules
 from mdapy.analysis.xray._beam import XrayBeam
 from mdapy.analysis.xray._detector import FlatDetector
 from mdapy.analysis.xray._image import DetectorImage
+from mdapy.calculators import _gpu
 from mdapy.core.system import System
 from mdapy.core.threads import _native_token
 from mdapy.elements import _XRAY_S_MAX, SYMBOLS
@@ -41,8 +43,8 @@ _ACCURACY = 1e-6
 # the box of the transform over the sample: the sums at any wave vector are then
 # interpolated between its modes by the kernel that spreads the atoms
 _PADDING = 2.0001
-# atoms times nodes up to which the sums are direct
-_DIRECT = 2e8
+# atoms times nodes up to which the sums are direct, on the processor and on a GPU
+_DIRECT = {"cpu": 2e8, "cuda": 2e10}
 # the most nodes of a pixel
 _MOST_NODES = 20000
 # the groups of the pixels by their distance from the beam, each with its own
@@ -86,6 +88,12 @@ class DetectorDiffraction:
     method : {"auto", "direct", "transform"}, optional
         How the sums over the atoms are computed: atom by atom at each wave vector, or by
         a non-uniform fast Fourier transform. Default "auto", the first for small samples.
+    device : {"cpu", "cuda"}, optional
+        Where to compute. Default "cpu".
+    precision : {"mixed", "double"}, optional
+        Precision of the waves of the atoms on a GPU; the intensity is summed in double
+        precision in both. The processor computes in double precision. Default "mixed",
+        single precision.
 
     Raises
     ------
@@ -104,6 +112,8 @@ class DetectorDiffraction:
         weights: Mapping[str, float] | None = None,
         tolerance: float = 0.01,
         method: str = "auto",
+        device: str = "cpu",
+        precision: str = "mixed",
     ):
         if not isinstance(beam, XrayBeam):
             raise InvalidParameter(f"beam must be an XrayBeam, not {beam!r}")
@@ -117,6 +127,14 @@ class DetectorDiffraction:
             )
         if method not in METHODS:
             raise InvalidParameter(f"method must be one of {METHODS}, not {method!r}")
+        if device not in _gpu.DEVICES:
+            raise InvalidParameter(
+                f"device is one of {', '.join(_gpu.DEVICES)}, not {device!r}"
+            )
+        if precision not in _gpu.PRECISIONS:
+            raise InvalidParameter(
+                f"precision is one of {', '.join(_gpu.PRECISIONS)}, not {precision!r}"
+            )
         self.weights = dict(weights or {})
         for element, weight in self.weights.items():
             if not _finite(weight):
@@ -127,6 +145,7 @@ class DetectorDiffraction:
         self.beam, self.detector = beam, detector
         self.taper, self.tolerance = float(taper), float(tolerance)
         self.method = method
+        self.device, self.precision = device, precision
 
     def compute(
         self,
@@ -155,6 +174,8 @@ class DetectorDiffraction:
         InvalidParameter
             For no atoms, an element without a form factor, wave vectors beyond the range
             of the form factors, or a sample that needs too many points of the averages.
+        MemoryError
+            When the GPU has too little memory.
         """
         frames = _systems(system)
         angles = self.detector.angles(self.beam)
@@ -311,10 +332,16 @@ class DetectorDiffraction:
         nodes = float(in_group @ np.diff(plan["begin"]))
         nodes *= len(plan["u"]) * len(plan["v"]) * len(plan["we"])
         direct = self.method == "direct" or (
-            self.method == "auto" and nodes * len(sample.strength) <= _DIRECT
+            self.method == "auto"
+            and nodes * len(sample.strength) <= _DIRECT[self.device]
         )
         intensity = np.zeros(len(total))
-        if direct:
+        if self.device == "cuda":
+            self.__on_gpu(
+                sample, plan, np.array(low), np.array(high), intensity, progress, cancel,
+                direct,
+            )  # fmt: skip
+        elif direct:
             _native.detector_direct(
                 plan, sample.positions, sample.strength, sample.first, intensity,
                 progress, token,
@@ -340,49 +367,131 @@ class DetectorDiffraction:
     ) -> None:
         """The sums over the atoms at the modes of a box twice the sample, tile by tile
         of the wave vectors, and the nodes of each tile from them."""
-        width, beta = _kernel(_ACCURACY)
-        box = _PADDING * np.maximum(sample.size, 1.0)
-        fractional = sample.positions / box
-        # what the interpolation multiplies each atom by, divided out beforehand
-        table = np.linspace(-0.26, 0.26, 2**16)
-        transform = _kernel_transform(table, 1, width, beta)
-        strength = sample.strength.copy()
-        for axis in range(3):
-            strength /= np.interp(fractional[:, axis], table, transform)
-        scale = box / (2 * np.pi)
-        reach = width // 2 + 1
-        start = np.floor(low * scale).astype(np.int64)
-        modes = np.floor(high * scale).astype(np.int64) - start + 2
-        count = -(-modes // (_TILE - 1 - 2 * reach))
-        inner = -(-modes // count)
-        marks = np.zeros(math.prod(count.tolist()), dtype=np.uint8)
-        tiles = (scale, start, inner, count)
-        _native.detector_mark(plan, *tiles, marks, None, token)
-        marked = np.argwhere(marks.reshape(count))
+        tiles = _Tiles(sample, low, high)
+        marks = np.zeros(math.prod(tiles.count.tolist()), dtype=np.uint8)
+        _native.detector_mark(plan, *tiles.all, marks, None, token)
         types = len(sample.first) - 1
+        marked = np.argwhere(marks.reshape(tiles.count))
         report = _Report(progress, len(marked) * (types + 1))
         sums = []
         for t in range(types):
             part = slice(sample.first[t], sample.first[t + 1])
             sums.append(
                 (
-                    _NonUniformTransform(fractional[part], _ACCURACY, report, token),
-                    strength[part],
+                    _NonUniformTransform(
+                        tiles.fractional[part], _ACCURACY, report, token
+                    ),
+                    tiles.strength[part],
                 )
             )
-        half = (inner + 2 * reach + 1) // 2
+        half = tiles.half
         cubes = np.empty((types, *(2 * half + 1)), dtype=np.complex128)
         for tile in marked:
             if cancel is not None and cancel.cancelled:
                 raise Cancelled("the picture was cancelled")
-            center = start + tile * inner - reach + half
+            middle = tiles.middle(tile)
             for t, (waves, s) in enumerate(sums):
-                cubes[t] = waves(s, [center], half)[0]
+                cubes[t] = waves(s, [middle], half)[0]
             _native.detector_gather(
-                plan, *tiles, tile, cubes.view(np.float64).reshape(*cubes.shape, 2),
-                center - half, width, beta, intensity, report.part(), token,
+                plan, *tiles.all, tile, cubes.view(np.float64).reshape(*cubes.shape, 2),
+                middle - half, tiles.width, tiles.beta, intensity, report.part(), token,
             )  # fmt: skip
         report.finish()
+
+    def __on_gpu(
+        self,
+        sample: "_Sample",
+        plan: dict[str, Any],
+        low: np.ndarray,
+        high: np.ndarray,
+        intensity: np.ndarray,
+        progress: Any,
+        cancel: Any,
+        direct: bool,
+    ) -> None:
+        """The same on a GPU, either way."""
+        cuda = _gpu.cuda()
+
+        def watched(report: Any) -> Any:
+            """A callback that stops the work once it is cancelled, for the GPU part
+            does not see the token."""
+
+            def step(done: int, of: int) -> None:
+                if cancel is not None and cancel.cancelled:
+                    raise Cancelled("the picture was cancelled")
+                if report is not None:
+                    report(done, of)
+
+            return step
+
+        single = self.precision == "mixed"
+        try:
+            if direct:
+                cuda.detector_direct(
+                    plan, sample.positions, sample.strength, sample.first, intensity,
+                    single, watched(progress),
+                )  # fmt: skip
+                return
+            tiles = _Tiles(sample, low, high)
+            grid = [_smooth(max(4 * h + 2, 2 * (tiles.width + 1))) for h in tiles.half]
+            factors = [
+                1.0
+                / _kernel_transform(np.arange(-h, h + 1), g, tiles.width, tiles.beta)
+                for h, g in zip(tiles.half.tolist(), grid)
+            ]
+            picture = getattr(
+                cuda, "DetectorPictureSingle" if single else "DetectorPictureDouble"
+            )(
+                plan, *(a.tolist() for a in tiles.all), tiles.fractional, tiles.strength,
+                sample.first, grid, tiles.half.tolist(), factors, tiles.width, tiles.beta,
+            )  # fmt: skip
+            marks = np.zeros(math.prod(tiles.count.tolist()), dtype=np.uint8)
+            picture.mark(marks, watched(None))
+            marked = np.argwhere(marks.reshape(tiles.count))
+            report = _Report(progress, len(marked))
+            for tile in marked:
+                picture.add(
+                    tile.tolist(), tiles.middle(tile).tolist(), watched(report.part())
+                )
+            picture.intensity(intensity)
+            report.finish()
+        except MemoryError as error:
+            raise MemoryError(
+                f"{error}: a picture of {len(sample.strength)} atoms in "
+                f"{self.precision} precision needs more. Take "
+                + ('precision="mixed", ' if not single else "")
+                + "fewer atoms or the processor"
+            ) from None
+
+
+class _Tiles:
+    """The modes of a box about twice the sample, in tiles that cover the wave vectors
+    low to high, and the atoms in that box, their strengths divided by what the
+    interpolation multiplies them by."""
+
+    def __init__(self, sample: "_Sample", low: np.ndarray, high: np.ndarray):
+        self.width, self.beta = _kernel(_ACCURACY)
+        box = _PADDING * np.maximum(sample.size, 1.0)
+        self.fractional = sample.positions / box
+        table = np.linspace(-0.26, 0.26, 2**16)
+        transform = _kernel_transform(table, 1, self.width, self.beta)
+        self.strength = sample.strength.copy()
+        for axis in range(3):
+            self.strength /= np.interp(self.fractional[:, axis], table, transform)
+        scale = box / (2 * np.pi)
+        reach = self.width // 2 + 1
+        start = np.floor(low * scale).astype(np.int64)
+        modes = np.floor(high * scale).astype(np.int64) - start + 2
+        self.count = -(-modes // (_TILE - 1 - 2 * reach))
+        inner = -(-modes // self.count)
+        self.all = (scale, start, inner, self.count)
+        self.half = (inner + 2 * reach + 1) // 2
+        self.__first = start - reach + self.half
+        self.__inner = inner
+
+    def middle(self, tile: np.ndarray) -> np.ndarray:
+        """The mode in the middle of those around a tile."""
+        return self.__first + tile * self.__inner
 
 
 class _Sample:

@@ -1499,22 +1499,14 @@ void detector_gather(nb::dict settings, Double3 scale, Int3 low, Int3 inner, Int
                      const CancelToken* cancel) {
     const HeldPlan held(settings);
     const auto tiles = detector_tiles(scale.data(), low.data(), inner.data(), count.data());
-    std::int64_t size[3];
-    for (std::size_t a = 0; a < 3; ++a) {
-        size[a] = static_cast<std::int64_t>(cubes.shape(a + 1));
-        const std::int64_t from = tiles.low[a] + tile.data()[a] * tiles.inner[a];
-        // ceil(m - width / 2) and width points from it, from <= m < from + inner
-        if (corner.data()[a] > from - width / 2 ||
-            corner.data()[a] + size[a] < from + tiles.inner[a] + width / 2 + 1) {
-            throw std::invalid_argument("the modes do not cover the tile");
-        }
-    }
+    const std::int64_t size[3] = {static_cast<std::int64_t>(cubes.shape(1)), static_cast<std::int64_t>(cubes.shape(2)),
+                                  static_cast<std::int64_t>(cubes.shape(3))};
+    const auto modes = detector_modes(tiles, tile.data(), corner.data(), size, width, beta);
     if (static_cast<int>(cubes.shape(0)) != held.plan.types) throw std::invalid_argument("the elements of the modes");
     held.check(intensity.shape(0));
     run_released(
         [&](const Control& control) {
-            analysis::detector_gather(held.plan, tiles, tile.data(), cubes.data(), corner.data(), size, width, beta,
-                                      intensity.data(), control);
+            analysis::detector_gather(held.plan, tiles, modes, cubes.data(), intensity.data(), control);
         },
         progress, cancel);
 }
@@ -1523,11 +1515,7 @@ void detector_direct(nb::dict settings, Positions3 positions, Values strength, O
                      nb::handle progress, const CancelToken* cancel) {
     const HeldPlan held(settings);
     held.check(intensity.shape(0));
-    if (static_cast<int>(first.shape(0)) != held.plan.types + 1 || first.data()[0] != 0 ||
-        first.data()[held.plan.types] != static_cast<std::int64_t>(positions.shape(0)) ||
-        !std::is_sorted(first.data(), first.data() + first.shape(0)) || strength.shape(0) != positions.shape(0)) {
-        throw std::invalid_argument("the atoms of the elements");
-    }
+    held.check_atoms(first.data(), first.shape(0), positions.shape(0), strength.shape(0));
     run_released(
         [&](const Control& control) {
             analysis::detector_direct(held.plan, positions.data(), strength.data(), first.data(), intensity.data(),

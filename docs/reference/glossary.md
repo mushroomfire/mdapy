@@ -142,6 +142,8 @@ the top of the page finds any name.
 | sublattice | the magnetic atoms whose moments point alike in an antiferromagnet or a ferrimagnet; `sublattices` of `spin_monte_carlo` |
 | Binder cumulant | 1 − ⟨M⁴⟩ / (3 ⟨M²⟩²) of the mean moment M: 2/3 in perfect order, about 4/9 without; the curves of two boxes of different size cross near the Curie temperature; `binder_crossing` |
 | place (Monte Carlo of changes of element) | an atom that may change: one that `mask` allows, of an element in `chemical_potentials`; fractions are among these |
+| force-bias Monte Carlo | every atom moves at once by a random distance drawn towards the force on it, and no move is rejected: equilibrium at a temperature, without time, at a temperature the higher the longer the moves; `force_bias_monte_carlo`, and `ForceBias` during molecular dynamics |
+| sampled temperature | of force-bias Monte Carlo: the temperature at which atoms of a solid near equilibrium feel the forces that were found; the part above the temperature given is the error of the length of the moves; `sampled_temperature` |
 | virtual change (of element) | an atom of one element tried as another in a configuration: the change of the energy is computed and nothing is changed; `chemical_potential_difference` |
 | excess (of a chemical potential difference) | the chemical potential of one element minus that of another without the term of ideal mixing, k<sub>B</sub>T ln(x / (1 − x)), finite also in a pure crystal: `ChemicalPotentialDifference.excess` |
 | deposition | atoms that arrive at a surface during a run of molecular dynamics, and those that leave it taken out: a film that grows from a vapour, sputtering, implantation; `Deposit` |

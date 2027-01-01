@@ -28,6 +28,12 @@
   2.5 Å above the surface, so the cutoff that is right for the energy is enough.
 - New: `ElectronicStructure.local_dos` gives the [local density of
   states](../dft/stm.md#the-local-density-of-states) between two energies, a `VolumetricField`.
+- New: [force-bias Monte Carlo](../simulation/force-bias.md). `force_bias_monte_carlo` in
+  `mdapy.simulation.monte_carlo` brings atoms to equilibrium at a temperature by random moves that
+  are drawn towards the forces, with any potential without magnetic moments, and returns a
+  `ForceBiasResult`. The control `ForceBias` makes the moves between the steps of molecular dynamics,
+  for example between the atoms that arrive on a film, on the processor, on many processes and on
+  GPUs. Both record the temperature that the moves sample, which tells whether they are too long.
 - New: [laser pulses](../dft/laser-pulses.md). `laser_excitation` in `mdapy.properties.electronic`
   computes the energy that a crystal absorbs from a femtosecond laser pulse, by time-dependent
   density-functional theory in real time on NVIDIA and AMD GPUs, with LDA, PBE or PBEsol, without
@@ -282,6 +288,11 @@
   for an atom that is not in the reference. It is a `MissingProperty` and an `InvalidParameter`.
 - `EAM`, `NEP`, `MIRAP` and `Torch` raise an error for a missing file that is both a
   `FileNotFoundError` and an `InvalidParameter`, as `Tersoff`, `StillingerWeber`, `ADP` and `MEAM` do.
+- Fixed: **results that change: molecular dynamics with `Springs` in a box that is not along the
+  axes.** With [`Springs`](../simulation/switching.md) as the potential, alone or in an `Overlay`, the
+  sites stayed where they were while the dynamics turned the atoms and the box, so the energies and
+  the forces were wrong. An `Overlay` with `Springs` as the target of a `Switch` was wrong in the
+  same way. `Springs` alone as the target, which the free energies use, were right.
 - New: [X-ray detector images](../analysis/xray-detector.md), on the processor and on NVIDIA and AMD
   GPUs. `DetectorDiffraction` in `mdapy.analysis.xray` computes the picture that a flat detector
   records of a sample in an X-ray beam: the spots of a crystal, the rings of a powder, the streaks of

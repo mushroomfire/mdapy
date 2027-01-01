@@ -14,6 +14,7 @@
 
 #include "core/philox.h"
 #include "cuda/atoms.cuh"
+#include "monte_carlo/force_bias.h"
 
 namespace mdapy::cuda {
 
@@ -487,6 +488,46 @@ __global__ void bath_kernel(std::int64_t n, int bit, const std::int32_t* groups,
         after += u[c] * u[c];
     }
     out[i] = 0.5 * mass * (after - before);
+}
+
+// The axes along which an atom takes part in force-bias Monte Carlo: none outside
+// group bit (-1: every atom), those of movable inside (null: all).
+__device__ inline int biased_axes(std::int64_t i, int bit, const std::int32_t* groups,
+                                  const std::int32_t* movable) {
+    if (bit >= 0 && ((groups[i] >> bit) & 1) == 0) return 0;
+    return movable != nullptr ? movable[i] : 7;
+}
+
+// A move of each atom as the processor makes it (monte_carlo/force_bias.h).
+__global__ void force_bias_kernel(std::int64_t n, int bit, const std::int32_t* groups,
+                                  const std::int32_t* movable, Rotation t, double most,
+                                  double lightest, double kt, std::uint64_t seed,
+                                  std::uint64_t draw, Indices original, const double* m,
+                                  const double* f, double4a* x) {
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    const int axes = biased_axes(i, bit, groups, movable);
+    if (axes == 0) return;
+    const double pull[3] = {f[3 * i], f[3 * i + 1], f[3 * i + 2]};
+    double d[3];
+    monte_carlo::force_bias_move(seed, caller_index(i, original), draw, kt,
+                                 monte_carlo::reach_of(most, lightest, m[i]), axes, t.r, pull, d);
+    double4a p = x[i];
+    p.x += d[0];
+    p.y += d[1];
+    p.z += d[2];
+    x[i] = p;
+}
+
+__global__ void pull_square_kernel(std::int64_t n, int bit, const std::int32_t* groups,
+                                   const std::int32_t* movable, Rotation t, double most,
+                                   double lightest, const double* m, const double* f,
+                                   double* out) {
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    const double pull[3] = {f[3 * i], f[3 * i + 1], f[3 * i + 2]};
+    out[i] = monte_carlo::pull_square(monte_carlo::reach_of(most, lightest, m[i]),
+                                      biased_axes(i, bit, groups, movable), t.r, pull);
 }
 
 // The flat index of the cell of the electrons of a position, periodic.
@@ -1065,6 +1106,51 @@ double Atoms::bath(int bit, double c1, double c2, double kt, std::uint64_t seed,
     bath_kernel<<<blocks(m), kBlock>>>(m, bit, a.groups.data(), c1, c2, kt, seed, counter,
                                          original_of(a), rotation_of(a), moves_freely(a) ? nullptr : a.movable.data(),
                                          a.masses.data(), a.velocities.data(), a.scratch.data());
+    MDAPY_LAUNCHED();
+    double out = 0.0;
+    sum_columns(a.scratch.data(), 1, m, &out);
+    return out;
+}
+
+namespace {
+
+Rotation rotation_from(const double* rotation) {
+    Rotation t{};
+    for (int k = 0; k < 9; ++k) t.r[k] = rotation[k];
+    return t;
+}
+
+const std::int32_t* groups_for(const Atoms::Impl& a, int bit) {
+    if (bit < 0) return nullptr;
+    if (a.groups.size() != static_cast<std::size_t>(a.n)) {
+        throw std::logic_error("the atoms have no groups");
+    }
+    return a.groups.data();
+}
+
+}  // namespace
+
+void Atoms::force_bias(int bit, const double* rotation, double most, double lightest, double kt,
+                       std::uint64_t seed, std::uint64_t draw) {
+    Impl& a = *impl_;
+    const std::int64_t m = a.active();
+    force_bias_kernel<<<blocks(m), kBlock>>>(
+        m, bit, groups_for(a, bit), moves_freely(a) ? nullptr : a.movable.data(),
+        rotation_from(rotation), most, lightest, kt, seed, draw, original_of(a), a.masses.data(),
+        a.forces.data(), a.x.data());
+    MDAPY_LAUNCHED();
+    ++a.version;
+}
+
+double Atoms::force_bias_squares(int bit, const double* rotation, double most,
+                                 double lightest) const {
+    Impl& a = *impl_;
+    const std::int64_t m = a.active();
+    a.scratch.resize(static_cast<std::size_t>(6 * a.n));
+    pull_square_kernel<<<blocks(m), kBlock>>>(
+        m, bit, groups_for(a, bit), moves_freely(a) ? nullptr : a.movable.data(),
+        rotation_from(rotation), most, lightest, a.masses.data(), a.forces.data(),
+        a.scratch.data());
     MDAPY_LAUNCHED();
     double out = 0.0;
     sum_columns(a.scratch.data(), 1, m, &out);

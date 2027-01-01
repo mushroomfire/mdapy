@@ -140,6 +140,8 @@
 | 子晶格（sublattice） | 反铁磁体或亚铁磁体中磁矩方向相同的那些磁性原子；`spin_monte_carlo` 的 `sublattices` |
 | Binder 累积量（Binder cumulant） | 平均磁矩 M 的 1 − ⟨M⁴⟩ / (3 ⟨M²⟩²)：完全有序时为 2/3，无序时约为 4/9；大小不同的两个盒子的曲线在居里温度附近相交；`binder_crossing` |
 | 可改变的位置（place） | 改变元素时，`mask` 允许、且元素在 `chemical_potentials` 中的原子；原子分数按这些原子计算 |
+| 力偏置蒙特卡洛（force-bias Monte Carlo） | 所有原子同时移动随机的距离，移动偏向受力的方向，全部接受：在某个温度下达到平衡，没有时间；移动距离越长，实际的温度越高；`force_bias_monte_carlo`，在分子动力学中是 `ForceBias` |
+| 采样温度（sampled temperature） | 用于力偏置蒙特卡洛：在接近平衡的固体中，原子在这个温度下才会受到所算出的力；高出指定温度的部分是移动距离造成的误差；`sampled_temperature` |
 | 虚拟换元（virtual change） | 在一个构型中把某元素的一个原子试作另一元素：只计算能量变化，不作任何改变；`chemical_potential_difference` |
 | 过剩化学势差（excess） | 一种元素的化学势减去另一种的，不含理想混合项 k<sub>B</sub>T ln(x / (1 − x))，在纯晶体中也有限：`ChemicalPotentialDifference.excess` |
 | 沉积（deposition） | 分子动力学运行中到达表面的原子，以及被移除的离开表面的原子：从蒸气生长的薄膜、溅射、离子注入；`Deposit` |
@@ -666,4 +668,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 6ea8b3613eb2 -->
+<!-- translated from b83df40923ec -->

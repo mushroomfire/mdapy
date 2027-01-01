@@ -25,6 +25,7 @@ from mdapy.simulation.controls import (
     Deform,
     Deposit,
     ElectronicStopping,
+    ForceBias,
     Hold,
     Langevin,
     Move,
@@ -135,7 +136,7 @@ def restarted(tmp_path, of, stop, potential):
     left of the whole one."""
     system = shooting(slab(), 23.0)
     options = {"thermo": 5, "controls": of(system)}
-    steps = 100 if of is growing else 250
+    steps = 250 if of is energetic else 100
     with dynamics(system, potential) as md:
         md.run(steps, **options)
         whole, thermo, gone = md.system, md.thermo, md.departed
@@ -163,12 +164,26 @@ def restarted(tmp_path, of, stop, potential):
     for md in (again, third):
         md.run(30, controls=of(md.system))
     same(third.system, again.system)
-    arrived = 8 + 4 if of is growing else 5 + 1
+    arrived = 5 + 1 if of is energetic else 8 + 4
     assert third.system["id"].max() == len(system) + arrived
     return whole, thermo, gone, third.system
 
 
-CASES = [(growing, 25), (growing, 60), (growing, 75), (energetic, 150)]
+def settling(system):
+    """Between the arrivals force-bias Monte Carlo moves the atoms above the
+    bathed ones and those that arrived, all but one atom of the surface."""
+    held, bathed = layers_of(system)
+    mask = ~(held | bathed)
+    mask[-1] = False
+    return [
+        *growing(system),
+        ForceBias(every=25, moves=3, max_move=0.1, temperature=400.0, mask=mask,
+                  seed=4, name="mc"),
+    ]  # fmt: skip
+
+
+CASES = [(growing, 25), (growing, 60), (growing, 75), (energetic, 150),
+         (settling, 50), (settling, 60)]  # fmt: skip
 
 
 @pytest.mark.parametrize("of, stop", CASES)
@@ -221,11 +236,14 @@ def test_the_masks_of_a_run_for_the_atoms_now():
     before, now = np.array([2, 5, 6, 9]), np.array([2, 6, 9, 10, 12])
     wall = Wall("z")
     given = (Hold(mask), wall, ElectronicStopping(STOPPING, mask=mask),
-             SwapAtoms(every=1, swaps=1, mask=mask), SwapAtoms(every=1, swaps=1))  # fmt: skip
-    hold, same_wall, stopping, swaps, every = _controls.of_atoms(given, before, now)
+             SwapAtoms(every=1, swaps=1, mask=mask), SwapAtoms(every=1, swaps=1),
+             ForceBias(every=1, moves=1, max_move=0.1, mask=mask))  # fmt: skip
+    hold, same_wall, stopping, swaps, every, moves = _controls.of_atoms(
+        given, before, now
+    )
     assert hold.mask.tolist() == [True, False, True, False, False]
     assert same_wall is wall and every.mask is None
-    for control in (stopping, swaps):
+    for control in (stopping, swaps, moves):
         assert control.mask.tolist() == [True, False, True, True, True]
     assert given[0].mask.tolist() == mask.tolist()
 

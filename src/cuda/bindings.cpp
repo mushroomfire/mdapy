@@ -920,6 +920,20 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         .def("bath", &Atoms::bath, nb::arg("bit"), nb::arg("c1"), nb::arg("c2"), nb::arg("kt"),
              nb::arg("seed"), nb::arg("counter"))
         .def(
+            "force_bias",
+            [](Atoms& a, int bit, Matrix rotation, double most, double lightest, double kt,
+               std::uint64_t seed, std::uint64_t draw) {
+                a.force_bias(bit, rotation.data(), most, lightest, kt, seed, draw);
+            },
+            nb::arg("bit"), nb::arg("rotation"), nb::arg("most"), nb::arg("lightest"),
+            nb::arg("kt"), nb::arg("seed"), nb::arg("draw"))
+        .def(
+            "force_bias_squares",
+            [](const Atoms& a, int bit, Matrix rotation, double most, double lightest) {
+                return a.force_bias_squares(bit, rotation.data(), most, lightest);
+            },
+            nb::arg("bit"), nb::arg("rotation"), nb::arg("most"), nb::arg("lightest"))
+        .def(
             "electron_bath",
             [](Atoms& a, int bit, Flat c1, Flat c2, Flat kt, Vector lo, Vector step,
                std::array<int, 3> cells, std::uint64_t seed, std::uint64_t counter) {

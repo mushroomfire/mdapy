@@ -32,6 +32,8 @@
 | `electron_temperature`、`electron_energy` | float64 | K、eV | 使用 [`TwoTemperature`](two-temperature.md#results) 时，电子的平均温度（对含有电子的格子取平均）和电子的能量 |
 | `magnetization`、`mean_moment`、`magnetic_energy`、`spin_temperature` | (3,) float64、float64、float64、float64 | μ<sub>B</sub>、μ<sub>B</sub>、eV、K | [磁矩参与运动](spin-lattice.md#results)时：原子的平均磁矩（矢量）、磁矩大小的平均值、磁矩的能量和磁矩的温度 |
 | `<name>_attempted`、`<name>_accepted` | int64 | | [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) 设了名称时，这段模拟开始以来尝试和接受的交换次数。它的 `<name>_energy` 是这些交换增加的势能 |
+| `<name>_energy` | float64 | eV | [`ForceBias`](force-bias.md#between-the-steps-of-molecular-dynamics) 设了名称时，这段模拟开始以来它的移动所增加的势能 |
+| `<name>_sampled_temperature` | float64 | K | `ForceBias` 设了名称时，最近一轮移动的[采样温度](force-bias.md#choosing-the-largest-move)，第一轮之前为空值（null） |
 | `<name>_sweeps` | float64 | | `SwapAtoms` 设了名称和 `max_distance` 时，这段模拟开始以来每对[近邻](swap-monte-carlo.md#swaps-of-neighbors)平均尝试过多少次 |
 | `atoms`、`<name>_arrived`、`<name>_left` | int64 | | 使用 [`Deposit`](deposition.md#results) 时的原子数。如果设了名称，还记录这段模拟开始以来到达和移除的原子数；它的 `<name>_energy` 是两者合起来增加的能量 |
 | `<name>_lambda` | float64 | | [`Switch`](switching.md) 设了名称时，λ 的值 |
@@ -136,4 +138,4 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 
 `run` 的错误见[运行分子动力学](running.md#errors)。
 
-<!-- translated from af4c05685228 -->
+<!-- translated from d37ef27698e6 -->

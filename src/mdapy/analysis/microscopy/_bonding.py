@@ -321,9 +321,9 @@ class _Crystal:
 
     def __init__(self, bonding: BondingPotential, view: _View, frame: System):
         self.__bonding, self.__view = bonding, view
-        self.__cell, self.__members = bonding._primitive()
-        self.__symbols = bonding._symbols[self.__members]
-        self.__sites = bonding._sites[self.__members] @ bonding._cell
+        self.__cell, self.members = bonding._primitive()
+        self.__symbols = bonding._symbols[self.members]
+        self.__sites = bonding._sites[self.members] @ bonding._cell
         self.__sites = self.__sites @ np.linalg.inv(self.__cell)
         matrix = np.asarray(frame.box.matrix, dtype=np.float64)
         across = np.abs(matrix @ view.zone) < _STRAIGHT * np.linalg.norm(matrix, axis=1)
@@ -463,7 +463,7 @@ class _Crystal:
                 "orientation= that the bonding potential was given"
             )
         self.__complete(site, image, zone @ strain)
-        return self.__members[site]
+        return self.members[site]
 
     def __along(
         self,

@@ -11,7 +11,14 @@ import numpy as np
 import pytest
 
 import mdapy as mp
-from mdapy.analysis.microscopy import BondingPotential
+from mdapy.analysis.microscopy import (
+    BondingPotential,
+    ConvergentBeamDiffraction,
+    Detector,
+    Lens,
+    ScanningMicroscopy,
+    TransmissionMicroscopy,
+)
 from mdapy.analysis.microscopy._bonding import _Crystal
 from mdapy.analysis.microscopy._specimen import _View
 from mdapy.build import build_crystal
@@ -330,3 +337,180 @@ def test_refused(magnesia):
     ):
         with pytest.raises(InvalidParameter, match=text):
             magnesia.structure_factors(indices)
+
+
+def sheet(rep=(3, 2)):
+    """A sheet of a cell with two atoms at one height, open along the beam, and the
+    places and the electrons of its bonds: what a plane of a sample is."""
+    box = mp.Box([[4.0, 0, 0], [0, 5.0, 0], [0, 0, 9.0]], pbc=(True, True, False))
+    cell = mp.System([[0.5, 1.0, 4.0], [2.4, 3.2, 4.0]], box, elements=["Mg", "O"])
+    places = np.array([[0.5, 1, 4], [2.4, 3.2, 4], [1.3, 2.2, 4.3], [2.4, 4.0, 3.8]])
+    charges = np.array([-0.9, 0.4, 0.3, 0.2])
+    return cell, places, charges, replicate(cell, (*rep, 1))
+
+
+def test_one_plane():
+    """The wave behind one plane is the exponential of the potential, from direct
+    sums over the atoms and the charges of the bonds, for a tilted beam too."""
+    cell, places, charges, sample = sheet()
+    bonding = bonding_of(cell, places, charges, (40, 50, 90))
+    tilt, k_max, size = (30.0, -20.0), 2.5, np.array([12.0, 10.0])
+    found = TransmissionMicroscopy(
+        100, k_max=k_max, tilt=tilt, bonding=bonding, precision="double"
+    ).compute(sample)
+    assert found.thickness[0] == 0.0
+    # every wave of the potential on a fine grid
+    reach = 2.75 * k_max
+    n = np.array([2 * int(np.ceil(1.6 * reach * s)) for s in size])
+    waves = [np.fft.fftfreq(m, 1 / m) / s for m, s in zip(n, size)]
+    k = np.stack([*np.meshgrid(*waves), np.zeros(n[::-1])], axis=-1)
+    length = np.linalg.norm(k, axis=-1)
+    turns = np.exp(-2j * np.pi * (k @ np.asarray(sample["positions"]).T))
+    factors = electron_form_factors(
+        ["Mg", "O"], 2 * np.pi * length.ravel(), parametrization="lobato"
+    ).reshape(2, *length.shape)
+    which = (sample["element"] == "O").astype(int)
+    potential = np.einsum("nyx,yxn->yx", factors[which], turns)
+    images = (places + np.array([[[i * 4.0, j * 5.0, 0]] for i in range(3) for j in range(2)])).reshape(-1, 3)  # fmt: skip
+    bonds = transform(images, np.tile(charges, 6), k)
+    bonds[length > 3.0] = 0.0
+    potential -= MOTT * bonds / np.where(length > 0, length, np.inf) ** 2
+    potential[length > reach] = 0.0
+    energy = 100e3 / 510998.95
+    wavelength = 12.26426 / np.sqrt(100e3 * (1 + energy / 2))
+    cosine = np.sqrt(1 - np.sum(np.sin(1e-3 * np.array(tilt)) ** 2))
+    strength = (1 + energy) * wavelength / (size.prod() * cosine)
+    wave = np.exp(1j * strength * np.fft.ifft2(potential, norm="forward").real)
+    spectrum = np.fft.fft2(wave, norm="forward")
+    for y, row in enumerate(found.ky):
+        for x, column in enumerate(found.kx):
+            if np.hypot(row, column) > k_max:
+                continue
+            i, j = round(row * size[1]), round(column * size[0])
+            assert found.amplitudes[0, 0, y, x] == pytest.approx(
+                spectrum[i, j], abs=3e-5
+            )
+    # the bonds are seen
+    plain = TransmissionMicroscopy(100, k_max=k_max, tilt=tilt).compute(sample)
+    assert np.abs(plain.amplitudes - found.amplitudes).max() > 3e-3
+
+
+def test_no_bonds_change_nothing(magnesia):
+    """With a density of zero every wave is the same, bit for bit."""
+    crystal = magnesia.system
+    nothing = VolumetricField(
+        values=np.zeros((12, 12, 12)), box=magnesia.density.box, unit="e/Å^3"
+    )
+    sample = shaken(replicate(crystal, (2, 2, 3)), 0.05)
+    options = dict(k_max=3.0, tilt=(5.0, 2.0))
+    found = TransmissionMicroscopy(
+        bonding=BondingPotential(crystal, nothing), **options
+    )
+    plain = TransmissionMicroscopy(**options).compute(sample)
+    np.testing.assert_array_equal(found.compute(sample).amplitudes, plain.amplitudes)
+
+
+def test_planes_share_the_bonds():
+    """A sheet between two planes of a thick sample acts as on one of them: the
+    phases of the two add up to its own."""
+    cell, places, charges, sample = sheet()
+    bonding = bonding_of(cell, places, charges, (40, 50, 90))
+    below = np.asarray(sample["positions"]) - [0, 0, 0.4]
+    options = dict(k_max=2.0, slice_thickness=0.4, precision="double")
+    flat = TransmissionMicroscopy(300, bonding=bonding, **options)
+    plain = TransmissionMicroscopy(300, **options)
+    one = flat.compute(sample).amplitudes - plain.compute(sample).amplitudes
+    # the metal below the oxygen by a part of a slice
+    shifted = np.where(
+        (sample["element"] == "Mg")[:, None], below + [0, 0, 0.16], sample["positions"]
+    )
+    system = mp.System(shifted, sample.box, elements=sample["element"].tolist())
+    options["slice_thickness"] = 0.12
+    thin = TransmissionMicroscopy(300, bonding=bonding, **options).compute(system)
+    bare = TransmissionMicroscopy(300, **options).compute(system)
+    two = thin.amplitudes - bare.amplitudes
+    assert np.linalg.norm(two - one) < 0.05 * np.linalg.norm(one)
+
+
+def test_vibrations_and_frames(magnesia):
+    """The shares move with the atoms: random displacements are those of frames with
+    the same positions; any number of threads gives the same waves."""
+    sample = replicate(magnesia.system, (2, 2, 3))
+    options = dict(k_max=3.0, bonding=magnesia)
+    shaken_by = TransmissionMicroscopy(vibrations=0.02, samples=2, seed=9, **options)
+    rng = np.random.default_rng(9)
+    frames = [
+        mp.System(
+            np.asarray(sample["positions"])
+            + np.sqrt(0.02 / 3) * rng.standard_normal((len(sample), 3)),
+            sample.box,
+            elements=sample["element"].tolist(),
+        )
+        for _ in range(2)
+    ]
+    found = shaken_by.compute(sample).amplitudes
+    before = mp.get_num_threads()
+    try:
+        for threads in (1, 3):
+            mp.set_num_threads(threads)
+            again = TransmissionMicroscopy(**options).compute(frames).amplitudes
+            np.testing.assert_array_equal(again, found)
+    finally:
+        mp.set_num_threads(before)
+
+
+def test_a_turned_crystal():
+    """A sample turned with the crystal has the same wave."""
+    crystal = rocksalt()
+    places, charges = rocksalt_change(crystal)
+    plain = bonding_of(crystal, places, charges)
+    turned = bonding_of(
+        crystal, places, charges, orientation=[[0, 1, 0], [-1, 0, 0], [0, 0, 1]]
+    )
+    sample = replicate(crystal, (2, 2, 3))
+    options = dict(k_max=2.5, precision="double")
+    one = TransmissionMicroscopy(bonding=plain, **options).compute(sample)
+    # x of the sample is now y of the crystal
+    about = np.array([[0.0, -1, 0], [1, 0, 0], [0, 0, 1]])
+    other = mp.System(
+        np.asarray(sample["positions"]) @ about, sample.box,
+        elements=sample["element"].tolist(),
+    )  # fmt: skip
+    two = TransmissionMicroscopy(bonding=turned, **options).compute(other)
+    # the amplitude of a wave (x, y) of the crystal is that of (y, -x) of the turned one
+    expected = one.amplitudes[0, 0][:, ::-1].T
+    np.testing.assert_allclose(two.amplitudes[0, 0], expected, atol=1e-9)
+    wrong = TransmissionMicroscopy(bonding=plain, **options).compute(other)
+    assert np.abs(wrong.amplitudes - two.amplitudes).max() > 1e-4
+
+
+def test_probes(magnesia):
+    """A convergent beam at a place and a scan over it have the same electrons."""
+    sample = shaken(replicate(magnesia.system, (3, 3, 2)), 0.05)
+    lens = Lens(aperture=12)
+    options = dict(k_max=2.5, bonding=magnesia)
+    scan = ScanningMicroscopy(
+        lens, {"ring": (10, 50)}, 200, region=(2.0, 3.0, 2.5, 3.5), step=0.5,
+        window=12.6, **options,
+    ).compute(sample)  # fmt: skip
+    pattern = ConvergentBeamDiffraction(
+        lens, 200, (scan.x[0], scan.y[0]), **options
+    ).compute(sample)
+    weights = Detector(10, 50)._weights(pattern.kx, pattern.ky, pattern.wavelength)[0]
+    ring = (pattern.intensity[0] * weights).sum()
+    signal = scan.signals["ring"][0, 0, 0]
+    assert signal == pytest.approx(ring, rel=2e-6)
+    plain = ConvergentBeamDiffraction(
+        lens, 200, (scan.x[0], scan.y[0]), k_max=2.5
+    ).compute(sample)
+    change = (plain.intensity[0] * weights).sum() - ring
+    assert abs(change) > 2e-5 * ring
+
+
+def test_images_refuse(magnesia):
+    with pytest.raises(InvalidParameter, match="bonding must be a BondingPotential"):
+        TransmissionMicroscopy(bonding=magnesia.density)
+    with pytest.raises(InvalidParameter, match="whole cells"):
+        TransmissionMicroscopy(bonding=magnesia).compute(
+            build_crystal("rocksalt", 4.6, elements=["Mg", "O"])
+        )

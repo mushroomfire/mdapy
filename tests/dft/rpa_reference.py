@@ -51,14 +51,18 @@ class Crystal:
                 out[x] = self.c[i][a].conj().T @ self.c[j][b]
         return j, out
 
-    def velocities(self, i, step=1e-4):
-        """<n|dH/dk|n'> of k_i, (3, n, n'), by central differences."""
+    def velocities(self, i, step=3e-5):
+        """<n|dH/dk|n'> of k_i, (3, n, n'), by central differences of the fourth
+        order: those of the second, with a step of 1e-4, leave 7e-6 in X."""
         k, m = self.points[i] / self.counts, self.spheres[i]
         out = []
         for axis in np.eye(3):
             shift = np.linalg.solve(self.b.T, step * axis)
-            slope = self.hamiltonian(k + shift, m) - self.hamiltonian(k - shift, m)
-            out.append(self.c[i].conj().T @ slope @ self.c[i] / (2 * step))
+            slope = sum(
+                c * (self.hamiltonian(k + x * shift, m) - self.hamiltonian(k - x * shift, m))
+                for x, c in ((1, 8 / 12), (2, -1 / 12))
+            )  # fmt: skip
+            out.append(self.c[i].conj().T @ slope @ self.c[i] / step)
         return np.array(out)
 
     def response(self, q, g, frequencies, full):

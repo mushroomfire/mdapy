@@ -210,6 +210,7 @@ plugins:
             Path integrals: 路径积分
             Monte Carlo: 蒙特卡洛
             Monte Carlo swaps of atoms: 蒙特卡洛交换原子
+            Monte Carlo changes of element: 蒙特卡洛改变元素
             Parallel tempering: 副本交换（并行回火）
             DFT: DFT
             A first calculation: 第一个计算
@@ -866,6 +867,7 @@ nav:
       - Monte Carlo:
           - Overview: simulation/monte-carlo.md
           - Monte Carlo swaps of atoms: simulation/swap-monte-carlo.md
+          - Monte Carlo changes of element: simulation/semi-grand-monte-carlo.md
           - Kinetic Monte Carlo: simulation/kinetic-monte-carlo.md
           - Parallel tempering: simulation/parallel-tempering.md
   - Properties:

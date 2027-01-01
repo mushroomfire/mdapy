@@ -380,3 +380,51 @@ class OnDevice:
             # (the copies have waited for the device)
             self.potential.check()
             return result
+
+
+class Changes:
+    """The Monte Carlo of changes of element on the GPU, with the interface of the
+    native ChangeChain, from a chain of swaps without pairs of the potential,
+    which holds the atoms and computes the energies, between the species
+    indices."""
+
+    def __init__(self, chain: Any, indices: tuple[int, ...]):
+        self.__chain = chain
+        self.__changes = cuda().ChangeChain(chain, list(indices))
+        self.energy = chain.energy
+        self.run = self.__changes.run
+
+    def place(self, species: np.ndarray, *rest: Any) -> None:
+        """The atoms and their pairs as SwapChain.place takes them, of a list of
+        the host."""
+        self.__chain.place(species, *rest)
+        self.__changes.start(species, rest[-1])
+
+    def place_atoms(
+        self,
+        atoms: Any,
+        neighbors: Any,
+        box: tuple,
+        species: np.ndarray,
+        mask: np.ndarray | None,
+    ) -> None:
+        """The atoms and the list of the dynamics on the GPU, the species those
+        of this chain, which may differ from those of the dynamics."""
+        self.__chain.place_atoms(atoms, neighbors, *box, species, mask)
+        self.__changes.start(species, mask)
+
+    @property
+    def size(self) -> int:
+        return self.__changes.size
+
+    @size.setter
+    def size(self, size: int) -> None:
+        self.__changes.size = size
+
+    @property
+    def numbers(self) -> np.ndarray:
+        return self.__changes.numbers
+
+    @property
+    def members(self) -> np.ndarray:
+        return self.__changes.members

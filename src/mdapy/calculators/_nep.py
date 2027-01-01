@@ -17,6 +17,7 @@ from mdapy.calculators import _gpu
 from mdapy.calculators._base import (
     Calculator,
     CalculatorResult,
+    _changes_of,
     _element_indices,
     _exchanged,
     _indices_of,
@@ -362,6 +363,38 @@ class NEP(Calculator):
         else:
             given = {"chain": self._swap_chain_on_device([], 0)}
         return _single_changes(system, species, neighbors, atoms, to, **given)
+
+    def _change_chain(
+        self,
+        system: System,
+        neighbors: NeighborList,
+        names: tuple[str, ...],
+        mask: np.ndarray | None,
+        seed: int,
+    ) -> Any:
+        """The Monte Carlo of changes of element, as that of EAM."""
+        species = self._species(system)
+        indices = _indices_of(names, self.elements)
+        if self.__gpu is None:
+            given = {"model": self.__model}
+        else:
+            given = {"chain": self._change_chain_on_device(names, seed)}
+        return _changes_of(system, species, neighbors, indices, mask, seed, **given)
+
+    def _change_chain_on_device(
+        self, names: tuple[str, ...], seed: int, keep: tuple = ()
+    ) -> _gpu.Changes:
+        """The same on the GPU, without its atoms yet; keep: of _change_species."""
+        return _gpu.Changes(
+            self._swap_chain_on_device([], seed), _indices_of(names, self.elements)
+        )
+
+    def _change_species(
+        self, system: System, names: tuple[str, ...]
+    ) -> tuple[np.ndarray, tuple]:
+        """The species of the atoms for _change_chain_on_device, (N,) int32, and
+        which elements its model keeps, all here."""
+        return self._species(system), ()
 
     def _swap_chain(
         self,

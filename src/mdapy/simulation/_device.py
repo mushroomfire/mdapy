@@ -589,6 +589,32 @@ class DeviceAtoms:
         )
         return self._chain
 
+    def change_chain(self, changes: Any, table: pl.DataFrame, box: Box) -> Any:
+        """As swap_chain, of changes of element."""
+        sub = self._update(box, *_gpu.box_arguments(box))
+        if self._supercell is not None:
+            current = self.__placed(table, box)
+            return changes.chain(
+                current, NeighborList.build(current, self._calculator.cutoff)
+            )
+        # the system for its elements alone, as the atoms are on the device
+        origin = pl.Series(
+            "positions", np.zeros((len(table), 3)), dtype=pl.Array(pl.Float64, 3)
+        )
+        elements = System(table=table.with_columns(origin), box=box)
+        return changes.chain_on_device(self._atoms, self._neighbors, sub, elements)
+
+    def change(
+        self, masses: np.ndarray, free: bool, elements: Callable[[], System]
+    ) -> None:
+        """As _HostAtoms.change. The potential may be another with the elements
+        there are now, and count the species in another way."""
+        self._atoms.change_masses(np.ascontiguousarray(masses, dtype=np.float64), free)
+        self._masses = masses
+        self._species = np.ascontiguousarray(self._calculator._species(elements()))
+        self._potential = self._calculator._on_device.potential
+        self._set_species(self._species)
+
     def trade(self, origin: np.ndarray) -> None:
         """At each place the atom that was at the place origin, with its
         species, mass and velocity, as the last chain has them."""

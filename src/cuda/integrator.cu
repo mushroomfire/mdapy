@@ -60,6 +60,33 @@ __global__ void kick_kernel(std::int64_t components, double c, const double* f, 
     v[k] += c * f[k] / m[k / 3];
 }
 
+// Of each atom its momentum, the product of its velocity and the root of both
+// masses, the masses and that root.
+__global__ void momenta_kernel(std::int64_t n, const double* m, const double* m_new,
+                               const double* v, double* out) {
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    const double root = sqrt(m[i] * m_new[i]);
+    for (int k = 0; k < 3; ++k) {
+        out[k * n + i] = m[i] * v[3 * i + k];
+        out[(3 + k) * n + i] = root * v[3 * i + k];
+    }
+    out[6 * n + i] = m[i];
+    out[7 * n + i] = m_new[i];
+    out[8 * n + i] = root;
+}
+
+// v s - s both + along, s the root of the old mass over the new one.
+__global__ void turn_kernel(std::int64_t n, const double* m, const double* m_new, double3 both,
+                            double3 along, double* v) {
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    const double s = sqrt(m[i] / m_new[i]);
+    v[3 * i] = s * (v[3 * i] - both.x) + along.x;
+    v[3 * i + 1] = s * (v[3 * i + 1] - both.y) + along.y;
+    v[3 * i + 2] = s * (v[3 * i + 2] - both.z) + along.z;
+}
+
 // kick then drift, as one pass: the same arithmetic.
 __global__ void kick_drift_kernel(std::int64_t n, double c, double dt, const double* f,
                                   const double* m, double* v, double4a* x) {
@@ -544,6 +571,34 @@ void Atoms::set_masses(const double* masses) {
     std::vector<double> placed(static_cast<std::size_t>(impl_->n));
     impl_->to_places(masses, placed.data(), 1);
     impl_->masses.upload(placed.data(), placed.size());
+}
+
+void Atoms::change_masses(const double* masses, bool free) {
+    Impl& a = *impl_;
+    Buffer<double> old;
+    old.swap(a.masses);
+    set_masses(masses);
+    double3 along = make_double3(0.0, 0.0, 0.0), both = along;
+    if (free) {
+        a.scratch.resize(static_cast<std::size_t>(9 * a.n));
+        momenta_kernel<<<blocks(a.n), kBlock>>>(a.n, old.data(), a.masses.data(),
+                                                a.velocities.data(), a.scratch.data());
+        MDAPY_LAUNCHED();
+        double s[9];
+        sum_columns(a.scratch.data(), 9, a.n, s);
+        // the old masses, the new ones and the roots of their products; u and w
+        // are the directions of the roots of the two
+        const double u = 1.0 / sqrt(s[6]), w = 1.0 / sqrt(s[7]);
+        const double c = 1.0 / (1.0 + s[8] * u * w);
+        const double turned[3] = {(s[0] * u + s[3] * w) * c, (s[1] * u + s[4] * w) * c,
+                                  (s[2] * u + s[5] * w) * c};
+        both = make_double3(turned[0] * u, turned[1] * u, turned[2] * u);
+        along = make_double3(w * (2.0 * s[0] * u - turned[0]), w * (2.0 * s[1] * u - turned[1]),
+                             w * (2.0 * s[2] * u - turned[2]));
+    }
+    turn_kernel<<<blocks(a.n), kBlock>>>(a.n, old.data(), a.masses.data(), both, along,
+                                         a.velocities.data());
+    MDAPY_LAUNCHED();
 }
 
 void Atoms::set_velocities(const double* velocities) {

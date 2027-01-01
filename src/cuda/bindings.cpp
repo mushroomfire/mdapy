@@ -603,6 +603,15 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             },
             nb::arg("masses"))
         .def(
+            "change_masses",
+            [](Atoms& a, Masses masses, bool free) {
+                if (static_cast<std::int64_t>(masses.shape(0)) != a.size()) {
+                    throw std::invalid_argument("one mass per atom");
+                }
+                a.change_masses(masses.data(), free);
+            },
+            nb::arg("masses"), nb::arg("free"))
+        .def(
             "set_velocities",
             [](Atoms& a, Positions velocities) {
                 if (static_cast<std::int64_t>(velocities.shape(0)) != a.size()) {
@@ -1412,6 +1421,52 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             std::int64_t* data;
             nb::object out = new_array({static_cast<std::size_t>(c.atoms())}, data);
             c.origin(data);
+            return out;
+        });
+    using mdapy::cuda::ChangeChain;
+    nb::class_<ChangeChain>(m, "ChangeChain")
+        .def(nb::init<SwapChain&, std::vector<int>>(), nb::keep_alive<1, 2>(), nb::arg("chain"),
+             nb::arg("set"))
+        .def(
+            "start",
+            [](ChangeChain& c, Species species, std::optional<Mask> mask) {
+                const std::size_t n = species.shape(0);
+                if (static_cast<std::int64_t>(n) != c.atoms()) {
+                    throw std::invalid_argument("one species per atom");
+                }
+                c.start(species.data(), mask_of(mask, n));
+            },
+            nb::arg("species"), nb::arg("mask").none())
+        .def(
+            "run",
+            [](ChangeChain& c, std::int64_t batches, std::int64_t first, double kt,
+               std::vector<double> gains, std::vector<double> stiffness,
+               std::vector<double> targets) {
+                mdapy::monte_carlo::ChangeCounts counts;
+                {
+                    nb::gil_scoped_release release;
+                    counts = c.run(batches, first, kt,
+                                   mdapy::monte_carlo::Weights{std::move(gains),
+                                                               std::move(stiffness),
+                                                               std::move(targets)});
+                }
+                return nb::make_tuple(counts.drawn, counts.attempted, counts.accepted,
+                                      counts.energy);
+            },
+            nb::arg("batches"), nb::arg("first"), nb::arg("kt"), nb::arg("gains"),
+            nb::arg("stiffness"), nb::arg("targets"))
+        .def_prop_rw("size", &ChangeChain::size, &ChangeChain::set_size)
+        .def_prop_ro("numbers",
+                     [](const ChangeChain& c) {
+                         std::int64_t* data;
+                         nb::object out = new_array({c.numbers().size()}, data);
+                         std::copy(c.numbers().begin(), c.numbers().end(), data);
+                         return out;
+                     })
+        .def_prop_ro("members", [](const ChangeChain& c) {
+            std::int32_t* data;
+            nb::object out = new_array({static_cast<std::size_t>(c.atoms())}, data);
+            c.members(data);
             return out;
         });
     m.def(

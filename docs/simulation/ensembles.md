@@ -109,8 +109,8 @@ same as `run(1000)`, and a loop of short runs never repeats its noise. LAMMPS do
 for a fix that stays defined over the runs of a script.
 
 This holds for the `seed` of `run` and for the seeds of the controls `Langevin`,
-`TwoTemperature`, `SpinLangevin`, `SwapAtoms` and `Deposit`. It holds wherever they run, on
-the processor, the GPU and [many processes](processes.md), and a [restart file](restart.md)
+`TwoTemperature`, `SpinLangevin`, `SwapAtoms`, `ChangeElements` and `Deposit`. It holds wherever they
+run, on the processor, the GPU and [many processes](processes.md), and a [restart file](restart.md)
 stores how far each seed has come. In detail:
 
 - Each kind of noise counts its own seeds, so the thermostat and a `SwapAtoms` can have the
@@ -161,7 +161,7 @@ flowchart TB
     F["<b>forces</b>: the calculator, on a neighbor list with a 1 Å skin, rebuilt when atoms move too far<br/>then the Switch's mix · Indenter · ElectronicStopping · AddForce<br/>last Hold and Move remove the forces on their atoms"] --> G
     G["<b>half kick</b>"] --> H
     H["<b>second half of the thermostats</b>, in the reverse order<br/>then the electrons of a TwoTemperature conduct heat"] --> I
-    I["<b>end of the step</b>: SwapAtoms trades atoms, then the forces again · Deform changes the box · AdaptiveTimestep sets the next step"] --> R{"a record<br/>due?"}
+    I["<b>end of the step</b>: SwapAtoms trades atoms and ChangeElements changes elements, then the forces again · Deform changes the box · AdaptiveTimestep sets the next step"] --> R{"a record<br/>due?"}
     R -- "yes" --> W["thermo · frame · log · restart"]
     R -- "no" --> N(["the next step, from the top"])
     W --> N

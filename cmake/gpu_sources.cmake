@@ -23,5 +23,6 @@ set(MDAPY_GPU_HOST_SOURCES
   "${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/calculators/mirap_model.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/core/parallel.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/core/hardware.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/monte_carlo/semi_grand.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/monte_carlo/swap.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/neighbor/cell_list.cpp")

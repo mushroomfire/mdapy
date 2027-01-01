@@ -20,6 +20,7 @@ from mdapy.calculators._base import (
     WITHOUT_VIRIAL,
     Calculator,
     CalculatorResult,
+    _changes_of,
     _exchanged,
     _indices_of,
     _Part,
@@ -731,10 +732,10 @@ class EAM(Calculator):
 
     @property
     def _no_element_changes(self) -> str | None:
-        """Why virtual changes of element do not take this potential, or None."""
+        """Why changes of element do not take this potential, or None."""
         if self.__average:
             return (
-                "every atom of an average-atom potential is alike: virtual changes of "
+                "every atom of an average-atom potential is alike: changes of "
                 "element need the potential of the elements"
             )
         return None
@@ -756,6 +757,39 @@ class EAM(Calculator):
         else:
             given = {"chain": self._swap_chain_on_device([], 0)}
         return _single_changes(system, species, neighbors, atoms, to, **given)
+
+    def _change_chain(
+        self,
+        system: System,
+        neighbors: NeighborList,
+        names: tuple[str, ...],
+        mask: np.ndarray | None,
+        seed: int,
+    ) -> Any:
+        """The Monte Carlo of changes of element of the atoms where they are,
+        between the elements names, which may be without atoms."""
+        species = self._species(system)
+        indices = _indices_of(names, self.elements)
+        if self.__gpu is None:
+            given = {"model": self.__potential}
+        else:
+            given = {"chain": self._change_chain_on_device(names, seed)}
+        return _changes_of(system, species, neighbors, indices, mask, seed, **given)
+
+    def _change_chain_on_device(
+        self, names: tuple[str, ...], seed: int, keep: tuple = ()
+    ) -> _gpu.Changes:
+        """The same on the GPU, without its atoms yet; keep: of _change_species."""
+        return _gpu.Changes(
+            self._swap_chain_on_device([], seed), _indices_of(names, self.elements)
+        )
+
+    def _change_species(
+        self, system: System, names: tuple[str, ...]
+    ) -> tuple[np.ndarray, tuple]:
+        """The species of the atoms for _change_chain_on_device, (N,) int32, and
+        which elements its model keeps, all here."""
+        return self._species(system), ()
 
     def _species(self, system: System) -> np.ndarray:
         """The index of each atom in the tables, (N,) int32."""

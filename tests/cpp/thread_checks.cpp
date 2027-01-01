@@ -64,6 +64,7 @@
 #include "identify/structure.h"
 #include "io/text.h"
 #include "monte_carlo/nep_swaps.h"
+#include "monte_carlo/semi_grand.h"
 #include "monte_carlo/swap.h"
 #include "neighbor/cell_list.h"
 #include "neighbor/frames.h"
@@ -601,6 +602,34 @@ void singles(const Pairs& p, double reach, const mdapy::monte_carlo::MakeEnergy&
     }
 }
 
+// The Monte Carlo of changes of element, with a number held: the same atoms and
+// energies for any thread count, the energy kept that of the species.
+void changes(const Pairs& p, int types, double reach, const mdapy::monte_carlo::MakeEnergy& make) {
+    const mdapy::monte_carlo::Weights weights{{0.0, 0.1}, {0.0, 0.01}, {0.0, 0.3 * p.n}};
+    std::vector<std::int32_t> first;
+    std::int64_t first_accepted = 0;
+    for (int threads : kThreads) {
+        mdapy::set_num_threads(threads);
+        mdapy::monte_carlo::ChangeChain chain(
+            types, reach, make, p.n, p.species.data(), p.positions.data(), p.matrix,
+            p.pairs.offsets.data(), p.pairs.neighbors.data(), p.pairs.shifts.data(), {0, 1},
+            nullptr, 3);
+        chain.set_size(64);  // many overlap, so that the claims are contested
+        const double before = chain.energy();
+        const mdapy::monte_carlo::ChangeCounts counts = chain.run(200, 0, 0.1, weights);
+        check(counts.attempted < counts.drawn && counts.accepted > 0,
+              "changes are dropped, and some accepted");
+        check(std::abs(chain.energy() - before - counts.energy) < 1e-7,
+              "the changes of element add up to that of the energy");
+        if (first.empty()) {
+            first = chain.members();
+            first_accepted = counts.accepted;
+        }
+        check(chain.members() == first && counts.accepted == first_accepted,
+              "changes of element are the same for any thread count");
+    }
+}
+
 void calculators() {
     // EAM with smooth analytic tables
     const double cutoff = 4.5;
@@ -644,6 +673,7 @@ void calculators() {
         return chain_of(eam.elements, eam.cutoff, of_eam, max_distance);
     });
     singles(p, eam.cutoff, of_eam);
+    changes(p, eam.elements, eam.cutoff, of_eam);
 
     // NEP with random parameters and ZBL
     mdapy::calculators::NepModel nep;
@@ -688,6 +718,7 @@ void calculators() {
         return chain_of(nep.types, nep.cutoff(), of_nep, max_distance);
     });
     singles(p, nep.cutoff(), of_nep);
+    changes(p, nep.types, nep.cutoff(), of_nep);
 
     const std::size_t n = static_cast<std::size_t>(p.n);
     std::vector<double> first[2][3];

@@ -81,6 +81,7 @@ struct NepView {
     double* terms;             // (neurons, 2 + near), of the energy
     double* light;             // (pairs, neurons + 1), inputs and energy
     double* light_terms;       // (neurons, pairs)
+    int* counts;               // (2), of a change of a single atom its whole and far atoms
 };
 
 __device__ inline double mean_cutoff(const double* rc, int a, int b) {
@@ -285,6 +286,33 @@ __global__ void count_near(SwapView v, double distance, double* counts) {
 
 // -- the swaps -----------------------------------------------------------------
 
+// What is kept after swap index of a batch, or change of a single atom, from its
+// room, with so many whole and far atoms.
+__device__ __forceinline__ void keep_trial(const NepView& m, int index, int wholes, int fars) {
+    const int t = static_cast<int>(threadIdx.x);
+    const std::int64_t room = static_cast<std::int64_t>(index) * m.pairs_most;
+    const std::int64_t slot_room = static_cast<std::int64_t>(index) * (m.near_most + 2);
+    const std::int32_t* whole_atoms = m.whole_atoms + slot_room;
+    const std::int32_t* far_atoms = m.far_atoms + room;
+    const std::int32_t* far_pairs = m.far_pairs + room;
+    const double* radial_change = m.radial_change + room * m.nr;
+    const double* now = m.now + slot_room * m.stride;
+    const double* light = m.light + room * (m.neurons + 1);
+    for (int task = t; task < wholes * m.stride; task += kTeam) {
+        m.kept[static_cast<std::int64_t>(whole_atoms[task / m.stride]) * m.stride +
+               task % m.stride] = now[task];
+    }
+    for (int task = t; task < fars * m.nr; task += kTeam) {
+        const int slot = task / m.nr, n = task % m.nr;
+        m.kept[static_cast<std::int64_t>(far_atoms[slot]) * m.stride + n] +=
+            radial_change[far_pairs[slot] * m.nr + n];
+    }
+    for (int task = t; task < fars * (m.neurons + 1); task += kTeam) {
+        m.kept[static_cast<std::int64_t>(far_atoms[task / (m.neurons + 1)]) * m.stride +
+               m.inputs + task % (m.neurons + 1)] = light[task];
+    }
+}
+
 // The swaps of DeviceSwapEnergy::decide, or, for Single, the changes of single
 // atoms of DeviceSwapEnergy::single: these claim nothing, so that they find the
 // first pair of an atom among their own.
@@ -297,6 +325,7 @@ __global__ void nep_decide(SwapView v, NepView m, double beta, std::uint64_t rou
     __shared__ int lost, shared_atoms;
     const int index = static_cast<int>(blockIdx.x), t = static_cast<int>(threadIdx.x);
     const std::int32_t a = v.first[index], b = Single ? -1 : v.second[index];
+    if (Single && a < 0) return;
     const SwapRow rows[2] = {row_of(v, a), row_of(v, Single ? a : b)};
     const std::int64_t room = static_cast<std::int64_t>(index) * m.pairs_most;
     const std::int64_t near_room = static_cast<std::int64_t>(index) * m.near_most;
@@ -564,30 +593,26 @@ __global__ void nep_decide(SwapView v, NepView m, double beta, std::uint64_t rou
     __threadfence_block();
     energy = block_sum<kTeam>(parts, energy);
     if constexpr (Single) {
-        if (t == 0) v.changes[index] = energy;
+        if (t == 0) {
+            v.changes[index] = energy;
+            m.counts[2 * index] = wholes;
+            m.counts[2 * index + 1] = fars;
+        }
     } else {
         const bool accept = accepts(v, index, beta, energy);
-        if (accept) {
-            for (int task = t; task < wholes * m.stride; task += kTeam) {
-                m.kept[static_cast<std::int64_t>(whole_atoms[task / m.stride]) * m.stride +
-                       task % m.stride] = now[task];
-            }
-            for (int task = t; task < fars * m.nr; task += kTeam) {
-                const int slot = task / m.nr, n = task % m.nr;
-                m.kept[static_cast<std::int64_t>(far_atoms[slot]) * m.stride + n] +=
-                    radial_change[far_pairs[slot] * m.nr + n];
-            }
-            for (int task = t; task < fars * (m.neurons + 1); task += kTeam) {
-                m.kept[static_cast<std::int64_t>(far_atoms[task / (m.neurons + 1)]) * m.stride +
-                       m.inputs + task % (m.neurons + 1)] = light[task];
-            }
-        }
+        if (accept) keep_trial(m, index, wholes, fars);
         MDAPY_SYNC_BLOCK();
         for (int e = t; e < pairs; e += kTeam) {
             m.owner[atoms[e]] = m.near_owner[atoms[e]] = kNoOwner;
         }
         if (t == 0) settle(v, index, accept, energy);
     }
+}
+
+// What is kept after the changes of single atoms made.
+__global__ void nep_keep(NepView m, const std::uint8_t* made) {
+    const int index = static_cast<int>(blockIdx.x);
+    if (made[index] != 0) keep_trial(m, index, m.counts[2 * index], m.counts[2 * index + 1]);
 }
 
 class NepSwaps final : public DeviceSwapEnergy {
@@ -659,8 +684,8 @@ public:
             MDAPY_LAUNCHED();
             return std::max(1, 2 * static_cast<int>(largest(room, v.n)));
         };
-        view_.pairs_most = most(2.0 * sqrt(v.cutsq));
-        view_.near_most = most(view_.nearest);
+        pairs_most_ = most(2.0 * sqrt(v.cutsq));
+        near_most_ = most(view_.nearest);
         swaps_ = 0;
     }
 
@@ -694,7 +719,7 @@ public:
 
     void decide(const SwapView& v, unsigned swaps, double beta, std::uint64_t round,
                 bool claimed) override {
-        if (swaps != swaps_) make_room(swaps);
+        make_room(swaps, 2);
         if (view_.l_max > 4) {
             nep_decide<8, false><<<swaps, kTeam>>>(v, view_, beta, round, claimed);
         } else {
@@ -702,19 +727,29 @@ public:
         }
     }
 
-    void single(const SwapView& v, unsigned count) override {
-        if (count != swaps_) make_room(count);
+    void single(const SwapView& v, unsigned count, const Decisions& decided) override {
+        make_room(count, 1);
         if (view_.l_max > 4) {
             nep_decide<8, true><<<count, kTeam>>>(v, view_, 0.0, 0, false);
         } else {
             nep_decide<4, true><<<count, kTeam>>>(v, view_, 0.0, 0, false);
         }
         MDAPY_LAUNCHED();
+        if (!decided) return;
+        if (const std::uint8_t* made = decided(0, count)) {
+            nep_keep<<<count, kTeam>>>(view_, made);
+            MDAPY_LAUNCHED();
+        }
     }
 
 private:
-    void make_room(unsigned swaps) {
+    // For so many swaps, or changes of so many atoms each, 2 or 1, which reach
+    // half the pairs.
+    void make_room(unsigned swaps, int moved) {
+        if (swaps == swaps_ && moved == moved_) return;
         NepView& m = view_;
+        m.pairs_most = std::max(1, pairs_most_ * moved / 2);
+        m.near_most = std::max(1, near_most_ * moved / 2);
         const std::size_t pairs = static_cast<std::size_t>(swaps) * m.pairs_most;
         const std::size_t near = static_cast<std::size_t>(swaps) * m.near_most;
         const std::size_t slots = near + 2 * static_cast<std::size_t>(swaps);
@@ -742,14 +777,18 @@ private:
         m.terms = of(terms_, slots * m.neurons);
         m.light = of(light_, pairs * (m.neurons + 1));
         m.light_terms = of(light_terms_, pairs * m.neurons);
+        if (moved == 1) m.counts = of(counts_, 2 * static_cast<std::size_t>(swaps));
         swaps_ = swaps;
+        moved_ = moved;
     }
 
     NepView view_{};
     unsigned swaps_ = 0;  // that the room is for
+    int moved_ = 2;
+    int pairs_most_ = 1, near_most_ = 1;  // of two atoms
     Buffer<double> rc_radial_, rc_angular_, c_radial_, c_angular_, w0_, b0_, w1_, zbl_;
     Buffer<double> kept_, invariants_;
-    Buffer<int> owner_, near_owner_;
+    Buffer<int> owner_, near_owner_, counts_;
     Buffer<std::int32_t> atoms_, next_, near_atoms_, near_next_, whole_atoms_, whole_pairs_,
         far_atoms_, far_pairs_;
     Buffer<double4a> near_vectors_;

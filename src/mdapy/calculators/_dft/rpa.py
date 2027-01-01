@@ -410,7 +410,7 @@ def _occupied(
         np.ascontiguousarray(energies.reshape(-1, bands)), np.tile(weights, spins),
         electrons, full, smearing, sigma,
     )[0]  # fmt: skip
-    f = np.asarray(f).reshape(spins, points, bands) / full
+    f = np.asarray(f).reshape(spins, points, bands)
     metal = bool((np.minimum(f, 1 - f) > _WHOLE).any())
     if metal:
         return f, True

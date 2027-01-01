@@ -312,7 +312,7 @@ def occupy(energies, weights, electrons, full, smearing, sigma):
     """Occupations of Fermi and Dirac, or the lowest bands when they are fixed."""
     if smearing == "fixed":
         f = np.zeros(energies.shape)
-        f[:, : round(electrons / full / weights.sum())] = full
+        f[:, : round(electrons / full / weights.sum())] = 1.0
         return f, 0.0
     low, high = energies.min() - 1, energies.max() + 1
     for _ in range(100):
@@ -320,4 +320,4 @@ def occupy(energies, weights, electrons, full, smearing, sigma):
         f = 1 / (1 + np.exp(np.clip((energies - level) / sigma, -700, 700)))
         less = full * weights @ f.sum(axis=1) < electrons
         low, high = (level, high) if less else (low, level)
-    return full * f, level
+    return f, level

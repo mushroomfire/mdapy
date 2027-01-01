@@ -383,7 +383,7 @@ def _random(spins, counts, occupations, cutoff=1.6):
             a, counts, spheres,
             lambda x, m, field=field: hamiltonians.reference(
                 SimpleNamespace(miller=m), a, grid, table, dij, positions, field, x
-            ),
+            )[1],
             occupations,
         )
         for field in fields
@@ -513,7 +513,9 @@ def test_all_bands_are_those_of_the_iterations():
     )  # fmt: skip
     k = [0.31, 0.12, 0.05]
     e = calls.solve(0, 0, k, 8)[:8] * HARTREE
-    np.testing.assert_allclose(e, structure.energies(k, bands=8)[0], atol=1e-6)
+    np.testing.assert_allclose(
+        e, structure.energies(k, bands=8)[0] + structure.fermi, atol=1e-6
+    )
 
 
 def test_silicon_at_imaginary_frequencies_is_its_spectrum():

@@ -81,4 +81,6 @@ with plot.style():
 
 带电晶胞的真空中没有确定的能级，所以 `work_function` 会抛出 `InvalidParameter`。
 
-<!-- translated from eda300f59b32 -->
+同一个平板模型还能给出表面的[扫描隧道显微镜图像](stm.md)。
+
+<!-- translated from 47f37e67eb52 -->

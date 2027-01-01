@@ -114,3 +114,6 @@ Where the vacuum levels are read depends on the correction:
 
 A cell with a charge has no level in the vacuum, so `work_function` raises
 `InvalidParameter`.
+
+The electrons that leave the surface also make the [images of a scanning tunneling
+microscope](stm.md), which the same slab gives.

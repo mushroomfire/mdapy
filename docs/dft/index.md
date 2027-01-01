@@ -51,9 +51,9 @@ of silicon. [The DFT calculator](dft.md) explains every parameter.
 
     Work functions, charged defects, and the optical and magnetic signals of defects.
 
--   [![The force on a proton along its path in aluminum, and its stopping power against its energy](images/stopping-power-aluminium.png)](#hot-electrons-and-fast-atoms)
+-   [![The force on a proton along its path in aluminum, and its stopping power against its energy](images/stopping-power-aluminium.png)](#hot-electrons-lasers-and-fast-atoms)
 
-    **[Hot electrons and fast atoms](#hot-electrons-and-fast-atoms)**
+    **[Hot electrons, lasers and fast atoms](#hot-electrons-lasers-and-fast-atoms)**
 
     Metals heated by a laser, warm dense matter, and fast atoms slowed by electrons.
 
@@ -167,7 +167,7 @@ of silicon. [The DFT calculator](dft.md) explains every parameter.
 
 </div>
 
-## Hot electrons and fast atoms
+## Hot electrons, lasers and fast atoms
 
 <div class="features" markdown>
 
@@ -179,6 +179,9 @@ of silicon. [The DFT calculator](dft.md) explains every parameter.
   [`shock_hugoniot`](../properties/shock-hugoniot.md)
 - **[Electronic stopping from TDDFT](electronic-stopping.md)** The energy a fast atom
   loses to the electrons, followed in real time (experimental). `electronic_stopping`
+- **[Laser pulses from TDDFT](laser-pulses.md)** The energy a crystal absorbs from a
+  femtosecond pulse, and the spectrum after a kick, in real time (experimental).
+  `laser_excitation`, `kick_spectrum`
 
 </div>
 
@@ -224,9 +227,9 @@ GPUs](gpus.md#many-gpus)).
   share one cell. [Performance](../performance/dft.md) shows how long this takes.
 - **Periodic cells only.** To compute a molecule or a slab, put vacuum around it.
 - **Excited states** in two cases only: [an electron moved to another
-  level](excited-states.md), and the electrons [around a fast atom](electronic-stopping.md)
-  in real time. There is no GW, and the [optical spectra](dielectric-function.md) treat the
-  electrons as independent.
+  level](excited-states.md), and electrons in real time, [around a fast
+  atom](electronic-stopping.md) or [in a laser pulse](laser-pulses.md). There is no GW, and
+  the [optical spectra](dielectric-function.md) treat the electrons as independent.
 - **Accuracy.** [Verification](verification.md) compares the results with those of another
   plane-wave code on the same input, and with all-electron codes.
 

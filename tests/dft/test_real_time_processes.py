@@ -6,9 +6,9 @@
 """Electrons in real time on several processes, run by mpirun with mpi4py (on
 one GPU where there is no other), against one: silicon in a laser pulse, its
 k-points shared by two and three processes, whose files one process goes on
-from; and a proton that crosses aluminium with both spins, its density passed
-device to device and through the host. Run as a script under mpirun, it
-writes what the first process gets."""
+from; the same with atoms that move; and a proton that crosses aluminium with
+both spins, its density passed device to device and through the host. Run as a
+script under mpirun, it writes what the first process gets."""
 
 import os
 import shutil
@@ -41,7 +41,12 @@ def pulse(comm=None, **options):
     dft = DFT(170, pseudopotentials={"Si": espresso.pseudo("Si_std.upf")}, kpoints=(2, 2, 2),
               functional="lda_pw", smearing="fixed", sigma=0.0, tolerance=1e-9, comm=comm)  # fmt: skip
     r = laser_excitation(silicon, dft, PULSE, after=0.0002, **options)
-    return {"energies": r.energies, "current": r.current, "excited": r.excited_electrons}  # fmt: skip
+    last = "excited_electrons" if r.positions is None else "velocities"
+    return {"energies": r.energies, "current": r.current, last: getattr(r, last)}
+
+
+def moving(comm=None):
+    return pulse(comm, move_atoms=True)
 
 
 def proton(comm=None):
@@ -56,7 +61,7 @@ def proton(comm=None):
     return {"gains": r.gains[0], "forces": r.forces[0]}
 
 
-CASES = {"pulse": pulse, "proton": proton}
+CASES = {"pulse": pulse, "moving": moving, "proton": proton}
 
 if __name__ == "__main__":  # under mpirun
     from mpi4py import MPI
@@ -76,7 +81,12 @@ if _dft.device_count() == 0:
 
 @pytest.mark.parametrize(
     ("case", "ranks", "transport"),
-    [("pulse", 2, "auto"), ("pulse", 3, "host"), ("proton", 2, "device")],
+    [
+        ("pulse", 2, "auto"),
+        ("pulse", 3, "host"),
+        ("moving", 2, "auto"),
+        ("proton", 2, "device"),
+    ],
 )
 def test_as_one_process(tmp_path, case, ranks, transport):
     mpirun = shutil.which("mpirun")

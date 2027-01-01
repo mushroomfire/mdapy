@@ -1693,6 +1693,7 @@ def propagation(
     field: float = 0.0,
     symmetry: symmetries.Symmetry | None = None,
     comm=None,
+    frozen: bool = False,
     **together: int,
 ):
     """The electrons of a ground state in real time, the atoms moving at
@@ -1708,7 +1709,8 @@ def propagation(
     operations that keep it, under which the k-points are irreducible, of
     atoms at rest. comm: an mpi4py communicator of processes that share the
     rows of spin and k-point as those of run (own_rows), each with the bands of
-    its own, the others not read, and make every call together. together:
+    its own, the others not read, and make every call together. frozen: V_Hxc
+    stays that of the start, for atoms at rest: independent electrons. together:
     dense_waves, the most plane waves of k-points that are worked on together
     (0 for none), and dense_bytes, the memory of their matrices, by default
     those of the GPU part."""
@@ -1750,6 +1752,7 @@ def propagation(
         symmetry=None
         if symmetry is None or len(symmetry) == 1
         else symmetries.payload(symmetry),
+        frozen=frozen,
         group=None if comm is None or comm.Get_size() == 1 else _group(comm),
         **together,
     )  # fmt: skip

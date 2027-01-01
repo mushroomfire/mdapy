@@ -45,9 +45,9 @@ hide:
 
     计算功函数和带电缺陷，以及缺陷的光学和磁学信号。
 
--   [![质子在铝中沿路径受到的力，以及阻止本领随能量的变化](images/stopping-power-aluminium.png)](#hot-electrons-and-fast-atoms)
+-   [![质子在铝中沿路径受到的力，以及阻止本领随能量的变化](images/stopping-power-aluminium.png)](#hot-electrons-lasers-and-fast-atoms)
 
-    **[热电子与快原子](#hot-electrons-and-fast-atoms)**
+    **[热电子、激光与快原子](#hot-electrons-lasers-and-fast-atoms)**
 
     研究激光加热的金属、温稠密物质，以及被电子减速的快原子。
 
@@ -122,13 +122,14 @@ hide:
 
 </div>
 
-## 热电子与快原子 { #hot-electrons-and-fast-atoms }
+## 热电子、激光与快原子 { #hot-electrons-lasers-and-fast-atoms }
 
 <div class="features" markdown>
 
 - **[热电子](hot-electrons.md)** 电子温度远高于原子温度时，计算热容、压强以及电子与原子的耦合。`electron_temperature`、`hot_electrons`
 - **[冲击与温稠密物质](warm-dense-matter.md)** 计算强冲击波后方或行星深处的物质。`electron_temperature`、[`shock_hugoniot`](../properties/shock-hugoniot.md)
 - **[由 TDDFT 计算电子阻止](electronic-stopping.md)** 用实时演化计算快原子传给电子多少能量（实验性功能）。`electronic_stopping`
+- **[由 TDDFT 计算激光脉冲](laser-pulses.md)** 用实时演化计算晶体从飞秒脉冲吸收的能量，以及由瞬时脉冲得到的光谱（实验性功能）。`laser_excitation`、`kick_spectrum`
 
 </div>
 
@@ -161,11 +162,11 @@ flowchart TB
 - **赝势**，UPF 格式，例如 [PseudoDojo](http://www.pseudo-dojo.org) 或 [SSSP](https://www.materialscloud.org/discover/sssp) 的赝势。用环境变量 `MDAPY_PSEUDO_DIR` 或参数 `pseudopotentials` 告诉 MDAPY 它们在哪个文件夹。
 - **体系大小。** 一块 GPU 最多能算几百个原子的晶胞，多块 GPU 可以分担一个晶胞。需要多长时间，见[性能](../performance/dft.md)。
 - **只支持周期性晶胞。** 计算分子或平板模型时，要在周围加上真空层。
-- **激发态**只有两种情况：[把一个电子移到另一个能级](excited-states.md)，以及用实时演化计算[快原子周围](electronic-stopping.md)的电子。不支持 GW，[光学谱](dielectric-function.md)采用独立电子近似。
+- **激发态**只有两种情况：[把一个电子移到另一个能级](excited-states.md)，以及用实时演化计算[快原子周围](electronic-stopping.md)或[激光脉冲中](laser-pulses.md)的电子。不支持 GW，[光学谱](dielectric-function.md)采用独立电子近似。
 - **准确性。** [验证](verification.md)页用相同的输入与另一个平面波程序对比，也与全电子程序对比。
 
 ## 输出结果 { #what-comes-out }
 
 DFT 的结果与势函数的结果形式相同，所以用法也相同，可以用于[能量最小化](../simulation/minimize.md)、[分子动力学](../simulation/running.md)、[性质计算](../properties/index.md)和[训练集](../mlip/index.md)。电子结构的结果有两种：表格和数组可以直接[画图](../analysis/visualization/plots.md)，`VolumetricField` 网格数据可以画成[等值面](../analysis/isosurface.md)，也可以写入文件。[从 DFT 得到势函数](../examples/dft-potential.md)这个例子从准备结构、标注开始，一直做到训练出势函数。
 
-<!-- translated from b2c0860afa5b -->
+<!-- translated from fd9a8955d290 -->

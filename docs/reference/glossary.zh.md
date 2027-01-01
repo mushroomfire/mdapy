@@ -186,7 +186,10 @@
 | 耦合强度、`strengths`（coupling strength） | `ElectronPhononCoupling` 中的 H，同一能量处态之间矩阵元的平方乘以 ħ²/(2M)，其对 −∂f/∂ε 的平均即耦合 G。见[电声耦合](../dft/electron-phonon.md#definition) |
 | 电子阻止本领（electronic stopping power） | 运动原子每单位路径长度传给电子的能量，eV/Å：`StoppingPower.stopping`，由 `electronic_stopping` 用实时含时密度泛函理论得到。见[由 TDDFT 计算电子阻止](../dft/electronic-stopping.md) |
 | 入射粒子（projectile） | `electronic_stopping` 让其以恒定速度穿过其他原子的那个原子 |
-| 实时（real time，电子的） | 原子运动时，从基态开始，能带按含时 Kohn-Sham 方程逐步演化 |
+| 实时（real time，电子的） | 原子运动时或在电场中，从基态开始，能带按含时 Kohn-Sham 方程逐步演化 |
+| 矢势、`LaserPulse`（vector potential） | 周期性晶胞中光的电场，写成均匀的 A(t)，E = −dA/dt，单位 V ps/Å；它平移每个电子的动量。电场是晶体内部的电场。见[由 TDDFT 计算激光脉冲](../dft/laser-pulses.md) |
+| 激发电子（excited electrons） | `LaserExcitation` 中：离开初始能带的电子，即这些能带各自失去的电子数之和 |
+| 瞬时脉冲（kick） | 不占时间、只留下一个恒定矢势的电场；此后的电流包含所有频率的介电函数，见 `kick_spectrum` |
 | 一致性（consistency） | `HotElectrons` 中：由场的能量得到的热容与由熵得到的热容的相对差异，场收敛且能带足够时很小 |
 | 线性四面体方法（linear tetrahedron method） | 对波矢网格求和，每个单元切成六个四面体，能量或频率在各四面体内线性 |
 | 固定磁矩（held moments） | 带自旋的 DFT 中：从自由原子出发的计算的前几步把输入密度的磁化强度保持为 `magmoms` 的值，只混合总密度，直到总密度残差的 Hartree 能量低于每原子 0.27 eV，最多 12 步；`DFT.last["held_steps"]` 记录步数。见[初始磁矩与磁态](../dft/magnetism.md#the-first-moments-and-the-magnetic-state) |
@@ -647,4 +650,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 7809ff9218dd -->
+<!-- translated from f5ffb93763f5 -->

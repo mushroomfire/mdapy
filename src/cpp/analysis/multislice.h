@@ -63,11 +63,19 @@ struct SliceSample {
     double beta;  // the shape of its kernel exp(beta (sqrt(1 - z^2) - 1))
     // the atoms by plane and within it by kind: those of kind e of plane p are
     // offsets[p kinds + e] up to the next
+    // What the bonds of a crystal add: sites x (2 bond_y + 1) x (2 bond_x + 1)
+    // numbers, the phase shift of each wave by an atom on a site at the origin over the
+    // transform of the kernel, that of a wave the conjugate of that of the opposite one.
+    // Their kinds come after those of the elements, on the grid of the slow part and
+    // within its limits
+    int sites, bond_x, bond_y;
+    const std::complex<float>* bonds;
     std::int64_t atoms;
     const double* x;  // in points of the grid twice as fine, any image
     const double* y;
     const double* weights;
     const std::int64_t* offsets;  // (planes kinds + 1)
+    MDAPY_HOST_DEVICE int kinds() const { return 2 * elements + sites; }
     // The waves go on a grid of these points, as far apart as those of the
     // sample, and see the part of it that starts at a corner of their own: all
     // of it, or a window as wide as a probe needs. Their reach and limits as
@@ -178,17 +186,20 @@ private:
     };
     static Part part_of(const SliceSample& s, const AtomPart& a, int first_kind, int finer);
     std::int64_t atoms_of(int plane, int kind) const;
+    void add_bonds(int first, int parts, std::vector<Complex>& slow, std::vector<Complex>& grid,
+                   std::vector<Complex>& along, const Control& control) const;
     void spread(int plane, int kind, int side, const Part& part, std::vector<Complex>& grid) const;
     bool along_x(int first, int planes, int kind, const Part& part, const Lines<Real>& lines,
                  std::vector<Complex>& grid, std::vector<Complex>& atoms,
                  const Control& control) const;
     void transmission(int first, int parts, Complex* out, const Control& control);
 
-    int nx_, ny_, reach_x_, reach_y_, planes_, elements_, width_;
+    int nx_, ny_, reach_x_, reach_y_, planes_, elements_, kinds_, bond_x_, bond_y_, width_;
     int wave_nx_, wave_ny_, wave_reach_x_, wave_reach_y_;
     double beta_;
     std::vector<int> limits_;
     Part slow_, rest_;
+    std::vector<std::complex<float>> bonds_;
     std::vector<int> wave_limits_;
     std::vector<double> x_, y_, weights_;
     std::vector<std::int64_t> offsets_;

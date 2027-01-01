@@ -43,13 +43,15 @@ typename Multislice<Real>::Part Multislice<Real>::part_of(const SliceSample& s, 
 template <class Real>
 Multislice<Real>::Multislice(const SliceSample& s)
     : nx_(s.nx), ny_(s.ny), reach_x_(s.reach_x), reach_y_(s.reach_y), planes_(s.planes),
-      elements_(s.elements), width_(s.width), wave_nx_(s.wave_nx), wave_ny_(s.wave_ny),
+      elements_(s.elements), kinds_(s.kinds()), bond_x_(s.bond_x), bond_y_(s.bond_y),
+      width_(s.width), wave_nx_(s.wave_nx), wave_ny_(s.wave_ny),
       wave_reach_x_(s.wave_reach_x), wave_reach_y_(s.wave_reach_y), beta_(s.beta),
       limits_(s.limits, s.limits + s.reach_x + 1), slow_(part_of(s, s.slow, 0, 1)),
       rest_(part_of(s, s.rest, s.elements, 2)),
+      bonds_(s.bonds, s.bonds + static_cast<std::ptrdiff_t>(s.sites) * (2 * s.bond_y + 1) * (2 * s.bond_x + 1)),
       wave_limits_(s.wave_limits, s.wave_limits + s.wave_reach_x + 1), x_(s.x, s.x + s.atoms), y_(s.y, s.y + s.atoms),
       weights_(s.weights, s.weights + s.atoms),
-      offsets_(s.offsets, s.offsets + static_cast<std::ptrdiff_t>(s.planes) * 2 * s.elements + 1),
+      offsets_(s.offsets, s.offsets + static_cast<std::ptrdiff_t>(s.planes) * s.kinds() + 1),
       lines_x_(s.nx), lines_y_(s.ny), fine_x_(2 * s.nx), fine_y_(2 * s.ny), wave_x_(s.wave_nx),
       wave_y_(s.wave_ny) {
     const double lx = s.lx * wave_nx_ / nx_, ly = s.ly * wave_ny_ / ny_;
@@ -70,14 +72,14 @@ Multislice<Real>::Multislice(const SliceSample& s)
 
 template <class Real>
 std::int64_t Multislice<Real>::atoms_of(int plane, int kind) const {
-    const std::size_t block = size(static_cast<std::int64_t>(plane) * 2 * elements_ + kind);
+    const std::size_t block = size(static_cast<std::int64_t>(plane) * kinds_ + kind);
     return offsets_[block + 1] - offsets_[block];
 }
 
 template <class Real>
 bool Multislice<Real>::empty(int plane) const {
-    const std::int64_t first = static_cast<std::int64_t>(plane) * 2 * elements_;
-    return offsets_[size(first)] == offsets_[size(first + 2 * elements_)];
+    const std::int64_t first = static_cast<std::int64_t>(plane) * kinds_;
+    return offsets_[size(first)] == offsets_[size(first + kinds_)];
 }
 
 // The atoms of a kind of a plane, their weights spread over the points of the
@@ -85,7 +87,7 @@ bool Multislice<Real>::empty(int plane) const {
 template <class Real>
 void Multislice<Real>::spread(int plane, int kind, int side, const Part& part,
                               std::vector<Complex>& grid) const {
-    const std::size_t block = size(static_cast<std::int64_t>(plane) * 2 * elements_ + kind);
+    const std::size_t block = size(static_cast<std::int64_t>(plane) * kinds_ + kind);
     // the places are in points of the finer grid
     const double finer = static_cast<double>(part.nx) / (2 * nx_);
     std::vector<double> fx(size(width_)), fy(size(width_));
@@ -142,6 +144,39 @@ bool Multislice<Real>::along_x(int first, int planes, int kind, const Part& part
     return true;
 }
 
+// The atoms of each site times what the bonds add, added to the waves of the slow part.
+template <class Real>
+void Multislice<Real>::add_bonds(int first, int parts, std::vector<Complex>& slow,
+                                 std::vector<Complex>& grid, std::vector<Complex>& along,
+                                 const Control& control) const {
+    using Work = Block<Real>;
+    const std::size_t kept = slow_.columns(), rows = size(2 * bond_y_ + 1);
+    const std::size_t columns = size(2 * bond_x_ + 1);
+    for (int kind = 2 * elements_; kind < kinds_; ++kind) {
+        if (!along_x(first, parts, kind, slow_, lines_x_, grid, along, control)) continue;
+        const std::complex<float>* bonds = bonds_.data() + size(kind - 2 * elements_) * rows * columns;
+        const auto add = [&](std::size_t, std::size_t c, std::size_t lines, Work& block, Work&) {
+            // the waves of the bonds are the first and the last columns
+            if (c > size(bond_x_) && c + lines + size(bond_x_) <= kept) return;
+            block.take_columns(along.data() + c, lines, kept);
+            block.transform(false);
+            for (std::size_t l = 0; l < lines; ++l) {
+                const std::size_t h = std::min(c + l, kept - (c + l));
+                if (h > size(bond_x_)) continue;
+                const std::size_t column = c + l == h ? h : columns - h;
+                const int most = std::min(slow_.limits[h], bond_y_);
+                for (int k = -most; k <= most; ++k) {
+                    const std::size_t row = size(k < 0 ? k + 2 * slow_.reach_y + 1 : k);
+                    const std::size_t bond = size(k < 0 ? k + 2 * bond_y_ + 1 : k);
+                    slow[row * kept + c + l] += Complex(bonds[bond * columns + column]) *
+                                                Work::get(block.point(size(k < 0 ? k + ny_ : k)) + l);
+                }
+            }
+        };
+        each_block(lines_y_, 1, kept, control, add);
+    }
+}
+
 // The transmission of the plane first, and with parts 2 of the next, whose
 // potentials go through the transforms as the real and the imaginary part. The
 // potentials hold waves far beyond the reach, on a grid twice as fine: the waves
@@ -178,6 +213,7 @@ void Multislice<Real>::transmission(int first, int parts, Complex* out, const Co
         };
         each_block(lines_y_, 1, slow_kept, control, add);
     }
+    add_bonds(first, parts, slow, grid, along, control);
     // the atoms of each element in the rest
     std::vector<std::vector<Complex>> atoms(size(elements_));
     std::vector<int> present;

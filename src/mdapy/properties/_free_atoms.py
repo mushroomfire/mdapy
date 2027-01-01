@@ -5,9 +5,9 @@
 
 """The electron density of the free neutral atoms, for the superposition of
 atoms: the spherical Kohn-Sham equation of Dirac in the local density
-approximation (Perdew and Wang 1992), with the relativistic exchange of
-MacDonald and Vosko, in the ground-state configuration of the atom. In hartree
-atomic units.
+approximation (Perdew and Wang 1992) or with PBE or PBEsol, with the relativistic
+exchange of MacDonald and Vosko, in the ground-state configuration of the atom or
+that of a pseudopotential. In hartree atomic units.
 
 The functions of an orbital are expanded in sinc functions of x = ln r. With
 P and Q its large and small components times r^(1/2),
@@ -22,11 +22,12 @@ the nucleus asks for. It lies below all others and is left out."""
 
 import functools
 import math
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 import numpy as np
 
-from mdapy.calculators._dft.core_spin import LIGHT, _energy
+from mdapy.calculators._dft.core_spin import LIGHT, _energy, potentials
 from mdapy.elements import atomic_numbers
 from mdapy.errors import CalculationFailed, InvalidParameter
 
@@ -37,6 +38,8 @@ _REACH = 45.0  # bohr, the end of the mesh
 _STEPS = 100
 _TOLERANCE = 1e-7  # part of the electrons that the last step moved
 _KEPT = 8  # densities that the mixing remembers
+# electrons per bohr^3 below which a gradient says nothing
+_THIN = 1e-12
 
 # the shells in the order in which they fill
 _ORDER = ("1s", "2s", "2p", "3s", "3p", "4s", "3d", "4p", "5s", "4d", "5p", "6s",
@@ -80,6 +83,20 @@ def core_shells(number: int) -> set[str]:
         if shell[1] in full and shells[shell] == full[shell[1]] and above:
             core.add(shell)
     return core
+
+
+def _inner(electrons: float, valence: dict[str, float]) -> dict[str, float] | None:
+    """The shells that electrons fill besides those of the valence; None if the last
+    stays open."""
+    shells: dict[str, float] = {}
+    left = round(electrons, 6)
+    for shell in _ORDER:
+        if left <= 0:
+            break
+        if shell not in valence:
+            shells[shell] = 4 * "spdf".index(shell[1]) + 2
+            left -= shells[shell]
+    return shells if left == 0 else None
 
 
 @dataclass(frozen=True)
@@ -148,14 +165,42 @@ def _exchange_correlation(density: np.ndarray) -> np.ndarray:
     return np.where(density > 1e-24, both.imag / step + (factor - 1) * exchange, 0.0)
 
 
+def _gradient_correction(
+    functional: str, density: np.ndarray, r: np.ndarray, step: float
+) -> np.ndarray:
+    """What a functional of the gradient adds to the potential of the local density
+    approximation on a mesh of ln r of this step."""
+    logs = np.log(np.maximum(density, 1e-60))
+    slope = density * np.gradient(logs, step, edge_order=2) / r
+    half = (0.5 * density, 0.5 * density, 0.5 * slope, 0.5 * slope)
+    v, _, w, _ = potentials(functional, *half)
+    local = potentials("lda", *half)[0]
+    change = v - local - np.gradient(r * r * w, step, edge_order=2) / r**3
+    return np.where(density > _THIN, change, 0.0)
+
+
 @functools.lru_cache(maxsize=None)
-def free_atom(element: str) -> FreeAtom:
-    """The free neutral atom of an element, solved the first time and kept.
+def free_atom(
+    element: str,
+    valence: Iterable[tuple[str, float]] | None = None,
+    functional: str = "lda",
+    charge: float = 0.0,
+) -> FreeAtom:
+    """The free atom of an element, solved the first time and kept.
 
     Parameters
     ----------
     element : str
         Its symbol, H to Lr.
+    valence : tuple of (str, float64), optional
+        The electrons of each shell of the valence, such as (("3d", 9.5), ("4s",
+        1.5)); the others fill the lowest of the other shells, the core. Default
+        None, the ground-state configuration.
+    functional : {"lda", "pbe", "pbesol"}, optional
+        Of exchange and correlation. Default "lda".
+    charge : float64, optional
+        The electrons that a valence given has less than that of the neutral atom.
+        Default 0.
 
     Returns
     -------
@@ -165,7 +210,7 @@ def free_atom(element: str) -> FreeAtom:
     Raises
     ------
     InvalidParameter
-        For an element beyond Lr.
+        For an element beyond Lr, or a valence that leaves a shell of the core open.
     CalculationFailed
         If the density does not converge.
     """
@@ -174,8 +219,18 @@ def free_atom(element: str) -> FreeAtom:
         raise InvalidParameter(
             f"the free atom of {element} is not available: the elements end at Lr"
         )
-    shells = configuration(number)
-    inner = core_shells(number)
+    if valence is None:
+        shells: dict[str, float] = dict(configuration(number))
+        inner = core_shells(number)
+    else:
+        electrons = number - charge - sum(count for _, count in valence)
+        core = _inner(electrons, dict(valence))
+        if core is None:
+            raise InvalidParameter(
+                f"{element}: no closed core is left without the valence {dict(valence)}"
+            )
+        shells = {**core, **dict(valence)}
+        inner = set(core)
     x = np.linspace(math.log(1e-5 / number), math.log(_REACH), _POINTS)
     h, r = x[1] - x[0], np.exp(x)
     apart = np.subtract.outer(np.arange(_POINTS), np.arange(_POINTS))
@@ -206,6 +261,8 @@ def free_atom(element: str) -> FreeAtom:
 
     def orbitals(density: np.ndarray):
         potential = -screened(density) / r + _exchange_correlation(density)
+        if functional != "lda":
+            potential += _gradient_correction(functional, density, r, h)
         total, core, levels = np.zeros(_POINTS), np.zeros(_POINTS), {}
         size = 2 * _POINTS
         for kappa, names in channels.items():

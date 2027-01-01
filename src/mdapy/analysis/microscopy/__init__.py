@@ -7,6 +7,7 @@
 the multiple scattering of the electrons in the sample (the multislice
 method)."""
 
+from mdapy.analysis.microscopy._bonding import BondingPotential
 from mdapy.analysis.microscopy._contrast import ContrastWave, DiffractionContrast
 from mdapy.analysis.microscopy._diffraction import (
     ConvergentBeamDiffraction,
@@ -22,6 +23,7 @@ from mdapy.analysis.microscopy._transmission import (
 )
 
 __all__ = [
+    "BondingPotential",
     "ContrastWave",
     "ConvergentBeamDiffraction",
     "Detector",

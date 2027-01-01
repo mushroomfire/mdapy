@@ -12,6 +12,7 @@ from typing import Any
 
 import numpy as np
 
+from mdapy.analysis.microscopy._bonding import BondingPotential
 from mdapy.analysis.microscopy._lens import Lens
 from mdapy.analysis.microscopy._multislice import _Grid, _Path
 from mdapy.core.result import Result
@@ -64,7 +65,7 @@ class ConvergentBeamDiffraction:
     position : tuple of float64, optional
         x and y of the probe in Å, from the corner of the box. Default the
         middle.
-    zone_axis, k_max, slice_thickness, tilt, depths, vibrations, samples, seed, device, precision
+    zone_axis, k_max, slice_thickness, tilt, depths, vibrations, samples, seed, bonding, device, precision
         As those of ``TransmissionMicroscopy``.
 
     Raises
@@ -88,12 +89,13 @@ class ConvergentBeamDiffraction:
         vibrations: Any = None,
         samples: int = 1,
         seed: int = 0,
+        bonding: BondingPotential | None = None,
         device: str = "cpu",
         precision: str = "mixed",
     ):
         self.__path = _Path(
             voltage, k_max, slice_thickness, zone_axis, tilt, depths,
-            vibrations, samples, seed, device, precision,
+            vibrations, samples, seed, bonding, device, precision,
         )  # fmt: skip
         if not isinstance(lens, Lens) or lens.aperture is None:
             raise InvalidParameter(

@@ -9,6 +9,13 @@
   returns the chemical potential there as a `SemiGrandMonteCarloResult`. The control
   `ChangeElements` makes the same changes during molecular dynamics. Both run on the processor and
   on the GPU.
+- New: [STM images](../dft/stm.md). `ElectronicStructure.stm` computes what a scanning tunneling
+  microscope sees of a surface at a voltage, in the approximation of Tersoff and Hamann. Its
+  `TunnelingScan` gives images at constant height and at constant current as a `TunnelingImage`,
+  also for a magnetic tip, and `plot.stm` draws them. Each state is continued into the vacuum from
+  2.5 Å above the surface, so the cutoff that is right for the energy is enough.
+- New: `ElectronicStructure.local_dos` gives the [local density of
+  states](../dft/stm.md#the-local-density-of-states) between two energies, a `VolumetricField`.
 - New: [laser pulses](../dft/laser-pulses.md). `laser_excitation` in `mdapy.properties.electronic`
   computes the energy that a crystal absorbs from a femtosecond laser pulse, by time-dependent
   density-functional theory in real time on NVIDIA and AMD GPUs, with LDA, PBE or PBEsol, without

@@ -113,6 +113,7 @@ hide:
 <div class="features" markdown>
 
 - **[平板模型、偶极与功函数](slabs.md)** 修正真空层中的电场，得到每个表面的功函数。`dipole_correction`、`work_function`
+- **[STM 图像](stm.md)** 扫描隧道显微镜在某个电压下看到的表面，以及两个能量之间的态的密度。`stm`、`local_dos`
 - **[带电晶胞](charged-cells.md)** 增加或减少电子，计算处于某个电荷态的缺陷。`charge`
 - **[缺陷的激发态](excited-states.md)** 把一个电子移到另一个能级，计算吸收、发射和零声子线。`excitation`
 - **[零场分裂](zero-field-splitting.md)** 对自旋为 1 或更大的缺陷，由电子之间的磁偶极相互作用计算 D 和 E。`zero_field_splitting`
@@ -169,4 +170,4 @@ flowchart TB
 
 DFT 的结果与势函数的结果形式相同，所以用法也相同，可以用于[能量最小化](../simulation/minimize.md)、[分子动力学](../simulation/running.md)、[性质计算](../properties/index.md)和[训练集](../mlip/index.md)。电子结构的结果有两种：表格和数组可以直接[画图](../analysis/visualization/plots.md)，`VolumetricField` 网格数据可以画成[等值面](../analysis/isosurface.md)，也可以写入文件。[从 DFT 得到势函数](../examples/dft-potential.md)这个例子从准备结构、标注开始，一直做到训练出势函数。
 
-<!-- translated from fd9a8955d290 -->
+<!-- translated from 219643a1a762 -->

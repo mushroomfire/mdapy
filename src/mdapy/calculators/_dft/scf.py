@@ -640,6 +640,7 @@ def run(
     keep_exchange: bool = False,
     held_exchange=None,
     velocities: bool = False,
+    window=None,
 ) -> dict:
     """The ground state of a cell of rows cell (bohr), atoms at fractional
     positions of species kinds (indices of pseudos), plane waves to cutoff
@@ -923,7 +924,14 @@ def run(
     (spins, k-points, 3, bands, bands) complex, the matrix elements of the
     velocity (dft/response/velocity.h) between the first_held lowest of the last
     bands (all without), hartree atomic units: not with noncollinear spin,
-    r2scan, hse, gamma, nor DFT+U with ultrasoft pseudopotentials."""
+    r2scan, hse, gamma, nor DFT+U with ultrasoft pseudopotentials. window,
+    (low, high, width) in hartree, with max_iterations 1 and start_density: the
+    density is that of the states between low and high among the first_held
+    lowest bands, in place of the electrons, the edges steps of Gaussian
+    smearing of the width, or low < e <= high with 0, and the result holds
+    potential, the local potential of the bands on the grid, shaped as the
+    density (of spinors V, Bx, By and Bz), hartree; the energy, the forces and
+    the occupations then mean nothing."""
     if excitation is not None:
         arguments = dict(locals())
         return excited.field(run, arguments)
@@ -1518,6 +1526,7 @@ def run(
                       for each in held_exchange["bands"] for m, c in each],
         },
         velocities=bool(velocities),
+        window=None if window is None else tuple(float(x) for x in window),
         )  # fmt: skip
     finally:
         for c in split:
@@ -1576,7 +1585,9 @@ def run(
             cell, positions @ cell, charges, phonon_arguments[0]
         )
     if spins == 1:
-        for key in ("eigenvalues", "occupations", "density", "kinetic_density"):
+        for key in (
+            "eigenvalues", "occupations", "density", "kinetic_density", "potential",
+        ):  # fmt: skip
             if key in result:
                 result[key] = result[key][0]
     elif (

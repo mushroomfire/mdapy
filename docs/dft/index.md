@@ -151,6 +151,8 @@ of silicon. [The DFT calculator](dft.md) explains every parameter.
 - **[Slabs, dipoles and work functions](slabs.md)** The work function of each surface,
   with the electric field across the vacuum corrected. `dipole_correction`,
   `work_function`
+- **[STM images](stm.md)** What a scanning tunneling microscope sees of a surface at a
+  voltage, and the density of the states between two energies. `stm`, `local_dos`
 - **[Charged cells](charged-cells.md)** Electrons added or removed, for a defect in a charge
   state. `charge`
 - **[Excited states of defects](excited-states.md)** Absorption, emission and

@@ -363,6 +363,14 @@ struct ScfOptions {
     // collinear spins, not of a meta-GGA, a hybrid, the real bands of Gamma
     // nor of DFT+U with an overlap
     bool velocities = false;
+    // the density of the states of a window of energies in place of that of the
+    // electrons: of the first_held lowest bands (all with 0) the occupations
+    // |g(e - high) - g(e - low)|, g the step of Gaussian smearing of the width
+    // window_width, sharp with 0 (low < e <= high), hartree; for one pass at a
+    // given density, whose energies then mean nothing. ScfResult::density is
+    // that of these states, and ScfResult::potential is filled
+    bool window = false;
+    double window_low = 0.0, window_high = 0.0, window_width = 0.0;
     // the damping of each step adapted (Herbst and Levitt): steps tried and
     // taken back; with the output energies, not with DFT+U
     bool adaptive_damping = false;
@@ -455,6 +463,10 @@ struct ScfResult {
     // (spins, k-points, 3, held, held) complex as pairs (re, im), hartree
     // atomic units
     std::vector<double> velocities;
+    // with ScfOptions::window: the local potential of the bands on the grid,
+    // V_loc + V_H + V_xc with the sawtooth of the dipole correction, hartree,
+    // of each spin (of spinors V, Bx, By and Bz), (parts, points)
+    std::vector<double> potential;
     // of a hybrid: its share of the exact exchange energy of the last bands,
     // exact and by the compressed operator of the run, hartree (the energy
     // holds the latter; their difference measures the outer loop)

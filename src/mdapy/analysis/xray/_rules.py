@@ -61,9 +61,13 @@ class Table:
     standard deviation from its mean, with its Gauss rules."""
 
     def __init__(self, x: np.ndarray, density: np.ndarray):
-        # a fine sampling of each interval by Gauss-Legendre points
-        each = max(4, math.ceil(4000 / (len(x) - 1)))
-        t, w = np.polynomial.legendre.leggauss(min(each, 64))
+        # a fine sampling, 4000 points or more: Gauss-Legendre points in equal parts
+        # of each interval
+        parts = math.ceil(4000 / (16 * (len(x) - 1)))
+        fine = np.linspace(x[:-1], x[1:], parts, endpoint=False, axis=1).ravel()
+        fine = np.append(fine, x[-1])
+        x, density = fine, np.interp(fine, x, density)
+        t, w = np.polynomial.legendre.leggauss(16)
         share = (t + 1) / 2
         step = np.diff(x)[:, None]
         points = x[:-1, None] + step * share

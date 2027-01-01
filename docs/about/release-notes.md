@@ -227,6 +227,9 @@
 - Fixed: `Phonons.band_structure` with `connected=True` could jump from one branch to another
   after a line of the path along which branches have the same frequency, for example from Γ to R in
   the L1₂ structure. The frequencies themselves were right.
+- Fixed: `chemical_potential_difference` with an `EAM` file that lists a name that is no element
+  before others took the tables of a wrong element, and its results were wrong. Files that list only
+  elements, as nearly all do, were not affected.
 - Faster: [`thermal_conductivity`](../properties/thermal-conductivity.md) takes 20 to 400 times less
   time on the processor. MDAPY now computes only the scatterings that the symmetry of the crystal
   does not relate to each other, and skips those that cannot conserve the energy. On an Apple M5,

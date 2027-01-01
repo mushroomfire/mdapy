@@ -3,8 +3,8 @@
 // v. 2.0. If a copy of the MPL was not distributed with this file, You can
 // obtain one at https://mozilla.org/MPL/2.0/.
 //
-// The draws and the claims of the Monte Carlo of swaps (swap.h), the same on
-// the processor and on the GPU.
+// The draws and the claims of the Monte Carlo of swaps (swap.h) and of changes of
+// element (semi_grand.h), the same on the processor and on the GPU.
 
 #pragma once
 
@@ -15,6 +15,7 @@
 namespace mdapy::monte_carlo {
 
 constexpr std::uint64_t kStream = 7;  // of the random numbers, besides those of the dynamics
+constexpr std::uint64_t kChangeStream = 10;  // of the changes of element (semi_grand.h)
 constexpr std::uint64_t kUnclaimed = ~std::uint64_t{0};
 constexpr std::uint64_t kLastRound = 0xfffffffeu;
 
@@ -24,6 +25,14 @@ MDAPY_HOST_DEVICE inline random::Block words_of(std::uint64_t seed, std::uint64_
                                                 std::uint64_t batch) {
     const random::Block counter{{index, batch, kStream, 0}};
     return random::philox(counter, seed, kStream);
+}
+
+// The random words of change index of a batch: its new element, its place and,
+// last, its decision.
+MDAPY_HOST_DEVICE inline random::Block change_words_of(std::uint64_t seed, std::uint64_t index,
+                                                       std::uint64_t batch) {
+    const random::Block counter{{index, batch, kChangeStream, 0}};
+    return random::philox(counter, seed, kChangeStream);
 }
 
 // A number from 0 to count - 1 from a random word.

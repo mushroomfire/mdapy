@@ -28,6 +28,7 @@
 #include "calculators/stillinger_weber.h"
 #include "calculators/tersoff.h"
 #include "cuda/out_of_memory.h"
+#include "monte_carlo/semi_grand.h"
 #include "monte_carlo/swap.h"
 
 namespace mdapy::cuda {
@@ -159,6 +160,9 @@ public:
     // Molecular dynamics: masses in amu and velocities in Å/ps, and the steps
     // of MDAPY's integrator (simulation/_integrator.py) on every atom.
     void set_masses(const double* masses);          // (n,)
+    // Other masses (n,) with velocities for them (_turned of
+    // simulation/monte_carlo/_semi_grand.py); free: whether nothing holds an atom.
+    void change_masses(const double* masses, bool free);
     void set_velocities(const double* velocities);  // (n, 3)
     // The forces of the last step, as a restart kept them, (n, 3).
     void set_forces(const double* forces);
@@ -743,6 +747,33 @@ public:
     // (n,) each, in the order of the caller.
     void species(std::int32_t* out) const;
     void origin(std::int64_t* out) const;
+
+private:
+    friend class ChangeChain;
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
+};
+
+// The Monte Carlo of changes of element of monte_carlo/semi_grand.h on the
+// device, of the places, the energies and the precision of a chain of swaps
+// without pairs, which must outlive it: from the same places, species and seed
+// the draws of the processor, and its decisions but for rounding.
+class ChangeChain {
+public:
+    // set as of monte_carlo::ChangeChain, species of the potential of the chain.
+    ChangeChain(SwapChain& chain, std::vector<int> set);
+    ~ChangeChain();
+    // After each place of the chain, with its species and its mask; the batches
+    // are of change_batch_size then.
+    void start(const std::int32_t* species, const std::uint8_t* mask);
+    // As monte_carlo::ChangeChain; the energy is that of the chain of swaps.
+    std::int64_t atoms() const;
+    std::int64_t size() const;
+    void set_size(std::int64_t size);
+    monte_carlo::ChangeCounts run(std::int64_t batches, std::int64_t first, double kt,
+                                  const monte_carlo::Weights& weights);
+    const std::vector<std::int64_t>& numbers() const;
+    void members(std::int32_t* out) const;  // (n,), in the order of the caller
 
 private:
     struct Impl;

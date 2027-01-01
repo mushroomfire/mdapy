@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- New: [Monte Carlo changes of element](../simulation/semi-grand-monte-carlo.md).
+  `semi_grand_monte_carlo` in `mdapy.simulation.monte_carlo` lets atoms change their element at given
+  chemical potentials, so that the composition adjusts to equilibrium, with an EAM, a NEP or a MIRAP
+  potential. With `fractions` and `stiffness` it holds a fraction, also inside a miscibility gap, and
+  returns the chemical potential there as a `SemiGrandMonteCarloResult`. The control
+  `ChangeElements` makes the same changes during molecular dynamics. Both run on the processor and
+  on the GPU.
 - New: [force-bias Monte Carlo](../simulation/force-bias.md). `force_bias_monte_carlo` in
   `mdapy.simulation.monte_carlo` brings atoms to equilibrium at a temperature by random moves that
   are drawn towards the forces, with any potential without magnetic moments, and returns a
@@ -264,6 +271,14 @@
   sites stayed where they were while the dynamics turned the atoms and the box, so the energies and
   the forces were wrong. An `Overlay` with `Springs` as the target of a `Switch` was wrong in the
   same way. `Springs` alone as the target, which the free energies use, were right.
+- New: [X-ray detector images](../analysis/xray-detector.md), on the processor and on NVIDIA and AMD
+  GPUs. `DetectorDiffraction` in `mdapy.analysis.xray` computes the picture that a flat detector
+  records of a sample in an X-ray beam: the spots of a crystal, the rings of a powder, the streaks of
+  stacking faults. `XrayBeam` has a spectrum, a divergence and a polarization, and `FlatDetector` stands
+  anywhere around the sample. The `DetectorImage` contains the intensity in electrons² per atom and
+  computes the photons in each pixel and the profile against the angle. `DetectorAngles` tells where
+  each pixel looks. A picture of 1024 × 1024 pixels of ten million atoms takes 10 s with a V100 and
+  0.5 GB of its memory.
 
 ## 2.4.0rc2
 

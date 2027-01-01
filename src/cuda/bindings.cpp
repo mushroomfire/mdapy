@@ -26,11 +26,13 @@
 #include <vector>
 
 #include "bindings/control.h"
+#include "bindings/detector.h"
 #include "bindings/diffraction_contrast.h"
 #include "bindings/field_evaporation.h"
 #include "bindings/multislice.h"
 #include "bindings/positron.h"
 #include "cuda/cuda.h"
+#include "cuda/detector.h"
 #include "cuda/diffraction_contrast.h"
 #include "cuda/field_evaporation.h"
 #include "cuda/multislice.h"
@@ -351,6 +353,70 @@ std::unique_ptr<mdapy::cuda::PhononScattering> make_phonon_scattering(
 }
 
 // As those of mdapy._core.analysis.
+// The pictures of a flat detector: a plan is the dict of HeldPlan. Progress is
+// reported, and a cancelled token seen, between the kernels.
+using DetectorInts = nb::ndarray<const std::int64_t, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
+using DetectorNumbers = nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
+using DetectorPlaces = nb::ndarray<const double, nb::shape<-1, 3>, nb::c_contig, nb::device::cpu>;
+using DetectorSums = nb::ndarray<double, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
+
+template <class Real>
+void bind_detector(nb::module_& m, const char* name) {
+    namespace b = mdapy::bindings;
+    using Picture = mdapy::cuda::DetectorPicture<Real>;
+    nb::class_<Picture>(m, name)
+        .def(nb::new_([](nb::dict settings, std::array<double, 3> scale, std::array<std::int64_t, 3> low,
+                         std::array<std::int64_t, 3> inner, std::array<std::int64_t, 3> count,
+                         DetectorPlaces fractional, DetectorNumbers strength, DetectorInts first,
+                         std::array<int, 3> grid, std::array<int, 3> half, std::vector<DetectorNumbers> factors,
+                         int width, double beta) {
+                 const b::HeldPlan held(settings);
+                 held.check_atoms(first.data(), first.shape(0), fractional.shape(0), strength.shape(0));
+                 if (strength.shape(0) == 0 || factors.size() != 3) {
+                     throw std::invalid_argument("detector: the atoms and the factors of three axes");
+                 }
+                 mdapy::cuda::DetectorAtoms atoms{};
+                 atoms.fractional = fractional.data();
+                 atoms.strength = strength.data();
+                 atoms.first = first.data();
+                 atoms.width = width;
+                 atoms.beta = beta;
+                 for (std::size_t a = 0; a < 3; ++a) {
+                     atoms.grid[a] = grid[a];
+                     atoms.half[a] = half[a];
+                     if (half[a] < 0 || factors[a].shape(0) != 2 * static_cast<std::size_t>(half[a]) + 1 ||
+                         2 * static_cast<std::int64_t>(half[a]) + 1 < inner[a] + width + 2) {
+                         throw std::invalid_argument("detector: the modes of a tile");
+                     }
+                     atoms.factors[a] = factors[a].data();
+                 }
+                 const auto tiles = b::detector_tiles(scale.data(), low.data(), inner.data(), count.data());
+                 nb::gil_scoped_release release;
+                 return std::make_unique<Picture>(held.plan, tiles, atoms);
+             }),
+             nb::arg("plan"), nb::arg("scale"), nb::arg("low"), nb::arg("inner"), nb::arg("count"),
+             nb::arg("fractional"), nb::arg("strength"), nb::arg("first"), nb::arg("grid"), nb::arg("half"),
+             nb::arg("factors"), nb::arg("width"), nb::arg("beta"))
+        .def(
+            "mark",
+            [](const Picture& p, nb::ndarray<std::uint8_t, nb::ndim<1>, nb::c_contig, nb::device::cpu> marks,
+               nb::handle progress) {
+                b::run_released([&](const mdapy::Control& control) { p.mark(marks.data(), control); }, progress,
+                                nullptr);
+            },
+            nb::arg("marks"), nb::arg("progress").none() = nb::none())
+        .def(
+            "add",
+            [](Picture& p, std::array<std::int64_t, 3> tile, std::array<std::int64_t, 3> middle, nb::handle progress) {
+                b::run_released([&](const mdapy::Control& control) { p.add(tile.data(), middle.data(), control); },
+                                progress, nullptr);
+            },
+            nb::arg("tile"), nb::arg("middle"), nb::arg("progress").none() = nb::none())
+        .def(
+            "intensity", [](const Picture& p, DetectorSums out) { p.intensity(out.data()); }, nb::arg("out"),
+            nb::call_guard<nb::gil_scoped_release>());
+}
+
 template <class Real>
 void bind_few_beams(nb::module_& m, const char* name) {
     namespace b = mdapy::bindings;
@@ -602,6 +668,15 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                 a.set_masses(masses.data());
             },
             nb::arg("masses"))
+        .def(
+            "change_masses",
+            [](Atoms& a, Masses masses, bool free) {
+                if (static_cast<std::int64_t>(masses.shape(0)) != a.size()) {
+                    throw std::invalid_argument("one mass per atom");
+                }
+                a.change_masses(masses.data(), free);
+            },
+            nb::arg("masses"), nb::arg("free"))
         .def(
             "set_velocities",
             [](Atoms& a, Positions velocities) {
@@ -1428,6 +1503,52 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             c.origin(data);
             return out;
         });
+    using mdapy::cuda::ChangeChain;
+    nb::class_<ChangeChain>(m, "ChangeChain")
+        .def(nb::init<SwapChain&, std::vector<int>>(), nb::keep_alive<1, 2>(), nb::arg("chain"),
+             nb::arg("set"))
+        .def(
+            "start",
+            [](ChangeChain& c, Species species, std::optional<Mask> mask) {
+                const std::size_t n = species.shape(0);
+                if (static_cast<std::int64_t>(n) != c.atoms()) {
+                    throw std::invalid_argument("one species per atom");
+                }
+                c.start(species.data(), mask_of(mask, n));
+            },
+            nb::arg("species"), nb::arg("mask").none())
+        .def(
+            "run",
+            [](ChangeChain& c, std::int64_t batches, std::int64_t first, double kt,
+               std::vector<double> gains, std::vector<double> stiffness,
+               std::vector<double> targets) {
+                mdapy::monte_carlo::ChangeCounts counts;
+                {
+                    nb::gil_scoped_release release;
+                    counts = c.run(batches, first, kt,
+                                   mdapy::monte_carlo::Weights{std::move(gains),
+                                                               std::move(stiffness),
+                                                               std::move(targets)});
+                }
+                return nb::make_tuple(counts.drawn, counts.attempted, counts.accepted,
+                                      counts.energy);
+            },
+            nb::arg("batches"), nb::arg("first"), nb::arg("kt"), nb::arg("gains"),
+            nb::arg("stiffness"), nb::arg("targets"))
+        .def_prop_rw("size", &ChangeChain::size, &ChangeChain::set_size)
+        .def_prop_ro("numbers",
+                     [](const ChangeChain& c) {
+                         std::int64_t* data;
+                         nb::object out = new_array({c.numbers().size()}, data);
+                         std::copy(c.numbers().begin(), c.numbers().end(), data);
+                         return out;
+                     })
+        .def_prop_ro("members", [](const ChangeChain& c) {
+            std::int32_t* data;
+            nb::object out = new_array({static_cast<std::size_t>(c.atoms())}, data);
+            c.members(data);
+            return out;
+        });
     m.def(
         "make_adp",
         [](Table embedding, Table density, Table pair, Table dipole, Table quadrupole,
@@ -1584,6 +1705,25 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
 
     bind_few_beams<float>(m, "FewBeamsSingle");
     bind_few_beams<double>(m, "FewBeamsDouble");
+    bind_detector<float>(m, "DetectorPictureSingle");
+    bind_detector<double>(m, "DetectorPictureDouble");
+    m.def(
+        "detector_direct",
+        [](nb::dict settings, DetectorPlaces positions, DetectorNumbers strength, DetectorInts first,
+           DetectorSums intensity, bool single, nb::handle progress) {
+            const mdapy::bindings::HeldPlan held(settings);
+            held.check(intensity.shape(0));
+            held.check_atoms(first.data(), first.shape(0), positions.shape(0), strength.shape(0));
+            if (strength.shape(0) == 0) throw std::invalid_argument("detector: no atoms");
+            mdapy::bindings::run_released(
+                [&](const mdapy::Control& control) {
+                    const auto sums = single ? mdapy::cuda::detector_direct<float> : mdapy::cuda::detector_direct<double>;
+                    sums(held.plan, positions.data(), strength.data(), first.data(), intensity.data(), control);
+                },
+                progress, nullptr);
+        },
+        nb::arg("plan"), nb::arg("positions"), nb::arg("strength"), nb::arg("first"), nb::arg("intensity"),
+        nb::arg("single"), nb::arg("progress").none() = nb::none());
     bind_multislice<float>(m, "MultisliceSingle");
     bind_multislice<double>(m, "MultisliceDouble");
     // cancel is for the caller, in progress

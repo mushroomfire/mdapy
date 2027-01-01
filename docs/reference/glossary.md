@@ -86,7 +86,7 @@ the top of the page finds any name.
 | mixed precision | on the GPU, the distance and the terms of each pair in single precision, the positions, the velocities and the sums in double |
 | `iterate` | of `MolecularDynamics`: a run that gives the atoms every `save_every` steps as it reaches them and keeps none, going on as they are read |
 | group | of molecular dynamics: an (N,) bool mask over the atoms of the system, on which a control acts |
-| controls | of a run of molecular dynamics: `Hold`, `Move`, `AddForce` and `Langevin`, what is done to groups of atoms during the run, `Deform`, what is done to the box, `AdaptiveTimestep`, how long the steps are, `Switch`, the potential turned into another, `Wall`, flat walls that reflect the atoms, `Indenter`, indenters that push them, `ElectronicStopping`, the friction of the electrons on the fast atoms, `TwoTemperature`, the electrons of a two-temperature model, `SpinLangevin`, the bath of magnetic moments, `SwapAtoms`, atoms of different elements that trade places, and `Deposit`, the atoms that arrive at a surface, given by `controls` of `run` or `iterate` |
+| controls | of a run of molecular dynamics: `Hold`, `Move`, `AddForce` and `Langevin`, what is done to groups of atoms during the run, `Deform`, what is done to the box, `AdaptiveTimestep`, how long the steps are, `Switch`, the potential turned into another, `Wall`, flat walls that reflect the atoms, `Indenter`, indenters that push them, `ElectronicStopping`, the friction of the electrons on the fast atoms, `TwoTemperature`, the electrons of a two-temperature model, `SpinLangevin`, the bath of magnetic moments, `SwapAtoms`, atoms of different elements that trade places, `ChangeElements`, atoms that become of another element, and `Deposit`, the atoms that arrive at a surface, given by `controls` of `run` or `iterate` |
 | wall | of `Wall`: a plane across an axis that reflects the atoms that pass it, each put back by as far as it passed with its velocity across the plane turned to 2u − v, u that of the wall; a still wall is a momentum mirror, a moving one a piston |
 | piston, momentum mirror | a wall that moves into a crystal and drives a shock wave into it, and a still wall that a crystal moving towards it hits, the same shock seen from the piston |
 | electronic stopping | of `ElectronicStopping`: the energy a fast atom loses to the electrons it passes through, as a friction F = −S_e(E) v/|v| on the atoms of a kinetic energy E above a threshold, S_e the stopping power in eV/Å, from a table of each element as LAMMPS's `fix electron/stopping`; `electronic_loss` is the energy the electrons took |
@@ -131,6 +131,9 @@ the top of the page finds any name.
 | window (of events) | of `find_events`: the barriers within `window` kT of the lowest, those of the relevant events |
 | events used again | in a walk of `kinetic_monte_carlo`: the events of an earlier state that count in a new one because all atoms within `reuse_radius` of the center of their search are arranged as before, also turned or mirrored; `EventCatalog.reused` counts their searches |
 | Monte Carlo of swaps | atoms of different elements trade places, each trade accepted with the probability min(1, exp(−ΔE / k<sub>B</sub>T)) of Metropolis: the arrangements of an alloy in equilibrium at constant composition; `swap_monte_carlo`, and `SwapAtoms` during molecular dynamics |
+| semi-grand canonical ensemble | the number of atoms is constant and the chemical potentials of the elements are given, so that atoms change their element and the composition fluctuates; `semi_grand_monte_carlo`, and `ChangeElements` during molecular dynamics |
+| variance-constrained ensemble | the semi-grand canonical ensemble with the energy N κ (x − x<sub>0</sub>)² added, which holds the fraction x of an element near the target x<sub>0</sub>, also inside a miscibility gap; `fractions` and `stiffness` of `semi_grand_monte_carlo` and `ChangeElements` |
+| place (Monte Carlo of changes of element) | an atom that may change: one that `mask` allows, of an element in `chemical_potentials`; fractions are among these |
 | force-bias Monte Carlo | every atom moves at once by a random distance drawn towards the force on it, and no move is rejected: equilibrium at a temperature, without time, at a temperature the higher the longer the moves; `force_bias_monte_carlo`, and `ForceBias` during molecular dynamics |
 | sampled temperature | of force-bias Monte Carlo: the temperature at which atoms of a solid near equilibrium feel the forces that were found; the part above the temperature given is the error of the length of the moves; `sampled_temperature` |
 | virtual change (of element) | an atom of one element tried as another in a configuration: the change of the energy is computed and nothing is changed; `chemical_potential_difference` |
@@ -138,7 +141,7 @@ the top of the page finds any name.
 | deposition | atoms that arrive at a surface during a run of molecular dynamics, and those that leave it taken out: a film that grows from a vapour, sputtering, implantation; `Deposit` |
 | `departed` | of `MolecularDynamics`: the atoms that `Deposit` controls took out, a table of `id`, `element`, `step`, `positions` and `velocities`; see [Deposition](../simulation/deposition.md#results) |
 | sputter yield | the atoms that leave a surface for each atom that hits it |
-| drawn, attempted, accepted (swaps) | of the Monte Carlo of swaps: picked at random; of these, not overlapping an earlier one of the same batch, so that the energy change was computed; and of these, made |
+| drawn, attempted, accepted (swaps, changes) | of the Monte Carlo of swaps or of changes of element: picked at random; of these, not overlapping an earlier one of the same batch, so that the energy change was computed; and of these, made |
 | sweep (of swaps of neighbors) | of the Monte Carlo of swaps with `max_distance`: as many draws not dropped as there are pairs of neighbors, those with nothing to swap counted too |
 | climbing image | the image of highest energy of a band, which feels no springs and the force along the band reversed, and so climbs to the saddle point; `climb` |
 | solid-state band | a nudged elastic band whose images change their boxes as well as their atoms, the strain of each box a variable of the band beside the positions, at a pressure: the path of least enthalpy of a phase transition; `cell` of `neb` |
@@ -411,6 +414,8 @@ the top of the page finds any name.
 | partial intensity | Re(A<sub>s</sub> A<sub>t</sub>\*) of the amplitudes of the atoms of elements s and t; any weights add them up, the intensity of q and −q; `DiffuseScatteringResult.partial` |
 | powder profile | the intensity of a cube of reciprocal space around the origin averaged over the directions: its mean on spherical shells between the Bragg peaks and its sum over each family of Bragg peaks of the same h² + k² + l²; `PowderProfile`, from `DiffuseScatteringResult.powder` |
 | non-uniform fast Fourier transform, NUFFT | the sums over atoms anywhere at the integer modes of a box, by spreading them onto a fine grid with a kernel and a fast Fourier transform of the grid, within a tolerance; `method="nufft"` |
+| Laue picture | the spots that a single crystal makes in a beam with a wide band of energies, each reflection taking the energy it needs; `XrayBeam` with a `spectrum`. See [X-ray detector images](../analysis/xray-detector.md) |
+| taper | the smooth weight of the atoms, zero at the periodic faces of the box, that removes the streaks of these faces from a picture; `taper` of `DetectorDiffraction` |
 | electron diffraction, SAED | selected area electron diffraction: the spots or rings that the electrons of a transmission electron microscope make on its screen, the reciprocal lattice vectors on the Ewald sphere; `ElectronDiffraction` |
 | Ewald sphere | the sphere of radius 1/λ through the origin of reciprocal space, centered 1/λ along the zone axis, on which the vectors lie that scatter a beam of wavelength λ |
 | zone axis | the direction of a beam through a crystal, along which the planes whose spots it shows lie; [uvw] of the cell |
@@ -659,7 +664,8 @@ Boolean options are named positively, for example `include_self=True`.
   `minimize`, `neb`, `dimer`, `ParallelTempering`, `temperature_ladder`,
   `thermal_velocities`, `set_pka`, the controls of a run in
   `mdapy.simulation.controls`, and Monte Carlo in `mdapy.simulation.monte_carlo`:
-  `swap_monte_carlo`, `find_events`, `kinetic_monte_carlo`.
+  `swap_monte_carlo`, `semi_grand_monte_carlo`, `find_events`,
+  `kinetic_monte_carlo`.
 - **Properties of materials** are functions in `mdapy.properties`, grouped by what
   they give, whatever the method: `defects`, `elastic`, `phonons`, `transport`,
   `thermodynamics`, `electronic` and `magnetism`, such as

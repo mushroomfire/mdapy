@@ -9,6 +9,13 @@
 // neighbors of its two atoms; a batch is two kernels, as every claim is made
 // before any is read, the second that of the potential (swap.cuh). All in
 // double precision.
+//
+// And the changes of element of monte_carlo/semi_grand.h, with the same claims.
+// The energy changes of a batch are computed on the device. The decisions are
+// one after the other, as each depends on the numbers of atoms that the ones
+// before it left: the processor makes them, by its own rule, from a few numbers
+// of each change, which takes less time than one thread of the device would. The
+// device then writes what is kept of those made.
 
 #include <algorithm>
 #include <stdexcept>
@@ -16,6 +23,7 @@
 
 #include "cuda/primitives.cuh"
 #include "cuda/swap.cuh"
+#include "monte_carlo/semi_grand.h"
 #include "neighbor/frame.h"
 
 namespace mdapy::cuda {
@@ -59,6 +67,85 @@ __global__ void draw(SwapView v, std::uint64_t seed, std::uint64_t batch, std::u
             if (pair_at(v, row, p, j, r)) atomicMin(&v.claims[j], mine);
         }
     }
+}
+
+// A batch of changes of element: the places, the species of the set and the
+// number in the set of each species, -1 outside.
+struct ChangeView {
+    std::int64_t places;
+    const std::int32_t* place;
+    int set_size;
+    const std::int32_t* set;
+    const std::int32_t* member;
+};
+
+// What decides a change but its energy: the largest rise of W it is accepted
+// at, and its element before and after by their numbers in the set, from -1 for
+// one that did not hold what it claimed.
+struct Offer {
+    double most;
+    std::int32_t from, to;
+};
+
+// The places of the changes of a batch and, unless it has only one, their
+// claims.
+__global__ void draw_changes(SwapView v, ChangeView c, std::uint64_t seed, std::uint64_t batch,
+                             std::uint64_t round, bool claim) {
+    const int index = static_cast<int>(blockIdx.x), t = static_cast<int>(threadIdx.x);
+    const random::Block words =
+        monte_carlo::change_words_of(seed, static_cast<std::uint64_t>(index), batch);
+    const std::int32_t i = c.place[monte_carlo::below(words.v[1], c.places)];
+    if (t == 0) v.first[index] = i;
+    if (!claim) return;
+    const Word mine = monte_carlo::claim_of(round, index);
+    if (t == 0) atomicMin(&v.claims[i], mine);
+    const SwapRow row = row_of(v, i);
+    std::int32_t j;
+    double r;
+    for (std::int64_t p = row.begin + t; p < row.end; p += kThreads) {
+        if (pair_at(v, row, p, j, r)) atomicMin(&v.claims[j], mine);
+    }
+}
+
+// Which of them hold all they claimed, and what these are.
+__global__ void hold_changes(SwapView v, ChangeView c, std::uint64_t seed, std::uint64_t batch,
+                             std::uint64_t round, double kt, bool claimed, Offer* offers) {
+    __shared__ int lost;
+    const int index = static_cast<int>(blockIdx.x), t = static_cast<int>(threadIdx.x);
+    const std::int32_t i = v.first[index];
+    if (t == 0) lost = 0;
+    MDAPY_SYNC_BLOCK();
+    if (claimed) {
+        const Word mine = monte_carlo::claim_of(round, index);
+        bool missed = t == 0 && v.claims[i] != mine;
+        const SwapRow row = row_of(v, i);
+        std::int32_t j;
+        double r;
+        for (std::int64_t p = row.begin + t; p < row.end; p += kThreads) {
+            if (pair_at(v, row, p, j, r)) missed = missed || v.claims[j] != mine;
+        }
+        if (missed) lost = 1;
+        MDAPY_SYNC_BLOCK();
+    }
+    if (t != 0) return;
+    if (lost != 0) {
+        v.first[index] = -1;
+        offers[index].from = -1;
+        return;
+    }
+    const random::Block words =
+        monte_carlo::change_words_of(seed, static_cast<std::uint64_t>(index), batch);
+    const int from = c.member[v.species[i]];
+    const auto step = static_cast<int>(monte_carlo::below(words.v[0], c.set_size - 1)) + 1;
+    const int to = (from + step) % c.set_size;
+    v.second[index] = c.set[to];
+    offers[index] = Offer{-kt * log(random::open_uniform(words.v[3])), from, to};
+}
+
+// The atoms changed by the changes made.
+__global__ void make_changes(SwapView v, std::int64_t count, const std::uint8_t* made) {
+    const std::int64_t k = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (k < count && made[k] != 0) v.species[v.first[k]] = v.second[k];
 }
 
 // The number of pairs of each atom.
@@ -179,6 +266,7 @@ struct SwapChain::Impl {
     Buffer<int> kind;
 
     std::int64_t n = 0, size = 1;
+    std::int64_t pairs = 0;  // in the rows of all atoms
     Buffer<std::int64_t> offsets;  // the pairs of a list of the host
     Buffer<std::int32_t> neighbors;
     // their distances, or for the directions the positions and the images
@@ -310,9 +398,10 @@ struct SwapChain::Impl {
         MDAPY_LAUNCHED();
         double found = 0.0;
         sum_columns(energies.data(), 1, n, &found);
+        pairs = static_cast<std::int64_t>(found);
         near = 0;
         if (max_distance != 0.0) find_near(mask == nullptr ? nullptr : may.data());
-        resize(monte_carlo::batch_size(movable, static_cast<std::int64_t>(found), n));
+        resize(monte_carlo::batch_size(movable, pairs, n));
     }
 
     // The pairs of places near enough, in the order of the processor.
@@ -614,6 +703,166 @@ void SwapChain::origin(std::int64_t* out) const {
     std::vector<std::int32_t> atoms(static_cast<std::size_t>(impl_->n));
     impl_->read(impl_->origin, atoms.data());
     std::copy(atoms.begin(), atoms.end(), out);
+}
+
+struct ChangeChain::Impl {
+    SwapChain::Impl* chain;
+    std::vector<int> set;
+    std::vector<std::int32_t> member;
+    Buffer<std::int32_t> device_set, device_member, place;
+    std::int64_t places = 0;
+    std::vector<std::int64_t> numbers;
+    Buffer<Offer> device_offers;
+    Buffer<std::uint8_t> device_made;
+    std::vector<Offer> offers;
+    std::vector<double> energies;
+    std::vector<std::uint8_t> made;
+
+    // The places, in the order of the caller, after the chain took its atoms.
+    void start(const std::int32_t* species, const std::uint8_t* mask) {
+        SwapChain::Impl& s = *chain;
+        std::vector<std::int32_t> atoms;
+        numbers.assign(set.size(), 0);
+        for (std::int64_t i = 0; i < s.n; ++i) {
+            const std::int32_t m = member[species[i]];
+            if (m < 0 || (mask != nullptr && mask[i] == 0)) continue;
+            atoms.push_back(static_cast<std::int32_t>(i));
+            ++numbers[m];
+        }
+        places = static_cast<std::int64_t>(atoms.size());
+        if (places == 0) throw std::invalid_argument("no atom may change its element");
+        s.sorted.upload(atoms.data(), atoms.size());
+        place.resize(atoms.size());
+        places_of<<<blocks(places), kBlock>>>(places, s.where.data(), s.sorted.data(),
+                                              place.data());
+        MDAPY_LAUNCHED();
+        resize(monte_carlo::change_batch_size(places, s.pairs, s.n));
+    }
+
+    void resize(std::int64_t size) {
+        chain->resize(size);
+        const auto count = static_cast<std::size_t>(size);
+        device_offers.resize(count);
+        device_made.resize(count);
+        offers.resize(count);
+        energies.resize(count);
+        made.resize(count);
+    }
+
+    ChangeView view() const {
+        return ChangeView{places, place.data(), static_cast<int>(set.size()), device_set.data(),
+                          device_member.data()};
+    }
+};
+
+ChangeChain::ChangeChain(SwapChain& chain, std::vector<int> set) : impl_(std::make_unique<Impl>()) {
+    Impl& c = *impl_;
+    c.chain = chain.impl_.get();
+    c.member.assign(static_cast<std::size_t>(c.chain->elements), -1);
+    for (std::size_t k = 0; k < set.size(); ++k) {
+        if (set[k] < 0 || set[k] >= c.chain->elements || c.member[set[k]] >= 0) {
+            throw std::invalid_argument("the set needs different species of the potential");
+        }
+        c.member[set[k]] = static_cast<std::int32_t>(k);
+    }
+    if (set.size() < 2) throw std::invalid_argument("changes of element need two species");
+    c.device_set.upload(set.data(), set.size());
+    c.device_member.upload(c.member.data(), c.member.size());
+    c.set = std::move(set);
+}
+
+ChangeChain::~ChangeChain() = default;
+
+void ChangeChain::start(const std::int32_t* species, const std::uint8_t* mask) {
+    impl_->start(species, mask);
+}
+
+std::int64_t ChangeChain::size() const { return impl_->chain->size; }
+
+void ChangeChain::set_size(std::int64_t size) {
+    if (size < 1 || size > 0x7fffffff) {
+        throw std::invalid_argument("a batch needs from 1 to 2^31 - 1 changes");
+    }
+    impl_->resize(size);
+}
+
+std::int64_t ChangeChain::atoms() const { return impl_->chain->n; }
+
+const std::vector<std::int64_t>& ChangeChain::numbers() const { return impl_->numbers; }
+
+void ChangeChain::members(std::int32_t* out) const {
+    Impl& c = *impl_;
+    c.chain->read(c.chain->species, out);
+    for (std::int64_t i = 0; i < c.chain->n; ++i) out[i] = c.member[out[i]];
+}
+
+monte_carlo::ChangeCounts ChangeChain::run(std::int64_t batches, std::int64_t first, double kt,
+                                           const monte_carlo::Weights& weights) {
+    Impl& c = *impl_;
+    SwapChain::Impl& s = *c.chain;
+    s.need_atoms();
+    if (!(kt > 0.0) || batches < 0) {
+        throw std::invalid_argument("changes of element need a positive temperature");
+    }
+    if (weights.gains.size() != c.set.size() || weights.stiffness.size() != c.set.size() ||
+        weights.targets.size() != c.set.size()) {
+        throw std::invalid_argument("a weight for each species of the set");
+    }
+    s.refresh();
+    const SwapView v = s.view();
+    const ChangeView view = c.view();
+    const auto size = static_cast<unsigned>(s.size);
+    const bool claim = s.size > 1;
+    monte_carlo::ChangeCounts counts;
+    counts.drawn = batches * s.size;
+    for (std::int64_t batch = 0; batch < batches; ++batch) {
+        const auto number = static_cast<std::uint64_t>(first + batch);
+        draw_changes<<<size, kThreads>>>(v, view, s.seed, number, s.round, claim);
+        hold_changes<<<size, kThreads>>>(v, view, s.seed, number, s.round, kt, claim,
+                                         c.device_offers.data());
+        MDAPY_LAUNCHED();
+        bool read = false;
+        const auto decided = [&](unsigned from, unsigned to) -> const std::uint8_t* {
+            if (!read) c.device_offers.download(c.offers.data(), size);
+            read = true;
+            const std::size_t count = to - from;
+            MDAPY_CUDA(cudaMemcpy(c.energies.data() + from, s.changes.data() + from,
+                                  count * sizeof(double), cudaMemcpyDeviceToHost));
+            std::int64_t accepted = 0;
+            for (unsigned k = from; k < to; ++k) {
+                const Offer& offer = c.offers[k];
+                c.made[k] = 0;
+                if (offer.from < 0) continue;
+                const auto a = static_cast<std::size_t>(offer.from);
+                const auto b = static_cast<std::size_t>(offer.to);
+                ++counts.attempted;
+                // false for a change that is not a number
+                if (!(monte_carlo::rise_of(c.energies[k], a, b, weights, c.numbers) <
+                      offer.most)) {
+                    continue;
+                }
+                c.made[k] = 1;
+                ++accepted;
+                --c.numbers[a];
+                ++c.numbers[b];
+                counts.energy += c.energies[k];
+            }
+            counts.accepted += accepted;
+            if (accepted == 0) return nullptr;
+            MDAPY_CUDA(cudaMemcpy(c.device_made.data() + from, c.made.data() + from, count,
+                                  cudaMemcpyHostToDevice));
+            return c.device_made.data();
+        };
+        const std::int64_t before = counts.accepted;
+        c.device_made.zero();
+        s.energy->single(v, size, decided);
+        if (counts.accepted != before) {
+            make_changes<<<blocks(s.size), kBlock>>>(v, s.size, c.device_made.data());
+            MDAPY_LAUNCHED();
+        }
+        if (--s.round == 0) s.unclaim();  // after 2^32 batches the claims start again
+    }
+    return counts;
 }
 
 }  // namespace mdapy::cuda

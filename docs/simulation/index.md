@@ -255,6 +255,9 @@ The page of each feature says more, for example whether it runs on many processe
 - **[Monte Carlo swaps of atoms](swap-monte-carlo.md)** Find the chemical order of an alloy
   with an EAM, a NEP or a MIRAP potential, alone or during molecular dynamics.
   `swap_monte_carlo`, `SwapAtoms` · *processor · GPU*
+- **[Monte Carlo changes of element](semi-grand-monte-carlo.md)** Let the composition adjust to
+  given chemical potentials, alone or during molecular dynamics, and measure the chemical potential
+  at a fraction that is held. `semi_grand_monte_carlo`, `ChangeElements` · *processor · GPU*
 - **[Force-bias Monte Carlo](force-bias.md)** Relax and mix a structure at a temperature by
   random moves drawn towards the forces, alone or during molecular dynamics.
   `force_bias_monte_carlo`, `ForceBias` · *processor · GPU*
@@ -288,7 +291,7 @@ flowchart TB
     WL --> R
     WG --> R
     WC --> R
-    R["<b>md.run</b>(steps, …), once or many times: equilibrate, then load<br/><i>ensemble</i>: nve · nvt · npt · nph · nphug · msst<br/><i>controls</i>: Hold · Move · AddForce · Langevin · Deform<br/>Indenter · Wall · AdaptiveTimestep · Switch · ElectronicStopping<br/>TwoTemperature · SpinLangevin · SwapAtoms · ForceBias · Deposit<br/><i>records</i>: thermo · frames · log · restart"]
+    R["<b>md.run</b>(steps, …), once or many times: equilibrate, then load<br/><i>ensemble</i>: nve · nvt · npt · nph · nphug · msst<br/><i>controls</i>: Hold · Move · AddForce · Langevin · Deform<br/>Indenter · Wall · AdaptiveTimestep · Switch · ElectronicStopping<br/>TwoTemperature · SpinLangevin · SwapAtoms · ChangeElements<br/>ForceBias · Deposit<br/><i>records</i>: thermo · frames · log · restart"]
     R --> T["<b>md.thermo</b><br/>a table of the state"]
     R --> F["<b>md.frames · md.system</b><br/>the atoms"]
     R --> L["<b>files</b><br/>log · restart"]

@@ -453,6 +453,10 @@ __global__ void mirap_find(SwapView v, MirapView m, std::uint64_t round, bool cl
     __shared__ int lost;
     const int index = static_cast<int>(blockIdx.x), t = static_cast<int>(threadIdx.x);
     const std::int32_t a = v.first[index], b = Single ? -1 : v.second[index];
+    if (Single && a < 0) {
+        if (t == 0) m.found[index].pairs = -1;
+        return;
+    }
     const SwapRow rows[2] = {row_of(v, a), row_of(v, Single ? a : b)};
     const Room room = room_of(m, index);
     if (t == 0) {
@@ -774,6 +778,33 @@ __global__ void mirap_terms(SwapView v, MirapView m, Group g) {
     }
 }
 
+// What is kept after a swap, or a change of a single atom, from the rows of its
+// atoms.
+__device__ __forceinline__ void keep_rows(const MirapView& m, const Group& g, const Placed& at,
+                                          const Found& f) {
+    const int t = static_cast<int>(threadIdx.x);
+    const auto put = [&](std::int64_t row, int k) {
+        m.kept[static_cast<std::int64_t>(g.atoms[row]) * m.stride + k] = number_of(m, g, row, k);
+    };
+    for (int task = t; task < f.wholes * m.stride; task += kTeam) {
+        put(at.wholes + task / m.stride, task % m.stride);
+    }
+    // the radial moments, their norm, the inputs and the energies
+    const int count = m.w0 + 1 + m.stride - m.inputs;
+    for (int task = t; task < f.shorts * count; task += kTeam) {
+        const int q = task % count;
+        put(at.shorts + task / count, q < m.w0    ? q
+                                      : q == m.w0 ? m.norms
+                                                  : m.inputs + (q - m.w0 - 1));
+    }
+}
+
+// The same of the changes of single atoms made.
+__global__ void mirap_keep_changes(MirapView m, Group g, const std::uint8_t* made) {
+    const Placed at = g.places[blockIdx.x];
+    if (made[at.index] != 0) keep_rows(m, g, at, m.found[at.index]);
+}
+
 __global__ void mirap_decide(SwapView v, MirapView m, Group g, double beta) {
     __shared__ double parts[kTeam];
     const int t = static_cast<int>(threadIdx.x);
@@ -801,21 +832,7 @@ __global__ void mirap_decide(SwapView v, MirapView m, Group g, double beta) {
         return;
     }
     const bool accept = accepts(v, at.index, beta, energy);
-    if (accept) {
-        for (int task = t; task < f.wholes * m.stride; task += kTeam) {
-            const std::int64_t row = at.wholes + task / m.stride;
-            const int k = task % m.stride;
-            kept_at(row)[k] = number_of(m, g, row, k);
-        }
-        // the radial moments, their norm, the inputs and the energies
-        const int count = m.w0 + 1 + m.stride - m.inputs;
-        for (int task = t; task < f.shorts * count; task += kTeam) {
-            const std::int64_t row = at.shorts + task / count;
-            const int q = task % count;
-            const int k = q < m.w0 ? q : q == m.w0 ? m.norms : m.inputs + (q - m.w0 - 1);
-            kept_at(row)[k] = number_of(m, g, row, k);
-        }
-    }
+    if (accept) keep_rows(m, g, at, f);
     MDAPY_SYNC_BLOCK();
     if (t == 0) settle(v, at.index, accept, energy);
 }
@@ -888,7 +905,7 @@ public:
         view_.whole = whole_.data();
         mirap_count_pairs<<<blocks(v.n), kBlock>>>(v, room);
         MDAPY_LAUNCHED();
-        view_.pairs_most = std::max(1, 2 * static_cast<int>(largest(room, v.n)));
+        pairs_most_ = std::max(1, 2 * static_cast<int>(largest(room, v.n)));
         swaps_ = 0;
     }
 
@@ -914,22 +931,23 @@ public:
 
     void decide(const SwapView& v, unsigned swaps, double beta, std::uint64_t round,
                 bool claimed) override {
-        if (swaps != swaps_) make_room(swaps);
+        make_room(swaps, 2);
         mirap_find<false><<<swaps, kTeam>>>(v, view_, round, claimed);
         MDAPY_LAUNCHED();
-        compute_all(v, swaps, 2, beta);
+        compute_all(v, swaps, 2, beta, {});
     }
 
-    void single(const SwapView& v, unsigned count) override {
-        if (count != swaps_) make_room(count);
+    void single(const SwapView& v, unsigned count, const Decisions& decided) override {
+        make_room(count, 1);
         mirap_find<true><<<count, kTeam>>>(v, view_, 0, false);
         MDAPY_LAUNCHED();
-        compute_all(v, count, 1, 0.0);
+        compute_all(v, count, 1, 0.0, decided);
     }
 
 private:
     // The moves found, each of so many atoms, some at a time.
-    void compute_all(const SwapView& v, unsigned swaps, int moved, double beta) {
+    void compute_all(const SwapView& v, unsigned swaps, int moved, double beta,
+                     const Decisions& decided) {
         found_.download(host_.data(), swaps);
         for (unsigned index = 0; index < swaps;) {
             Placed all{};
@@ -949,7 +967,7 @@ private:
                 all.shorts += f.shorts;
             }
             if (places_.empty()) return;
-            compute(v, all, moved, beta);
+            compute(v, all, moved, beta, decided);
         }
     }
 
@@ -975,8 +993,12 @@ private:
         });
     }
 
-    void make_room(unsigned swaps) {
+    // For so many swaps, or changes of so many atoms each, 2 or 1, which reach
+    // half the pairs.
+    void make_room(unsigned swaps, int moved) {
+        if (swaps == swaps_ && moved == moved_) return;
         MirapView& m = view_;
+        m.pairs_most = std::max(1, pairs_most_ * moved / 2);
         const std::int64_t pairs = static_cast<std::int64_t>(swaps) * m.pairs_most;
         m.found = resized(found_, swaps);
         m.atoms = resized(pair_atoms_, pairs);
@@ -986,6 +1008,7 @@ private:
         m.short_pairs = resized(short_pairs_, pairs);
         host_.resize(swaps);
         swaps_ = swaps;
+        moved_ = moved;
     }
 
     // The buffers of so many atoms, the rows of the short ones from a multiple of
@@ -1105,7 +1128,8 @@ private:
     }
 
     // The moves at places_, all so many pairs and atoms.
-    void compute(const SwapView& v, const Placed& all, int moved, double beta) {
+    void compute(const SwapView& v, const Placed& all, int moved, double beta,
+                 const Decisions& decided) {
         const MirapView& m = view_;
         Group g = group(all.wholes, all.shorts);
         g.moved = moved;
@@ -1128,6 +1152,13 @@ private:
         evaluate(g);
         mirap_decide<<<swaps, kTeam>>>(v, m, g, beta);
         MDAPY_LAUNCHED();
+        if (!decided) return;
+        if (const std::uint8_t* made =
+                decided(static_cast<unsigned>(places_.front().index),
+                        static_cast<unsigned>(places_.back().index) + 1)) {
+            mirap_keep_changes<<<swaps, kTeam>>>(m, g, made);
+            MDAPY_LAUNCHED();
+        }
     }
 
     MirapModel model_;
@@ -1138,6 +1169,8 @@ private:
     Packed<Real> packed_net_;
     TeamReadout<Real> team_;
     unsigned swaps_ = 0;  // that the room is for
+    int moved_ = 2;
+    int pairs_most_ = 1;  // of two atoms
     std::vector<Found> host_;
     std::vector<Placed> places_;
     Buffer<double> kept_;

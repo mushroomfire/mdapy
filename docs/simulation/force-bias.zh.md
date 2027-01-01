@@ -124,7 +124,7 @@ with MolecularDynamics(slab, potential, timestep=0.002) as md:
 |---|---|---|---|---|
 | `every` | int32 | | | 两轮移动之间的步数，移动在一步结束时进行 |
 | `moves` | int32 | | | 每轮移动的次数 |
-| `max_move` | float64 | | Å | 最轻的原子沿一个轴的最大移动距离，[见上文](#choosing-the-largest-move)。`Deposit` 的原子也计算在内 |
+| `max_move` | float64 | | Å | 最轻的原子沿一个轴的最大移动距离，[见上文](#choosing-the-largest-move)。`Deposit` 或 `ChangeElements` 可能带来的元素也计算在内 |
 | `temperature` | float64 或 (float64, float64) | `None` | K | 移动的温度，或者模拟开始和结束时的温度。默认采用 `"nvt"` 或 `"npt"` 恒温器的温度，变温时也跟着变；`"nve"` 和 `"nph"` 必须指定 |
 | `mask` | (N,) bool | `None` | | 参与移动的原子，默认为全部。后来到达的原子总是参与 |
 | `seed` | int32 | `None` | | 随机数种子，必须是正数；`None` 表示每次都不同。几段模拟用同一个种子时，会接着用[同一个随机数序列](ensembles.md#seeds-over-several-runs) |
@@ -135,7 +135,7 @@ with MolecularDynamics(slab, potential, timestep=0.002) as md:
 - **热量交换。** 这些移动相当于一个热浴。在 `"nve"` 中，它们先让原子的位置达到采样温度，速度随后也达到，总能量不再守恒。
 - **飞行中的原子。** 不受力的原子随机移动，一轮中沿每个轴大约移动 `max_move * sqrt(moves / 6)`，速度不变。
 - **固定的原子。** `Hold` 和 `Move` 的原子，以及 `movable` 列设为 False 的方向，都不受影响。
-- **与 `SwapAtoms` 同用。** 两者在同一步进行时，先交换原子。
+- **与 `SwapAtoms` 和 `ChangeElements` 同用。** 三者在同一步进行时，先交换原子，再改变元素，最后移动。原子变成另一种元素以后，最大移动距离按新的质量计算。
 - **不能同用的功能。** `ForceBias` 需要 MDAPY 自带的分子动力学，可以在一个或[多个进程](processes.md)上运行。它不能与 `beads`、磁矩、`"nphug"`、`"msst"`、`Switch`、`Wall`、`TwoTemperature`、[`thermal_conductivity`](../properties/thermal-conductivity.md) 的热场或 `ElectronicStopping` 同用。级联碰撞中如果用了电子阻止，要在之后让晶体弛豫，请在第二段模拟中使用 `ForceBias`，或者用 `force_bias_monte_carlo`。在 LAMMPS 中，可以用 `md.command` 定义它自己的 `fix tfmc`，该命令属于 MC 包。
 
 ## 没有时间 { #no-time }

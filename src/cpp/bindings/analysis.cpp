@@ -45,6 +45,7 @@
 #include "analysis/voronoi.h"
 #include "analysis/wave_modes.h"
 #include "bindings/control.h"
+#include "bindings/detector.h"
 #include "bindings/diffraction_contrast.h"
 #include "bindings/field_evaporation.h"
 #include "bindings/frames.h"
@@ -1468,6 +1469,62 @@ nb::object es_spread(Positions3 fractional, Values strength, Int3 shift, Int3 gr
     return result;
 }
 
+// The pictures of a flat detector: a plan is the dict of HeldPlan.
+using Intensity = nb::ndarray<double, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
+using Marks = nb::ndarray<std::uint8_t, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
+using Cubes = nb::ndarray<const double, nb::shape<-1, -1, -1, -1, 2>, nb::c_contig, nb::device::cpu>;
+
+nb::object detector_span(nb::dict settings, nb::handle progress, const CancelToken* cancel) {
+    const HeldPlan held(settings);
+    std::vector<double> span(7);
+    run_released([&](const Control& control) { analysis::detector_span(held.plan, span.data(), control); },
+                 progress, cancel);
+    return nb::make_tuple(nb::make_tuple(span[0], span[1], span[2]), nb::make_tuple(span[3], span[4], span[5]),
+                          span[6]);
+}
+
+void detector_mark(nb::dict settings, Double3 scale, Int3 low, Int3 inner, Int3 count, Marks marks,
+                   nb::handle progress, const CancelToken* cancel) {
+    const HeldPlan held(settings);
+    const auto tiles = detector_tiles(scale.data(), low.data(), inner.data(), count.data());
+    if (static_cast<std::int64_t>(marks.shape(0)) != tiles.count[0] * tiles.count[1] * tiles.count[2]) {
+        throw std::invalid_argument("the marks of the tiles");
+    }
+    run_released(
+        [&](const Control& control) { analysis::detector_mark(held.plan, tiles, marks.data(), control); },
+        progress, cancel);
+}
+
+void detector_gather(nb::dict settings, Double3 scale, Int3 low, Int3 inner, Int3 count, Int3 tile, Cubes cubes,
+                     Int3 corner, int width, double beta, Intensity intensity, nb::handle progress,
+                     const CancelToken* cancel) {
+    const HeldPlan held(settings);
+    const auto tiles = detector_tiles(scale.data(), low.data(), inner.data(), count.data());
+    const std::int64_t size[3] = {static_cast<std::int64_t>(cubes.shape(1)), static_cast<std::int64_t>(cubes.shape(2)),
+                                  static_cast<std::int64_t>(cubes.shape(3))};
+    const auto modes = detector_modes(tiles, tile.data(), corner.data(), size, width, beta);
+    if (static_cast<int>(cubes.shape(0)) != held.plan.types) throw std::invalid_argument("the elements of the modes");
+    held.check(intensity.shape(0));
+    run_released(
+        [&](const Control& control) {
+            analysis::detector_gather(held.plan, tiles, modes, cubes.data(), intensity.data(), control);
+        },
+        progress, cancel);
+}
+
+void detector_direct(nb::dict settings, Positions3 positions, Values strength, Offsets first, Intensity intensity,
+                     nb::handle progress, const CancelToken* cancel) {
+    const HeldPlan held(settings);
+    held.check(intensity.shape(0));
+    held.check_atoms(first.data(), first.shape(0), positions.shape(0), strength.shape(0));
+    run_released(
+        [&](const Control& control) {
+            analysis::detector_direct(held.plan, positions.data(), strength.data(), first.data(), intensity.data(),
+                                      control);
+        },
+        progress, cancel);
+}
+
 using Frames3 = nb::ndarray<const double, nb::shape<-1, -1, 3>, nb::c_contig, nb::device::cpu>;
 using FrameValues = nb::ndarray<const double, nb::ndim<3>, nb::c_contig, nb::device::cpu>;
 using Indices3 = nb::ndarray<const std::int32_t, nb::shape<-1, 3>, nb::c_contig, nb::device::cpu>;
@@ -1966,6 +2023,16 @@ void bind_analysis(nb::module_& m) {
           nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
     m.def("es_spread", &es_spread, nb::arg("fractional"), nb::arg("strength"), nb::arg("shift"),
           nb::arg("grid"), nb::arg("width"), nb::arg("beta"), nb::arg("progress") = nb::none(),
+          nb::arg("cancel").none() = nullptr);
+    m.def("detector_span", &detector_span, nb::arg("plan"), nb::arg("progress") = nb::none(),
+          nb::arg("cancel").none() = nullptr);
+    m.def("detector_mark", &detector_mark, nb::arg("plan"), nb::arg("scale"), nb::arg("low"), nb::arg("inner"),
+          nb::arg("count"), nb::arg("marks"), nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
+    m.def("detector_gather", &detector_gather, nb::arg("plan"), nb::arg("scale"), nb::arg("low"), nb::arg("inner"),
+          nb::arg("count"), nb::arg("tile"), nb::arg("cubes"), nb::arg("corner"), nb::arg("width"), nb::arg("beta"),
+          nb::arg("intensity"), nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
+    m.def("detector_direct", &detector_direct, nb::arg("plan"), nb::arg("positions"), nb::arg("strength"),
+          nb::arg("first"), nb::arg("intensity"), nb::arg("progress") = nb::none(),
           nb::arg("cancel").none() = nullptr);
     m.def("structure_factor", &structure_factor, nb::arg("positions"), nb::arg("matrix"),
           nb::arg("type"), nb::arg("types"), nb::arg("q_max"), nb::arg("bins"),

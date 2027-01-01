@@ -23,6 +23,7 @@ from mdapy.simulation import MolecularDynamics, ParallelTempering, _integrator
 from mdapy.simulation.controls import (
     AdaptiveTimestep,
     AddForce,
+    ChangeElements,
     Deform,
     ElectronicStopping,
     ForceBias,
@@ -214,6 +215,37 @@ def test_swaps_come_first():
     assert b["potential_energy"][0] - a["potential_energy"][0] == pytest.approx(
         b["swaps_energy"][0] + b["mc_energy"][0], abs=1e-8
     )
+
+
+def test_after_changes_of_element():
+    """Swaps, then changes of element, then the moves, at one step: the energies of
+    the three are all the change. An atom moves as far as the mass it has now
+    allows, and the lightest is among the elements that may appear: here copper
+    that becomes aluminum."""
+    crystal = build_crystal("fcc", 3.7, elements="Cu", repeat=(6, 6, 6))
+    zhou = EAM.zhou(["Al", "Cu"])
+    controls = [
+        moves(every=1, moves=1, max_move=0.2, temperature=3e4, name="mc"),
+        ChangeElements(every=1, changes=3000, temperature=3e4, seed=2, name="changes",
+                       chemical_potentials={"Al": 0.0, "Cu": 0.0}),
+        SwapAtoms(every=1, swaps=10, pairs=[("Al", "Cu")], temperature=3e4, name="swaps"),
+    ]  # fmt: skip
+    md = dynamics(crystal, zhou, timestep=1e-8)
+    md.run(2, thermo=1, controls=controls[:2])
+    md.run(1, thermo=1, controls=controls)
+    records = md.thermo
+    added = sum(records[-1][f"{name}_energy"][0] for name in ("mc", "changes", "swaps"))
+    energy = records["potential_energy"]
+    assert energy[-1] - energy[-2] == pytest.approx(added, abs=1e-8)
+    a = dynamics(crystal, zhou, timestep=1e-8)
+    a.run(1, controls=controls[:2])
+    system = a.system
+    d = np.abs(system.box.minimum_image(system["positions"] - crystal["positions"]))
+    light = system["element"] == "Al"
+    assert 200 < light.sum() < 664
+    ratio = (26.98 / 63.55) ** 0.25
+    assert 0.93 * 0.2 < d[light].max() < 0.2001
+    assert 0.93 * 0.2 * ratio < d[~light].max() < 0.2001 * ratio
 
 
 def test_atoms_that_other_controls_move():

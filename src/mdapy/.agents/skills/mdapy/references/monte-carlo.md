@@ -7,6 +7,8 @@ molecular dynamics does not cross. Overview: `simulation/monte-carlo.md`.
 |---|---|---|---|
 | equilibrium arrangement of the elements on fixed positions | `mdapy.simulation.monte_carlo.swap_monte_carlo` | processor, GPU; `EAM`, `NEP`, `MIRAP` without message layers | `simulation/swap-monte-carlo.md` |
 | the same while the atoms move and the box expands | `mdapy.simulation.controls.SwapAtoms` | as above, in molecular dynamics | `simulation/swap-monte-carlo.md` |
+| composition at given chemical potentials, or a fraction held and its chemical potential | `mdapy.simulation.monte_carlo.semi_grand_monte_carlo` | processor, GPU; `EAM`, `NEP`, `MIRAP` without message layers and experts | `simulation/semi-grand-monte-carlo.md` |
+| the same while the atoms move and the box expands | `mdapy.simulation.controls.ChangeElements` | as above, in molecular dynamics | `simulation/semi-grand-monte-carlo.md` |
 | relax and mix at a temperature, moves drawn towards the forces | `mdapy.simulation.monte_carlo.force_bias_monte_carlo` | processor, GPU; any calculator without moments | `simulation/force-bias.md` |
 | the same between the steps, as between arrivals on a film | `mdapy.simulation.controls.ForceBias` | as above, many processes too, in molecular dynamics | `simulation/force-bias.md` |
 | events out of a state, with barriers | `mdapy.simulation.monte_carlo.find_events` | processor, GPU potential; any calculator | `simulation/kinetic-monte-carlo.md` |
@@ -20,6 +22,10 @@ molecular dynamics does not cross. Overview: `simulation/monte-carlo.md`.
   equilibrium on a way that is no path in time: never read swaps or moves as seconds.
 - `swaps` counts swaps drawn; in large systems some are dropped, and `attempted` is the number
   computed.
+- `chemical_potentials` are whole ones with the masses, as `free_energy` gives them; LAMMPS leaves
+  the masses out. With `fractions` and `stiffness`, `measured_chemical_potentials` belongs to the
+  fraction found, `fractions` of the result, not to the target.
+- Elements of different size need `ChangeElements`: on fixed places the solubility is far off.
 - Force-bias moves sample a temperature above the one given: try some values of `max_move` for a
   few hundred moves and keep the largest whose `sampled_temperature` is acceptable. In copper at
   300 K, 0.05 Å gives 316 K and 0.15 Å 470 K. During a relaxation the value means nothing.
@@ -40,6 +46,16 @@ alloy = random_alloy(
 done = swap_monte_carlo(alloy, potential, temperature=600.0, swaps=2000, seed=1)
 ordered = done.system  # the composition and positions are those of alloy
 done.attempted  # swaps whose energy was computed
+```
+
+```python
+from mdapy.simulation.monte_carlo import semi_grand_monte_carlo
+
+held = semi_grand_monte_carlo(
+    alloy, potential, temperature=1000.0, changes=50_000, equilibration=10_000,
+    chemical_potentials={"Cu": 0.0, "Au": 0.0}, fractions={"Au": 0.3}, stiffness=5.0,
+)  # fmt: skip
+held.fractions["Au"], held.measured_chemical_potentials["Au"]  # eV, of Au minus Cu
 ```
 
 `find_events`, `kinetic_monte_carlo` and `dimer` start from a relaxed state. For free energies

@@ -15,7 +15,14 @@ import mdapy
 from mdapy.build import build_crystal
 from mdapy.calculators import EAM, _gpu
 from mdapy.simulation import MolecularDynamics
-from mdapy.simulation.controls import ForceBias, Hold, Langevin, Move
+from mdapy.simulation.controls import (
+    ChangeElements,
+    ForceBias,
+    Hold,
+    Langevin,
+    Move,
+    SwapAtoms,
+)
 from mdapy.simulation.monte_carlo import force_bias_monte_carlo
 
 cuda = _gpu.module()
@@ -137,3 +144,27 @@ def test_split_among_processes(monkeypatch, size):
             np.testing.assert_allclose(
                 records[name].to_numpy(), thermo[name].to_numpy(), rtol=1e-8, atol=1e-8
             )
+
+
+def test_after_changes_of_element():
+    """The masses that the atoms have after swaps and changes of element, the
+    elements of the processor too."""
+    system = crystal()
+
+    def run(potential):
+        controls = [
+            SwapAtoms(every=10, swaps=200, temperature=900.0, seed=1),
+            ChangeElements(every=10, changes=400, temperature=900.0, seed=2,
+                           chemical_potentials={"Cu": 3.5, "Ni": 4.4}),
+            ForceBias(every=10, moves=3, max_move=0.1, temperature=900.0, seed=3),
+        ]  # fmt: skip
+        with MolecularDynamics(system, potential, timestep=0.002) as md:
+            md.velocities(900, seed=1)
+            md.run(30, controls=controls)
+            return md.system
+
+    a = run(EAM.zhou(ELEMENTS))
+    b = run(EAM.zhou(ELEMENTS, device="cuda", precision="double"))
+    assert (a["element"] == b["element"]).all()
+    assert (a["element"] == "Cu").sum() != (system["element"] == "Cu").sum()
+    assert gap(a, b) < 1e-7

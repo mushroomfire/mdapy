@@ -64,6 +64,8 @@
 
 ::: mdapy.simulation.controls.SwapAtoms
 
+::: mdapy.simulation.controls.ChangeElements
+
 ::: mdapy.simulation.controls.ForceBias
 
 ::: mdapy.simulation.controls.Deposit

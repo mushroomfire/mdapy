@@ -152,7 +152,7 @@ with MolecularDynamics(slab, potential, timestep=0.002) as md:
 |---|---|---|---|---|
 | `every` | int32 | | | steps between two rounds of moves, which are made at the end of a step |
 | `moves` | int32 | | | number of moves in each round |
-| `max_move` | float64 | | Å | the longest move along an axis of the lightest atom, [as above](#choosing-the-largest-move). Atoms of a `Deposit` count too |
+| `max_move` | float64 | | Å | the longest move along an axis of the lightest atom, [as above](#choosing-the-largest-move). The elements that a `Deposit` or a `ChangeElements` may bring count too |
 | `temperature` | float64 or (float64, float64) | `None` | K | temperature of the moves, or its values at the start and the end of the run. By default it is the temperature of the thermostat of `"nvt"` or `"npt"`, also during a ramp; `"nve"` and `"nph"` need a value |
 | `mask` | (N,) bool | `None` | | the atoms that move; by default all. Atoms that arrive later always move |
 | `seed` | int32 | `None` | | seed of the random numbers, positive; `None` for an unpredictable one. Several runs with the same seed continue [one sequence](ensembles.md#seeds-over-several-runs) |
@@ -168,7 +168,9 @@ with MolecularDynamics(slab, potential, timestep=0.002) as md:
   `max_move * sqrt(moves / 6)` along each axis in a round, and it keeps its velocity.
 - **Atoms that are held.** Atoms of a `Hold` or a `Move`, and directions that a `movable` column
   closes, stay as they are.
-- **With `SwapAtoms`.** When both are due at the same step, the swaps come first.
+- **With `SwapAtoms` and `ChangeElements`.** When they are due at the same step, the swaps come
+  first, then the changes of element, then the moves. An atom that becomes of another element moves
+  from then on as far as its new mass allows.
 - **What it does not run with.** `ForceBias` needs MDAPY's dynamics, on one or on [many
   processes](processes.md). It does not run with `beads`, magnetic moments, `"nphug"`, `"msst"`,
   a `Switch`, a `Wall`, a `TwoTemperature`, the heat field of

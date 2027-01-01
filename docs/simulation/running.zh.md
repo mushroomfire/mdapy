@@ -147,7 +147,7 @@ md.run(
 | `hugoniot`、`shock_velocity`、`msst` | | `None` | | 用于 `"nphug"` 和 `"msst"`，见 [Hugoniostat](hugoniostat.md#parameters) 和[多尺度冲击技术](msst.md#parameters) |
 | `thermo` | int32 | 100 | | 每隔多少步记录一次热力学状态；开始和结束时总会记录 |
 | `save_every` | int32 | `None` | | 每隔多少步把原子存进 `frames`；用 `iterate` 时必须设定 |
-| `controls` | 序列 | `None` | | 模拟过程中作用在原子、盒子、时间步长或势函数上的控制项：`Hold`、`Move`、`AddForce`、`Langevin`、`Deform`、`AdaptiveTimestep`、`Switch`、`Wall`、`Indenter`、`ElectronicStopping`、`TwoTemperature`、`SpinLangevin`、`SwapAtoms`、`ForceBias` 或 `Deposit`，见[原子组与控制项](controls.md) |
+| `controls` | 序列 | `None` | | 模拟过程中作用在原子、盒子、时间步长或势函数上的控制项：`Hold`、`Move`、`AddForce`、`Langevin`、`Deform`、`AdaptiveTimestep`、`Switch`、`Wall`、`Indenter`、`ElectronicStopping`、`TwoTemperature`、`SpinLangevin`、`SwapAtoms`、`ChangeElements`、`ForceBias` 或 `Deposit`，见[原子组与控制项](controls.md) |
 | `progress` | callable | `None` | | 用来显示进度的函数，以 `progress(done, total)` 的形式调用，参数是已经运行的步数和总步数 |
 | `cancel` | `CancelToken` | `None` | | 用来中途取消模拟，取消后抛出 `Cancelled` |
 | `restart` | str 或路径 | `None` | | 续算文件，每隔 `restart_every` 步以及结束时写入模拟的完整状态，之后可以接着算（仅限 MDAPY），见[续算文件](restart.md) |
@@ -247,4 +247,4 @@ shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
 !!! quote "请引用"
     使用 MDAPY 自带分子动力学的恒温器和恒压器时，引用 [Martyna 等 (1994)](../reference/references.md#martyna1994)、[Shinoda 等 (2004)](../reference/references.md#shinoda2004) 和 [Tuckerman 等 (2006)](../reference/references.md#tuckerman2006)。使用 Langevin 动力学时，引用 [Bussi 和 Parrinello (2007)](../reference/references.md#bussi2007)。
 
-<!-- translated from c1b113e161bc -->
+<!-- translated from 9d15298dcec1 -->

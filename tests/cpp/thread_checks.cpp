@@ -33,6 +33,7 @@
 #include "analysis/distribution.h"
 #include "analysis/dislocations.h"
 #include "analysis/geometry.h"
+#include "analysis/detector.h"
 #include "analysis/diffraction_contrast.h"
 #include "analysis/multislice.h"
 #include "analysis/field_evaporation.h"
@@ -64,6 +65,7 @@
 #include "identify/structure.h"
 #include "io/text.h"
 #include "monte_carlo/nep_swaps.h"
+#include "monte_carlo/semi_grand.h"
 #include "monte_carlo/swap.h"
 #include "neighbor/cell_list.h"
 #include "neighbor/frames.h"
@@ -601,6 +603,34 @@ void singles(const Pairs& p, double reach, const mdapy::monte_carlo::MakeEnergy&
     }
 }
 
+// The Monte Carlo of changes of element, with a number held: the same atoms and
+// energies for any thread count, the energy kept that of the species.
+void changes(const Pairs& p, int types, double reach, const mdapy::monte_carlo::MakeEnergy& make) {
+    const mdapy::monte_carlo::Weights weights{{0.0, 0.1}, {0.0, 0.01}, {0.0, 0.3 * p.n}};
+    std::vector<std::int32_t> first;
+    std::int64_t first_accepted = 0;
+    for (int threads : kThreads) {
+        mdapy::set_num_threads(threads);
+        mdapy::monte_carlo::ChangeChain chain(
+            types, reach, make, p.n, p.species.data(), p.positions.data(), p.matrix,
+            p.pairs.offsets.data(), p.pairs.neighbors.data(), p.pairs.shifts.data(), {0, 1},
+            nullptr, 3);
+        chain.set_size(64);  // many overlap, so that the claims are contested
+        const double before = chain.energy();
+        const mdapy::monte_carlo::ChangeCounts counts = chain.run(200, 0, 0.1, weights);
+        check(counts.attempted < counts.drawn && counts.accepted > 0,
+              "changes are dropped, and some accepted");
+        check(std::abs(chain.energy() - before - counts.energy) < 1e-7,
+              "the changes of element add up to that of the energy");
+        if (first.empty()) {
+            first = chain.members();
+            first_accepted = counts.accepted;
+        }
+        check(chain.members() == first && counts.accepted == first_accepted,
+              "changes of element are the same for any thread count");
+    }
+}
+
 void calculators() {
     // EAM with smooth analytic tables
     const double cutoff = 4.5;
@@ -644,6 +674,7 @@ void calculators() {
         return chain_of(eam.elements, eam.cutoff, of_eam, max_distance);
     });
     singles(p, eam.cutoff, of_eam);
+    changes(p, eam.elements, eam.cutoff, of_eam);
 
     // NEP with random parameters and ZBL
     mdapy::calculators::NepModel nep;
@@ -688,6 +719,7 @@ void calculators() {
         return chain_of(nep.types, nep.cutoff(), of_nep, max_distance);
     });
     singles(p, nep.cutoff(), of_nep);
+    changes(p, nep.types, nep.cutoff(), of_nep);
 
     const std::size_t n = static_cast<std::size_t>(p.n);
     std::vector<double> first[2][3];
@@ -1692,6 +1724,86 @@ void nonuniform_transform() {
     check(refused, "a kernel wider than 16 points is refused");
 }
 
+void detector_pictures() {
+    // one atom at the middle of a grid of modes filled with its own sums, by
+    // the transform and directly, for every kind of node
+    const double half[2] = {-0.25, 0.25}, one[2] = {0.5, 0.5};
+    const double beams[6] = {0.0, 0.0, 1.0, 0.0, 0.01, 0.99995}, axes[6] = {1.0, 0.0, 0.0, 1.0, 0.0, 0.0};
+    const double waves[3] = {4.9, 5.0, 5.1}, shares[3] = {0.25, 0.5, 0.25};
+    double form[mdapy::analysis::kDetectorForm] = {0.0};
+    form[0] = 20.0;
+    form[5] = 1.0;
+    form[10] = 9.0;
+    form[11] = 0.5;
+    std::vector<std::int32_t> group(40 * 30, 0);
+    const std::int64_t begin[2] = {0, 3};
+    mdapy::analysis::DetectorPlan p{};
+    p.first[0] = -20.0;
+    p.first[1] = -15.0;
+    p.first[2] = 100.0;
+    p.step_x[0] = p.step_y[1] = p.normal[2] = 1.0;
+    p.nx = 40;
+    p.ny = 30;
+    p.nu = p.nv = p.ne = 2;
+    p.u = p.v = half;
+    p.wu = p.wv = p.we = one;
+    p.e = beams;
+    p.axis = axes;
+    p.groups = 1;
+    p.group = group.data();
+    p.begin = begin;
+    p.k = waves;
+    p.wk = shares;
+    p.polarization = 2;
+    p.types = 1;
+    p.form = form;
+    const double atom[3] = {0.0, 0.0, 0.0}, strength = 1.0;
+    const std::int64_t atoms[2] = {0, 1};
+    std::vector<double> first_direct, first_grid, first_span;
+    for (const int threads : kThreads) {
+        mdapy::set_num_threads(threads);
+        std::vector<double> span(7), direct(group.size(), 0.0), grid(group.size(), 0.0);
+        mdapy::analysis::detector_span(p, span.data());
+        mdapy::analysis::DetectorTiles t{};
+        for (std::size_t a = 0; a < 3; ++a) {
+            t.scale[a] = 3.0;
+            t.low[a] = static_cast<std::int64_t>(std::floor(span[a] * 3.0));
+            t.inner[a] = static_cast<std::int64_t>(std::floor(span[3 + a] * 3.0)) - t.low[a] + 2;
+            t.count[a] = 1;
+        }
+        std::uint8_t mark = 0;
+        mdapy::analysis::detector_mark(p, t, &mark);
+        check(mark == 1, "the only tile of the wave vectors has nodes");
+        mdapy::analysis::detector_direct(p, atom, &strength, atoms, direct.data());
+        mdapy::analysis::DetectorModes around{};
+        around.width = 7;
+        around.beta = 16.1;
+        std::int64_t count = 2;
+        for (int a = 0; a < 3; ++a) {
+            around.corner[a] = t.low[a] - 4;
+            around.size[a] = t.inner[a] + 9;
+            count *= around.size[a];
+        }
+        std::vector<double> modes(static_cast<std::size_t>(count), 0.0);
+        for (std::size_t i = 0; i < modes.size(); i += 2) modes[i] = 1.0;
+        mdapy::analysis::detector_gather(p, t, around, modes.data(), grid.data());
+        if (threads == kThreads[0]) {
+            first_direct = direct;
+            first_grid = grid;
+            first_span = span;
+        }
+        check(direct == first_direct && grid == first_grid && span == first_span,
+              "the picture of a detector is the same for any thread count");
+    }
+    // the kernel of 7 points adds up to the same nearly everywhere
+    const double factor = first_grid[0] / first_direct[0];
+    bool even = factor > 0.0;
+    for (std::size_t i = 0; i < first_grid.size(); ++i) {
+        even = even && std::abs(first_grid[i] / first_direct[i] / factor - 1.0) < 1e-4;
+    }
+    check(even, "constant modes give the scattering of one atom");
+}
+
 void pictures() {
     // random spheres, cylinders and see-through triangles, with every
     // effect of the renderer on
@@ -2298,6 +2410,7 @@ int main() {
     calculators();
     trajectories();
     nonuniform_transform();
+    detector_pictures();
     pictures();
     polycrystals();
     crystals();

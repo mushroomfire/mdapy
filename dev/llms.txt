@@ -355,6 +355,7 @@ it first. The links below are the Markdown of the pages.
 - [Total scattering](https://mushroomfire.github.io/mdapy/dev/analysis/total-scattering.md): A total scattering experiment with X-rays or neutrons measures the structure factor S(q) of a glass, a liquid or a disordered crystal, and derives the pair ...
 - [Diffuse scattering](https://mushroomfire.github.io/mdapy/dev/analysis/diffuse-scattering.md): Between and around its Bragg peaks a crystal also scatters, more weakly, wherever it departs from a perfect lattice.
 - [Powder diffraction](https://mushroomfire.github.io/mdapy/dev/analysis/powder-diffraction.md): A powder diffraction experiment measures the intensity that a sample of many small crystals scatters at each angle 2θ.
+- [X-ray detector images](https://mushroomfire.github.io/mdapy/dev/analysis/xray-detector.md): An X-ray beam passes through a sample, and a flat detector behind or beside it records the scattered photons as a picture.
 - [Electron diffraction](https://mushroomfire.github.io/mdapy/dev/analysis/electron-diffraction.md): Selected area electron diffraction (SAED) in a transmission electron microscope shows the structure of a thin sample along the direction of the beam.
 - [Transmission electron microscopy](https://mushroomfire.github.io/mdapy/dev/analysis/electron-microscopy.md): A transmission electron microscope sends a beam of fast electrons through a thin sample and magnifies the wave that leaves it.
 - [Scanning transmission electron microscopy](https://mushroomfire.github.io/mdapy/dev/analysis/scanning-microscopy.md): A scanning transmission electron microscope (STEM) focuses its electrons to a probe narrower than an atom and moves it from point to point over a thin sample.
@@ -503,6 +504,7 @@ it first. The links below are the Markdown of the pages.
 - [Structure identification](https://mushroomfire.github.io/mdapy/dev/reference/api/identification/)
 - [Local order](https://mushroomfire.github.io/mdapy/dev/reference/api/local-order/): The crystals that `SublatticeOrder` accepts.
 - [Electron microscopy](https://mushroomfire.github.io/mdapy/dev/reference/api/microscopy/): The names of this page are in `mdapy.analysis.microscopy`.
+- [X-ray detector images](https://mushroomfire.github.io/mdapy/dev/reference/api/xray/): The names of this page are in `mdapy.analysis.xray`.
 - [Atom probe tomography](https://mushroomfire.github.io/mdapy/dev/reference/api/atom-probe/): The names of this page are in `mdapy.analysis.atom_probe`.
 - [Defects and deformation](https://mushroomfire.github.io/mdapy/dev/reference/api/defects/)
 - [Dynamics and trajectories](https://mushroomfire.github.io/mdapy/dev/reference/api/dynamics/)

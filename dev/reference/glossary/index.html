@@ -3635,6 +3635,14 @@ the top of the page finds any name.</p>
 <td>the sums over atoms anywhere at the integer modes of a box, by spreading them onto a fine grid with a kernel and a fast Fourier transform of the grid, within a tolerance; <code>method="nufft"</code></td>
 </tr>
 <tr>
+<td>Laue picture</td>
+<td>the spots that a single crystal makes in a beam with a wide band of energies, each reflection taking the energy it needs; <code>XrayBeam</code> with a <code>spectrum</code>. See <a href="../../analysis/xray-detector/">X-ray detector images</a></td>
+</tr>
+<tr>
+<td>taper</td>
+<td>the smooth weight of the atoms, zero at the periodic faces of the box, that removes the streaks of these faces from a picture; <code>taper</code> of <code>DetectorDiffraction</code></td>
+</tr>
+<tr>
 <td>electron diffraction, SAED</td>
 <td>selected area electron diffraction: the spots or rings that the electrons of a transmission electron microscope make on its screen, the reciprocal lattice vectors on the Ewald sphere; <code>ElectronDiffraction</code></td>
 </tr>

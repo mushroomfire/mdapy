@@ -477,6 +477,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/analysis/wigner-seitz/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/analysis/xray-detector/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/analysis/xray-detector/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/analysis/xray-detector/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/analysis/fitting/curve-fitting/</loc>
         <lastmod>2027-01-01</lastmod>
         <changefreq>daily</changefreq>
@@ -1660,6 +1667,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/reference/api/visualization/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/reference/api/xray/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/reference/api/xray/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/reference/api/xray/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/reference/api/properties/defects/</loc>
         <lastmod>2027-01-01</lastmod>
         <changefreq>daily</changefreq>
@@ -2806,6 +2820,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/analysis/wigner-seitz/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devanalysis/wigner-seitz/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/analysis/xray-detector/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/analysis/xray-detector/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devanalysis/xray-detector/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/analysis/fitting/curve-fitting/</loc>
@@ -3989,6 +4010,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/reference/api/visualization/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devreference/api/visualization/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/reference/api/xray/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/reference/api/xray/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devreference/api/xray/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/reference/api/properties/defects/</loc>

@@ -3635,6 +3635,14 @@
 <td>任意位置原子在盒子整数模式上的求和：用核函数把它们铺到细网格上再对网格做快速 Fourier 变换，在给定容差内；<code>method="nufft"</code></td>
 </tr>
 <tr>
+<td>Laue 图像（Laue picture）</td>
+<td>单晶在宽能带 X 射线束中产生的斑点图，每个反射各自取用满足条件的能量；带 <code>spectrum</code> 的 <code>XrayBeam</code>。见<a href="../../analysis/xray-detector/">X 射线探测器图像</a></td>
+</tr>
+<tr>
+<td>渐变权重（taper）</td>
+<td>原子的平滑权重，在盒子的周期性端面上为零，用来去掉这些端面在图像中造成的条纹；<code>DetectorDiffraction</code> 的 <code>taper</code></td>
+</tr>
+<tr>
 <td>电子衍射、SAED（electron diffraction, SAED）</td>
 <td>选区电子衍射：透射电子显微镜的电子在屏上形成的斑点或环，即 Ewald 球上的倒格矢；<code>ElectronDiffraction</code></td>
 </tr>
@@ -4704,7 +4712,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from f5ffb93763f5 -->
+<!-- translated from 08fc7b57ba81 -->
 
 
 

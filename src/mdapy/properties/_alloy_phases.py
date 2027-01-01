@@ -50,7 +50,8 @@ _BAROSTATS = ("iso", "aniso", "tri")
 _FEWEST = 100
 # the fraction of wrong atoms aimed at in a pure crystal, the next lower ones
 # where there come more than are allowed, and the most that are: the next order
-# is then about 2e-3 kT, and 4e-4 kT at 0.3 % (an ordered lattice gas, every state)
+# is then about 2e-3 kT, and 4e-4 kT at 0.3 % (an ordered lattice gas, every state);
+# where all come in pairs, which count twice, it is half of their number
 _DILUTE = (4e-3, 1e-3, 2.5e-4)
 _MOST_UNLIKE = 0.01
 # the least distance of a fraction asked for from that of the crystal

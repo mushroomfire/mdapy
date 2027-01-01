@@ -11,7 +11,8 @@ anisotropy by the force theorem, the crystal orbital Hamilton and
 overlap populations of pairs of atoms, the coupling of the electrons to the
 phonons, the zero-field splitting of a high spin, the hyperfine tensors of
 the nuclei, the electrons at a temperature of their own for the
-two-temperature model, the electronic stopping power of a fast atom, the
+two-temperature model, the energy with exact exchange and the correlation of
+the random-phase approximation, the electronic stopping power of a fast atom, the
 energy absorbed from a laser pulse, the spectrum of a kick, images of the
 scanning tunneling microscope, and files
 of the bands, the densities of states and the fields, cube files and those of
@@ -36,6 +37,7 @@ from mdapy.properties._electronic import (
     MeshError,
     OrbitalPopulations,
     ProjectedDOS,
+    RPAEnergy,
     UnfoldedBandStructure,
     VolumetricField,
     ZeroFieldSplitting,
@@ -73,6 +75,7 @@ __all__ = [
     "MeshError",
     "OrbitalPopulations",
     "ProjectedDOS",
+    "RPAEnergy",
     "StoppingPower",
     "TunnelingImage",
     "TunnelingScan",

@@ -2466,6 +2466,7 @@ class DFT(Calculator):
             "spins": int(r["spins"]),
             "bands": int(r["bands"]),
             "fermi": float(r["fermi"]) * HARTREE,
+            "energy": energy,  # eV
             "total_magnetization": fixed_moment,
             "excited": self.excitation is not None,
             "symmetric": int(r["operations"]) > 1,
@@ -3223,7 +3224,7 @@ class DFT(Calculator):
             The state of ``_fixed_density``.
         response : str
             ``"dielectric"``, ``"phonons"``, ``"electron_phonon"``,
-            ``"hessian"`` or ``"dielectric_function"``.
+            ``"hessian"``, ``"dielectric_function"`` or ``"rpa"``.
 
         Raises
         ------
@@ -3254,6 +3255,13 @@ class DFT(Calculator):
             settings["hubbard with ultrasoft pseudopotentials or PAW datasets"] = (
                 bool(ground["hubbard"]) and ultrasoft
             )
+        if response == "rpa":
+            settings["ultrasoft pseudopotentials or PAW datasets"] = ultrasoft
+            settings["electron_temperature"] = self.electron_temperature is not None
+            # occupations that do not fall with the energy of the band
+            settings[f'smearing="{self.smearing}"'] = self.smearing in (
+                "methfessel-paxton", "marzari-vanderbilt",
+            )  # fmt: skip
         if response == "hessian":
             settings["relax_moments"] = self.relax_moments
             settings["comm"] = self.comm is not None and self.comm.Get_size() > 1
@@ -4037,6 +4045,69 @@ class DFT(Calculator):
             for array in shared:
                 array[...] = self.comm.allreduce(array)
         return e
+
+    def _rpa(
+        self, ground: dict[str, Any], mesh: Any, exchange_mesh: Any,
+        cutoff: float | None, frequencies: int,
+    ) -> dict[str, Any]:  # fmt: skip
+        """The exact exchange and the correlation energy of the random-phase
+        approximation of a self-consistent field.
+
+        Parameters
+        ----------
+        ground : dict
+            The state of ``_fixed_density``, which ``_check_response`` let pass.
+        mesh : array_like
+            (3,) int32 wave vectors along each reciprocal lattice vector.
+        exchange_mesh : array_like, optional
+            The same of the exchange of an insulator; None for twice ``mesh``.
+        cutoff : float64, optional
+            The largest cutoff of the response in eV; None for half of
+            ``encut``.
+        frequencies : int32
+            Number of imaginary frequencies.
+
+        Returns
+        -------
+        dict
+            ``exchange``, ``correlation``, ``error`` and ``semilocal``
+            (float64, eV), ``cutoffs`` and ``correlations`` (C,) and
+            ``frequencies`` (F,) float64 in eV, ``dielectric`` and ``bare``
+            (F, 3, 3) float64 with and without local fields, ``plasma``
+            (3, 3) float64 in eV², ``metal`` (bool), ``mesh`` and
+            ``exchange_mesh`` (3,) int32 and ``bands`` (int32).
+
+        Raises
+        ------
+        InvalidParameter
+            For a cutoff that is not positive or above two thirds of
+            ``encut``, or what the energy does not take.
+        """
+        from mdapy.calculators._dft import rpa, scf
+
+        if cutoff is not None and not 0 < cutoff <= 2 / 3 * self.encut * (1 + 1e-9):
+            raise InvalidParameter(
+                "cutoff must be positive and at most two thirds of encut, "
+                f"{2 / 3 * self.encut:g} eV, not {cutoff!r}"
+            )
+        self.__select_device()
+        with together(self.comm):
+            try:
+                found = rpa.energy(
+                    ground, self.functional or scf.functional_of(ground["pseudos"]),
+                    self.encut / HARTREE, mesh, exchange_mesh,
+                    None if cutoff is None else cutoff / HARTREE, frequencies,
+                    self.smearing, self.sigma / HARTREE, self.comm, self.kernels,
+                )  # fmt: skip
+            except ValueError as error:
+                raise InvalidParameter(f"rpa: {error}") from None
+        for name in (
+            "exchange", "correlation", "error", "semilocal", "cutoffs",
+            "correlations", "frequencies",
+        ):  # fmt: skip
+            found[name] = found[name] * HARTREE
+        found["plasma"] = found["plasma"] * HARTREE**2
+        return found
 
     def _velocities(
         self, ground: dict[str, Any], kpoints: np.ndarray, bands: int

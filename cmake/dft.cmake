@@ -37,7 +37,7 @@ if(MDAPY_DFT_API STREQUAL "HIP")
   endif()
   enable_language(HIP)
   find_package(hip REQUIRED)
-  set(CMAKE_HIP_STANDARD 17)
+  set(CMAKE_HIP_STANDARD 20)
   set(CMAKE_HIP_STANDARD_REQUIRED ON)
   # the libraries by their files: their CMake targets would compile every
   # source that links them as HIP, the host code too
@@ -56,7 +56,7 @@ elseif(MDAPY_DFT_API STREQUAL "CUDA")
   endif()
   enable_language(CUDA)
   find_package(CUDAToolkit REQUIRED)
-  set(CMAKE_CUDA_STANDARD 17)
+  set(CMAKE_CUDA_STANDARD 20)
   set(CMAKE_CUDA_STANDARD_REQUIRED ON)
   # cuSPARSE and nvJitLink of the toolkit, by the file of their major version
   # too, which their runtime packages alone hold

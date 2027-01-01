@@ -28,28 +28,33 @@ static fs::path module_path(HMODULE module) {
     return path;
 }
 
+static std::string utf8(const fs::path& path) {
+    const std::u8string text = path.generic_u8string();
+    return {text.begin(), text.end()};
+}
+
 std::string folder() {
     HMODULE module;
     static const int anchor = 0;
     if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
                             reinterpret_cast<LPCWSTR>(&anchor), &module)) return {};
-    return module_path(module).parent_path().generic_u8string();
+    return utf8(module_path(module).parent_path());
 }
 
 void* open(const char* soname, const std::vector<std::string>& folders, std::string& why) {
     for (const auto& where : folders) {
-        const auto file = fs::u8path(where) / soname;
+        const auto file = fs::path(std::u8string(where.begin(), where.end())) / soname;
         DWORD flags = LOAD_LIBRARY_SEARCH_DEFAULT_DIRS;
         if (file.is_absolute()) flags |= LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR;
         HMODULE handle = LoadLibraryExW(file.c_str(), nullptr, flags);
         if (handle) {
             Opened& state = opened();
             const std::lock_guard<std::mutex> lock(state.mutex);
-            state.files.push_back(module_path(handle).generic_u8string());
+            state.files.push_back(utf8(module_path(handle)));
             return handle;
         }
         DWORD error = GetLastError();
-        if (why.empty()) why = file.generic_u8string() + " (Windows error " + std::to_string(error) + ")";
+        if (why.empty()) why = utf8(file) + " (Windows error " + std::to_string(error) + ")";
     }
     return nullptr;
 }

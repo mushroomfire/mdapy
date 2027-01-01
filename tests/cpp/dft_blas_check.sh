@@ -9,7 +9,7 @@ set -eu
 if [ -n "${HIP:-}" ]; then
     R=${R:-/opt/rocm}
     mkdir -p build/blas-hip
-    FLAGS=(-x hip -O3 -DNDEBUG -std=c++17 --offload-arch=${ARCH:-gfx90a} -fgpu-default-stream=per-thread -Isrc -Itests/cpp
+    FLAGS=(-x hip -O3 -DNDEBUG -std=c++20 --offload-arch=${ARCH:-gfx90a} -fgpu-default-stream=per-thread -Isrc -Itests/cpp
            -DHIPBLAS_V2 -DHIP_API_PER_THREAD_DEFAULT_STREAM=1 '-DMDAPY_SONAME_HIPBLAS="libhipblas.so.2"'
            '-DMDAPY_SONAME_HIPFFT="libhipfft.so.0"' '-DMDAPY_SONAME_HIPSOLVER="libhipsolver.so.0"'
            "-DMDAPY_VENDOR_FOLDER=\"$R/lib\"")
@@ -24,7 +24,7 @@ fi
 E=${E:-/l/wuy33/envs/dft}
 export PATH=$E/bin:$PATH
 mkdir -p build/blas
-FLAGS=(-O3 -std=c++17 -arch=sm_${ARCH:-86} -Isrc -Itests/cpp --default-stream per-thread -DCUDA_API_PER_THREAD_DEFAULT_STREAM=1
+FLAGS=(-O3 -std=c++20 -arch=sm_${ARCH:-86} -Isrc -Itests/cpp --default-stream per-thread -DCUDA_API_PER_THREAD_DEFAULT_STREAM=1
        -Wno-deprecated-gpu-targets "-DMDAPY_VENDOR_FOLDER=\"$E/lib\"")
 for f in src/dft/blas/blas.cu src/dft/core/check.cpp src/dft/core/vendor.cpp tests/cpp/dft_blas_check.cu; do
     o=build/blas/$(basename ${f%.*}).o

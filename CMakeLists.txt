@@ -1,8 +1,10 @@
 cmake_minimum_required(VERSION 3.18...3.31)
 project(mdapy LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+# no modules here: without this CMake looks for them in every source before the build
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(MDAPY_WERROR "Treat compiler warnings as errors" OFF)

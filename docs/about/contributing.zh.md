@@ -272,7 +272,7 @@ pip install lammps-build/lammps-*.whl
 
 ## 编译代码 { #compiled-code }
 
-- MDAPY 使用 C++17。所有编译代码都放在一个扩展模块 `mdapy._core` 中，每个领域从 `src/cpp/bindings/` 注册一个子模块。[GPU 部分](#the-gpu-part)是单独的包。
+- MDAPY 使用 C++20。所有编译代码都放在一个扩展模块 `mdapy._core` 中，每个领域从 `src/cpp/bindings/` 注册一个子模块。[GPU 部分](#the-gpu-part)是单独的包。
 - 计算内核从不自己创建线程，也不使用 OpenMP。它们调用 `mdapy::parallel_for` 或 `mdapy::parallel_reduce`。
 - 从 Python 调用的计算内核通过 `mdapy::bindings::run_released` 运行，它释放 GIL，并支持 `progress` 和 `cancel`。
 - 代码用 `-Wall -Wextra -Wpedantic -Wshadow` 编译时不能有警告。除 Windows 以外，CI 把警告当作错误。
@@ -307,4 +307,4 @@ MDAPY 从它的计算器所用的同一个 GPU 部分中取得 `_dft`（`src/mda
 - 不可变的对象（`System`、`Box`、`Topology`）不接受新的属性，`copy.copy` 和 `copy.deepcopy` 返回对象本身。
 - 提交信息用简短的英文句子说明改动。
 
-<!-- translated from 3dee6ca7804b -->
+<!-- translated from ee9a480f61cd -->

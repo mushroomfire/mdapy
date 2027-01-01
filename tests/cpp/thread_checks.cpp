@@ -7,7 +7,7 @@
 // CI builds this program with ThreadSanitizer, which cannot run the Python
 // test suite on Linux (polars crashes on import under it):
 //
-//   g++ -std=c++17 -O1 -g -fsanitize=thread -Isrc/cpp -pthread -o thread_checks
+//   g++ -std=c++20 -O1 -g -fsanitize=thread -Isrc/cpp -pthread -o thread_checks
 //       src/cpp/core/parallel.cpp src/cpp/io/text.cpp src/cpp/neighbor/cell_list.cpp
 //       src/cpp/neighbor/kd_tree.cpp src/cpp/calculators/eam.cpp src/cpp/calculators/nep.cpp
 //       tests/cpp/thread_checks.cpp

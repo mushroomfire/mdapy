@@ -301,6 +301,8 @@
   computes the photons in each pixel and the profile against the angle. `DetectorAngles` tells where
   each pixel looks. A picture of 1024 × 1024 pixels of ten million atoms takes 10 s with a V100 and
   0.5 GB of its memory.
+- Building from source needs a compiler with C++20 instead of C++17: GCC 11 or newer, Clang, or the
+  MSVC of Visual Studio 2022.
 
 ## 2.4.0rc2
 

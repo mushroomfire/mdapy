@@ -7,6 +7,8 @@ molecular dynamics does not cross. Overview: `simulation/monte-carlo.md`.
 |---|---|---|---|
 | equilibrium arrangement of the elements on fixed positions | `mdapy.simulation.monte_carlo.swap_monte_carlo` | processor, GPU; `EAM`, `NEP`, `MIRAP` without message layers | `simulation/swap-monte-carlo.md` |
 | the same while the atoms move and the box expands | `mdapy.simulation.controls.SwapAtoms` | as above, in molecular dynamics | `simulation/swap-monte-carlo.md` |
+| composition at given chemical potentials, or a fraction held and its chemical potential | `mdapy.simulation.monte_carlo.semi_grand_monte_carlo` | processor, GPU; `EAM`, `NEP`, `MIRAP` without message layers and experts | `simulation/semi-grand-monte-carlo.md` |
+| the same while the atoms move and the box expands | `mdapy.simulation.controls.ChangeElements` | as above, in molecular dynamics | `simulation/semi-grand-monte-carlo.md` |
 | events out of a state, with barriers | `mdapy.simulation.monte_carlo.find_events` | processor, GPU potential; any calculator | `simulation/kinetic-monte-carlo.md` |
 | long times of rare jumps | `mdapy.simulation.monte_carlo.kinetic_monte_carlo` | as above | `simulation/kinetic-monte-carlo.md` |
 | replica exchange | `mdapy.simulation.ParallelTempering`, `mdapy.simulation.temperature_ladder` | processor, GPU potential, many processes; any calculator | `simulation/parallel-tempering.md` |
@@ -18,6 +20,10 @@ molecular dynamics does not cross. Overview: `simulation/monte-carlo.md`.
   equilibrium on a way that is no path in time: never read swaps as seconds.
 - `swaps` counts swaps drawn; in large systems some are dropped, and `attempted` is the number
   computed.
+- `chemical_potentials` are whole ones with the masses, as `free_energy` gives them; LAMMPS leaves
+  the masses out. With `fractions` and `stiffness`, `measured_chemical_potentials` belongs to the
+  fraction found, `fractions` of the result, not to the target.
+- Elements of different size need `ChangeElements`: on fixed places the solubility is far off.
 - `kinetic_monte_carlo` may miss an event that searches rarely find, whatever its confidence.
 - Parallel tempering needs more replicas as the system grows: tens to thousands of atoms.
 
@@ -35,6 +41,16 @@ alloy = random_alloy(
 done = swap_monte_carlo(alloy, potential, temperature=600.0, swaps=2000, seed=1)
 ordered = done.system  # the composition and positions are those of alloy
 done.attempted  # swaps whose energy was computed
+```
+
+```python
+from mdapy.simulation.monte_carlo import semi_grand_monte_carlo
+
+held = semi_grand_monte_carlo(
+    alloy, potential, temperature=1000.0, changes=50_000, equilibration=10_000,
+    chemical_potentials={"Cu": 0.0, "Au": 0.0}, fractions={"Au": 0.3}, stiffness=5.0,
+)  # fmt: skip
+held.fractions["Au"], held.measured_chemical_potentials["Au"]  # eV, of Au minus Cu
 ```
 
 `find_events`, `kinetic_monte_carlo` and `dimer` start from a relaxed state. For free energies

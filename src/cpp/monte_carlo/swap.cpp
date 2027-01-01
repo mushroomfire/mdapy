@@ -228,6 +228,77 @@ void single_changes(double cutoff, const MakeEnergy& make, std::int64_t n,
     }, control);
 }
 
+namespace {
+
+template <class Body>
+void each_claimed(const Rows& rows, std::initializer_list<std::int64_t> atoms, Body&& body) {
+    for (const std::int64_t i : atoms) {
+        body(i);
+        for (auto p = rows.offsets[i]; p < rows.offsets[i + 1]; ++p) {
+            body(static_cast<std::int64_t>(rows.neighbors[p]));
+        }
+    }
+}
+
+}  // namespace
+
+Claims::Claims(std::int64_t n)
+    : claims_(new std::atomic<std::uint64_t>[static_cast<std::size_t>(n)]), n_(n), round_(1) {
+    next();
+}
+
+void Claims::claim(const Rows& rows, std::initializer_list<std::int64_t> atoms,
+                   std::int64_t index) {
+    const std::uint64_t claim = claim_of(round_, index);
+    each_claimed(rows, atoms, [&](std::int64_t j) {
+        std::uint64_t held = claims_[j].load(std::memory_order_relaxed);
+        while (claim < held && !claims_[j].compare_exchange_weak(held, claim,
+                                                                 std::memory_order_relaxed)) {
+        }
+    });
+}
+
+bool Claims::holds(const Rows& rows, std::initializer_list<std::int64_t> atoms,
+                   std::int64_t index) const {
+    const std::uint64_t claim = claim_of(round_, index);
+    bool all = true;
+    each_claimed(rows, atoms, [&](std::int64_t j) {
+        all = all && claims_[j].load(std::memory_order_relaxed) == claim;
+    });
+    return all;
+}
+
+void Claims::next() {
+    if (--round_ == 0) {  // at first, and after 2^32 batches again
+        for (std::int64_t i = 0; i < n_; ++i) {
+            claims_[i].store(kUnclaimed, std::memory_order_relaxed);
+        }
+        round_ = kLastRound;
+    }
+}
+
+void each_batch(std::int64_t batches, std::int64_t first, const Control& control,
+                const std::function<void(std::int64_t)>& body) {
+    using Clock = std::chrono::steady_clock;
+    auto shown = Clock::now();
+    for (std::int64_t batch = 0; batch < batches; ++batch) {
+        body(first + batch);
+        if (control.cancel != nullptr && control.cancel->cancelled()) {
+            throw Cancelled();
+        }
+        const auto now = Clock::now();
+        if (control.monitor && now - shown > std::chrono::milliseconds(50)) {
+            shown = now;
+            if (!control.monitor(batch + 1, batches)) {
+                throw Cancelled();
+            }
+        }
+    }
+    if (control.monitor && !control.monitor(batches, batches)) {
+        throw Cancelled();
+    }
+}
+
 SwapChain::SwapChain(const calculators::EamPotential& potential, std::int64_t n,
                      const std::int32_t* species, const double* positions, const double* matrix,
                      const std::int64_t* offsets, const index_t* neighbors,
@@ -254,12 +325,10 @@ SwapChain::SwapChain(int elements, double cutoff, const Make& make, std::int64_t
       neighbors_only_(max_distance != 0.0),
       lists_(static_cast<std::size_t>(elements)),
       place_(static_cast<std::size_t>(n), 0),
-      claims_(new std::atomic<std::uint64_t>[static_cast<std::size_t>(n)]),
-      round_(kLastRound) {
+      claims_(n) {
     std::int64_t movable = 0;
     for (std::int64_t i = 0; i < n; ++i) {
         origin_[i] = i;
-        claims_[i].store(kUnclaimed, std::memory_order_relaxed);
         if (mask == nullptr || mask[i] != 0) {
             auto& list = lists_[species[i]];
             place_[i] = static_cast<std::int64_t>(list.size());
@@ -305,16 +374,6 @@ void SwapChain::set_size(std::int64_t size) {
     swaps_.resize(static_cast<std::size_t>(size));
 }
 
-template <class Body>
-void SwapChain::each_claimed(const Swap& swap, Body&& body) const {
-    for (const std::int64_t i : {swap.a, swap.b}) {
-        body(i);
-        for (auto p = rows_.offsets[i]; p < rows_.offsets[i + 1]; ++p) {
-            body(static_cast<std::int64_t>(rows_.neighbors[p]));
-        }
-    }
-}
-
 // Swap index of a batch: its atoms and its random number, and its claims.
 void SwapChain::draw(std::int64_t index, std::int64_t batch) {
     const random::Block words = words_of(seed_, static_cast<std::uint64_t>(index),
@@ -331,13 +390,7 @@ void SwapChain::draw(std::int64_t index, std::int64_t batch) {
     if (size_ == 1) {
         return;
     }
-    const std::uint64_t claim = claim_of(round_, index);
-    each_claimed(swap, [&](std::int64_t j) {
-        std::uint64_t held = claims_[j].load(std::memory_order_relaxed);
-        while (claim < held && !claims_[j].compare_exchange_weak(held, claim,
-                                                                 std::memory_order_relaxed)) {
-        }
-    });
+    claims_.claim(rows_, {swap.a, swap.b}, index);
 }
 
 // Whether the swap is kept and has something to swap, so that it is attempted.
@@ -346,10 +399,7 @@ bool SwapChain::keep(std::int64_t index) {
     swap.kept = true;
     swap.attempted = swap.accepted = false;
     if (size_ > 1) {
-        const std::uint64_t claim = claim_of(round_, index);
-        each_claimed(swap, [&](std::int64_t j) {
-            swap.kept = swap.kept && claims_[j].load(std::memory_order_relaxed) == claim;
-        });
+        swap.kept = claims_.holds(rows_, {swap.a, swap.b}, index);
         if (!swap.kept) {
             return false;
         }
@@ -421,7 +471,6 @@ double SwapChain::energy(const Control& control) {
 
 SwapCounts SwapChain::run(std::int64_t batches, std::int64_t first, double kt,
                           const Control& control) {
-    using Clock = std::chrono::steady_clock;
     if (!(kt > 0.0) || batches < 0) {
         throw std::invalid_argument("swaps need a positive temperature");
     }
@@ -434,10 +483,9 @@ SwapCounts SwapChain::run(std::int64_t batches, std::int64_t first, double kt,
     fresh_ = false;  // from here on by the changes of the swaps
     const double beta = 1.0 / kt;
     SwapCounts counts;
-    auto shown = Clock::now();
-    for (std::int64_t batch = 0; batch < batches; ++batch) {
+    each_batch(batches, first, control, [&](std::int64_t batch) {
         parallel_for(size_, kGrain, [&](std::int64_t begin, std::int64_t end) {
-            for (std::int64_t i = begin; i < end; ++i) draw(i, first + batch);
+            for (std::int64_t i = begin; i < end; ++i) draw(i, batch);
         });
         if (energy_->grain() == 0) {
             decide_together(beta);
@@ -446,12 +494,7 @@ SwapCounts SwapChain::run(std::int64_t batches, std::int64_t first, double kt,
                 for (std::int64_t i = begin; i < end; ++i) decide(i, beta);
             });
         }
-        if (--round_ == 0) {  // after 2^32 batches the claims start again
-            for (std::size_t i = 0; i < species_.size(); ++i) {
-                claims_[i].store(kUnclaimed, std::memory_order_relaxed);
-            }
-            round_ = kLastRound;
-        }
+        claims_.next();
         counts.drawn += size_;
         for (const Swap& swap : swaps_) {
             counts.kept += swap.kept;
@@ -461,20 +504,7 @@ SwapCounts SwapChain::run(std::int64_t batches, std::int64_t first, double kt,
                 counts.energy += swap.change;
             }
         }
-        if (control.cancel != nullptr && control.cancel->cancelled()) {
-            throw Cancelled();
-        }
-        const auto now = Clock::now();
-        if (control.monitor && now - shown > std::chrono::milliseconds(50)) {
-            shown = now;
-            if (!control.monitor(batch + 1, batches)) {
-                throw Cancelled();
-            }
-        }
-    }
-    if (control.monitor && !control.monitor(batches, batches)) {
-        throw Cancelled();
-    }
+    });
     return counts;
 }
 

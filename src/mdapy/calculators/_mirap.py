@@ -27,6 +27,7 @@ from mdapy.calculators._base import (
     PROPERTIES,
     Calculator,
     CalculatorResult,
+    _changes_of,
     _element_indices,
     _exchanged,
     _indices_of,
@@ -154,8 +155,8 @@ class MIRAP(Calculator):
         self.__held: list = []
         # the model of the last swaps on the GPU, of (keep, amount)
         self.__swapped: tuple[tuple, Any] | None = None
-        # the model of the last virtual changes of element on the processor, of
-        # the elements kept
+        # the model of the last changes of element on the processor, of the
+        # elements kept
         self.__exchanged: tuple[tuple, Any] | None = None
         # this potential in double precision, once _in_double made it
         self.__double: MIRAP | None = None
@@ -273,16 +274,14 @@ class MIRAP(Calculator):
 
     @property
     def _no_element_changes(self) -> str | None:
-        """Why virtual changes of element do not take this model, or None."""
+        """Why changes of element do not take this model, or None."""
         if self.magnetic:
-            return "virtual changes of element do not take a magnetic MIRAP model"
+            return "changes of element do not take a magnetic MIRAP model"
         if self.__full.messages:
-            return (
-                "virtual changes of element need a MIRAP model without message layers"
-            )
+            return "changes of element need a MIRAP model without message layers"
         if self.__experts:
             return (
-                "virtual changes of element do not take a MIRAP model with experts, "
+                "changes of element do not take a MIRAP model with experts, "
                 "whose energy depends on the composition of the whole system: train "
                 "one with mole_experts = false"
             )
@@ -296,29 +295,77 @@ class MIRAP(Calculator):
         atoms: np.ndarray,
     ) -> np.ndarray:
         """The changes of the energy by virtual changes of element, as of EAM."""
-        pair = _indices_of(elements, self.elements)
-        # the elements of the system and the two: with a model of their own, as
-        # the dynamics may hold that of the system alone, whose indices differ
-        indices = _element_indices(system, self.elements, "MIRAP")
-        kept = np.union1d(indices, pair)
-        species = np.searchsorted(kept, indices).astype(np.int32)
-        to = _exchanged(species, tuple(np.searchsorted(kept, pair)), atoms)
-        keep = () if len(kept) == len(self.elements) else tuple(kept.tolist())
+        species, pair, keep = self.__with_elements(system, elements)
+        to = _exchanged(species, pair, atoms)
         if self.__gpu is not None:
             given = {
                 "chain": self._swap_chain_on_device(keep, (), [], 0, precision="double")
             }
         else:
-            with self.__lock:
-                if self.__exchanged is None or self.__exchanged[0] != keep:
-                    model = (
-                        _native.select_mirap_types(self.__full, list(keep))
-                        if keep
-                        else self.__full
-                    )
-                    self.__exchanged = (keep, model)
-                given = {"model": self.__exchanged[1]}
+            given = {"model": self.__changing(keep)}
         return _single_changes(system, species, neighbors, atoms, to, **given)
+
+    def __with_elements(
+        self, system: System, names: tuple[str, ...]
+    ) -> tuple[np.ndarray, tuple[int, ...], tuple[int, ...]]:
+        """For changes of element: the species of the atoms, (N,) int32, and those
+        of the names in a model of the elements of the system and of the names,
+        and which elements it keeps. A model of their own, as the dynamics may
+        hold that of the system alone, whose indices differ; and of the names
+        whether they have atoms or not, so that its cutoff does not depend on it."""
+        wanted = _indices_of(names, self.elements)
+        indices = _element_indices(system, self.elements, "MIRAP")
+        kept = np.union1d(indices, wanted)
+        keep = () if len(kept) == len(self.elements) else tuple(kept.tolist())
+        species = np.searchsorted(kept, indices).astype(np.int32)
+        return species, tuple(np.searchsorted(kept, wanted).tolist()), keep
+
+    def __changing(self, keep: tuple[int, ...]) -> Any:
+        """The model of the processor of the elements keep, for changes of
+        element."""
+        with self.__lock:
+            if self.__exchanged is None or self.__exchanged[0] != keep:
+                model = (
+                    _native.select_mirap_types(self.__full, list(keep))
+                    if keep
+                    else self.__full
+                )
+                self.__exchanged = (keep, model)
+            return self.__exchanged[1]
+
+    def _change_chain(
+        self,
+        system: System,
+        neighbors: NeighborList,
+        names: tuple[str, ...],
+        mask: np.ndarray | None,
+        seed: int,
+    ) -> Any:
+        """The Monte Carlo of changes of element, as that of EAM."""
+        species, indices, keep = self.__with_elements(system, names)
+        if self.__gpu is None:
+            given = {"model": self.__changing(keep)}
+        else:
+            given = {"chain": self._change_chain_on_device(names, seed, keep)}
+        return _changes_of(system, species, neighbors, indices, mask, seed, **given)
+
+    def _change_chain_on_device(
+        self, names: tuple[str, ...], seed: int, keep: tuple = ()
+    ) -> _gpu.Changes:
+        """The same on the GPU, as that of EAM, in the precision of the
+        potential."""
+        wanted = _indices_of(names, self.elements)
+        if keep:
+            wanted = tuple(np.searchsorted(keep, wanted).tolist())
+        return _gpu.Changes(self._swap_chain_on_device(keep, (), [], seed), wanted)
+
+    def _change_species(
+        self, system: System, names: tuple[str, ...]
+    ) -> tuple[np.ndarray, tuple]:
+        """As that of EAM: the model is of the elements of the system and of the
+        names."""
+        species, _, keep = self.__with_elements(system, names)
+        return species, keep
 
     def _swap_chain(
         self,

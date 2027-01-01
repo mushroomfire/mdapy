@@ -84,7 +84,7 @@
 | 混合精度（mixed precision） | 在 GPU 上，每对原子的距离和各项用单精度，位置、速度和求和用双精度 |
 | `iterate` | `MolecularDynamics` 的一种运行方式：每到 `save_every` 步给出原子而不保存任何一份，在读取过程中继续运行 |
 | 原子组（group） | 分子动力学中体系原子上的 (N,) bool 掩码，控制项作用于它 |
-| 控制项（controls） | 分子动力学运行的控制项：`Hold`、`Move`、`AddForce` 和 `Langevin`（运行中对原子组的操作），`Deform`（对盒子的操作），`AdaptiveTimestep`（步长多长），`Switch`（把势函数过渡为另一个），`Wall`（反射原子的平面壁），`Indenter`（推动原子的压头），`ElectronicStopping`（电子对快原子的摩擦），`TwoTemperature`（双温模型的电子），`SpinLangevin`（磁矩的热浴），`SwapAtoms`（不同元素的原子交换位置），以及 `Deposit`（到达表面的原子），通过 `run` 或 `iterate` 的 `controls` 给出 |
+| 控制项（controls） | 分子动力学运行的控制项：`Hold`、`Move`、`AddForce` 和 `Langevin`（运行中对原子组的操作），`Deform`（对盒子的操作），`AdaptiveTimestep`（步长多长），`Switch`（把势函数过渡为另一个），`Wall`（反射原子的平面壁），`Indenter`（推动原子的压头），`ElectronicStopping`（电子对快原子的摩擦），`TwoTemperature`（双温模型的电子），`SpinLangevin`（磁矩的热浴），`SwapAtoms`（不同元素的原子交换位置），`ChangeElements`（原子变成另一种元素），以及 `Deposit`（到达表面的原子），通过 `run` 或 `iterate` 的 `controls` 给出 |
 | 壁面（wall） | `Wall` 的壁：垂直于某轴、反射穿过它的原子的平面，每个原子按穿过的距离放回，垂直于平面的速度变为 2u − v，u 为壁的速度；静止壁是动量镜，运动壁是活塞 |
 | 活塞、动量镜（piston, momentum mirror） | 向晶体内运动、在其中驱动冲击波的壁，以及向它运动的晶体撞上的静止壁，二者是从活塞参考系看到的同一冲击 |
 | 电子阻止（electronic stopping） | `ElectronicStopping` 的电子阻止：快原子穿过电子时损失给电子的能量，作为摩擦力 F = −S_e(E) v/|v| 作用于动能 E 超过阈值的原子，S_e 是阻止本领（eV/Å），取自每种元素的表，与 LAMMPS 的 `fix electron/stopping` 相同；`electronic_loss` 是电子拿走的能量 |
@@ -129,6 +129,9 @@
 | 窗口（事件的 window） | `find_events` 中：势垒在最低势垒的 `window` kT 以内的事件，即相关事件 |
 | 重复使用的事件（events used again） | `kinetic_monte_carlo` 的行走中，早先某个状态的事件，如果搜索中心周围 `reuse_radius` 以内的所有原子排列与当时相同（转动或镜像之后相同也算），就在新状态中继续使用；`EventCatalog.reused` 是相应的搜索次数 |
 | 原子交换蒙特卡洛（Monte Carlo of swaps） | 不同元素的原子交换位置，每次交换按 Metropolis 概率 min(1, exp(−ΔE / k<sub>B</sub>T)) 接受：恒定成分下合金的平衡原子排布；`swap_monte_carlo`，分子动力学过程中用 `SwapAtoms` |
+| 半巨正则系综（semi-grand canonical ensemble） | 原子总数不变，给定各元素的化学势，原子可以改变元素，组分随之涨落；`semi_grand_monte_carlo`，分子动力学过程中用 `ChangeElements` |
+| 方差约束系综（variance-constrained ensemble） | 在半巨正则系综中加上能量 N κ (x − x<sub>0</sub>)²，把一种元素的原子分数 x 固定在目标 x<sub>0</sub> 附近，在混溶隙内也行；`semi_grand_monte_carlo` 和 `ChangeElements` 的 `fractions` 与 `stiffness` |
+| 可改变的位置（place） | 改变元素时，`mask` 允许、且元素在 `chemical_potentials` 中的原子；原子分数按这些原子计算 |
 | 虚拟换元（virtual change） | 在一个构型中把某元素的一个原子试作另一元素：只计算能量变化，不作任何改变；`chemical_potential_difference` |
 | 过剩化学势差（excess） | 一种元素的化学势减去另一种的，不含理想混合项 k<sub>B</sub>T ln(x / (1 − x))，在纯晶体中也有限：`ChemicalPotentialDifference.excess` |
 | 沉积（deposition） | 分子动力学运行中到达表面的原子，以及被移除的离开表面的原子：从蒸气生长的薄膜、溅射、离子注入；`Deposit` |
@@ -646,10 +649,10 @@
 - **构建结构**用 `build_*` 函数。
 - **读写**用 `read`、`write` 和 `read_trajectory`。
 - 与其他软件包的**转换**位于 `mdapy.interop`，是 `to_*` 和 `from_*` 函数。
-- **运行模拟**位于 `mdapy.simulation`：`MolecularDynamics`、`minimize`、`neb`、`dimer`、`ParallelTempering`、`temperature_ladder`、`thermal_velocities`、`set_pka`，`mdapy.simulation.controls` 中一次运行的控制项，以及 `mdapy.simulation.monte_carlo` 中的蒙特卡洛：`swap_monte_carlo`、`find_events`、`kinetic_monte_carlo`。
+- **运行模拟**位于 `mdapy.simulation`：`MolecularDynamics`、`minimize`、`neb`、`dimer`、`ParallelTempering`、`temperature_ladder`、`thermal_velocities`、`set_pka`，`mdapy.simulation.controls` 中一次运行的控制项，以及 `mdapy.simulation.monte_carlo` 中的蒙特卡洛：`swap_monte_carlo`、`semi_grand_monte_carlo`、`find_events`、`kinetic_monte_carlo`。
 - **材料性质**是 `mdapy.properties` 中的函数，按给出的结果分组，与方法无关：`defects`、`elastic`、`phonons`、`transport`、`thermodynamics`、`electronic` 和 `magnetism`，如 `mdapy.properties.elastic.elastic_constants`。
 - `get_*` 只读取一个值；从不启动计算。
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 08fc7b57ba81 -->
+<!-- translated from fb7b0c1f64d7 -->

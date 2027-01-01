@@ -79,7 +79,7 @@ $$
 
 在 MDAPY 自带的分子动力学中，一个 `seed` 对应一个随机数序列，它贯穿同一个 `MolecularDynamics` 的所有模拟。用某个种子开始新的一段模拟时，会从上一段用这个种子的模拟停下的地方接着取随机数。所以用同一个种子先 `run(300)` 再 `run(700)`，与 `run(1000)` 相同；用循环做很多段短模拟，噪声也不会重复。在 LAMMPS 中，如果一个 fix 在脚本的几次 run 之间一直保留，它也是这样。
 
-`run` 的 `seed` 以及控制项 `Langevin`、`TwoTemperature`、`SpinLangevin`、`SwapAtoms` 和 `Deposit` 的种子都遵守这个规则。不论模拟在 CPU、GPU 还是[多个进程](processes.md)上进行，都是这样。[续算文件](restart.md)也会记下每个种子用到了哪里。具体来说：
+`run` 的 `seed` 以及控制项 `Langevin`、`TwoTemperature`、`SpinLangevin`、`SwapAtoms`、`ChangeElements` 和 `Deposit` 的种子都遵守这个规则。不论模拟在 CPU、GPU 还是[多个进程](processes.md)上进行，都是这样。[续算文件](restart.md)也会记下每个种子用到了哪里。具体来说：
 
 - 每类噪声各自记录自己的种子，所以恒温器和 `SwapAtoms` 可以用同一个种子，而不会用到相同的随机数。
 - 第一次用到的种子从它的序列开头取数。
@@ -117,7 +117,7 @@ flowchart TB
     F["<b>力</b>：计算器，使用带 1 Å skin 的近邻列表，原子移动过远时重建<br/>随后是 Switch 的混合 · Indenter · ElectronicStopping · AddForce<br/>最后 Hold 和 Move 去掉各自原子上的力"] --> G
     G["<b>半步踢动</b>"] --> H
     H["<b>恒温器的后半步</b>，顺序相反<br/>然后 TwoTemperature 的电子导热"] --> I
-    I["<b>步结束</b>：SwapAtoms 交换原子，然后重算力 · Deform 改变盒子 · AdaptiveTimestep 设定下一步的时间步长"] --> R{"该记录<br/>了吗？"}
+    I["<b>步结束</b>：SwapAtoms 交换原子，ChangeElements 改变元素，然后重算力 · Deform 改变盒子 · AdaptiveTimestep 设定下一步的时间步长"] --> R{"该记录<br/>了吗？"}
     R -- "是" --> W["thermo · 帧 · log · restart"]
     R -- "否" --> N(["下一步，从头开始"])
     W --> N
@@ -138,4 +138,4 @@ MDAPY 在每段模拟开始时计算一次力，之后每步计算一次；如�
 !!! quote "请引用"
     使用 MDAPY 自带的分子动力学时，恒温器和恒压器引用 [Martyna 等 (1994)](../reference/references.md#martyna1994)、[Shinoda 等 (2004)](../reference/references.md#shinoda2004) 和 [Tuckerman 等 (2006)](../reference/references.md#tuckerman2006)，Langevin 动力学引用 [Bussi 和 Parrinello (2007)](../reference/references.md#bussi2007)。
 
-<!-- translated from 259e45a6f6b0 -->
+<!-- translated from 12c4606f830a -->

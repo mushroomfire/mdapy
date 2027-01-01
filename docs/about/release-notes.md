@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- New: [Monte Carlo changes of element](../simulation/semi-grand-monte-carlo.md).
+  `semi_grand_monte_carlo` in `mdapy.simulation.monte_carlo` lets atoms change their element at given
+  chemical potentials, so that the composition adjusts to equilibrium, with an EAM, a NEP or a MIRAP
+  potential. With `fractions` and `stiffness` it holds a fraction, also inside a miscibility gap, and
+  returns the chemical potential there as a `SemiGrandMonteCarloResult`. The control
+  `ChangeElements` makes the same changes during molecular dynamics. Both run on the processor and
+  on the GPU.
 - New: [laser pulses](../dft/laser-pulses.md). `laser_excitation` in `mdapy.properties.electronic`
   computes the energy that a crystal absorbs from a femtosecond laser pulse, by time-dependent
   density-functional theory in real time on NVIDIA and AMD GPUs, with LDA, PBE or PBEsol, without

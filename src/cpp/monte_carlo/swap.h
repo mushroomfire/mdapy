@@ -31,6 +31,7 @@
 #include <atomic>
 #include <cstdint>
 #include <functional>
+#include <initializer_list>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -163,6 +164,32 @@ void single_changes(double cutoff, const MakeEnergy& make, std::int64_t n,
                     const std::int8_t* shifts, std::int64_t count, const std::int64_t* atoms,
                     const std::int32_t* to, double* out, const Control& control = {});
 
+// The claims of the moves of a batch on the atoms they reach, the lowest index
+// winning: each of its atoms and all neighbors of these.
+class Claims {
+public:
+    explicit Claims(std::int64_t n);
+    // Move index of the batch at these atoms claims, in any thread.
+    void claim(const Rows& rows, std::initializer_list<std::int64_t> atoms, std::int64_t index);
+    // Whether it holds all it claimed, once every move of the batch has claimed.
+    bool holds(const Rows& rows, std::initializer_list<std::int64_t> atoms,
+               std::int64_t index) const;
+    // The batch is over.
+    void next();
+
+private:
+    // The batches count down in the upper half, so that a claim of a later batch
+    // wins and none is ever cleared.
+    std::unique_ptr<std::atomic<std::uint64_t>[]> claims_;
+    std::int64_t n_;
+    std::uint64_t round_;
+};
+
+// body(batch) for each of the batches from first on, the control asked between
+// them.
+void each_batch(std::int64_t batches, std::int64_t first, const Control& control,
+                const std::function<void(std::int64_t)>& body);
+
 struct SwapCounts {
     std::int64_t drawn = 0;
     std::int64_t kept = 0;       // holding all they claimed
@@ -220,8 +247,6 @@ private:
     Move move_of(const Swap& swap) const {
         return Move{swap.a, swap.b, species_[swap.b], species_[swap.a]};
     }
-    template <class Body>
-    void each_claimed(const Swap& swap, Body&& body) const;
     void draw(std::int64_t index, std::int64_t batch);
     bool keep(std::int64_t index);
     void settle(std::int64_t index, double beta, const Trial& trial);
@@ -247,10 +272,7 @@ private:
     std::vector<std::int64_t> attempts_;
     std::vector<Move> moves_;
     std::vector<Trial> trials_;
-    // The lowest claim on each atom: the batches count down in the upper half,
-    // so that a claim of a later batch wins and none is ever cleared.
-    std::unique_ptr<std::atomic<std::uint64_t>[]> claims_;
-    std::uint64_t round_;
+    Claims claims_;
 };
 
 }  // namespace mdapy::monte_carlo

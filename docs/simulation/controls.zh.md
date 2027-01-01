@@ -81,9 +81,10 @@ with plot.style():
 | `TwoTemperature(cells, heat_capacity, conductivity, coupling, *, temperature=None, density=None, mask=None, seed=None)` | 让电子有自己的温度。电子分布在一套网格上，在格子之间导热，并与原子交换热量，见[双温模型](two-temperature.md) |
 | `SpinLangevin(temperature, damping, *, longitudinal=None, precession=True, seed=None)` | 磁矩的热浴，用于 `SpinHamiltonian` 或磁性模型的磁矩，由阻尼和给定温度下的随机场组成，见[自旋-晶格 MD](spin-lattice.md) |
 | `SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, max_distance=None, seed=None, name=None)` | 蒙特卡洛交换原子：每隔 `every` 步，让不同元素的原子尝试交换位置，由能量的变化决定是否接受，见[蒙特卡洛交换原子](swap-monte-carlo.md#swaps-in-molecular-dynamics) |
+| `ChangeElements(*, every, changes, chemical_potentials, fractions=None, stiffness=None, temperature=None, mask=None, seed=None, name=None)` | 蒙特卡洛改变元素：每隔 `every` 步，让原子在给定的化学势下尝试变成另一种元素，组分因此会改变，见[蒙特卡洛改变元素](semi-grand-monte-carlo.md#changes-in-molecular-dynamics) |
 | `Deposit(elements, *, every, energy, atoms=1, angle=0.0, azimuth=None, position=None, seed=None, name=None)` | 每隔 `every` 步让原子飞向表面，并移除离开表面的原子，见[沉积](deposition.md) |
 
-这些控制项都能用于 MDAPY 自带的分子动力学，在 CPU 和 [GPU](gpu.md) 上都可以。`Switch`、`SpinLangevin`、`SwapAtoms` 和 `Deposit` 不能在 LAMMPS 中使用。
+这些控制项都能用于 MDAPY 自带的分子动力学，在 CPU 和 [GPU](gpu.md) 上都可以。`Switch`、`SpinLangevin`、`SwapAtoms`、`ChangeElements` 和 `Deposit` 不能在 LAMMPS 中使用。
 
 上面四个作用于原子组的控制项，参数如下：
 
@@ -125,7 +126,7 @@ with plot.style():
 5. `Hold` 和 `Move` 去掉各自原子上的力。
 6. 热浴和 `TwoTemperature` 再作用后半步，然后电子导热。
 
-[`Deposit`](deposition.md) 在这一切之前起作用，`Switch` 的 λ 也在那时设定。`SwapAtoms`、`Deform` 和 `AdaptiveTimestep` 按这个先后在一步结束时起作用。完整的一步见[流程图](ensembles.md#how-mdapy-integrates)。
+[`Deposit`](deposition.md) 在这一切之前起作用，`Switch` 的 λ 也在那时设定。`SwapAtoms`、`ChangeElements`、`Deform` 和 `AdaptiveTimestep` 按这个先后在一步结束时起作用。完整的一步见[流程图](ensembles.md#how-mdapy-integrates)。
 
 **在 LAMMPS 中。** `Hold` 变成 `fix setforce` 加 `velocity set`，`Move` 变成 `fix move linear`，`AddForce` 变成 `fix addforce`，`Langevin` 变成 `fix langevin`。系综的 fix 作用于自由运动的原子，计算温度时所用的方向与 MDAPY 相同。LAMMPS 按定义的先后执行 fix，所以 MDAPY 最先定义压头和附加的力。这样得到的模拟与 MDAPY 中的逐步一致，只有使用 `Langevin` 热浴时例外：LAMMPS 产生的随机力不同，两者只在平均值上一致。
 
@@ -153,4 +154,4 @@ with plot.style():
 
 其他控制项的错误列在它们各自的页面上。
 
-<!-- translated from dfb7fe645bf0 -->
+<!-- translated from 3bb97f692539 -->

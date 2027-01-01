@@ -2,8 +2,8 @@
 
 `from mdapy.simulation.monte_carlo import ...`
 
-Parallel tempering and the control `SwapAtoms` of molecular dynamics are on the page of the
-[simulations](simulation.md).
+Parallel tempering and the controls `SwapAtoms` and `ChangeElements` of molecular dynamics are on
+the page of the [simulations](simulation.md).
 
 ## Kinetic Monte Carlo
 
@@ -20,3 +20,9 @@ Parallel tempering and the control `SwapAtoms` of molecular dynamics are on the 
 ::: mdapy.simulation.monte_carlo.swap_monte_carlo
 
 ::: mdapy.simulation.monte_carlo.SwapMonteCarloResult
+
+## Monte Carlo of changes of element
+
+::: mdapy.simulation.monte_carlo.semi_grand_monte_carlo
+
+::: mdapy.simulation.monte_carlo.SemiGrandMonteCarloResult

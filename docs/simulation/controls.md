@@ -101,10 +101,11 @@ the force at a single step, so the vibrations of the atoms scatter it.*
 | `TwoTemperature(cells, heat_capacity, conductivity, coupling, *, temperature=None, density=None, mask=None, seed=None)` | gives the electrons a temperature of their own on a grid of cells, where they conduct heat and exchange it with the atoms. See [Two-temperature model](two-temperature.md) |
 | `SpinLangevin(temperature, damping, *, longitudinal=None, precession=True, seed=None)` | a heat bath for the magnetic moments of a `SpinHamiltonian` or a magnetic model: damping and random fields at a temperature. See [Spin-lattice MD](spin-lattice.md) |
 | `SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, max_distance=None, seed=None, name=None)` | Monte Carlo swaps of atoms: every `every` steps, atoms of different elements try to exchange their places, and the change of the energy decides whether they do. See [Monte Carlo swaps of atoms](swap-monte-carlo.md#swaps-in-molecular-dynamics) |
+| `ChangeElements(*, every, changes, chemical_potentials, fractions=None, stiffness=None, temperature=None, mask=None, seed=None, name=None)` | Monte Carlo changes of element: every `every` steps, atoms try to become of another element at given chemical potentials, so the composition changes. See [Monte Carlo changes of element](semi-grand-monte-carlo.md#changes-in-molecular-dynamics) |
 | `Deposit(elements, *, every, energy, atoms=1, angle=0.0, azimuth=None, position=None, seed=None, name=None)` | lets atoms arrive at a surface every `every` steps, and removes those that leave it. See [Deposition](deposition.md) |
 
 All of them work in MDAPY's own dynamics, on the processor and on the [GPU](gpu.md).
-`Switch`, `SpinLangevin`, `SwapAtoms` and `Deposit` do not work in LAMMPS.
+`Switch`, `SpinLangevin`, `SwapAtoms`, `ChangeElements` and `Deposit` do not work in LAMMPS.
 
 The parameters of the four controls for groups are:
 
@@ -171,8 +172,8 @@ them in this order:
    electrons conduct heat.
 
 A [`Deposit`](deposition.md) acts before all this, and there a `Switch` also sets its λ.
-`SwapAtoms`, `Deform` and `AdaptiveTimestep` act at the end of the step, in this order. The
-[diagram](ensembles.md#how-mdapy-integrates) shows the whole step.
+`SwapAtoms`, `ChangeElements`, `Deform` and `AdaptiveTimestep` act at the end of the step, in this
+order. The [diagram](ensembles.md#how-mdapy-integrates) shows the whole step.
 
 **In LAMMPS.** `Hold` becomes `fix setforce` with `velocity set`, `Move` becomes
 `fix move linear`, `AddForce` becomes `fix addforce` and `Langevin` becomes `fix langevin`.

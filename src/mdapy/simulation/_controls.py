@@ -1012,6 +1012,34 @@ class SpinLangevin:
         )
 
 
+def _positive_int(value: Any, what: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, (int, np.integer)) or value < 1:
+        raise InvalidParameter(f"{what} must be a positive integer, not {value!r}")
+    return int(value)
+
+
+def _temperatures(temperature: Any) -> tuple[float, float] | None:
+    """The temperature of a Monte Carlo at the start and the end of a run, from
+    one or both; None for that of the thermostat."""
+    if temperature is None:
+        return None
+    values = np.atleast_1d(np.asarray(temperature, dtype=float))
+    if values.size == 1:
+        values = np.repeat(values, 2)
+    if values.shape != (2,) or not (values > 0).all() or not np.isfinite(values).all():
+        raise InvalidParameter(
+            f"temperature must be positive, or (start, stop), not {temperature!r}"
+        )
+    return float(values[0]), float(values[1])
+
+
+def _heat(temperature: tuple[float, float] | None) -> str:
+    if temperature is None:
+        return "None"
+    first, last = temperature
+    return f"{first!r} K" if first == last else f"{first!r} to {last!r} K"
+
+
 class SwapAtoms:
     """Monte Carlo of swaps during a run: every so many steps, atoms of
     different elements trade places, each swap accepted or rejected by the
@@ -1070,51 +1098,125 @@ class SwapAtoms:
     ):
         from mdapy.simulation.monte_carlo._swap import _distance_of, _pairs_of
 
-        def positive(value: Any, what: str) -> int:
-            if (
-                isinstance(value, bool)
-                or not isinstance(value, (int, np.integer))
-                or value < 1
-            ):
-                raise InvalidParameter(
-                    f"{what} must be a positive integer, not {value!r}"
-                )
-            return int(value)
-
-        self.every = positive(every, "every")
-        self.swaps = positive(swaps, "swaps")
-        self.temperature: tuple[float, float] | None = None
-        if temperature is not None:
-            values = np.atleast_1d(np.asarray(temperature, dtype=float))
-            if values.size == 1:
-                values = np.repeat(values, 2)
-            if (
-                values.shape != (2,)
-                or not (values > 0).all()
-                or not np.isfinite(values).all()
-            ):
-                raise InvalidParameter(
-                    "temperature must be positive, or (start, stop), not "
-                    f"{temperature!r}"
-                )
-            self.temperature = (float(values[0]), float(values[1]))
+        self.every = _positive_int(every, "every")
+        self.swaps = _positive_int(swaps, "swaps")
+        self.temperature = _temperatures(temperature)
         self.pairs = _pairs_of(pairs)
         self.mask = None if mask is None else _mask(mask)
         self.max_distance = _distance_of(max_distance)
-        self.seed = None if seed is None else positive(seed, "seed")
+        self.seed = None if seed is None else _positive_int(seed, "seed")
         self.name = _name(name)
 
     def __repr__(self) -> str:
         atoms = "every atom" if self.mask is None else f"{int(self.mask.sum())} atoms"
-        if self.temperature is None:
-            heat = "None"
-        else:
-            first, last = self.temperature
-            heat = f"{first!r} K" if first == last else f"{first!r} to {last!r} K"
         return (
             f"SwapAtoms({atoms}, every={self.every!r}, swaps={self.swaps!r}, "
-            f"temperature={heat}, pairs={self.pairs!r}, "
+            f"temperature={_heat(self.temperature)}, pairs={self.pairs!r}, "
             f"max_distance={self.max_distance!r}, seed={self.seed!r}, "
+            f"name={self.name!r})"
+        )
+
+
+class ChangeElements:
+    """Monte Carlo of changes of element during a run: every so many steps,
+    atoms become of another element at given chemical potentials, the
+    semi-grand canonical ensemble, each change accepted or rejected by the
+    change of the energy at a temperature. The number of atoms stays, the
+    composition does not. The velocities become those of the new masses, with
+    the kinetic energy and a total momentum of zero kept, and the forces are
+    computed again. The dynamics relaxes the atoms between the changes. For an
+    EAM, a NEP or a MIRAP potential, in MDAPY's dynamics.
+
+    Parameters
+    ----------
+    every : int32
+        Steps between the changes, positive: they are done at the end of a
+        step, first after ``every`` steps of the run.
+    changes : int64
+        Number of changes drawn each time, positive, rounded up to whole
+        batches. Fewer are attempted: a change that overlaps an earlier one of
+        its batch is dropped.
+    chemical_potentials : mapping of str to float64
+        The elements that atoms change between, at least two, and the chemical
+        potential of each in eV. Only differences matter, and a larger one
+        gives more atoms of its element. They are whole chemical potentials,
+        with the part of the masses, as ``chemical_potential_difference`` and
+        ``free_energy`` compute them. Elements without atoms are allowed;
+        atoms of other elements stay as they are.
+    fractions : mapping of str to float64, optional
+        Holds the fraction of these elements near a target, over the places
+        that may change; for all elements of ``chemical_potentials`` but one
+        at most. Default None, no constraint.
+    stiffness : float64, optional
+        How strongly the fractions are held, in eV per atom: the energy
+        N * stiffness * (x - target)^2 is added for each, N the number of
+        places. Needed with ``fractions``.
+    temperature : float64 or (float64, float64), optional
+        Temperature of the changes in K, positive, or its values at the start
+        and the end of the run. Default None, that of the thermostat of
+        "nvt" or "npt" at the step; "nve" and "nph" need one.
+    mask : numpy.ndarray, optional
+        (N,) bool, the atoms that may change. Default all.
+    seed : int32, optional
+        Seed of the draws, positive; unpredictable when None. The runs of
+        one MolecularDynamics with a seed draw one sequence of random
+        numbers, each run going on where the last with that seed stopped.
+    name : str, optional
+        With a name, ``thermo`` records ``<name>_attempted`` and
+        ``<name>_accepted``, the changes attempted and accepted since the run
+        began, ``<name>_energy``, the potential energy they added in eV, and
+        ``<name>_n_<element>``, the number of places with each element; with
+        ``fractions`` also ``<name>_mu_<element>``, the chemical potential in eV
+        that acts on each constrained element at that number, whose mean is
+        the chemical potential at the mean fraction. Default None, recording
+        none.
+    """
+
+    def __init__(
+        self,
+        *,
+        every: int,
+        changes: int,
+        chemical_potentials: Mapping[str, float],
+        fractions: Mapping[str, float] | None = None,
+        stiffness: float | None = None,
+        temperature: Any = None,
+        mask: Any = None,
+        seed: int | None = None,
+        name: str | None = None,
+    ):
+        from mdapy.simulation.monte_carlo._semi_grand import _Ensemble
+
+        self.every = _positive_int(every, "every")
+        self.changes = _positive_int(changes, "changes")
+        self._ensemble = _Ensemble.of(chemical_potentials, fractions, stiffness)
+        self.temperature = _temperatures(temperature)
+        self.mask = None if mask is None else _mask(mask)
+        self.seed = None if seed is None else _positive_int(seed, "seed")
+        self.name = _name(name)
+
+    @property
+    def chemical_potentials(self) -> dict[str, float]:
+        """The chemical potential of each element in eV."""
+        return dict(self._ensemble.potentials)
+
+    @property
+    def fractions(self) -> dict[str, float] | None:
+        """The targets of the elements that are held, None without."""
+        return dict(self._ensemble.fractions) or None
+
+    @property
+    def stiffness(self) -> float | None:
+        """How strongly they are held, in eV per atom, None without."""
+        return self._ensemble.stiffness or None
+
+    def __repr__(self) -> str:
+        atoms = "every atom" if self.mask is None else f"{int(self.mask.sum())} atoms"
+        return (
+            f"ChangeElements({atoms}, every={self.every!r}, changes={self.changes!r}, "
+            f"chemical_potentials={self.chemical_potentials!r}, "
+            f"fractions={self.fractions!r}, stiffness={self.stiffness!r}, "
+            f"temperature={_heat(self.temperature)}, seed={self.seed!r}, "
             f"name={self.name!r})"
         )
 
@@ -1290,6 +1392,7 @@ CONTROLS = (
     TwoTemperature,
     SpinLangevin,
     SwapAtoms,
+    ChangeElements,
     Deposit,
     _HeatField,
 )
@@ -1328,6 +1431,7 @@ def checked(controls: Any, n: int) -> tuple:
     deforms = adaptive = switches = fields = stopping = spin_baths = 0
     electrons: TwoTemperature | None = None
     trades: SwapAtoms | None = None
+    alters: ChangeElements | None = None
     deposit: Deposit | None = None
     walls: set = set()
     moving_walls = False
@@ -1337,7 +1441,8 @@ def checked(controls: Any, n: int) -> tuple:
             raise InvalidParameter(
                 "a control must be one of Hold, Move, AddForce, Langevin, Deform, "
                 "AdaptiveTimestep, Switch, Wall, Indenter, ElectronicStopping, "
-                f"TwoTemperature, SpinLangevin, SwapAtoms or Deposit, not {control!r}"
+                "TwoTemperature, SpinLangevin, SwapAtoms, ChangeElements or Deposit, not "
+                f"{control!r}"
             )
         if isinstance(control, Deposit):
             if deposit is not None:
@@ -1353,10 +1458,15 @@ def checked(controls: Any, n: int) -> tuple:
                 raise InvalidParameter("a run takes one SpinLangevin")
             spin_baths += 1
             continue
-        if isinstance(control, SwapAtoms):
-            if trades is not None:
-                raise InvalidParameter("a run takes one SwapAtoms")
-            trades = control
+        if isinstance(control, (SwapAtoms, ChangeElements)):
+            if isinstance(control, SwapAtoms):
+                if trades is not None:
+                    raise InvalidParameter("a run takes one SwapAtoms")
+                trades = control
+            else:
+                if alters is not None:
+                    raise InvalidParameter("a run takes one ChangeElements")
+                alters = control
             if control.mask is not None and len(control.mask) != n:
                 raise InvalidParameter(
                     f"a group must have one value for each of the {n} atoms"
@@ -1491,6 +1601,19 @@ def checked(controls: Any, n: int) -> tuple:
             raise InvalidParameter(
                 "atoms held or moved do not swap: leave them out of the mask of the "
                 "SwapAtoms"
+            )
+    if alters is not None:
+        others = (electrons, deposit)
+        if switches or stopping or fields or any(c is not None for c in others):
+            raise InvalidParameter(
+                "a ChangeElements with a Switch, an ElectronicStopping, a "
+                "TwoTemperature, a Deposit or a heat field is not supported"
+            )
+        changing = np.ones(n, dtype=bool) if alters.mask is None else alters.mask
+        if (changing & (held | moved)).any():
+            raise InvalidParameter(
+                "atoms held or moved do not change their element: leave them out of "
+                "the mask of the ChangeElements"
             )
     if deposit is not None:
         if (

@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -203,6 +204,11 @@ __device__ inline void settle(const SwapView& v, int index, bool accept, double 
     v.origin[b] = from;
 }
 
+// Given the changes of single atoms first to last - 1 of a batch, whose energy
+// changes are written: decides them, and returns whether each is made, for all of
+// the batch, on the device; null when none of these is.
+using Decisions = std::function<const std::uint8_t*(unsigned first, unsigned last)>;
+
 // The energies that the swaps of a potential need.
 class DeviceSwapEnergy {
 public:
@@ -220,8 +226,11 @@ public:
     virtual void decide(const SwapView& v, unsigned swaps, double beta, std::uint64_t round,
                         bool claimed) = 0;
     // The energy changes when each of count atoms alone changes its species, all
-    // at once whatever atoms they share: nothing kept is written.
-    virtual void single(const SwapView& v, unsigned count) = 0;
+    // at once whatever atoms they share: nothing kept is written. With decided,
+    // for changes of which no two touch an atom, and the first -1 of one to leave
+    // out: some of them at a time, and for those made what is kept as it is
+    // after them, but the species, which the caller changes after all.
+    virtual void single(const SwapView& v, unsigned count, const Decisions& decided = {}) = 0;
 };
 
 std::unique_ptr<DeviceSwapEnergy> make_eam_swaps(const calculators::EamPotential& potential);

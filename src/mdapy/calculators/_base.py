@@ -340,18 +340,18 @@ def _element_indices(system: Any, elements: tuple[str, ...], name: str) -> np.nd
     return indices
 
 
-def _indices_of(names: tuple[str, str], elements: tuple[str, ...]) -> tuple[int, int]:
-    """The indices of two elements among those of a potential."""
+def _indices_of(names: tuple[str, ...], elements: tuple[str, ...]) -> tuple[int, ...]:
+    """The indices of elements among those of a potential."""
     missing = sorted(set(names) - set(elements))
     if missing:
         raise InvalidParameter(
             f"the potential has no parameters for {missing}; it has {list(elements)}"
         )
-    return elements.index(names[0]), elements.index(names[1])
+    return tuple(elements.index(name) for name in names)
 
 
 def _exchanged(
-    species: np.ndarray, indices: tuple[int, int], atoms: np.ndarray
+    species: np.ndarray, indices: tuple[int, ...], atoms: np.ndarray
 ) -> np.ndarray:
     """The species, (C,) int32, that atoms of the two in indices become when each
     becomes the other."""
@@ -382,6 +382,33 @@ def _single_changes(
             return _native.single_changes(model, *place, *rows, atoms, to)
         chain.place(*place, *rows, None)
         return chain.changes(atoms, to)
+
+
+def _changes_of(
+    system: System,
+    species: np.ndarray,
+    neighbors: Any,
+    indices: tuple[int, ...],
+    mask: np.ndarray | None,
+    seed: int,
+    model: Any = None,
+    chain: Any = None,
+) -> Any:
+    """The Monte Carlo of changes of element of the atoms where they are
+    (simulation/monte_carlo/_semi_grand.py) between the species indices, from a
+    list that holds every pair within the cutoff: of a model of the native
+    code, or of a _gpu.Changes without its atoms yet."""
+    place = (
+        species,
+        np.ascontiguousarray(system["positions"]),
+        np.ascontiguousarray(system.box.matrix),
+    )
+    with neighbors._reading():
+        rows = (neighbors.offsets, neighbors.j, neighbors.shifts)
+        if chain is None:
+            return _native.ChangeChain(model, *place, *rows, list(indices), mask, seed)
+        chain.place(*place, *rows, mask)
+        return chain
 
 
 def for_small_strains(calculator: Calculator, system: System) -> Calculator:

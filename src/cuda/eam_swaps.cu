@@ -160,6 +160,7 @@ __global__ void eam_single(SwapView v, EamView e) {
     __shared__ double parts[kThreads];
     const int index = static_cast<int>(blockIdx.x), t = static_cast<int>(threadIdx.x);
     const std::int32_t i = v.first[index];
+    if (i < 0) return;
     const int from = v.species[i], to = v.second[index];
     const SwapRow row = row_of(v, i);
     double energy = 0.0, rho = 0.0;
@@ -192,6 +193,41 @@ __global__ void eam_single(SwapView v, EamView e) {
     if (t == 0) energy += embedding(e, to, rho) - embedding(e, from, e.rho[i]);
     energy = block_sum<kThreads>(parts, energy);
     if (t == 0) v.changes[index] = energy;
+}
+
+// The densities after the changes made of those of eam_single.
+__global__ void eam_keep(SwapView v, EamView e, const std::uint8_t* made) {
+    __shared__ double parts[kThreads];
+    const int index = static_cast<int>(blockIdx.x), t = static_cast<int>(threadIdx.x);
+    if (made[index] == 0) return;
+    const std::int32_t i = v.first[index];
+    const int from = v.species[i], to = v.second[index];
+    const SwapRow row = row_of(v, i);
+    double rho = 0.0;
+    for (std::int64_t p = row.begin + t; p < row.end; p += kThreads) {
+        std::int32_t j;
+        double r;
+        if (!pair_at(v, row, p, j, r)) continue;
+        const int before = v.species[j];
+        rho += density_of(e, j == i ? to : before, to, r);
+        if (j != i) {
+            atomicAdd(&e.added[j], density_of(e, to, before, r) - density_of(e, from, before, r));
+            atomicMin(&e.owner[j], static_cast<int>(p - row.begin));
+        }
+    }
+    rho = block_sum<kThreads>(parts, rho);
+    together();
+    for (std::int64_t p = row.begin + t; p < row.end; p += kThreads) {
+        std::int32_t j;
+        double r;
+        if (!pair_at(v, row, p, j, r)) continue;
+        if (e.owner[j] == static_cast<int>(p - row.begin)) {
+            e.rho[j] += e.added[j];
+            e.added[j] = 0.0;
+            e.owner[j] = kNoOwner;
+        }
+    }
+    if (t == 0) e.rho[i] = rho;
 }
 
 class EamSwaps final : public DeviceSwapEnergy {
@@ -236,9 +272,14 @@ public:
         eam_decide<<<swaps, kThreads>>>(v, view(), beta, round, claimed);
     }
 
-    void single(const SwapView& v, unsigned count) override {
+    void single(const SwapView& v, unsigned count, const Decisions& decided) override {
         eam_single<<<count, kThreads>>>(v, view());
         MDAPY_LAUNCHED();
+        if (!decided) return;
+        if (const std::uint8_t* made = decided(0, count)) {
+            eam_keep<<<count, kThreads>>>(v, view(), made);
+            MDAPY_LAUNCHED();
+        }
     }
 
 private:

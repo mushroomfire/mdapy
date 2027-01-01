@@ -1080,6 +1080,13 @@ create_box {len(potential.elements)} box
                     'md.command("fix ... sgcmc ...") changes the types, with its '
                     "package MC"
                 )
+            elif isinstance(control, _controls.ExchangeAtoms):
+                raise InvalidParameter(
+                    "an ExchangeAtoms needs MDAPY's own dynamics with an EAM, a NEP "
+                    "or a MIRAP potential of MDAPY, of mdapy.calculators; in LAMMPS, "
+                    'md.command("fix ... gcmc ...") lets atoms come and go, with its '
+                    "package MC"
+                )
             elif isinstance(control, _controls.Deposit):
                 raise InvalidParameter(
                     "a Deposit needs MDAPY's own dynamics, which a potential of LAMMPS "
@@ -1245,17 +1252,23 @@ def _planned(
     for control in checked:
         if not isinstance(
             control,
-            (_controls.SwapAtoms, _controls.ChangeElements, _controls.ForceBias),
+            (
+                _controls.SwapAtoms,
+                _controls.ChangeElements,
+                _controls.ExchangeAtoms,
+                _controls.ForceBias,
+            ),
         ):
             continue
         kind = type(control).__name__
+        article = "an" if kind[0] == "E" else "a"
         if ensemble in ("nphug", "msst"):
             raise InvalidParameter(
-                f"a {kind} needs a temperature, which {ensemble} does not hold"
+                f"{article} {kind} needs a temperature, which {ensemble} does not hold"
             )
         if ensemble in ("nve", "nph") and control.temperature is None:
             raise InvalidParameter(
-                f"a {kind} needs a temperature with {ensemble}, which has no "
+                f"{article} {kind} needs a temperature with {ensemble}, which has no "
                 "thermostat to follow"
             )
     reference = _hugoniot(hugoniot, ensemble)
@@ -1724,8 +1737,12 @@ class MolecularDynamics:
         elements, and ``<name>_mu_<element>`` (eV), the chemical potential that
         acts on each constrained one; ``<name>_energy`` (eV) and
         ``<name>_sampled_temperature`` (K) of a named ``ForceBias``, the energy its
-        moves added since its run began and the temperature they sampled; with a ``Deposit`` atoms (int64), their number, and of a named
-        one ``<name>_arrived``, ``<name>_left`` (int64) and
+        moves added since its run began and the temperature they sampled; with a
+        ``Deposit`` or an ``ExchangeAtoms`` ``atoms`` (int64), their number; of a
+        named ``ExchangeAtoms`` ``<name>_n``, the atoms of its element,
+        ``<name>_inserted`` and ``<name>_removed`` (int64), those that came and went
+        since its run began, and ``<name>_energy`` (eV), what they added; of a named
+        ``Deposit`` ``<name>_arrived``, ``<name>_left`` (int64) and
         ``<name>_energy`` (eV), the atoms that arrived and those taken out
         since its run began and the energy both added; with magnetic moments
         that move, magnetization ((3,) Bohr magnetons, the mean magnetic
@@ -2034,12 +2051,12 @@ class MolecularDynamics:
             None, keeping none.
         controls : sequence of controls, optional
             Hold, Move, AddForce, Langevin, Deform, AdaptiveTimestep,
-            SwapAtoms, ChangeElements or ForceBias: what is done to groups of
+            SwapAtoms, ChangeElements, ExchangeAtoms or ForceBias: what is done to groups of
             atoms, the box or the time step during the run: atoms held, moved at a
             velocity, pushed, or kept at a temperature, the box deformed at
             constant rates, the time step set by the fastest atom, atoms of
             different elements that trade places, or atoms that change their
-            element, by Monte Carlo, atoms moved by force-bias Monte Carlo. Held and moved atoms take no part in the
+            element, or come and go, by Monte Carlo, atoms moved by force-bias Monte Carlo. Held and moved atoms take no part in the
             thermostat, and the temperature counts the directions that move
             freely; moved atoms not with a barostat, nor held ones in LAMMPS,
             neither with a deformation, baths not with the thermostat of "nvt"
@@ -2188,12 +2205,12 @@ class MolecularDynamics:
             the start and the end. Default 100.
         controls : sequence of controls, optional
             Hold, Move, AddForce, Langevin, Deform, AdaptiveTimestep,
-            SwapAtoms, ChangeElements or ForceBias: what is done to groups of
+            SwapAtoms, ChangeElements, ExchangeAtoms or ForceBias: what is done to groups of
             atoms, the box or the time step during the run: atoms held, moved at a
             velocity, pushed, or kept at a temperature, the box deformed at
             constant rates, the time step set by the fastest atom, atoms of
             different elements that trade places, or atoms that change their
-            element, by Monte Carlo, atoms moved by force-bias Monte Carlo. Held and moved atoms take no part in the
+            element, or come and go, by Monte Carlo, atoms moved by force-bias Monte Carlo. Held and moved atoms take no part in the
             thermostat, and the temperature counts the directions that move
             freely; moved atoms not with a barostat, nor held ones in LAMMPS,
             neither with a deformation, baths not with the thermostat of "nvt"

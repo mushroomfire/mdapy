@@ -19,6 +19,8 @@ from mdapy.analysis._scattering import (
     _electron_wavelength,
     _finite,
 )
+from mdapy.analysis.microscopy._bonding import _REACH as _BONDS
+from mdapy.analysis.microscopy._bonding import BondingPotential, _Crystal
 from mdapy.analysis.microscopy._specimen import _frames, _samples, _View
 from mdapy.calculators import _gpu
 from mdapy.core.system import System
@@ -96,6 +98,7 @@ class _Path:
         vibrations: Any,
         samples: Any,
         seed: Any,
+        bonding: Any,
         device: str,
         precision: str,
     ):
@@ -130,6 +133,11 @@ class _Path:
         if samples < 1:
             raise InvalidParameter("samples must be a positive integer")
         self.vibrations, self.samples, self.seed = vibrations, int(samples), seed
+        if bonding is not None and not isinstance(bonding, BondingPotential):
+            raise InvalidParameter(
+                f"bonding must be a BondingPotential, not {type(bonding)}"
+            )
+        self.bonding = bonding
         if precision not in _gpu.PRECISIONS:
             raise InvalidParameter(
                 f"precision must be one of {_gpu.PRECISIONS}, not {precision!r}"
@@ -158,12 +166,22 @@ class _Path:
             elements or ["H"],
             None if window is None else window(view.thickness),
         )
+        crystal = None
+        if self.bonding is not None:
+            crystal = _Crystal(self.bonding, view, frames[0])
+            grid.bind(self.bonding, crystal.members)
+        each = 1 if self.vibrations is None else self.samples
+        site = None
         for index, (positions, symbols) in enumerate(
             _samples(frames, self.vibrations, self.samples, self.seed)
         ):
             xy, depth = view.place(positions)
             kind = np.searchsorted(np.array(grid.elements), symbols)
-            yield grid, grid.kernel(xy, depth, kind), index, total
+            if crystal is not None and index % each == 0:
+                # the sites of the frame, which its vibrations do not change
+                at = crystal.sites(frames[index // each])
+                site = np.searchsorted(crystal.members, at)
+            yield grid, grid.kernel(xy, depth, kind, site), index, total
 
     def waves(
         self,
@@ -254,6 +272,7 @@ class _Grid:
             limits=limits,
             phases=self.__phases(),
             radius=_RADIUS,
+            bonds=np.zeros((0, 1, 1), dtype=np.complex64),
             width=width,
             beta=self.beta,
             wave_nx=self.points[0],
@@ -272,24 +291,42 @@ class _Grid:
                 ),
             )
 
+    def __strength(self) -> float:
+        """The phase shift in radians of a wave of the potential by an atom of a
+        scattering factor of 1 Å."""
+        # the phase shift is σ times the projected potential, whose transform is
+        # h² f / 2π m0 e, with σ = 2π m e λ / h²: (m / m0) λ f; a beam tilted by an
+        # angle goes through a slab along a path longer by one over its cosine
+        path, (lx, ly) = self.path, self.view.size
+        energy = ELEMENTARY_CHARGE * path.voltage * 1e3
+        gamma = 1.0 + energy / (_ELECTRON_MASS * _LIGHT**2)
+        cosine = math.sqrt(
+            1.0 - sum(math.sin(1e-3 * angle) ** 2 for angle in path.tilt)
+        )
+        return gamma * path.wavelength / (lx * ly * cosine)
+
+    def bind(self, bonding: BondingPotential, members: np.ndarray) -> None:
+        """Takes what the bonds of a crystal add to the potentials of the atoms on
+        each of these sites, on the grid of what varies slowly."""
+        disc, unspread_x, unspread_y = self.__settings["slow"]
+        lx, ly = self.view.size
+        x = _order(min(int(_BONDS * lx), len(disc) - 1))
+        y = _order(min(int(_BONDS * ly), int(disc[0])))
+        factors = bonding._factors(x / lx, y / ly, self.view.axes)[members]
+        factors = factors * self.__strength() * unspread_x[np.abs(x)]
+        factors *= unspread_y[np.abs(y)][:, None]
+        self.__settings["bonds"] = factors.astype(np.complex64)
+
     def __phases(self) -> np.ndarray:
         """(2 elements, radii) float64: the phase shift in radians that an atom at
         the origin gives a wave of the potential, at multiples of _RADIUS: the part
         that is shared by two planes of every element, then the rest of each."""
-        path, (lx, ly) = self.path, self.view.size
+        path = self.path
         radii = np.arange(math.ceil(_REACH * path.k_max / _RADIUS) + 5) * _RADIUS
-        # the phase shift is σ times the projected potential, whose transform is
-        # h² f / 2π m0 e, with σ = 2π m e λ / h²: (m / m0) λ f; a beam tilted by an
-        # angle goes through a slab along a path longer by one over its cosine
-        energy = ELEMENTARY_CHARGE * path.voltage * 1e3
-        gamma = 1.0 + energy / (_ELECTRON_MASS * _LIGHT**2)
         phases = electron_form_factors(
             self.elements, 2.0 * np.pi * radii, parametrization="lobato"
         )
-        cosine = math.sqrt(
-            1.0 - sum(math.sin(1e-3 * angle) ** 2 for angle in path.tilt)
-        )
-        phases = phases * (gamma * path.wavelength / (lx * ly * cosine))
+        phases = phases * self.__strength()
         turn = np.pi * path.wavelength * radii**2 * self.step / _SHARED
         end = _SHARED_END * (2.0 * radii / (_REACH * path.k_max)) ** 2
         shared = np.exp(-(np.maximum(turn, end) ** 2))
@@ -302,9 +339,16 @@ class _Grid:
         oversampling = 3.0 / _REACH
         return 0.97 * np.pi * (1 - 0.5 / oversampling) * _WIDTH[self.path.precision]
 
-    def kernel(self, xy: np.ndarray, depth: np.ndarray, kind: np.ndarray) -> Any:
-        """The compiled multislice of the atoms."""
+    def kernel(
+        self,
+        xy: np.ndarray,
+        depth: np.ndarray,
+        kind: np.ndarray,
+        site: np.ndarray | None = None,
+    ) -> Any:
+        """The compiled multislice of the atoms, and of their sites with bonds."""
         kinds, steps = len(self.elements), self.steps
+        every_kind = 2 * kinds + len(self.__settings["bonds"])
         at = depth / self.step if steps else np.zeros(len(depth))
         plane = np.minimum(np.floor(at).astype(np.int64), max(steps - 1, 0))
         part = at - plane
@@ -316,10 +360,17 @@ class _Grid:
         atoms = np.concatenate([every, every, every])
         planes = np.concatenate([plane, plane + 1, plane + (part > 0.5)])
         weights = np.concatenate([1.0 - part, part, np.ones(len(depth))])
-        blocks = np.concatenate([kind, kind, kind + kinds]) + planes * 2 * kinds
+        parts = [kind, kind, kind + kinds]
+        if site is not None:
+            # what the bonds add, which varies slowly, as the slow part
+            atoms = np.concatenate([atoms, every, every])
+            planes = np.concatenate([planes, plane, plane + 1])
+            weights = np.concatenate([weights, 1.0 - part, part])
+            parts += [2 * kinds + site, 2 * kinds + site]
+        blocks = np.concatenate(parts) + planes * every_kind
         there = np.flatnonzero(weights)
         order = there[np.argsort(blocks[there], kind="stable")]
-        count = (steps + 1) * 2 * kinds
+        count = (steps + 1) * every_kind
         offsets = np.zeros(count + 1, dtype=np.int64)
         offsets[1:] = np.cumsum(np.bincount(blocks[there], minlength=count))
         points = 2.0 * xy[atoms[order]] / self.view.size * self.shape

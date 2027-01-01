@@ -47,6 +47,7 @@ directly. [LAMMPS on many processes with MPI](../examples/mpi.md) uses MPI.
 | [`Switch`](switching.md) | none. Use `engine="mdapy"` |
 | [`SpinLangevin`](spin-lattice.md) | none. Add the potential of LAMMPS and a magnetic one in an `Overlay`, which runs in MDAPY's dynamics |
 | [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) | none. It needs an `EAM`, a `NEP` or a `MIRAP` of MDAPY. LAMMPS has its own `fix atom/swap`, which you can define with `md.command` |
+| [`ExchangeAtoms`](grand-canonical-monte-carlo.md#in-molecular-dynamics) | none. It needs an `EAM`, a `NEP` or a `MIRAP` of MDAPY. LAMMPS has its own `fix gcmc`, which you can define with `md.command`. In stable_30Sep2026 it does not subtract the embedding energy at zero density when it removes an atom: for an EAM potential where this energy is 5.4 eV we found 51 atoms instead of 6 |
 | [`ForceBias`](force-bias.md#between-the-steps-of-molecular-dynamics) | none. Use `engine="mdapy"`, or define LAMMPS's own `fix tfmc` with `md.command` |
 | [`Deposit`](deposition.md) | none. Use `engine="mdapy"` |
 

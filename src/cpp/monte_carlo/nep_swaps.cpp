@@ -142,6 +142,10 @@ void NepSwaps::add_row(const std::int32_t* species, std::int64_t i, const Move& 
         const int before = species[j], after = move.after(species, j);
         const bool around = moves && !move.holds(j);
         const bool near = r < near_;
+        if (moves ? before == nothing_ && around : before == nothing_ || species[i] == nothing_) {
+            if (near) unit += 3;
+            continue;
+        }
         double* added = nullptr;
         if (around) {
             if (slot[j] < 0) {

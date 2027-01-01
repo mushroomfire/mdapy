@@ -310,6 +310,11 @@ class _Changes:
             system, neighbors, self.__ensemble.names, self.__mask, self.seed
         )
 
+    def follow(self, kept: np.ndarray, came: int) -> None:
+        """Atoms of other elements left, and came after the others."""
+        if self.__mask is not None:
+            self.__mask = np.append(self.__mask[kept], np.zeros(came, dtype=bool))
+
     def __getstate__(self) -> dict[str, Any]:
         """For a restart: without what is on the GPU, made again when used."""
         return self.__dict__ | {"_Changes__placed": None}

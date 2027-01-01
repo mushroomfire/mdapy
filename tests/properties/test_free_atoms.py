@@ -128,6 +128,55 @@ def test_configurations():
     assert core_shells(1) == set()
 
 
+def test_valence_of_a_file():
+    """With the valence of a pseudopotential the rest is the core; the ground state
+    given so is the atom itself; an ion has its charge outside."""
+    plain = free_atom("Al")
+    given = free_atom("Al", (("3p", 1.0), ("3s", 2.0)))
+    weight = 4 * np.pi * np.log(plain.r[1] / plain.r[0]) * plain.r**3
+    assert weight @ np.abs(given.density - plain.density) < 1e-5
+    assert weight @ np.abs(given.core - plain.core) < 1e-5
+    ion = free_atom("Ni", (("3d", 8.0), ("3p", 6.0), ("3s", 2.0)), "pbe", 2.0)
+    weight = 4 * np.pi * np.log(ion.r[1] / ion.r[0]) * ion.r**3
+    assert weight @ ion.density == pytest.approx(26.0, rel=1e-6)
+    assert weight @ ion.core == pytest.approx(10.0, rel=1e-6)
+    # outside all electrons the potential is that of the charge, but for the constant
+    # that takes it to zero at the end of the mesh
+    r = np.array([8.0, 14.0])
+    potential = ion.at(r)[2] / r
+    assert potential[0] - potential[1] == pytest.approx(2 / 8 - 2 / 14, rel=2e-3)
+    with pytest.raises(InvalidParameter, match="no closed core"):
+        free_atom("Al", (("3p", 2.0),))
+
+
+def test_gradient_correction():
+    """The potential is the derivative of the energy: its integral with the change of a
+    density that shrinks is the slope of the energy."""
+    from mdapy.calculators._dft.core_spin import _energy
+
+    r = np.exp(np.linspace(math.log(1e-5), math.log(7.0), 3000))
+    step = math.log(r[1] / r[0])
+    density = 2 * 1.7**3 / np.pi * np.exp(-3.4 * r)
+    for functional in ("pbe", "pbesol"):
+        change = _free_atoms._gradient_correction(functional, density, r, step)
+
+        def energy(scale):
+            # n_s(r) = s^3 n(s r), of the same electrons
+            n = scale**3 * 2 * 1.7**3 / np.pi * np.exp(-3.4 * scale * r)
+            slope = 3.4 * scale * n
+            both = [
+                _energy(name, n / 2, n / 2, *(slope**2 / 4,) * 3)
+                for name in (functional, "lda")
+            ]
+            return 4 * np.pi * step * (r**3 * (both[0] - both[1])).sum()
+
+        # dn_s / ds at s = 1 is 3 n + r dn/dr
+        moved = 3 * density - 3.4 * r * density
+        work = 4 * np.pi * step * (r**3 * change * moved).sum()
+        slope = (energy(1.001) - energy(0.999)) / 0.002
+        assert work == pytest.approx(slope, rel=2e-3)
+
+
 def test_refuses():
     with pytest.raises(InvalidParameter, match="end at Lr"):
         free_atom("Rf")

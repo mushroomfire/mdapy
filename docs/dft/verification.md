@@ -3188,3 +3188,90 @@ So the core agrees with the published one within the resolution of the two measu
 of atoms. Three things were not tested: another start, a larger cylinder, and how much the
 remaining [forces of the surface](../properties/flexible-boundary.md#choose-the-cell), about
 0.01 eV/Å, change the core.
+
+## Images of electron microscopes
+
+[`bonding_potential`](../analysis/electron-microscopy.md#bonds) takes the electrons of a crystal
+less those of free atoms into the images of an electron microscope. Its structure factors were
+compared as those for X-rays, F in electrons, which count the same density. All calculations use
+PBE.
+
+**The free atoms.** For B, C, O, Si, Fe, Ni and Cu the all-electron atom of MDAPY has the form
+factor of the atom in the PAW file within 0.004 electrons up to 2 1/Å, and for Pt within 0.017.
+About 130 files of the libraries that MDAPY reads were compared outside the core: the density of
+their atoms is that of MDAPY's atom within 0.052 electrons. A file that is more than 0.06 away
+is refused.
+
+**Silicon.** 14 reflections up to (800), F per atom. The all-electron values of WIEN2k and the
+measured ones are from the supplement of [Tran, Ehsan and Blaha
+(2018)](../reference/references.md#tran2018), and the displacements of the atoms, B = 0.4632 Å²,
+from [Lu, Zunger and Deutsch (1993)](../reference/references.md#lu1993). Root mean square
+differences, and the largest:
+
+| From | free atoms | norm-conserving | ultrasoft | PAW |
+|---|---:|---:|---:|---:|
+| WIEN2k | 0.080 (0.183) | 0.0023 (0.0055) | 0.0081 (0.0112) | 0.0081 (0.0113) |
+| the experiment | 0.084 (0.185) | 0.0092 (0.0173) | 0.0077 (0.0161) | 0.0077 (0.0161) |
+
+**Copper and MgB<sub>2</sub>.** F against Elk 10.2.4, which has no pseudopotentials, per atom of
+Cu and per cell of MgB<sub>2</sub>. For MgB<sub>2</sub> the PAW values contain the one-center
+terms, which `bonding_potential` leaves out; in Cu these are 0.0002 electrons:
+
+| Reflection | Elk | PAW | norm-conserving |
+|---|---:|---:|---:|
+| Cu 111 | 21.730 | 21.729 | 21.721 |
+| Cu 200 | 20.409 | 20.407 | 20.401 |
+| Cu 220 | 16.708 | 16.703 | 16.710 |
+| Cu 311 | 14.788 | 14.782 | 14.797 |
+| MgB<sub>2</sub> 001 | 2.196 | 2.194 | 2.190 |
+| MgB<sub>2</sub> 100 | 5.797 | 5.796 | 5.793 |
+| MgB<sub>2</sub> 101 | 10.756 | 10.755 | 10.757 |
+| MgB<sub>2</sub> 002 | 11.906 | 11.904 | 11.911 |
+| MgB<sub>2</sub> 110 | 10.751 | 10.750 | 10.755 |
+
+[Wu et al. (2004)](../reference/references.md#wu2004) measured 2.17 ± 0.03 for 001 and 11.80 ±
+0.15 for 002. Their own table from WIEN2k has 2.19, 5.78, 10.68 and 11.79 for the first four
+reflections. The last two are 0.08 and 0.12 below Elk and MDAPY. The cause was not tested.
+
+**What the spheres leave out.** The one-center terms of PAW change the structure factors for
+electrons by 0.06 % in Si, 0.25 % in BN, 0.04 % in graphene, 0.07 % in MgO and 0.2 % in
+MgB<sub>2</sub>, and by 0.4 and 0.6 % at the weak reflections 100 and 001 of MgB<sub>2</sub>.
+Norm-conserving files differ from PAW with these terms by at most 0.010 electrons, which is 0.6
+% for 111 of MgO.
+
+**One sheet of graphene.** The ratio of the intensities of the spots (110) and (100) is 1.10,
+and 0.89 from free atoms. [Susi et al. (2019)](../reference/references.md#susi2019) have 1.10
+from a DFT density of GPAW, 0.89 from free atoms, and measured 1.04 at 80 kV. For h-BN it is
+1.13, and 0.92 from free atoms.
+
+**The wave behind a sheet of h-BN.** abTEM 1.0.9 takes the potential of an all-electron density
+from GPAW 24.6.0. Both programs used PBE, 80 kV and atoms at rest. Amplitudes of the exit wave,
+times 1000, of abTEM on 240 × 416 points with slices of 0.25 Å, and of MDAPY with
+norm-conserving files:
+
+| Beam | abTEM, free atoms | MDAPY, free atoms | abTEM with GPAW | MDAPY with bonds |
+|---|---:|---:|---:|---:|
+| 100 | 11.211 | 11.176 | 10.198 | 10.179 |
+| 110 | 10.548 | 10.543 | 10.703 | 10.678 |
+| 200 | 4.296 | 4.297 | 4.535 | 4.525 |
+| 210 | 2.631 | 2.635 | 2.646 | 2.642 |
+
+With the bonds the two differ by at most 0.3 %. Slices of 1 Å change the values of abTEM with
+GPAW by up to 0.4 %. The free atoms of the two programs are different tables of scattering
+factors.
+
+**Atoms that move.** Cells with random displacements were calculated by DFT as they are, and
+their change of the potential compared with that of the crystal at rest whose parts move with
+the atoms. Root mean square error relative to the change itself, at the waves up to 3 1/Å across
+the beam; 1 would be free atoms:
+
+| Cell | displacement along each axis | at the reflections | between them |
+|---|---:|---:|---:|
+| h-BN sheet, 32 atoms | 0.070 Å | 0.05 | 0.69 |
+| MgO, 64 atoms | 0.065 Å | 0.08 | 0.37 |
+| Si, 64 atoms | 0.077 Å | 0.26 | 0.82 |
+
+So the change at the reflections is right within 5 % in h-BN, 8 % in MgO and 26 % in Si. Between
+them it is right only in part: there, bonds that stretch and bend would need a DFT calculation of
+each frame. That part is small against the scattering of the atoms themselves, 2 % in Si, 8 % in
+MgO and 10 % in h-BN.

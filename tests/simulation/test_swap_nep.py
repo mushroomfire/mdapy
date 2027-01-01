@@ -268,7 +268,7 @@ def test_the_model_given_to_the_gpu(tmp_path, monkeypatch):
     chain = _Swaps(potential, system, None, mask, 3).chain(system, neighbors)
     assert isinstance(chain, Chain)
     model, atoms = made
-    assert model[0][0] == 2 and model[-3:] == ([(1, 0)], 3, 0.0)
+    assert model[0][0] == 2 and model[-4:] == ([(1, 0)], 3, 0.0, False)
     np.testing.assert_array_equal(atoms[0], potential._species(system))
     np.testing.assert_array_equal(atoms[4], neighbors.j)
     np.testing.assert_array_equal(atoms[-1], mask)

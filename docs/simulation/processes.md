@@ -134,8 +134,8 @@ compute each image together.
 
 ## What it runs
 
-The splitting works with all ensembles, and with all [controls](controls.md) except three:
-`SwapAtoms`, `ChangeElements` and `SpinLangevin` run on one process, as do simulations with [magnetic
+The splitting works with all ensembles, and with all [controls](controls.md) except four:
+`SwapAtoms`, `ChangeElements`, `ExchangeAtoms` and `SpinLangevin` run on one process, as do simulations with [magnetic
 moments](spin-lattice.md) in general.
 
 It works with these potentials:
@@ -299,6 +299,6 @@ A run raises it when:
 
 - the box shrinks until it is that thin;
 - a `Switch` turns to a potential with a longer reach than the box allows;
-- it has a `SwapAtoms` or a `ChangeElements`, or a `Deposit` with a GPU for each process;
+- it has a `SwapAtoms`, a `ChangeElements` or an `ExchangeAtoms`, or a `Deposit` with a GPU for each process;
 - an atom moves farther than one brick between two builds of the neighbor lists. This is a
   sign that the time step is far too long.

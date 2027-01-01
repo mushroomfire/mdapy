@@ -24,6 +24,26 @@
 
 ::: mdapy.properties.thermodynamics.ChemicalPotentialDifference
 
+## Phase boundaries of alloys
+
+::: mdapy.properties.thermodynamics.alloy_free_energy
+
+::: mdapy.properties.thermodynamics.AlloyFreeEnergy
+
+::: mdapy.properties.thermodynamics.AlloyCoexistence
+
+::: mdapy.properties.thermodynamics.follow_phase_boundary
+
+::: mdapy.properties.thermodynamics.AlloyPhaseBoundary
+
+## Chemical potentials by insertion
+
+::: mdapy.properties.thermodynamics.insertion_chemical_potential
+
+::: mdapy.properties.thermodynamics.InsertionChemicalPotential
+
+::: mdapy.properties.thermodynamics.gas_chemical_potential
+
 ## Melting point
 
 ::: mdapy.properties.thermodynamics.melting_point

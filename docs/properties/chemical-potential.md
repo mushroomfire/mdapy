@@ -84,118 +84,20 @@ cross.*
 
 The free energy per atom at a fraction $x$ has three parts: the free energy at a starting
 fraction $x_0$, the integral of `excess` from $x_0$ to $x$, and the change of the ideal mixing
-term, which `excess` leaves out. For a disordered solution, compute `excess` at some compositions
-and fit a polynomial to it.
+term, which `excess` leaves out. For the free energy of a phase against its composition and the
+boundary between two phases, use [`alloy_free_energy` and
+`follow_phase_boundary`](alloy-phase-boundaries.md). They run the molecular dynamics, integrate
+and estimate the errors. `chemical_potential_difference` is for configurations that you already have,
+for a third element whose amount is fixed, and to check those functions.
 
-This example computes the fcc and the bcc solution of copper and zinc with the public NEP89 model
-([Liang et al. (2026)](../reference/references.md#liang2026)). It takes hours on a GPU and is not
-run with the documentation:
-
-<!-- skip-test -->
-```python
-import numpy as np
-from numpy.polynomial import Polynomial
-
-from mdapy.build import build_crystal, random_alloy
-from mdapy.calculators import NEP
-from mdapy.properties.thermodynamics import (
-    binary_phase_diagram,
-    chemical_potential_difference,
-    free_energy,
-)
-from mdapy.simulation import MolecularDynamics, minimize
-from mdapy.simulation.controls import SwapAtoms
-from mdapy.units import BOLTZMANN
-
-potential = NEP("nep89_20250409.txt", device="cuda")
-pair = ("Cu", "Zn")
-temperatures = np.arange(700.0, 1001.0, 50.0)
-
-
-def equilibrium(atoms, temperature, mixed=True):
-    """The dynamics after equilibration, and the options to go on with."""
-    md = MolecularDynamics(atoms, potential, timestep=0.002)
-    md.velocities(temperature, seed=1)
-    swaps = SwapAtoms(every=100, swaps=len(atoms), seed=1) if mixed else None
-    options = dict(
-        ensemble="npt", temperature=temperature, pressure=0.0, controls=swaps
-    )
-    md.run(25_000, **options)
-    return md, options
-
-
-def excess(phase, a, x, temperature):
-    atoms = build_crystal(phase, a, elements="Cu", repeat=(8, 8, 8))
-    if x > 0:
-        atoms = random_alloy(atoms, {"Cu": 1 - x, "Zn": x}, seed=1)
-    md, options = equilibrium(atoms, temperature, mixed=x > 0)
-    frames = md.iterate(100_000, save_every=1000, **options)
-    return chemical_potential_difference(frames, potential, pair, temperature).excess
-
-
-def mixing(x):
-    return sum(y * np.log(y) for y in (x, 1 - x) if y > 0)
-
-
-def solution(phase, a, fractions, start):
-    """The free energies from that at the first fraction, at each temperature."""
-    slopes = [[excess(phase, a, x, t) for x in fractions] for t in temperatures]
-    whole = [Polynomial.fit(fractions, s, 3).integ(lbnd=fractions[0]) for s in slopes]
-    ideal = BOLTZMANN * temperatures
-    return {
-        x: (
-            temperatures,
-            start + [w(x) for w in whole] + ideal * (mixing(x) - mixing(fractions[0])),
-        )
-        for x in fractions
-    }
-
-
-def relaxed(atoms):
-    return minimize(atoms, potential, cell="full", max_stress=1e-2).system
-
-
-# fcc, from pure copper
-copper = relaxed(build_crystal("fcc", 3.63, elements="Cu", repeat=(8, 8, 8)))
-start = free_energy(copper, potential, temperatures).free_energy
-alpha = solution("fcc", 3.70, np.linspace(0.0, 0.4, 9), start)
-
-# bcc, from ordered CuZn at 300 K, heated until it is disordered
-ordered = relaxed(build_crystal("cscl", 2.95, elements=["Cu", "Zn"], repeat=(8, 8, 8)))
-heating = np.arange(300.0, 1001.0, 25.0)
-enthalpy, atoms = [], ordered
-for t in heating:
-    md, options = equilibrium(atoms, t)
-    md.run(50_000, **options)
-    late = md.thermo["step"] > md.step - 50_000
-    enthalpy.append(np.mean(md.thermo["total_energy"].to_numpy()[late]) / len(atoms))
-    atoms = md.system
-first = free_energy(ordered, potential, heating[0]).free_energy[0]
-# G / T changes by H d(1 / T): over 1 / T the energies of the atoms, large, integrate exactly
-between = 0.5 * (np.array(enthalpy[1:]) + enthalpy[:-1])
-steps = np.concatenate([[0.0], between * np.diff(1.0 / heating)])
-gibbs = heating * (first / heating[0] + np.cumsum(steps))
-start = gibbs[np.isin(heating, temperatures)]
-beta = solution("bcc", 2.97, np.linspace(0.5, 0.4, 5), start)
-
-# zinc only closes the diagram at the fraction 1
-zinc = relaxed(build_crystal("hcp", 2.66, elements="Zn", repeat=(8, 8, 5)))
-far = {1.0: free_energy(zinc, potential, [400.0, 500.0])}
-diagram = binary_phase_diagram(
-    {"alpha": alpha, "beta": beta, "zinc": far}, temperatures, elements=pair, degree=3
-)
-[t for t in diagram.tie_lines if {t.first, t.second} == {"alpha", "beta"}]
-```
-
-Check these points in such a calculation:
+If you integrate yourself, check these points:
 
 - `forward` and `backward` agree within their errors at every composition, and `excess` stays the
   same with more swaps or a longer run.
 - The crystal keeps its structure to the end of each run. For example, bcc copper-zinc is stable
   only at high temperature, and a box that is small or cannot change its shape can hide this.
 - An ordered phase starts at a temperature where it is fully ordered, because `free_energy` does
-  not include swaps. Its enthalpy is the same on heating and on cooling, and the temperatures are
-  close together where the order disappears.
+  not include swaps.
 - In an ordered phase `excess` changes steeply near the ideal composition. Choose compositions close
   to each other there, and do not fit a polynomial of low degree.
 - `mixing=True` of `free_energy` is for a random alloy. Do not add its entropy to the integral, or to

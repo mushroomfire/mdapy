@@ -82,17 +82,20 @@ jobs:
           python3 - "$full" >> "$GITHUB_OUTPUT" <<'EOF'
           import json, sys
           full = sys.argv[1] == "true"
+          without = "--ignore=tests/test_docs.py"
           short = [{"os": "macos-15", "python": "3.13", "werror": "ON",
-                    "tests": "" if full else "--ignore=tests/test_docs.py"}]
+                    "tests": "" if full else without}]
           more = [
               # the oldest of everything: the lowest Python and dependencies that
               # mdapy accepts, so that its lower bounds are tested; the others take
               # the newest
               {"os": "ubuntu-latest", "python": "3.11", "werror": "ON", "lowest": True},
-              {"os": "ubuntu-latest", "python": "3.14", "werror": "ON"},
-              {"os": "ubuntu-latest", "python": "3.15", "werror": "ON"},
+              # the examples take about half of the time: with those of the lowest versions,
+              # of macOS, of Windows and of coverage these leave them out
+              {"os": "ubuntu-latest", "python": "3.14", "werror": "ON", "tests": without},
+              {"os": "ubuntu-latest", "python": "3.15", "werror": "ON", "tests": without},
               # Linux on ARM, for which wheels are published too
-              {"os": "ubuntu-24.04-arm", "python": "3.13", "werror": "ON"},
+              {"os": "ubuntu-24.04-arm", "python": "3.13", "werror": "ON", "tests": without},
               # MSVC also warns inside third-party headers, so no -Werror here
               {"os": "windows-latest", "python": "3.13", "werror": "OFF"},
           ]

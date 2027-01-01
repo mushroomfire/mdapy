@@ -11,6 +11,8 @@ molecular dynamics does not cross. Overview: `simulation/monte-carlo.md`.
 | the same while the atoms move and the box expands | `mdapy.simulation.controls.ChangeElements` | as above, in molecular dynamics | `simulation/semi-grand-monte-carlo.md` |
 | magnetization, susceptibility, heat capacity, Binder cumulant of a magnet at rest | `mdapy.simulation.monte_carlo.spin_monte_carlo` | processor, GPU; `SpinHamiltonian` only | `simulation/spin-monte-carlo.md` |
 | anisotropy of a magnet at a temperature | the same with `direction`, its `torque` | as above | `simulation/spin-monte-carlo.md` |
+| number of atoms at a given chemical potential, adsorbed or dissolved in a rigid host | `mdapy.simulation.monte_carlo.grand_canonical_monte_carlo` | processor, GPU; any calculator without moments, fast with `EAM`, `NEP`, `MIRAP` | `simulation/grand-canonical-monte-carlo.md` |
+| the same while the atoms move, such as hydrogen in a metal | `mdapy.simulation.controls.ExchangeAtoms` | processor, one GPU, one process; `EAM`, `NEP`, `MIRAP` without message layers and experts, in molecular dynamics | `simulation/grand-canonical-monte-carlo.md` |
 | relax and mix at a temperature, moves drawn towards the forces | `mdapy.simulation.monte_carlo.force_bias_monte_carlo` | processor, GPU; any calculator without moments | `simulation/force-bias.md` |
 | the same between the steps, as between arrivals on a film | `mdapy.simulation.controls.ForceBias` | as above, many processes too, in molecular dynamics | `simulation/force-bias.md` |
 | events out of a state, with barriers | `mdapy.simulation.monte_carlo.find_events` | processor, GPU potential; any calculator | `simulation/kinetic-monte-carlo.md` |
@@ -33,6 +35,10 @@ molecular dynamics does not cross. Overview: `simulation/monte-carlo.md`.
   `mdapy.properties.magnetism.binder_crossing(samples, atoms=..., skip=0.0)`, `samples` being
   `{(size, temperature): moments}` from `result.magnetization`. With `direction`, trust no row whose
   `effective_share` is below 0.5.
+- For atoms that come and go, `chemical_potential` is that of `gas_chemical_potential` or of
+  `insertion_chemical_potential`, both in `mdapy.properties.thermodynamics`, with the energies of
+  the same potential. `min_distance` must stay below the distances in equilibrium (hydrogen in
+  metals 1.2 to 1.4 Å). Raise `trials` while `removal_acceptance` is a few percent.
 - Force-bias moves sample a temperature above the one given: try some values of `max_move` for a
   few hundred moves and keep the largest whose `sampled_temperature` is acceptable. In copper at
   300 K, 0.05 Å gives 316 K and 0.15 Å 470 K. During a relaxation the value means nothing.
@@ -65,6 +71,22 @@ held = semi_grand_monte_carlo(
 held.fractions["Au"], held.measured_chemical_potentials["Au"]  # eV, of Au minus Cu
 ```
 
+```python
+from mdapy.calculators import LennardJones
+from mdapy.properties.thermodynamics import gas_chemical_potential
+from mdapy.simulation.monte_carlo import grand_canonical_monte_carlo
+
+pair = LennardJones({"Cu": (0.0155, 2.34), "Ar": (0.0103, 3.40)}, cutoff=8.5)
+mu = gas_chemical_potential("Ar", 90.0, 1e-4, energy=0.0)  # 1 bar; energy: one alone
+host = build_crystal("sc", 5.0, elements="Cu", repeat=(4, 4, 4))
+filled = grand_canonical_monte_carlo(
+    host, pair, element="Ar", chemical_potential=mu, temperature=90.0, rounds=20,
+    trials=50, min_distance=2.5, seed=1,
+)  # fmt: skip
+filled.atoms, filled.atoms_error  # mean number of argon atoms
+```
+
 `find_events`, `kinetic_monte_carlo` and `dimer` start from a relaxed state. For free energies
-of an alloy, `chemical_potential_difference` reads equilibrium configurations:
-[properties.md](properties.md).
+and phase boundaries of an alloy use `alloy_free_energy` and `follow_phase_boundary`, which change
+elements during molecular dynamics; `chemical_potential_difference` reads equilibrium
+configurations: [properties.md](properties.md).

@@ -188,9 +188,122 @@ electrons between them. There are two ways to include this:
 
 Images and spots need few samples, and the weak intensity between the spots needs more.
 
+## Bonds { #bonds }
+
+The potential of free atoms leaves out what the bonds do to the electrons. In a crystal the
+electrons move into the bonds or from one element to another, and the fast electrons of the
+microscope notice it at small angles. This changes the first reflections by 1 to 9 % in Cu, Al, Si,
+graphene and h-BN, and weak reflections far more: the (111) reflection of MgO becomes 40 % stronger.
+It matters for quantitative images of thin samples and light elements. HAADF images, which use high
+angles, hardly change: by at most 1.3 % of the mean intensity in MgO and 0.5 % in Si, both about 50
+Å thick.
+
+`bonding_potential` takes this change from the density of a [DFT
+calculation](../dft/electronic-structure.md), which needs a GPU. The images then run on any machine.
+The example compares a sheet of hexagonal boron nitride with and without it:
+
+<!-- skip-test -->
+```python
+from mdapy.analysis.microscopy import Lens, TransmissionMicroscopy
+from mdapy.build import build_crystal
+from mdapy.calculators import DFT
+from mdapy.properties.electronic import electronic_structure
+from mdapy.visualization import plot
+
+cell = build_crystal("graphene", 2.504, c=15.0, elements=("B", "N"))  # a sheet of h-BN
+dft = DFT(1300.0, kpoints=(12, 12, 1), smearing="fixed")
+bonding = electronic_structure(cell, dft).bonding_potential()
+atoms, crystal = bonding.structure_factors([(1, 0, 0), (1, 1, 0)])
+abs(atoms), abs(crystal)  # [1.242, 1.189] and [1.131, 1.204] Å
+
+across = [[1, 0, 0], [1, 2, 0], [0, 0, 1]]  # the crystal along x, y and the beam
+sheet = build_crystal(
+    "graphene", 2.504, c=15.0, elements=("B", "N"), orientation=across, repeat=(8, 5, 1)
+)
+lens = Lens(defocus=-50, spherical=-2e5, aperture=50, focal_spread=20)
+images = []
+for bonds in (None, bonding):
+    microscope = TransmissionMicroscopy(80, bonding=bonds, vibrations=0.01, samples=200)
+    images.append(microscope.compute(sheet).image(lens, blur=0.2))
+
+with plot.style():
+    fig, axes = plot.figure("double", 55, ncols=3)
+    for ax, image, title in zip(axes, images, ("free atoms", "with bonds")):
+        ax.imshow(
+            image.intensity, cmap="gray", origin="lower", extent=(0, 20.03, 0, 21.69),
+            vmin=0.96, vmax=1.05,
+        )  # fmt: skip
+        ax.set(xlim=(2, 12), ylim=(2, 12), xticks=[], yticks=[], title=title)
+        axes[2].plot(image.y, image.intensity[:, 0], label=title)
+    axes[2].set(xlim=(4, 10), ylim=(0.955, 1.07), xlabel="y (Å)", ylabel="intensity")
+    axes[2].legend(loc="upper center", ncols=2)
+    plot.save(fig, "images/electron-microscopy-bonds", formats=("png",))
+```
+
+![A sheet of boron nitride with and without bonds](images/electron-microscopy-bonds.png)
+
+*Computed images of one sheet of h-BN at 80 kV with a corrected lens, from free atoms and with the
+bonds, and the intensity along a line through B and N atoms. The bonds make the nitrogen atoms (at
+5.8 Å) weaker and the boron atoms (at 4.3 and 8.7 Å) a little stronger.*
+
+`structure_factors` returns the structure factors of the cell for electrons, first those of free
+atoms and then those with the bonds, in Å. It shows before any image whether the bonds matter for
+the reflections that you use.
+
+**The sample.** Build the sample from the crystal of the DFT cell, with `replicate` or with
+`build_crystal`. If the sample is turned against the DFT cell, give `bonding_potential` the same
+`orientation` as `build_crystal`. Each atom then takes the change of the density from its site in
+the DFT cell and carries it along when it moves, in random displacements as well as in the frames of
+a simulation. The sample may be strained against the DFT cell by up to 3 %, for example by thermal
+expansion.
+
+- Across the beam, the box must contain whole cells of the crystal. The share of each atom has a
+  charge when the bond is ionic, so a block that cuts through cells would get electric fields that
+  the crystal does not have. Blocks from `specimen` are therefore refused unless their edges fit.
+- The atoms at the surfaces of the sample take the change of the bulk.
+- A sample with vacancies or foreign atoms is refused. Calculate the DFT of a cell with the defect
+  and use this cell, or repeats of it, as the sample.
+
+**What is in the density.** The cores and nuclei are those of the free atoms in the scattering
+factors. The pseudopotentials contribute only the change of the valence electrons, which MDAPY
+measures against free atoms in the functional of the calculation, or in PBE when the calculation
+uses r2SCAN or HSE06. Norm-conserving, ultrasoft and PAW files all work. With ultrasoft and PAW
+files, the density inside the spheres of the atoms keeps its smooth form. The terms this leaves out
+are at most 0.25 % of a structure factor in Si, BN, graphene, MgO and MgB<sub>2</sub>, and 0.6 %
+where it is weak. Compared with an all-electron calculation of silicon, the structure factors for
+X-rays differ by 0.002 electrons per atom with a norm-conserving file and by 0.008 with the others,
+where free atoms differ by 0.080. The exit wave of the sheet of h-BN agrees with abTEM and GPAW
+within 0.3 % ([how it was
+checked](../dft/verification.md#images-of-electron-microscopes)).
+
+**Another machine.** `bonding.density` is a [`VolumetricField`](../dft/fields.md). Write it with
+`write_cube` where the DFT runs, and make the object again where you compute the images:
+
+<!-- skip-test -->
+```python
+from mdapy.analysis.microscopy import BondingPotential
+from mdapy.properties.electronic import read_volumetric, write_cube
+
+write_cube("bonds.cube", bonding.system, bonding.density)
+cell, fields = read_volumetric("bonds.cube")
+bonding = BondingPotential(cell, fields["field"])
+```
+
+**Cost.** It depends on the number of different atoms in the DFT cell. On 4 cores, an image of 10
+000 silicon atoms with 2 different atoms takes 1.1 times as long as without bonds, and with 96 of
+them 3.3 times, 3.3 s. On an NVIDIA V100 the same image takes 0.06 s without bonds, 0.11 s with 2
+and 0.48 s with 96. A scanning image takes 1.2 times as long with 96 on the 4 cores, and twice as
+long on the V100. The factor is largest for one sheet of a DFT cell with 100 different atoms, where the
+image of 0.014 s takes 0.21 s on the V100. Before the first image, MDAPY divides the density among the atoms. This takes 10
+to 25 s for a cell of 100 atoms, depending on the processor, and is done once.
+
+[`ConvergentBeamDiffraction`](#diffraction-with-multiple-scattering) and
+[`ScanningMicroscopy`](scanning-microscopy.md) accept the same `bonding`. `DiffractionContrast` and
+`ElectronDiffraction` use free atoms only.
+
 ## Parameters
 
-`TransmissionMicroscopy(voltage=200.0, *, zone_axis=(0, 0, 1), k_max=5.0, slice_thickness=1.0, tilt=(0, 0), depths=None, vibrations=None, samples=1, seed=0, device="cpu", precision="mixed")`
+`TransmissionMicroscopy(voltage=200.0, *, zone_axis=(0, 0, 1), k_max=5.0, slice_thickness=1.0, tilt=(0, 0), depths=None, vibrations=None, samples=1, seed=0, bonding=None, device="cpu", precision="mixed")`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
@@ -203,6 +316,7 @@ Images and spots need few samples, and the weak intensity between the spots need
 | `vibrations` | float64, dict or array_like | None | Å² | mean square displacements for random displacements; see [Thermal motion](#thermal-motion) |
 | `samples` | int32 | 1 | | the number of random arrangements of each frame |
 | `seed` | int64 | 0 | | the seed of the displacements |
+| `bonding` | BondingPotential | None | | the change of the potential by the bonds; see [Bonds](#bonds). None is free atoms |
 | `device` | str | `"cpu"` | | `"cpu"` or `"cuda"`, a [GPU](../simulation/gpu.md) |
 | `precision` | str | `"mixed"` | | `"mixed"` or `"double"` |
 
@@ -267,13 +381,15 @@ every n-th column.
 - when the lens for a convergent beam has no aperture, has a spread, or lets waves beyond `k_max`
   pass;
 - when the spreads of a lens need more than 20 000 coherent images. A smaller aperture needs fewer;
+- when the sample does not fit the cell of `bonding`: its box is not whole cells, an atom is at no site or
+  an element is missing, or a site is empty. The DFT cell may have no charge and no excited state;
 - when a value is out of its range, or there is no GPU for `device="cuda"`.
 
 `MissingProperty` is raised when a system has no `element` column.
 
 ## Definition
 
-The atoms are independent: the potential of the sample is the sum of the potentials of neutral
+Without `bonding` the atoms are independent: the potential of the sample is the sum of the potentials of neutral
 atoms, from the relativistic electron scattering factors $f_e$ of [Lobato et al.
 (2026)](../reference/references.md#lobato2026), which hold for any angle. The sample is divided into
 planes at a distance $\Delta$. The slowly varying part of the potential of an atom is shared between
@@ -311,6 +427,20 @@ the illumination. The average over moving atoms is the frozen phonon method of [
 (1991)](../reference/references.md#loane1991). Electrons that lose energy in the sample, for example
 to plasmons, are not included. They add a smooth background to an experimental image that is not
 filtered by energy.
+
+With `bonding`, the factor of atom $j$ becomes $f_e(k) + \Delta f_j(\mathbf k)$ at the waves up to
+3 1/Å, with
+
+$$
+\Delta f_j(\mathbf k) = -\frac{1}{2\pi^2 a_0 k^2}\int \Delta n_j(\mathbf r)\,
+e^{-2\pi i\mathbf k\cdot\mathbf r}\,d^3r, \qquad
+\Delta n_j = \Delta n\,\frac{n_j}{\sum_i n_i},
+$$
+
+where $a_0$ is the Bohr radius, $\Delta n$ is the density of the crystal minus that of free atoms,
+and $n_j$ is the density of free atom $j$, by which [Hirshfeld
+(1977)](../reference/references.md#hirshfeld1977) divides a density among atoms. The factor is complex
+and depends on the direction of $\mathbf k$.
 
 The results were compared with Bloch waves for thick crystals, with the kinematic theory for thin
 ones, and with abTEM. With the same scattering factors, the exit waves of abTEM converge to those of

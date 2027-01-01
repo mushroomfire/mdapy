@@ -61,6 +61,8 @@ render(
 
 **静电势。** `electrostatic_potential` 是密度的 Hartree 势加上赝势的局域部分，即电子感受到的势，不含交换关联。它的零点与本征值和 `fermi` 相同：Hartree 势在晶胞中的平均值为零。如果计算器使用了[偶极修正](slabs.md#slabs-and-the-dipole-correction)，其中还包含锯齿势。
 
+这是赝势对应的势，不是真实样品的势。计算电子显微镜的像时，请用 `bonding_potential`，它返回[化学键](../analysis/electron-microscopy.md#bonds)对原子势的改变。
+
 **动能密度。** `kinetic_energy_density` 是能带的 ½ Σ f |∇ψ|²，两种自旋之和。它的积分等于能带的动能。
 
 **电子局域化函数。** `elf` 显示电子在哪里成对。它是 [Becke 和 Edgecombe (1990)](../reference/references.md#becke1990) 提出的函数，采用 [Savin 等 (1992)](../reference/references.md#savin1992) 的形式，[定义见下文](#definition)：
@@ -210,4 +212,4 @@ $$
 
 最后一项描述 $\mathbf m$ 的转动，在 $\mathbf m$ 方向不变的地方为零。那里的 ELF 等于沿这个方向的共线自旋的 ELF，所有自旋一起转动也不会改变它。$\tau_W$ 不会超过 $\tau$。只有一个旋量轨道时，$\tau - \tau_W$ 就是它的电流的能量。
 
-<!-- translated from a7ea2cfc29dc -->
+<!-- translated from a9b68893bc31 -->

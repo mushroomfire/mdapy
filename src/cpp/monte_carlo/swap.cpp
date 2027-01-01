@@ -129,6 +129,7 @@ double EamSwaps::refresh(const std::int32_t* species, const Control& control) {
             double rho = 0.0, pair = 0.0;
             for (auto p = rows_.offsets[i]; p < rows_.offsets[i + 1]; ++p) {
                 const int sj = species[rows_.neighbors[p]];
+                if (si == nothing_ || sj == nothing_) continue;
                 const double r = rows_.distances[p];
                 rho += potential_.density_of(sj, si).value(r);
                 pair += potential_.pair_of(si, sj).value(r) / r;
@@ -159,6 +160,7 @@ double EamSwaps::change(const std::int32_t* species, const Move& move, Trial& tr
             const double r = rows_.distances[p];
             const int before = species[j], after = move.after(species, j);
             const bool inside = move.holds(j);
+            if (before == nothing_ && !inside) continue;
             rho += potential_.density_of(after, to).value(r);
             energy += (inside ? 0.5 : 1.0) *
                       (potential_.pair_of(to, after).value(r) -

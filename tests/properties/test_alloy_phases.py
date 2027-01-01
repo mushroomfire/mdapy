@@ -341,21 +341,44 @@ class Lattice:
         )
 
 
-def test_an_ordered_crystal_against_every_state(monkeypatch, any_elements):
+@pytest.mark.parametrize("w, few, error", [(0.14, 6.2e-3, 6e-5), (0.3, 9.2e-6, 2e-6)])
+def test_an_ordered_crystal_against_every_state(
+    monkeypatch, any_elements, w, few, error
+):
+    """The chemical potential jumps at one half, the more sharply the fewer atoms are
+    in wrong places; what is left is the square of their number."""
     crystal = build_crystal("cscl", 2.9, elements=list(PAIR), repeat=4)
-    lattice = Lattice(w=0.14, t=600.0)
+    lattice = Lattice(w=w, t=600.0)
     replace(monkeypatch, lattice, lattice)
     for side in (-1.0, 1.0):
         fractions = 0.5 + side * np.array([0.01, 0.02, 0.04, 0.07, 0.1])
         found = alloy_free_energy(
             crystal, POTENTIAL, 600.0, fractions, elements=PAIR, free_energy=0.0
         )
-        assert 0.002 < found.unlike < 0.01
+        assert found.unlike == pytest.approx(few, rel=0.02)
+        assert found.exchange_energy == pytest.approx(4 * w)
         exact = []
         for x, mu in zip(found.fractions, found.chemical_potentials):
             m = mu / lattice.kt
             exact.append(lattice.kt * (lattice.averages(m)[0] + m * x))
-        assert np.allclose(found.free_energy, exact, atol=3e-4, rtol=0)
+        assert np.allclose(found.free_energy, exact, atol=error, rtol=0)
+
+
+@pytest.mark.parametrize("x0, gap", [(0.0, 0.0), (1.0, 0.0), (0.25, 5.0), (0.5, 40.0)])
+def test_atoms_that_do_not_feel_each_other(x0, gap):
+    """slope and stiff are the derivatives of energy, and the ideal solution is the
+    limit of a crystal of one element."""
+    ideal = module._Ideal(x0, gap)
+    x = np.array([0.05, 0.2, 0.249, 0.251, 0.45, 0.6, 0.95])
+    step = 1e-6
+    for function, derivative in (("energy", "slope"), ("slope", "stiff")):
+        up, down = (getattr(ideal, function)(x + s * step) for s in (1.0, -1.0))
+        got = getattr(ideal, derivative)(x)
+        assert np.allclose((up - down) / (2 * step), got, rtol=1e-5, atol=1e-6)
+    if gap == 0.0:
+        assert np.allclose(ideal.slope(x), np.log(x / (1 - x)), rtol=1e-13)
+        mixing = x * np.log(x) + (1 - x) * np.log(1 - x)
+        assert np.allclose(ideal.energy(x), mixing, rtol=1e-13)
 
 
 # -- the runs themselves ---------------------------------------------------------

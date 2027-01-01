@@ -78,14 +78,43 @@ _ONE_PHASE = 5.0
 _FINE = 400
 
 
-def _ideal(x: Any) -> Any:
-    """The slope of the ideal mixing in kT."""
-    return np.log(x / (1.0 - x))
+class _Ideal:
+    """The mixing of atoms that do not feel each other on the places of a crystal: a
+    share x0 of them costs half the gap to take A, the others as much to take B (all
+    in kT). In a crystal of one element this is the ideal solution. In an ordered
+    one m jumps by the gap at x0, over a width of the few atoms in wrong places; what
+    is left of m is smooth there."""
 
+    def __init__(self, x0: float, gap: float):
+        self.x0, self.half = x0, 0.5 * gap
 
-def _mixing(x: Any) -> Any:
-    """The free energy of ideal mixing in kT."""
-    return x * np.log(x) + (1.0 - x) * np.log1p(-x)
+    def _u(self, x: Any) -> Any:
+        """exp(m), of x0 u / (u + 1/w) + (1 - x0) u / (u + w) = x."""
+        w = math.exp(self.half)
+        p = x * (w + 1.0 / w) - self.x0 * w - (1.0 - self.x0) / w
+        root = np.sqrt(p * p + 4.0 * x * (1.0 - x))
+        with np.errstate(divide="ignore"):
+            return np.where(
+                p > 0.0, 0.5 * (root + p) / (1.0 - x), 2.0 * x / (root + np.abs(p))
+            )
+
+    def slope(self, x: Any) -> Any:
+        """m, the derivative of energy."""
+        return np.log(self._u(x))
+
+    def stiff(self, x: Any) -> Any:
+        """dm/dx."""
+        u, w = self._u(x), math.exp(self.half)
+        one, two = u * w / (1.0 + u * w), u / (u + w)
+        return 1.0 / (self.x0 * one * (1.0 - one) + (1.0 - self.x0) * two * (1.0 - two))
+
+    def energy(self, x: Any) -> Any:
+        u, w = self._u(x), math.exp(self.half)
+        return (
+            x * np.log(u)
+            - self.x0 * np.log1p(u * w)
+            - (1.0 - self.x0) * np.log1p(u / w)
+        )
 
 
 @dataclass(frozen=True)
@@ -159,6 +188,10 @@ class AlloyFreeEnergy(Result):
     unlike : float64
         The fraction of atoms at the first point that are of another element
         than in the perfect crystal.
+    exchange_energy : float64
+        The free energy in eV to put two atoms of an ordered crystal, one of each
+        element, in each other's places, without the entropy of where they are.
+        0 for a crystal of one element.
     crystal : System
         The perfect crystal.
     systems : tuple of System
@@ -175,6 +208,7 @@ class AlloyFreeEnergy(Result):
     free_energy_errors: np.ndarray
     enthalpy: np.ndarray
     unlike: float
+    exchange_energy: float
     crystal: System
     systems: tuple[System, ...]
 
@@ -289,15 +323,15 @@ def _sorted(x: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 class _Curve:
     """m and f of a phase over its fraction: between two points the slope of g
-    without that of the ideal mixing is a straight line. From a crystal of one
+    without that of the ideal mixing (_Ideal) is a straight line. From a crystal of one
     element it also goes on from the first point to the pure element, where that
     part of the slope stays and f is that of the dilute gas."""
 
-    def __init__(self, x: np.ndarray, m: np.ndarray, f: np.ndarray, pure: bool = False):
-        excess = m - _ideal(x)
+    def __init__(self, x: np.ndarray, m: np.ndarray, f: np.ndarray, ideal: _Ideal):
+        excess = m - ideal.slope(x)
         xs, ms, fs, chi, near = [], [], [], [], []
-        if pure:  # x0 is 0 or 1: the one nearer
-            x0 = float(round(x[0]))
+        x0 = ideal.x0
+        if x0 in (0.0, 1.0):
             side = 1.0 if x0 == 0.0 else -1.0
             few = abs(x[0] - x0) * np.geomspace(1e-9, 1.0, _FINE + 1)[:-1]
             here = side * (np.log(few) - np.log1p(-few)) + excess[0]
@@ -310,18 +344,18 @@ class _Curve:
             part = np.linspace(x[i], x[i + 1], _FINE + 1)
             slope = (excess[i + 1] - excess[i]) / (x[i + 1] - x[i])
             away = part - x[i]
-            here = _ideal(part) + excess[i] + slope * away
+            here = ideal.slope(part) + excess[i] + slope * away
             g = (
                 f[i]
                 + m[i] * x[i]
-                + _mixing(part)
-                - _mixing(x[i])
+                + ideal.energy(part)
+                - ideal.energy(x[i])
                 + (excess[i] + 0.5 * slope * away) * away
             )
             xs.append(part)
             ms.append(here)
             fs.append(g - here * part)
-            chi.append(1.0 / (part * (1.0 - part)) + slope)
+            chi.append(ideal.stiff(part) + slope)
             near.append(np.where(away * 2 <= x[i + 1] - x[i], i, i + 1))
         self.x, self.m, self.f = (np.concatenate(v) for v in (xs, ms, fs))
         stiff, self.near = np.concatenate(chi), np.concatenate(near)
@@ -338,9 +372,12 @@ class _Curve:
     def of(cls, phase: AlloyFreeEnergy) -> "_Curve":
         kt = units.BOLTZMANN * phase.temperature
         m = phase.chemical_potentials / kt
-        pure = len(set(phase.crystal["element"])) == 1
+        x0 = float(_is(phase.crystal, phase.elements[1]).mean())
         return cls(
-            phase.fractions, m, phase.free_energy / kt - m * phase.fractions, pure
+            phase.fractions,
+            m,
+            phase.free_energy / kt - m * phase.fractions,
+            _Ideal(x0, phase.exchange_energy / kt),
         )
 
     def at(self, m: float) -> tuple[float, float, float]:
@@ -943,11 +980,12 @@ def alloy_free_energy(
         *(c for c in ("velocities", "image") if c in crystal.table.columns)
     )
     try:
-        first = _first_point(runs, atoms, temperature, perfect, places)
+        first, exchange = _first_point(runs, atoms, temperature, perfect, places)
     except _Lost as lost:
         raise CalculationFailed(
             f"the crystal does not stay at {temperature:g} K: {lost}"
         ) from None
+    ideal = _Ideal(start, exchange / kt)
     points = [first]
     b_g = known / kt + first.m * (first.x - start) - first.unlike
     free = [b_g]
@@ -958,7 +996,7 @@ def alloy_free_energy(
     errors = [math.sqrt(fixed)]
     for target in targets:
         last = points[-1]
-        guess = kt * (last.m - _ideal(last.x) + _ideal(target))
+        guess = kt * float(last.m - ideal.slope(last.x) + ideal.slope(target))
         try:
             point, _ = runs.sample(
                 last.system, temperature, guess, float(target), None, places
@@ -978,8 +1016,9 @@ def alloy_free_energy(
                 stacklevel=2,
             )
         step = point.x - last.x
-        excess = [p.m - _ideal(p.x) for p in (last, point)]
-        b_g += _mixing(point.x) - _mixing(last.x) + 0.5 * sum(excess) * step
+        excess = [p.m - ideal.slope(p.x) for p in (last, point)]
+        b_g += float(ideal.energy(point.x) - ideal.energy(last.x))
+        b_g += 0.5 * float(sum(excess)) * step
         weights[-1] += 0.5 * step
         weights.append(0.5 * step)
         points.append(point)
@@ -1000,6 +1039,7 @@ def alloy_free_energy(
         free_energy_errors=kt * np.array(errors),
         enthalpy=np.array([p.h for p in points]),
         unlike=first.unlike,
+        exchange_energy=exchange,
         crystal=crystal,
         systems=tuple(p.system for p in points),
     )
@@ -1011,9 +1051,9 @@ def _first_point(
     temperature: float,
     perfect: np.ndarray,
     places: _Places,
-) -> _Point:
+) -> tuple[_Point, float]:
     """The run next to the perfect crystal, at a chemical potential where few
-    atoms change their element."""
+    atoms change their element, and the exchange_energy of the crystal."""
     kt = units.BOLTZMANN * temperature
     found, atoms = runs.perfect(crystal, temperature)
     share = float(perfect.mean())
@@ -1031,16 +1071,17 @@ def _first_point(
                 f"{100 * _MOST_UNLIKE:g} %: start from an ordered crystal at a lower "
                 "temperature, or from one of a single element"
             )
-        aims = [mu]
+        aims, exchange = [mu], float(found.forward - found.backward)
     else:
         side = 1.0 if share == 0.0 else -1.0
-        aims = [found.excess + side * kt * _ideal(c) for c in _DILUTE]
+        aims = [found.excess + side * kt * math.log(c / (1.0 - c)) for c in _DILUTE]
+        exchange = 0.0
     for k, mu in enumerate(aims):
         if k:
             runs.counter.total += runs.equilibration + runs.duration
         point, _ = runs.sample(atoms, temperature, mu, None, perfect, places)
         if point.unlike <= _MOST_UNLIKE and 0.0 < point.x < 1.0:
-            return point
+            return point, exchange
     raise InvalidParameter(
         f"{100 * point.unlike:.2g} % of the atoms next to the perfect crystal are of "
         f"the other element at {temperature:g} K, where more than none and at most "

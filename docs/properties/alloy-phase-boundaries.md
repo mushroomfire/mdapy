@@ -125,8 +125,8 @@ an ordered compound, has no start here.
   end too early, the message of `crossing` says which phase needs more, and near which chemical
   potential the equilibrium would be.
 - Between two fractions, the chemical potential without the part of ideal mixing is taken as a
-  straight line. Steps of 2 to 5 % are enough in a solution. Next to an ordered composition it changes
-  steeply, so start with steps of 1 %.
+  straight line. Steps of 2 to 5 % are enough in a solution. At the composition of an ordered crystal the
+  chemical potential jumps. The ideal part contains this jump, but start with steps of 1 to 2 % there.
 - Inside a miscibility gap one phase turns into two in a large box. The fraction is held, so this
   does not stop the run, but the curve is used only up to the point where the phase becomes unstable.
 - Keep at least 10 atoms of the rarer element, otherwise the function warns. With so few atoms the
@@ -215,6 +215,7 @@ perfect crystal. All arrays are read-only.
 | `free_energy`, `free_energy_errors` | (P,) float64 | eV | the free energy per atom with the mixing of the elements, and its standard error |
 | `enthalpy` | (P,) float64 | eV | the enthalpy per atom |
 | `unlike` | float64 | | the fraction of atoms at the first point that are of another element than in the perfect crystal |
+| `exchange_energy` | float64 | eV | the free energy to put two atoms of an ordered crystal, one of each element, in each other's places, without the entropy of where they are. 0 for a pure element |
 | `crystal` | `System` | | the perfect crystal |
 | `systems` | tuple of `System` | | the atoms at the end of each run |
 | `crossing(other)` | `AlloyCoexistence` | | the equilibrium with another phase. If there are several, that of the lowest chemical potential |
@@ -291,12 +292,22 @@ the first term of the low-temperature expansion that [van de Walle and Asta
 (2002)](../reference/references.md#vandewalle2002asta) use for lattice models.
 
 **Along the composition.** The fraction is held at each target and the chemical potential $\mu(x)$ is
-measured. Its ideal part, $k_\mathrm{B} T \ln(x / (1 - x))$, is integrated exactly, and the remainder
-by trapezoids:
+measured. Its ideal part is integrated exactly, and the remainder by trapezoids:
 
 $$
 g(x) = g(x_1) + \int_{x_1}^{x} \mu(x') \, \mathrm{d}x' .
 $$
+
+From a pure crystal, the ideal part is $k_\mathrm{B} T \ln(x / (1 - x))$. In an ordered crystal the fraction
+$x_0$ of the places belongs to the second element. The ideal part is then the chemical potential
+$k_\mathrm{B} T \ln u$ of atoms that do not feel each other on the two kinds of places,
+
+$$
+x = x_0 \frac{u}{u + 1 / w} + (1 - x_0) \frac{u}{u + w}, \qquad w = e^{E / 2 k_\mathrm{B} T},
+$$
+
+where $E$ is the `exchange_energy`. MDAPY computes it from [virtual changes of
+element](chemical-potential.md) in the perfect crystal.
 
 **Along the temperature.** The difference $D = f_2 - f_1$ changes with the differences
 $\Delta h = h_2 - h_1$ and $\Delta x = x_2 - x_1$ of the two runs. On the boundary $D = 0$, which gives

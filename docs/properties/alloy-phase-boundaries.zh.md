@@ -99,7 +99,7 @@ with plot.style():
 ## 成分的选择 { #choosing-the-fractions }
 
 - 从晶体出发，朝另一个相的方向取，并越过预计的边界。如果曲线不够长，`crossing` 的报错会说明哪个相还要往前算，以及平衡大约在哪个化学势附近。
-- 在相邻两个成分之间，化学势去掉理想混合项后按直线处理。固溶体中，间隔取 2 到 5 % 就够了。在有序成分附近它变化很陡，开始时间隔取 1 %。
+- 在相邻两个成分之间，化学势去掉理想混合项后按直线处理。固溶体中，间隔取 2 到 5 % 就够了。在有序晶体的成分处，化学势会跳变。理想部分已经包含这个跳变，但开始时间隔仍应取 1 到 2 %。
 - 在混溶隙内部，足够大的盒子中一个相会分成两个相。因为成分被固定，模拟不会因此中断，但曲线只用到这个相开始失稳的地方。
 - 含量较少的元素至少保留 10 个原子，否则函数会给出警告。原子这么少时，固定成分得到的化学势约有 2 meV 的偏差。
 
@@ -164,6 +164,7 @@ progress=None, cancel=None)`
 | `free_energy`、`free_energy_errors` | (P,) float64 | eV | 每个原子的自由能，包含元素的混合，及其标准误差 |
 | `enthalpy` | (P,) float64 | eV | 每个原子的焓 |
 | `unlike` | float64 | | 第一个点上，元素与完美晶体中不同的原子所占的比例 |
+| `exchange_energy` | float64 | eV | 在有序晶体中，让两种元素的各一个原子互换位置所需的自由能，不含它们位置的熵。纯元素时为 0 |
 | `crystal` | `System` | | 完美晶体 |
 | `systems` | `System` 的元组 | | 每段模拟结束时的原子 |
 | `crossing(other)` | `AlloyCoexistence` | | 与另一个相的平衡。如果有多个，取化学势最低的一个 |
@@ -225,11 +226,19 @@ $$
 
 这是低温展开的第一项，[van de Walle 和 Asta (2002)](../reference/references.md#vandewalle2002asta) 把这种展开用于格点模型。
 
-**沿成分方向。** 成分依次固定在各个目标值，测量化学势 $\mu(x)$。其中理想部分 $k_\mathrm{B} T \ln(x / (1 - x))$ 精确积分，其余部分用梯形法积分：
+**沿成分方向。** 成分依次固定在各个目标值，测量化学势 $\mu(x)$。其中理想部分精确积分，其余部分用梯形法积分：
 
 $$
 g(x) = g(x_1) + \int_{x_1}^{x} \mu(x') \, \mathrm{d}x' .
 $$
+
+从纯元素晶体出发时，理想部分是 $k_\mathrm{B} T \ln(x / (1 - x))$。在有序晶体中，比例为 $x_0$ 的位置属于第二种元素。这时理想部分取互不影响的原子分布在这两类位置上的化学势 $k_\mathrm{B} T \ln u$：
+
+$$
+x = x_0 \frac{u}{u + 1 / w} + (1 - x_0) \frac{u}{u + w}, \qquad w = e^{E / 2 k_\mathrm{B} T},
+$$
+
+其中 $E$ 就是 `exchange_energy`，由完美晶体中的[虚拟换元](chemical-potential.md)计算。
 
 **沿温度方向。** 差值 $D = f_2 - f_1$ 的变化由两段模拟的焓差 $\Delta h = h_2 - h_1$ 和成分差 $\Delta x = x_2 - x_1$ 决定。在相界上 $D = 0$，由此得到 Clausius–Clapeyron 方程：
 
@@ -242,4 +251,4 @@ $$
 !!! quote "请引用"
     从完美晶体出发的方法，引用 [van de Walle 和 Asta (2002)](../reference/references.md#vandewalle2002asta)；沿相界推进的方法，引用 [Kofke (1993)](../reference/references.md#kofke1993)；固定成分的模拟，引用 [Sadigh 等 (2012)](../reference/references.md#sadigh2012)。
 
-<!-- translated from 23cdf09bca09 -->
+<!-- translated from 955c82814388 -->

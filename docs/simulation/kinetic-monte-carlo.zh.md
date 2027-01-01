@@ -18,7 +18,7 @@ import numpy as np
 from mdapy.analysis import CoordinationNumber
 from mdapy.build import add_vacancies, build_crystal
 from mdapy.calculators import EAM
-from mdapy.simulation import find_events, kinetic_monte_carlo
+from mdapy.simulation.monte_carlo import find_events, kinetic_monte_carlo
 from mdapy.visualization import plot
 
 copper = EAM.zhou(["Cu"])
@@ -93,7 +93,7 @@ with plot.style():
 
 ## 参数 { #parameters }
 
-`mdapy.simulation.find_events(system, calculator, *, temperature, confidence=0.99, centers=None, radius=4.0, magnitude=0.1, window=20.0, max_barrier=20.0, max_searches=1000, prefactor=10.0, prefactor_radius=None, distance=0.1, barrier_difference=0.01, max_force=0.01, max_steps=1000, max_step=0.2, seed=0, parallel=1, log=None)`
+`mdapy.simulation.monte_carlo.find_events(system, calculator, *, temperature, confidence=0.99, centers=None, radius=4.0, magnitude=0.1, window=20.0, max_barrier=20.0, max_searches=1000, prefactor=10.0, prefactor_radius=None, distance=0.1, barrier_difference=0.01, max_force=0.01, max_steps=1000, max_step=0.2, seed=0, parallel=1, log=None)`
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
@@ -118,7 +118,7 @@ with plot.style():
 | `parallel` | int32 | 1 | | 同时运行多少个搜索，见[同时运行多个搜索](#several-searches-at-once)。结果与它无关 |
 | `log` | str、路径或流 | `None` | | 日志写入的文件或流，已有的文件会被覆盖。每次搜索或行走的每一步写一行，见[日志](#the-log) |
 
-`mdapy.simulation.kinetic_monte_carlo(system, calculator, *, temperature, steps, ...)` 的参数与上面相同，另外还有两个：
+`mdapy.simulation.monte_carlo.kinetic_monte_carlo(system, calculator, *, temperature, steps, ...)` 的参数与上面相同，另外还有两个：
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
@@ -236,4 +236,4 @@ with plot.style():
 !!! quote "请引用"
     [Henkelman 和 Jónsson (2001)](../reference/references.md#henkelman2001)；二聚体引用 [Henkelman 和 Jónsson (1999)](../reference/references.md#henkelman1999)，置信度引用 [Chill 等 (2014)](../reference/references.md#chill2014)，重复使用事件引用 [Xu 和 Henkelman (2008)](../reference/references.md#xu2008)。
 
-<!-- translated from 800908e3afcf -->
+<!-- translated from e71bf1bc8c74 -->

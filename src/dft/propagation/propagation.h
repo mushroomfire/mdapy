@@ -75,6 +75,7 @@ struct PropagationInput {
     Functional functional = Functional::PbePw;
     int spins = 1;                 // 1, or 2 for collinear spins
     double tolerance = 1e-10;      // of each exponential
+    bool frozen = false;           // V_Hxc stays that of the start: independent electrons, no energy
     bool carried = true;           // the projectors of an atom with its motion (Hamiltonian::set_velocities)
     SymmetryInput symmetry;        // that keeps A(t), of atoms at rest; the k-points are irreducible under it
     Kernels kernels = Kernels::Mdapy;
@@ -101,6 +102,7 @@ struct PropagationEnergies {
     double norm_error = 0.0;  // the largest | <psi_b|psi_b> - 1 |
     std::vector<double> forces;  // (atoms, 3) of the electrons and the ions, hartree / bohr
     Vec3 momentum{};             // P = dE/dA, of the k-points given; not yet symmetric
+    std::vector<double> motion;  // (atoms, 3) dE/dv of the velocities that the projectors carry
 };
 
 class Propagation {
@@ -120,8 +122,12 @@ public:
     // The vector potential now, that of the steps without one of their own.
     void set_vector_potential(const Vec3& a) { a_ = a; }
     const Vec3& vector_potential() const noexcept { return a_; }
-    // The energy and, where asked, the forces and the momentum now.
-    PropagationEnergies measure(bool forces = true, bool momentum = false);
+    // The velocities of the atoms from now on, fractions of the cell vectors
+    // per atomic unit of time.
+    void set_velocities(const std::vector<Vec3>& velocities);
+    // The energy and, where asked, the forces and the momentum now, with
+    // motion also dE/dv of the atoms.
+    PropagationEnergies measure(bool forces = true, bool momentum = false, bool motion = false);
     // The electrons that left the bands phi_j they started in, bands of each
     // row on the device as those of the constructor:
     //   sum_j max(0, w_j - sum_i w_i |<phi_j|psi_i>|^2),
@@ -156,6 +162,8 @@ public:
 private:
     std::size_t spin_of(std::size_t row) const noexcept { return row / input_.kpoints.size(); }
     std::size_t k_of(std::size_t row) const noexcept { return row % input_.kpoints.size(); }
+    // the velocities of input_ to the projectors, and what they move
+    void take_velocities();
     // the atoms at a time: the projectors, V_loc and, where asked, the core charge
     void place(double time, bool core);
     // the density of the bands into rho_, its potential into hxc and its energies
@@ -182,7 +190,7 @@ private:
     bool together() const noexcept { return many_ != nullptr; }
     std::vector<const Complex*> bands_of(const std::vector<std::size_t>& rows) const;
     void advance_together(double dt, const Vec3& a, const double* const* hxc, const double* factors, bool bounds);
-    double measure_together(PropagationEnergies& out, bool forces, bool momentum);
+    double measure_together(PropagationEnergies& out, bool forces, bool momentum, bool motion);
     // int V_loc n
     double local_energy();
 
@@ -200,6 +208,7 @@ private:
     bool moving_ = false;     // some atom
     std::size_t points_ = 0;
     bool core_moves_ = false;
+    double turned_ = 0.0;  // the time since when the velocities are those of input_, its atoms where they were then
     double placed_ = 0.0;  // the time of the atoms of h_ and ions_
     bool any_placed_ = false;
     bool ions_known_ = false;  // the sum of Ewald, of atoms at rest

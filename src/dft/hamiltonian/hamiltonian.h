@@ -380,6 +380,10 @@ public:
     // overlap (dH_k/dk_d - e dS_k/dk_d) psi, q beside D, e (count, on the
     // host) one value for each band. Not of real bands of Gamma.
     void apply_velocity(const Complex* psi, Complex* out, int count, int d, const double* energies = nullptr);
+    // motion (atoms, 3) += sum_b w_b <psi_b|dH_k/dv|psi_b> of the velocity of
+    // each atom (set_velocities), minus the part of its projectors in dH_k/dk:
+    // count whole complex bands of one component, without an overlap.
+    void add_motion(const Complex* psi, int count, const double* weights, std::vector<double>& motion);
     // C_d psi of count whole complex bands of one component into out
     // (overwritten), what the augmentation adds to S r_d between bands beside
     // the derivative of psi by k (Tobik and Dal Corso, J. Chem. Phys. 120,

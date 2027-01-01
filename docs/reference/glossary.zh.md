@@ -186,7 +186,10 @@
 | 耦合强度、`strengths`（coupling strength） | `ElectronPhononCoupling` 中的 H，同一能量处态之间矩阵元的平方乘以 ħ²/(2M)，其对 −∂f/∂ε 的平均即耦合 G。见[电声耦合](../dft/electron-phonon.md#definition) |
 | 电子阻止本领（electronic stopping power） | 运动原子每单位路径长度传给电子的能量，eV/Å：`StoppingPower.stopping`，由 `electronic_stopping` 用实时含时密度泛函理论得到。见[由 TDDFT 计算电子阻止](../dft/electronic-stopping.md) |
 | 入射粒子（projectile） | `electronic_stopping` 让其以恒定速度穿过其他原子的那个原子 |
-| 实时（real time，电子的） | 原子运动时，从基态开始，能带按含时 Kohn-Sham 方程逐步演化 |
+| 实时（real time，电子的） | 原子运动时或在电场中，从基态开始，能带按含时 Kohn-Sham 方程逐步演化 |
+| 矢势、`LaserPulse`（vector potential） | 周期性晶胞中光的电场，写成均匀的 A(t)，E = −dA/dt，单位 V ps/Å；它平移每个电子的动量。电场是晶体内部的电场。见[由 TDDFT 计算激光脉冲](../dft/laser-pulses.md) |
+| 激发电子（excited electrons） | `LaserExcitation` 中：离开初始能带的电子，即这些能带各自失去的电子数之和 |
+| 瞬时脉冲（kick） | 不占时间、只留下一个恒定矢势的电场；此后的电流包含所有频率的介电函数，见 `kick_spectrum` |
 | 一致性（consistency） | `HotElectrons` 中：由场的能量得到的热容与由熵得到的热容的相对差异，场收敛且能带足够时很小 |
 | 线性四面体方法（linear tetrahedron method） | 对波矢网格求和，每个单元切成六个四面体，能量或频率在各四面体内线性 |
 | 固定磁矩（held moments） | 带自旋的 DFT 中：从自由原子出发的计算的前几步把输入密度的磁化强度保持为 `magmoms` 的值，只混合总密度，直到总密度残差的 Hartree 能量低于每原子 0.27 eV，最多 12 步；`DFT.last["held_steps"]` 记录步数。见[初始磁矩与磁态](../dft/magnetism.md#the-first-moments-and-the-magnetic-state) |
@@ -423,6 +426,11 @@
 | 双束条件（two-beam condition） | 只有透射束和一个反射较强的晶体倾角；`DiffractionContrast.reflections` |
 | 偏离参量（excitation error） | 反射沿晶带轴方向到 Ewald 球的距离 s，单位 1/Å，在球内为正，满足 Bragg 条件时为 0；`excitation_error` |
 | 消光距离（extinction distance） | 满足 Bragg 条件时，电子从透射束转到反射再回到透射束所经过的厚度；`DiffractionContrast.extinction_distance` |
+| 原子探针层析（atom probe tomography，APT） | 在强电场下让针尖样品的原子逐个离开的分析方法：离子在探测器上的击中点给出元素，重构后得到原子的位置；`mdapy.analysis.atom_probe`。见[原子探针层析](../analysis/atom-probe.md) |
+| 蒸发场（evaporation field） | 原子以离子形式离开表面时的电场（V/Å；1 V/Å = 10 V/nm）；`evaporate` 的 `evaporation_fields` |
+| 针身（shank） | 针尖球冠以下的锥形部分；`cut_tip` 的 `shank_angle`，长度由 `evaporate` 的 `shank` 指定 |
+| 图像压缩因子（image compression factor，ξ） | 探测器上的击中点相当于从一点投影而来，ξ 说明这一点在球冠中心后方多远：1 表示在中心，2 表示在球的另一侧；`reconstruct` 的 `compression` |
+| 场因子（field factor） | 针尖的电压除以半径和电场；`reconstruct` 的 `field_factor` |
 | 弱束法（weak-beam method） | 用偏离参量很大的反射成暗场像，只有位错附近弯曲很强的晶面是亮的 |
 | 冻结声子（frozen phonons） | 对振动原子的多个构型平均强度，电子穿过时原子看作静止；`vibrations`，或模拟的各帧 |
 
@@ -636,10 +644,10 @@
 - **构建结构**用 `build_*` 函数。
 - **读写**用 `read`、`write` 和 `read_trajectory`。
 - 与其他软件包的**转换**位于 `mdapy.interop`，是 `to_*` 和 `from_*` 函数。
-- **运行模拟**位于 `mdapy.simulation`：`MolecularDynamics`、`minimize`、`neb`、`dimer`、`find_events`、`kinetic_monte_carlo`、`swap_monte_carlo`、`ParallelTempering`、`temperature_ladder`、`thermal_velocities`、`set_pka`，以及 `mdapy.simulation.controls` 中一次运行的控制项。
+- **运行模拟**位于 `mdapy.simulation`：`MolecularDynamics`、`minimize`、`neb`、`dimer`、`ParallelTempering`、`temperature_ladder`、`thermal_velocities`、`set_pka`，`mdapy.simulation.controls` 中一次运行的控制项，以及 `mdapy.simulation.monte_carlo` 中的蒙特卡洛：`swap_monte_carlo`、`find_events`、`kinetic_monte_carlo`。
 - **材料性质**是 `mdapy.properties` 中的函数，按给出的结果分组，与方法无关：`defects`、`elastic`、`phonons`、`transport`、`thermodynamics`、`electronic` 和 `magnetism`，如 `mdapy.properties.elastic.elastic_constants`。
 - `get_*` 只读取一个值；从不启动计算。
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 63e5203ca3be -->
+<!-- translated from f5ffb93763f5 -->

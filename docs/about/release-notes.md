@@ -2,12 +2,27 @@
 
 ## Unreleased
 
-- New: `laser_excitation` in `mdapy.properties.electronic` computes the energy that a crystal absorbs
-  from a femtosecond laser pulse, by time-dependent density-functional theory in real time on NVIDIA
-  and AMD GPUs, with LDA, PBE or PBEsol, without spin or with collinear moments, and with electrons
-  that are hot at the start. A `LaserPulse` is linear, circular or elliptic, or comes from any vector
-  potential. The `LaserExcitation` holds the energy, the work of the field, the electric current and
-  the number of excited electrons at each step. The atoms stay at rest.
+- New: [laser pulses](../dft/laser-pulses.md). `laser_excitation` in `mdapy.properties.electronic`
+  computes the energy that a crystal absorbs from a femtosecond laser pulse, by time-dependent
+  density-functional theory in real time on NVIDIA and AMD GPUs, with LDA, PBE or PBEsol, without
+  spin or with collinear moments, and with electrons that are hot at the start. A `LaserPulse` is
+  linear, circular or elliptic, or comes from any vector potential. The `LaserExcitation` holds the
+  energy, the work of the field, the electric current and the number of excited electrons at each
+  step. The atoms stay at rest or move.
+- New: `kick_spectrum` computes the dielectric function from the current after a sudden kick, with
+  the response of the electrons to each other, as a `KickSpectrum`.
+- The [skill for AI assistants](../getting-started/assistants.md) covers the features added since it
+  was written, such as experiment images, Monte Carlo, orbital-free DFT, real-time TDDFT and positron
+  lifetimes.
+- The Monte Carlo functions `swap_monte_carlo`, `find_events` and `kinetic_monte_carlo`, and their
+  results `SwapMonteCarloResult`, `EventCatalog` and `KineticMonteCarloResult`, are now in
+  [`mdapy.simulation.monte_carlo`](../simulation/monte-carlo.md) and no longer in
+  `mdapy.simulation`.
+- New: [atom probe tomography](../analysis/atom-probe.md) in `mdapy.analysis.atom_probe`. `cut_tip`
+  cuts a tip out of a crystal or an alloy, and `evaporate` lets its atoms leave in the order of their
+  fields and computes where the ions hit the detector, with `Lateral` or `RollUp` energies if you like.
+  `reconstruct` builds the volume back from these or from measured `DetectorHits`, and `degrade` applies
+  the loss and the noise of an instrument to any structure.
 - [Swap Monte Carlo](../simulation/swap-monte-carlo.md#on-the-gpu) with a
   [`MIRAP`](../simulation/potentials/mirap.md) on the GPU takes the precision of the potential,
   mixed by default; before it was always double. In 442,368 atoms of CrCoNi an NVIDIA V100 attempts
@@ -655,7 +670,7 @@ In structures, files and other programs:
   every so many steps, at the temperature of the thermostat or one of their own. The two
   atoms take their velocities along, so that the kinetic energy and the momentum stay.
   In MDAPY's dynamics, on the processor and on the GPU.
-- New: `mdapy.simulation.swap_monte_carlo`, the [Monte Carlo of swaps](../simulation/swap-monte-carlo.md)
+- New: `mdapy.simulation.monte_carlo.swap_monte_carlo`, the [Monte Carlo of swaps](../simulation/swap-monte-carlo.md)
   of atoms of different elements, which brings the order of an alloy to equilibrium at a
   temperature and at constant composition, with an EAM potential on the processor
   or on the GPU. Swaps far enough apart are decided at once, with the same result on any number
@@ -1410,7 +1425,7 @@ details may still change before 2.4.0.
   same run as MDAPY's EAM of the same file, to the rounding of the forces. What the
   LAMMPS engine refuses says how to get it. See
   [A LAMMPS potential in MDAPY's dynamics](../simulation/in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
-- `find_events` and `kinetic_monte_carlo` in `mdapy.simulation`: adaptive kinetic Monte
+- `find_events` and `kinetic_monte_carlo` in `mdapy.simulation.monte_carlo`: adaptive kinetic Monte
   Carlo. Dimer searches from random pushes near chosen centres find the events out of a
   state, each joined to the state and a product, until the events found reach the
   confidence of EON; the walk draws one relevant event by its rate in harmonic transition

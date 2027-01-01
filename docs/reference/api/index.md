@@ -23,6 +23,7 @@ import mdapy as mp
 - [Potentials](calculators.md): `mdapy.calculators`
 - [Simulation](simulation.md): `mdapy.simulation`, energy minimization, minimum energy
   paths and molecular dynamics, and `mdapy.simulation.controls`
+- [Monte Carlo](monte-carlo.md): `mdapy.simulation.monte_carlo`
 
 ## DFT
 
@@ -51,6 +52,7 @@ import mdapy as mp
 - [Structure identification](identification.md)
 - [Local order](local-order.md)
 - [Electron microscopy](microscopy.md): `mdapy.analysis.microscopy`
+- [Atom probe tomography](atom-probe.md): `mdapy.analysis.atom_probe`
 - [Defects and deformation](defects.md)
 - [Dynamics and trajectories](dynamics.md)
 - [Binning and statistics](statistics.md)

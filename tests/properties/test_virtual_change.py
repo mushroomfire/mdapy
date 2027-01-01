@@ -27,8 +27,9 @@ from mdapy.elements import atomic_masses
 from mdapy.errors import CalculationFailed, InvalidParameter, MissingProperty
 from mdapy.properties import _virtual_change as module
 from mdapy.properties.thermodynamics import chemical_potential_difference, free_energy
-from mdapy.simulation import MolecularDynamics, minimize, swap_monte_carlo
+from mdapy.simulation import MolecularDynamics, minimize
 from mdapy.simulation.controls import SwapAtoms
+from mdapy.simulation.monte_carlo import swap_monte_carlo
 from mdapy.units import BOLTZMANN
 
 from calculators import eam_files

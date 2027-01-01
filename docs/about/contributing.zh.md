@@ -17,9 +17,10 @@
 1. 实现；
 2. [测试](#tests)，证明它的结果正确，并达到覆盖率的要求；
 3. 它自己的页面，位置符合[文档的结构](#documentation-layout)，写法符合[功能页面的模板](#feature-pages)；
-4. 新术语在[术语表](../reference/glossary.md)中的条目。
+4. 新术语在[术语表](../reference/glossary.md)中的条目；
+5. 它在 [AI 助手的技能](../getting-started/assistants.md)（`src/mdapy/.agents/skills/mdapy`）中的内容，在同一个改动中一起更新。
 
-如果你的改动影响 [AI 助手的技能](../getting-started/assistants.md)中的内容，请同时更新 `src/mdapy/.agents/skills/mdapy`。`tests/test_skill.py` 会检查它。
+如果改动的功能在技能中有描述，也要同时更新技能。当某个公开的函数或类没有在技能中出现时，`tests/test_skill.py` 会失败。
 
 如果你的改动增加了公开的名称，例如函数或参数，请同时把它写进[版本说明](release-notes.md)的“Unreleased”一节。写一行就够了，`tests/api` 会检查它是否在那里。其余内容由维护者在合并功能时撰写。
 
@@ -306,4 +307,4 @@ MDAPY 从它的计算器所用的同一个 GPU 部分中取得 `_dft`（`src/mda
 - 不可变的对象（`System`、`Box`、`Topology`）不接受新的属性，`copy.copy` 和 `copy.deepcopy` 返回对象本身。
 - 提交信息用简短的英文句子说明改动。
 
-<!-- translated from 4d275819ad0d -->
+<!-- translated from 3dee6ca7804b -->

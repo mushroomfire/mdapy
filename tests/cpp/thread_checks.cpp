@@ -22,6 +22,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <memory>
 #include <random>
 #include <stdexcept>
 #include <string>
@@ -35,6 +36,7 @@
 #include "analysis/detector.h"
 #include "analysis/diffraction_contrast.h"
 #include "analysis/multislice.h"
+#include "analysis/field_evaporation.h"
 #include "analysis/positron.h"
 #include "analysis/nufft.h"
 #include "analysis/wave_modes.h"
@@ -2307,6 +2309,53 @@ void positron_states() {
     }
 }
 
+void field_evaporation() {
+    // a ball of a simple cubic crystal, whose lowest atoms stay
+    constexpr double spacing = 3.0;
+    constexpr int cells = 6;
+    std::vector<double> positions;
+    for (int i = -cells; i <= cells; ++i) {
+        for (int j = -cells; j <= cells; ++j) {
+            for (int k = -cells; k <= cells; ++k) {
+                if (i * i + j * j + k * k > cells * cells) continue;
+                for (const int c : {i, j, k}) positions.push_back(c * spacing);
+            }
+        }
+    }
+    const std::size_t count = positions.size() / 3;
+    const std::vector<double> ones(count, 1.0);
+    const auto fixed = std::make_unique<bool[]>(count), end = std::make_unique<bool[]>(count);
+    for (std::size_t i = 0; i < count; ++i) fixed[i] = positions[3 * i + 2] < -2.0 * spacing;
+    mdapy::analysis::EvaporationSample sample{};
+    sample.count = static_cast<std::int64_t>(count);
+    sample.positions = positions.data();
+    sample.inverse_fields = sample.ion_charges = ones.data();
+    sample.fixed = fixed.get();
+    sample.end = end.get();
+    sample.shell = 1.2 * spacing;
+    sample.around = 2.6 * spacing;
+    sample.reach = 5.0 * spacing;
+    sample.exposed = 0.25 * spacing;
+    sample.area = spacing * spacing;
+    sample.steepness = 100.0;
+    sample.emission = mdapy::analysis::Emission::roll_up;
+    sample.energy = sample.spread = 1e-3;
+    sample.distance = spacing;
+    sample.voltage = 1.0;
+    sample.flight = {{0.0, 0.0, 0.0}, 50.0 * cells * spacing, spacing, 1e-5};
+    mdapy::analysis::EvaporationResult first;
+    for (const int threads : {1, 4, 7}) {
+        mdapy::set_num_threads(threads);
+        const auto space = mdapy::analysis::host_charges();
+        const auto result = mdapy::analysis::evaporate(sample, 100, *space, {});
+        check(result.converged && result.atoms.size() == 100, "atoms leave a tip");
+        if (threads == 1) first = result;
+        check(result.atoms == first.atoms && result.directions == first.directions &&
+                  result.fields == first.fields,
+              "the evaporation of a tip is the same for any thread count");
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -2316,6 +2365,7 @@ int main() {
     electron_waves();
     few_beams();
     positron_states();
+    field_evaporation();
     idle_and_partial_pools();
     progress_cancellation_and_errors();
     nested_and_concurrent_regions();

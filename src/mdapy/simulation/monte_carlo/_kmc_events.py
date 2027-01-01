@@ -37,7 +37,8 @@ from mdapy.core.threads import num_threads
 from mdapy.errors import CalculationFailed, InvalidParameter
 from mdapy.simulation import _minimize
 from mdapy.simulation._dimer import dimer
-from mdapy.simulation._kmc_matching import (
+from mdapy.simulation._log import _Log, _machine
+from mdapy.simulation.monte_carlo._kmc_matching import (
     Motion,
     Surroundings,
     covered,
@@ -46,7 +47,6 @@ from mdapy.simulation._kmc_matching import (
     paired,
     shift,
 )
-from mdapy.simulation._log import _Log, _machine
 from mdapy.units import AMU_A2_PER_PS2_TO_EV, BOLTZMANN
 
 # the minima are relaxed to this fraction of the largest force at the saddle

@@ -184,6 +184,11 @@ elements 2009 (IUPAC Technical Report), *Pure Appl. Chem.* **83**, 397-410 (2011
 [doi:10.1351/PAC-REP-10-06-02](https://doi.org/10.1351/PAC-REP-10-06-02)
 { #berglund2011 }
 
+**Bertsch et al. (2000).** G. F. Bertsch, J.-I. Iwata, A. Rubio and K. Yabana, Real-space,
+real-time method for the dielectric function, *Phys. Rev. B* **62**, 7998 (2000).
+[doi:10.1103/PhysRevB.62.7998](https://doi.org/10.1103/PhysRevB.62.7998)
+{ #bertsch2000 }
+
 **Berthier and Reichman (2023).** L. Berthier and D. R. Reichman, Modern
 computational studies of the glass transition, *Nat. Rev. Phys.* **5**, 102 (2023).
 [doi:10.1038/s42254-022-00548-x](https://doi.org/10.1038/s42254-022-00548-x)
@@ -708,6 +713,17 @@ of spin-conserving excitation of the N-V⁻ center in diamond, *Phys. Rev. Lett.
 [doi:10.1103/PhysRevLett.103.186404](https://doi.org/10.1103/PhysRevLett.103.186404)
 { #gali2009 }
 
+**Gault et al. (2008).** B. Gault, F. de Geuser, L. T. Stephenson, M. P. Moody, B. C.
+Muddle and S. P. Ringer, Estimation of the reconstruction parameters for atom probe
+tomography, *Microsc. Microanal.* **14**, 296 (2008).
+[doi:10.1017/S1431927608080690](https://doi.org/10.1017/S1431927608080690)
+{ #gault2008 }
+
+**Gault et al. (2011).** B. Gault, S. T. Loi, V. J. Araullo-Peters et al., Dynamic
+reconstruction for atom probe tomography, *Ultramicroscopy* **111**, 1619 (2011).
+[doi:10.1016/j.ultramic.2011.08.005](https://doi.org/10.1016/j.ultramic.2011.08.005)
+{ #gault2011 }
+
 **Gayles et al. (2015).** J. Gayles, F. Freimuth, T. Schena, G. Lani, P. Mavropoulos,
 R. A. Duine, S. Blügel, J. Sinova and Y. Mokrousov, Dzyaloshinskii-Moriya interaction and
 Hall effects in the skyrmion phase of Mn₁₋ₓFeₓGe, *Phys. Rev. Lett.* **115**, 036602 (2015).
@@ -842,6 +858,11 @@ fingerprints of noncollinear magnetic states in single-atom contacts: A first-pr
 Wannier-functions study, *Phys. Rev. B* **86**, 165449 (2012).
 [doi:10.1103/PhysRevB.86.165449](https://doi.org/10.1103/PhysRevB.86.165449)
 { #hardrat2012 }
+
+**He et al. (2024).** M. He, W. J. Davids, A. J. Breen and S. P. Ringer, Quantifying
+short-range order using atom probe tomography, *Nat. Mater.* **23**, 1200 (2024).
+[doi:10.1038/s41563-024-01912-1](https://doi.org/10.1038/s41563-024-01912-1)
+{ #he2024 }
 
 **Heyd et al. (2003).** J. Heyd, G. E. Scuseria and M. Ernzerhof, Hybrid functionals
 based on a screened Coulomb potential, *J. Chem. Phys.* **118**, 8207 (2003); erratum
@@ -1083,6 +1104,12 @@ polarization of crystalline solids, *Phys. Rev. B* **47**, 1651 (1993).
 (Springer, Cham, 2020).
 [doi:10.1007/978-3-030-33260-0](https://doi.org/10.1007/978-3-030-33260-0)
 { #kirkland2020 }
+
+**Klaes et al. (2021).** B. Klaes, R. Lardé, F. Delaroche, S. Parviainen, N. Rolland, S.
+Katnagallu, B. Gault and F. Vurpillot, A model to predict image formation in the
+three-dimensional field ion microscope, *Comput. Phys. Commun.* **260**, 107317 (2021).
+[doi:10.1016/j.cpc.2020.107317](https://doi.org/10.1016/j.cpc.2020.107317)
+{ #klaes2021 }
 
 **Koelling and Harmon (1977).** D. D. Koelling and B. N. Harmon, A technique for relativistic
 spin-polarised calculations, *J. Phys. C: Solid State Phys.* **10**, 3107 (1977).
@@ -1697,6 +1724,12 @@ solids from structural indicators, *Phys. Rev. Mater.* **4**, 113609 (2020).
 [doi:10.1103/PhysRevMaterials.4.113609](https://doi.org/10.1103/PhysRevMaterials.4.113609)
 { #richard2020 }
 
+**Rolland et al. (2015).** N. Rolland, F. Vurpillot, S. Duguay and D. Blavette, A meshless
+algorithm to model field evaporation in atom probe tomography, *Microsc. Microanal.*
+**21**, 1649 (2015).
+[doi:10.1017/S1431927615015184](https://doi.org/10.1017/S1431927615015184)
+{ #rolland2015 }
+
 **Rosengaard and Johansson (1997).** N. M. Rosengaard and B. Johansson,
 Finite-temperature study of itinerant ferromagnetism in Fe, Co, and Ni, *Phys. Rev. B*
 **55**, 14975 (1997).
@@ -1794,6 +1827,12 @@ High-throughput electronic band structure calculations: Challenges and
 tools, *Comput. Mater. Sci.* **49**, 299 (2010).
 [doi:10.1016/j.commatsci.2010.05.010](https://doi.org/10.1016/j.commatsci.2010.05.010)
 { #setyawan2010 }
+
+**Shaikh et al. (2026).** A. Shaikh, T. Mäkinen, F. Vurpillot, M. Alava and I. Lomakin,
+Stochastic ion emission perturbation mechanisms in atom probe tomography: Linking
+simulations to experiment, *Phys. Rev. Mater.* **10**, 033802 (2026).
+[doi:10.1103/tg1g-s7r2](https://doi.org/10.1103/tg1g-s7r2)
+{ #shaikh2026 }
 
 **Sheppard et al. (2012).** D. Sheppard, P. Xiao, W. Chemelewski, D. D. Johnson
 and G. Henkelman, A generalized solid-state nudged elastic band method, *J. Chem.
@@ -2268,10 +2307,22 @@ first-principles accelerated dynamics, *J. Chem. Phys.* **129**, 114104 (2008).
 [doi:10.1063/1.2976010](https://doi.org/10.1063/1.2976010)
 { #xu2008 }
 
+**Yabana et al. (2012).** K. Yabana, T. Sugiyama, Y. Shinohara, T. Otobe and G. F. Bertsch,
+Time-dependent density functional theory for strong electromagnetic fields in crystalline
+solids, *Phys. Rev. B* **85**, 045134 (2012).
+[doi:10.1103/PhysRevB.85.045134](https://doi.org/10.1103/PhysRevB.85.045134)
+{ #yabana2012 }
+
 **Yang et al. (2024).** H. Yang et al., MatterSim: A deep learning atomistic
 model across elements, temperatures and pressures (2024).
 [arXiv:2405.04967](https://arxiv.org/abs/2405.04967)
 { #yang2024 }
+
+**Yao et al. (2015).** L. Yao, T. Withrow, O. D. Restrepo, W. Windl and E. A. Marquis,
+Effects of the local structure dependence of evaporation fields on field evaporation
+behavior, *Appl. Phys. Lett.* **107**, 241602 (2015).
+[doi:10.1063/1.4937454](https://doi.org/10.1063/1.4937454)
+{ #yao2015 }
 
 **Yates et al. (2007).** J. R. Yates, X. Wang, D. Vanderbilt and I. Souza, Spectral
 and Fermi surface properties from Wannier interpolation, *Phys. Rev. B* **75**, 195121

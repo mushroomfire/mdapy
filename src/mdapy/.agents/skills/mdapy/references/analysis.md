@@ -100,3 +100,30 @@ with plot.style():  # everything, saving too, inside the with
 Results have no `.plot()`: the function for a result is in `mdapy.visualization.plot`, such as
 `plot.msd`, `plot.band_structure`, `plot.stacking_fault`; the list is
 `analysis/visualization/plots.md`. Rendering needs no display.
+
+## More analyses
+
+Scattering and microscope images: [experiments.md](experiments.md). Pictures, fitting:
+[tools.md](tools.md). All run on the processor unless their page says otherwise.
+
+- Structure (`mdapy.identify`): `AcklandJonesAnalysis`, `CentroSymmetryParameter`,
+  `CommonNeighborParameter`, `ChillPlus` (ice, water). Pages `analysis/ackland-jones.md`,
+  `analysis/csp.md`, `analysis/chill-plus.md`.
+- Bonds, order, disorder: `BondAngleDistribution`, `BondLengthDistribution`,
+  `BondOrientationalCorrelation`, `EntropyFingerprint`, `SublatticeOrder`, `SpaceGroup`,
+  `RingStatistics`, `ChemicalSpecies`, `ClusterAnalysis` (`CrystalClusters`),
+  `VoronoiConnections`. Pages `analysis/rings.md`, `analysis/species.md`,
+  `analysis/space-group.md`, `analysis/clusters.md`.
+- Surfaces, volumes: `SurfaceMesh` (`SurfaceRegions`), `TriangleMesh`, `isosurface`,
+  `CoordinationPolyhedra`. Pages `analysis/surface-mesh.md`,
+  `analysis/visualization/polyhedra.md`.
+- Defects and strain: `ElasticStrain`, `NyeTensor`, `DifferentialDisplacement`, `disregistry`,
+  `read_dislocations`; the lines of `DislocationAnalysis` are `DislocationLine`. Pages `analysis/elastic-strain.md`, `analysis/dislocation-cores.md`.
+- Trajectories: `SelfVanHove`, `LindemannIndex`, `AtomicVibrations`,
+  `VelocityAutocorrelation` (vibrational DOS), `TimeAverage`, `FrameDifference`,
+  `AtomicTemperature`, `trajectory_lines`. Pages `analysis/van-hove.md`,
+  `analysis/velocity-autocorrelation.md`, `analysis/time-average.md`.
+- Columns: `SpatialBinning`, `SpatialCorrelation`, `Histogram`, `reduce` (pages
+  `analysis/spatial-binning.md`, `analysis/histogram.md`); `OPERATIONS`, `REDUCTIONS`,
+  `LATTICES` list the choices.
+- A result is returned by its analysis, as `WignerSeitzResult` by `WignerSeitz`.

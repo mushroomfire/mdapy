@@ -93,3 +93,20 @@ large = replicate(unit, (10, 10, 10))
   that are not fcc before calling a small sample a polycrystal.
 - Dislocations need the elastic constants and an orientation: `structures/build/dislocations.md`.
 - A random structure needs `seed=` to be made again.
+
+## More builders and transforms
+
+| What | Function | Page |
+|---|---|---|
+| bicrystals, coincidence and twin boundaries | `build_bicrystal`, `coincidence_boundaries`, `GrainBoundary`, `TwinBoundary` | `structures/build/grain-boundaries.md` |
+| lamellae of twins | `twin_lamellae` | `structures/build/polycrystals.md` |
+| textured or graded grains; graphene on boundaries | `rotations_about`, `random_rotations`, `gradient_seeds`, `add_graphene` | `structures/build/polycrystals.md`, `structures/build/graphene.md` |
+| single dislocation (cylinder, or edge in a slab) | `Dislocation`, `DISLOCATIONS`, `dislocation_cylinder`, `edge_dislocation` | `structures/build/dislocations.md` |
+| added atoms, vacancies | `add_interstitials`, `add_vacancies`, `substitute` | `structures/build/defects.md` |
+| orthogonal box; affine map | `mdapy.transform.orthogonal_cell`; `mdapy.transform.affine` | `structures/build/orthogonal-cell.md`, `structures/build/affine.md` |
+| atoms a slice keeps; join; bonds | `mdapy.transform.slice_mask`; `mdapy.transform.combine`; `mdapy.transform.create_bonds` | `structures/build/slice.md`, `structures/build/combine.md`, `structures/build/bonds.md` |
+| trajectories | `mdapy.transform.unwrap`, `mdapy.transform.remove_drift` | `analysis/drift.md` |
+| smooth; freeze the values of a frame | `mdapy.transform.smooth_trajectory`; `mdapy.transform.freeze` | `analysis/smooth-trajectory.md`, `analysis/freeze.md` |
+| neighbors of a selection; overlapping atoms | `mdapy.neighbor.expand_selection`; `mdapy.neighbor.find_overlapping` | `structures/expand-selection.md`, `structures/overlapping.md` |
+
+`mp.index_dtype` is the integer type of atom indices.

@@ -12,7 +12,9 @@ laser_excitation: the work of the field is the energy gained, the error falls
 with the square of the time step, nothing changes after the pulse; the
 operations that keep the field give the whole mesh, for linear and circular
 light; hot aluminium; PBE and both spins; fields so strong that the spectrum
-moves by more than its margin; a run gone on from its folder is the run; what
+moves by more than its margin; the current after a kick, of independent
+electrons that of dielectric_function on the same mesh, Gamma in it; atoms that
+move in the field and without it, which keep the energy; a run gone on from its folder is the run; what
 is refused. The pulses, the files and the log are tested without the GPU in
 tests/properties/test_laser.py."""
 
@@ -22,14 +24,19 @@ import os
 import numpy as np
 import pytest
 
-from mdapy import System
+from mdapy import System, units
 from mdapy.calculators import DFT
 from mdapy.calculators._dft import calculator as calculator_of
 from mdapy.calculators._dft import radial, scf
 from mdapy.calculators._dft.upf import read_upf
 from mdapy.errors import CalculationFailed, InvalidParameter
 from mdapy.properties import _laser, _stopping
-from mdapy.properties.electronic import LaserPulse, laser_excitation
+from mdapy.properties.electronic import (
+    LaserPulse,
+    electronic_structure,
+    kick_spectrum,
+    laser_excitation,
+)
 
 from dft import espresso, gpu, hamiltonians
 
@@ -395,6 +402,86 @@ def test_gone_on_from_its_folder(folder, crystal, tmp_path, monkeypatch):
     np.testing.assert_allclose(r.energies, whole.energies, atol=1e-7)
     np.testing.assert_allclose(r.work, whole.work, atol=1e-7)
     np.testing.assert_allclose(r.excited_electrons, whole.excited_electrons, atol=1e-7)
+
+
+def test_a_kick_of_independent_electrons(folder, crystal):
+    """Every transition of the mesh through Gamma, against the sum over the
+    bands."""
+    dft = calculator(folder)
+    w = np.linspace(0.5, 12.0, 47)
+    r = kick_spectrum(crystal, dft, w, (0, 0, 1), sigma=0.3, interacting=False, shift=False)  # fmt: skip
+    # nearly all that the cutoff has
+    bands = electronic_structure(crystal, dft)
+    s = bands.dielectric_function(w, mesh=(2, 2, 2), bands=90, sigma=0.3)
+    expected = s.epsilon[:, 2, 2]
+    np.testing.assert_allclose(r.epsilon.imag, expected.imag, atol=2e-3 * expected.imag.max())  # fmt: skip
+    np.testing.assert_allclose(r.epsilon.real, expected.real, atol=5e-3 * np.abs(expected.real).max())  # fmt: skip
+    # the electrons screen the kick
+    follows = kick_spectrum(crystal, dft, w, (0, 0, 1), sigma=0.3, shift=False)
+    assert np.abs(follows.epsilon - r.epsilon).max() > 1.0
+
+
+def loose(crystal, speeds=None):
+    """The crystal with one atom out of its place and a mass of 1 u, so that
+    something happens within femtoseconds."""
+    x = crystal["positions"].copy()
+    x[0] += [0.15, 0.05, -0.05]
+    s = crystal.with_columns(positions=x, mass=np.ones(2))
+    return s if speeds is None else s.with_columns(velocities=speeds)
+
+
+def test_atoms_that_move(folder, crystal):
+    system = loose(crystal)
+    runs = [
+        laser_excitation(
+            system, calculator(folder), PULSE, move_atoms=True, after=0.001, timestep=dt
+        )  # fmt: skip
+        for dt in (2e-5, 1e-5)
+    ]
+    off = [abs(r.work[-1] - r.energies[-1]) for r in runs]
+    b = runs[1]
+    kinetic = 0.5 * units.AMU_A2_PER_PS2_TO_EV * (b.velocities**2).sum(axis=(1, 2))
+    assert kinetic[-1] > 0.02 and b.energies[-1] > 0.5
+    assert off[1] < 1e-3 * b.energies[-1] and off[0] > 3 * off[1]
+    assert np.ptp(b.energies[b.times >= PULSE.duration]) < 1e-3 * b.energies[-1]
+
+
+# of a gain that is all error
+@pytest.mark.filterwarnings("ignore:the work of the field")
+def test_atoms_that_move_slowly_stay_on_their_ground_state(folder, crystal):
+    """Without a field, of which one is so weak that it does nothing: what the
+    atoms gain is what the ground state loses."""
+    system = loose(crystal)
+    dft = calculator(folder)
+    weak = LaserPulse(3.1, field=1e-6, duration=0.004, polarization=(0, 0, 1))
+    r = laser_excitation(system, dft, weak, move_atoms=True, shift=False, after=0.0)
+    kinetic = 0.5 * units.AMU_A2_PER_PS2_TO_EV * (r.velocities**2).sum(axis=(1, 2))
+    at = [dft.compute(system.with_columns(positions=r.positions[i])).energy for i in (0, -1)]  # fmt: skip
+    assert kinetic[-1] > 0.03
+    assert np.abs(r.energies).max() < 1e-4 * kinetic[-1]
+    assert kinetic[-1] == pytest.approx(at[0] - at[1], rel=0.03)
+
+
+def test_atoms_that_move_go_on(folder, crystal, tmp_path, monkeypatch):
+    system = loose(crystal, np.array([[10.0, 0, 5.0], [0, -20.0, 0]]))
+    given = {"after": 0.0001, "move_atoms": True, "corrections": 1}
+    dft = calculator(folder)
+    whole = laser_excitation(system, dft, SHORT, **given)
+    monkeypatch.setattr(_stopping, "_SAVE", -1.0)
+    taken, calls = _laser._measured, []
+
+    def stops(*arguments):
+        calls.append(1)
+        if len(calls) == 40:
+            raise KeyboardInterrupt
+        return taken(*arguments)
+
+    monkeypatch.setattr(_laser, "_measured", stops)
+    with pytest.raises(KeyboardInterrupt):
+        laser_excitation(system, dft, SHORT, restart=tmp_path, **given)
+    r = laser_excitation(system, dft, SHORT, restart=tmp_path, **given)
+    np.testing.assert_allclose(r.energies, whole.energies, atol=1e-7)
+    np.testing.assert_allclose(r.positions, whole.positions, atol=1e-10)
 
 
 @pytest.mark.parametrize(

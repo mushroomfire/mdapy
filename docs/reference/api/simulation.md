@@ -20,22 +20,6 @@
 
 ::: mdapy.simulation.DimerResult
 
-## Kinetic Monte Carlo
-
-::: mdapy.simulation.find_events
-
-::: mdapy.simulation.EventCatalog
-
-::: mdapy.simulation.kinetic_monte_carlo
-
-::: mdapy.simulation.KineticMonteCarloResult
-
-## Monte Carlo of swaps
-
-::: mdapy.simulation.swap_monte_carlo
-
-::: mdapy.simulation.SwapMonteCarloResult
-
 ## Molecular dynamics
 
 ::: mdapy.simulation.MolecularDynamics

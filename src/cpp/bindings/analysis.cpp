@@ -47,6 +47,7 @@
 #include "bindings/control.h"
 #include "bindings/detector.h"
 #include "bindings/diffraction_contrast.h"
+#include "bindings/field_evaporation.h"
 #include "bindings/frames.h"
 #include "bindings/list_view.h"
 #include "bindings/multislice.h"
@@ -2004,6 +2005,18 @@ void bind_analysis(nb::module_& m) {
                           progress, cancel);
                       return r;
                   });
+    bind_field_evaporation(m, "field_evaporation",
+                           [](const analysis::EvaporationSample& s, std::int64_t ions,
+                              const nb::object& progress, const CancelToken* cancel) {
+                               analysis::EvaporationResult r;
+                               run_released(
+                                   [&](const Control& control) {
+                                       const auto space = analysis::host_charges();
+                                       r = analysis::evaporate(s, ions, *space, control);
+                                   },
+                                   progress, cancel);
+                               return r;
+                           });
     m.def("lens_image", &lens_image, nb::kw_only(), nb::arg("nx"), nb::arg("ny"),
           nb::arg("spectrum"), nb::arg("lx"), nb::arg("ly"), nb::arg("wavelength"),
           nb::arg("aperture"), nb::arg("aberrations"), nb::arg("illumination"),

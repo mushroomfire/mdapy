@@ -42,12 +42,13 @@ public:
         std::vector<std::vector<double>> weights;
     };
     // Of each: sum_b w_b times <psi|T|psi>, <psi|V_nl|psi>, <psi|psi>, and
-    // <psi|dH/dA|psi>, the largest |<psi|psi> - 1|, and the forces of V_nl on
-    // the atoms (atoms, 3).
+    // <psi|dH/dA|psi>, the largest |<psi|psi> - 1|, the forces of V_nl on the
+    // atoms (atoms, 3), and with the momentum <psi|dH/dv|psi> of the velocity
+    // of each atom that its projectors carry.
     struct Sums {
         double kinetic = 0.0, nonlocal = 0.0, electrons = 0.0, norm_error = 0.0;
         Vec3 momentum{};
-        std::vector<double> forces;
+        std::vector<double> forces, motion;
     };
 
     // h: the Hamiltonian whose atoms, projectors, velocities and vector

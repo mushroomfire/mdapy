@@ -8,6 +8,7 @@
 | 只有近邻可以互换位置时，层状结构怎样混合？ | `swap_monte_carlo`，加 `max_distance` | [只交换近邻](swap-monte-carlo.md#swaps-of-neighbors) |
 | 原子运动的同时，元素怎样排布？ | `SwapAtoms` | [在分子动力学中交换](swap-monte-carlo.md#swaps-in-molecular-dynamics) |
 | 在给定的化学势下，一种元素能溶解多少另一种元素？ | `semi_grand_monte_carlo`、`ChangeElements` | [蒙特卡洛改变元素](semi-grand-monte-carlo.md) |
+| 在各个温度下，两相平衡时的成分是多少？ | `alloy_free_energy`、`follow_phase_boundary` | [合金的相界](../properties/alloy-phase-boundaries.md) |
 | 混溶隙内的化学势是多少？ | 同上，加 `fractions` | [固定原子分数](semi-grand-monte-carlo.md#holding-the-fraction) |
 | 磁体在什么温度下失去磁有序？ | `spin_monte_carlo` | [自旋蒙特卡洛](spin-monte-carlo.md) |
 | 某一温度下磁体的各向异性有多大？ | 同上，加 `direction` | [某一温度下的各向异性](spin-monte-carlo.md#anisotropy-at-a-temperature) |
@@ -20,4 +21,4 @@
 
 这些方法中只有动力学蒙特卡洛给出时间，因为它按速率抽取每个事件。交换原子（包括只交换近邻）、改变元素、转动磁矩和力偏置蒙特卡洛的移动都能达到平衡，但达到平衡的过程并不代表真实的时间演化。副本交换中各个副本的温度不断改变，所以它们的轨迹也不是体系在某一温度下的运动。
 
-<!-- translated from 4126d2ce7819 -->
+<!-- translated from 0b0af164ea73 -->

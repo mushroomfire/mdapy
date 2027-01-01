@@ -192,8 +192,10 @@ layer. `green_kubo` can also use LAMMPS.
 - **[Free energy](free-energy.md)** Of a solid or a liquid of classical atoms. `free_energy`
   · *MD*
 - **[Chemical potential differences](chemical-potential.md)** Of two elements in an alloy,
-  for the free energy of a solution with its short-range order.
-  `chemical_potential_difference` · *MD*
+  from configurations that you have. `chemical_potential_difference` · *MD*
+- **[Phase boundaries of alloys](alloy-phase-boundaries.md)** The free energy of a phase against
+  its composition, and the compositions of two phases in equilibrium along the temperature.
+  `alloy_free_energy`, `follow_phase_boundary` · *MD*
 - **[Melting point](melting-point.md)** From a box that holds the crystal and its liquid.
   `melting_point` · *MD*
 - **[Hugoniot of a shock](shock-hugoniot.md)** From molecular dynamics runs that you have

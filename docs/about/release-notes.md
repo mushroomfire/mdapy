@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- New: [phase boundaries of alloys](../properties/alloy-phase-boundaries.md) in
+  `mdapy.properties.thermodynamics`. `alloy_free_energy` computes the free energy of a phase of two
+  elements against its composition, as an `AlloyFreeEnergy`, and its `crossing` with another phase
+  gives the `AlloyCoexistence`. `follow_phase_boundary` follows this equilibrium along the temperature, as
+  an `AlloyPhaseBoundary`. Both run molecular dynamics at constant pressure in which atoms change their
+  element, on the processor and on the GPU, with an EAM, a NEP or a MIRAP potential.
 - New: [Monte Carlo of magnetic moments](../simulation/spin-monte-carlo.md). `spin_monte_carlo` in
   `mdapy.simulation.monte_carlo` computes the mean moment, the susceptibility, the heat capacity and
   the Binder cumulant of a magnet at given temperatures from a `SpinHamiltonian`, on the processor and

@@ -66,5 +66,6 @@ held.fractions["Au"], held.measured_chemical_potentials["Au"]  # eV, of Au minus
 ```
 
 `find_events`, `kinetic_monte_carlo` and `dimer` start from a relaxed state. For free energies
-of an alloy, `chemical_potential_difference` reads equilibrium configurations:
-[properties.md](properties.md).
+and phase boundaries of an alloy use `alloy_free_energy` and `follow_phase_boundary`, which change
+elements during molecular dynamics; `chemical_potential_difference` reads equilibrium
+configurations: [properties.md](properties.md).

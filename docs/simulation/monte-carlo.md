@@ -10,6 +10,7 @@ ordering of an alloy by diffusion or a jump over a high barrier.
 | How do layers mix when only neighbors trade places? | `swap_monte_carlo` with `max_distance` | [Swaps of neighbors](swap-monte-carlo.md#swaps-of-neighbors) |
 | How do the elements arrange while the atoms move? | `SwapAtoms` | [Swaps in molecular dynamics](swap-monte-carlo.md#swaps-in-molecular-dynamics) |
 | How much of one element does another dissolve at given chemical potentials? | `semi_grand_monte_carlo`, `ChangeElements` | [Monte Carlo changes of element](semi-grand-monte-carlo.md) |
+| Which compositions of two phases are in equilibrium, at each temperature? | `alloy_free_energy`, `follow_phase_boundary` | [Phase boundaries of alloys](../properties/alloy-phase-boundaries.md) |
 | What is the chemical potential inside a miscibility gap? | the same with `fractions` | [Holding the fraction](semi-grand-monte-carlo.md#holding-the-fraction) |
 | At which temperature does a magnet lose its order? | `spin_monte_carlo` | [Monte Carlo of magnetic moments](spin-monte-carlo.md) |
 | How large is the anisotropy of a magnet at a temperature? | the same with `direction` | [Anisotropy at a temperature](spin-monte-carlo.md#anisotropy-at-a-temperature) |

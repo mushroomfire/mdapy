@@ -143,6 +143,8 @@
 | 力偏置蒙特卡洛（force-bias Monte Carlo） | 所有原子同时移动随机的距离，移动偏向受力的方向，全部接受：在某个温度下达到平衡，没有时间；移动距离越长，实际的温度越高；`force_bias_monte_carlo`，在分子动力学中是 `ForceBias` |
 | 采样温度（sampled temperature） | 用于力偏置蒙特卡洛：在接近平衡的固体中，原子在这个温度下才会受到所算出的力；高出指定温度的部分是移动距离造成的误差；`sampled_temperature` |
 | 虚拟换元（virtual change） | 在一个构型中把某元素的一个原子试作另一元素：只计算能量变化，不作任何改变；`chemical_potential_difference` |
+| 合金的相界（phase boundary of an alloy） | 两相平衡时各自的原子分数随温度的变化：`AlloyPhaseBoundary`，由 `follow_phase_boundary` 得到。`PhaseBoundary` 是单一元素的相界，以压强和温度为坐标 |
+| 异类原子占比（unlike） | `AlloyFreeEnergy` 的属性：在起点处，元素与完美晶体中不同的原子所占的比例，不超过 1 %，用来修正完美晶体的自由能 |
 | 过剩化学势差（excess） | 一种元素的化学势减去另一种的，不含理想混合项 k<sub>B</sub>T ln(x / (1 − x))，在纯晶体中也有限：`ChemicalPotentialDifference.excess` |
 | 沉积（deposition） | 分子动力学运行中到达表面的原子，以及被移除的离开表面的原子：从蒸气生长的薄膜、溅射、离子注入；`Deposit` |
 | `departed` | `MolecularDynamics` 中：`Deposit` 控制项移除的原子，一张含 `id`、`element`、`step`、`positions` 和 `velocities` 的表；见[沉积](../simulation/deposition.md#results) |
@@ -668,4 +670,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from b83df40923ec -->
+<!-- translated from 01ff23248f4d -->

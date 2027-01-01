@@ -70,111 +70,13 @@ with plot.style():
 
 ## 固溶体的自由能 { #the-free-energy-of-a-solution }
 
-成分为 $x$ 时，每个原子的自由能由三部分相加：起点成分 $x_0$ 处的自由能，`excess` 从 $x_0$ 到 $x$ 的积分，以及理想混合项的变化，因为 `excess` 不包含这一项。对于无序固溶体，计算若干个成分的 `excess`，再用一个多项式拟合即可。
+成分为 $x$ 时，每个原子的自由能由三部分相加：起点成分 $x_0$ 处的自由能，`excess` 从 $x_0$ 到 $x$ 的积分，以及理想混合项的变化，因为 `excess` 不包含这一项。要计算一个相的自由能随成分的变化，或两个相之间的相界，请用 [`alloy_free_energy` 和 `follow_phase_boundary`](alloy-phase-boundaries.md)，它们会运行分子动力学、积分并估计误差。`chemical_potential_difference` 适合这几种情况：构型已经有了；体系中还有第三种元素，而它的含量固定；或者用来检验上面两个函数。
 
-下面用公开的 NEP89 模型（[Liang 等 2026](../reference/references.md#liang2026)）计算铜锌的 fcc 和 bcc 固溶体。它在 GPU 上需要几个小时，构建文档时不运行：
-
-<!-- skip-test -->
-```python
-import numpy as np
-from numpy.polynomial import Polynomial
-
-from mdapy.build import build_crystal, random_alloy
-from mdapy.calculators import NEP
-from mdapy.properties.thermodynamics import (
-    binary_phase_diagram,
-    chemical_potential_difference,
-    free_energy,
-)
-from mdapy.simulation import MolecularDynamics, minimize
-from mdapy.simulation.controls import SwapAtoms
-from mdapy.units import BOLTZMANN
-
-potential = NEP("nep89_20250409.txt", device="cuda")
-pair = ("Cu", "Zn")
-temperatures = np.arange(700.0, 1001.0, 50.0)
-
-
-def equilibrium(atoms, temperature, mixed=True):
-    """The dynamics after equilibration, and the options to go on with."""
-    md = MolecularDynamics(atoms, potential, timestep=0.002)
-    md.velocities(temperature, seed=1)
-    swaps = SwapAtoms(every=100, swaps=len(atoms), seed=1) if mixed else None
-    options = dict(
-        ensemble="npt", temperature=temperature, pressure=0.0, controls=swaps
-    )
-    md.run(25_000, **options)
-    return md, options
-
-
-def excess(phase, a, x, temperature):
-    atoms = build_crystal(phase, a, elements="Cu", repeat=(8, 8, 8))
-    if x > 0:
-        atoms = random_alloy(atoms, {"Cu": 1 - x, "Zn": x}, seed=1)
-    md, options = equilibrium(atoms, temperature, mixed=x > 0)
-    frames = md.iterate(100_000, save_every=1000, **options)
-    return chemical_potential_difference(frames, potential, pair, temperature).excess
-
-
-def mixing(x):
-    return sum(y * np.log(y) for y in (x, 1 - x) if y > 0)
-
-
-def solution(phase, a, fractions, start):
-    """The free energies from that at the first fraction, at each temperature."""
-    slopes = [[excess(phase, a, x, t) for x in fractions] for t in temperatures]
-    whole = [Polynomial.fit(fractions, s, 3).integ(lbnd=fractions[0]) for s in slopes]
-    ideal = BOLTZMANN * temperatures
-    return {
-        x: (
-            temperatures,
-            start + [w(x) for w in whole] + ideal * (mixing(x) - mixing(fractions[0])),
-        )
-        for x in fractions
-    }
-
-
-def relaxed(atoms):
-    return minimize(atoms, potential, cell="full", max_stress=1e-2).system
-
-
-# fcc，从纯铜出发
-copper = relaxed(build_crystal("fcc", 3.63, elements="Cu", repeat=(8, 8, 8)))
-start = free_energy(copper, potential, temperatures).free_energy
-alpha = solution("fcc", 3.70, np.linspace(0.0, 0.4, 9), start)
-
-# bcc，从 300 K 的有序 CuZn 出发，加热至无序
-ordered = relaxed(build_crystal("cscl", 2.95, elements=["Cu", "Zn"], repeat=(8, 8, 8)))
-heating = np.arange(300.0, 1001.0, 25.0)
-enthalpy, atoms = [], ordered
-for t in heating:
-    md, options = equilibrium(atoms, t)
-    md.run(50_000, **options)
-    late = md.thermo["step"] > md.step - 50_000
-    enthalpy.append(np.mean(md.thermo["total_energy"].to_numpy()[late]) / len(atoms))
-    atoms = md.system
-first = free_energy(ordered, potential, heating[0]).free_energy[0]
-# G / T 的变化为 H d(1 / T)：对 1 / T 积分时，数值很大的原子能量部分是精确的
-between = 0.5 * (np.array(enthalpy[1:]) + enthalpy[:-1])
-steps = np.concatenate([[0.0], between * np.diff(1.0 / heating)])
-gibbs = heating * (first / heating[0] + np.cumsum(steps))
-start = gibbs[np.isin(heating, temperatures)]
-beta = solution("bcc", 2.97, np.linspace(0.5, 0.4, 5), start)
-
-# 锌只用来在成分 1 处封闭相图
-zinc = relaxed(build_crystal("hcp", 2.66, elements="Zn", repeat=(8, 8, 5)))
-far = {1.0: free_energy(zinc, potential, [400.0, 500.0])}
-diagram = binary_phase_diagram(
-    {"alpha": alpha, "beta": beta, "zinc": far}, temperatures, elements=pair, degree=3
-)
-[t for t in diagram.tie_lines if {t.first, t.second} == {"alpha", "beta"}]
-```
-
-做这类计算时，请检查下面几点：
+如果自己积分，请检查下面几点：
 
 - 在每个成分，`forward` 和 `backward` 在误差范围内一致；增加交换次数或延长模拟，`excess` 不变。
 - 每段模拟直到结束，晶体结构都没有改变。例如，bcc 铜锌只在高温下稳定，而盒子太小或形状不能改变时，可能看不出它已经不稳定。
-- 有序相要从完全有序的温度开始，因为 `free_energy` 不包含原子交换。升温和降温得到的焓应当相同，在有序消失的温度附近，温度点要取得密。
+- 有序相要从完全有序的温度开始，因为 `free_energy` 不包含原子交换。
 - 在有序相中，`excess` 在理想成分附近变化很陡。那里的成分要取得密，也不要用低次多项式拟合。
 - `free_energy` 的 `mixing=True` 用于随机合金。不要把它的熵加到积分上，如果起点是升温后变为无序的，也不要加到起点上。
 
@@ -268,4 +170,4 @@ $$
 !!! quote "请引用"
     改变元素的做法请引用 [Sindzingre 等 (1987)](../reference/references.md#sindzingre1987)，结合两个方向的方法请引用 [Bennett (1976)](../reference/references.md#bennett1976)。
 
-<!-- translated from cb7b6e4eed66 -->
+<!-- translated from de62c35110d6 -->

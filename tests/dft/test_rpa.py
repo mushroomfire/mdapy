@@ -396,7 +396,11 @@ def _metallic(e):
 
 
 @pytest.mark.parametrize("spins", [1, 2])
-def test_the_response_and_the_exchange_are_those_of_numpy(spins):
+def test_the_response_and_the_exchange_are_those_of_numpy(spins, monkeypatch):
+    # the velocities of the reference are differences of H, whose tables of the
+    # projectors have slopes that step at their points: with points every 0.01
+    # the head of q = 0 is uncertain to 1e-5, with these to 1e-9
+    monkeypatch.setattr(radial, "DQ", 0.00125)
     counts = (3, 1, 2)
     _dft, response, crystals = _random(spins, counts, _metallic)
     e = response.solve()

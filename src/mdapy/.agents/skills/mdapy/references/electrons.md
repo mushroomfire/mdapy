@@ -30,7 +30,7 @@ Functions of `mdapy.properties.electronic`, with a `DFT`.
 
 | What | Function | Page |
 |---|---|---|
-| energy absorbed from a femtosecond laser pulse, atoms at rest | `laser_excitation(system, dft, pulse)` with `LaserPulse`, giving `LaserExcitation`; norm-conserving, LDA, PBE, PBEsol | `reference/api/properties/electronic.md` |
+| energy absorbed from a femtosecond laser pulse, atoms at rest or with `move_atoms=True` | `laser_excitation(system, dft, pulse)` with `LaserPulse`, giving `LaserExcitation`; norm-conserving, LDA, PBE, PBEsol | `dft/laser-pulses.md` |
 | stopping power of a fast atom (experimental) | `electronic_stopping`, giving `StoppingPower` | `dft/electronic-stopping.md` |
 | heat capacity and coupling of hot electrons | `hot_electrons`, giving `HotElectrons`; `DFT(electron_temperature=)` | `dft/hot-electrons.md` |
 | warm dense matter and Hugoniot | `shock_hugoniot` | `dft/warm-dense-matter.md` |

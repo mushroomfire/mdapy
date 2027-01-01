@@ -13,9 +13,8 @@
 
 #include <algorithm>
 #include <cmath>
-#include <limits>
 
-#include "analysis/field_evaporation.h"
+#include "analysis/ion_flight.h"
 
 namespace mdapy::analysis {
 
@@ -25,6 +24,10 @@ inline std::size_t at(std::int64_t i) { return static_cast<std::size_t>(i); }
 
 constexpr std::int64_t kTargets = 256;  // points whose sums run together
 constexpr int kLanes = 8;
+
+constexpr std::vector<double> ChargeSites::* kReals[] = {
+    &ChargeSites::x,  &ChargeSites::y,  &ChargeSites::z,  &ChargeSites::self,
+    &ChargeSites::nx, &ChargeSites::ny, &ChargeSites::nz, &ChargeSites::weight};
 
 // Adds what the charges q (m) at (sx, sy, sz) do at the points begin to begin +
 // count: to potentials p, and with kField to the fields.
@@ -108,75 +111,6 @@ std::vector<T> selected(const std::vector<T>& v, const std::vector<std::int64_t>
     return out;
 }
 
-double norm(const double v[3]) { return std::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]); }
-
-// The flight by the method of Dormand and Prince of fifth order, with steps that
-// keep its difference from fourth order within the tolerance. Returns false when
-// the ion does not arrive.
-template <class Field>
-bool fly_one(const IonStart& ion, const FlightLimits& limits, Field&& field, double direction[3]) {
-    constexpr double kTable[7][6] = {
-        {},
-        {1.0 / 5},
-        {3.0 / 40, 9.0 / 40},
-        {44.0 / 45, -56.0 / 15, 32.0 / 9},
-        {19372.0 / 6561, -25360.0 / 2187, 64448.0 / 6561, -212.0 / 729},
-        {9017.0 / 3168, -355.0 / 33, 46732.0 / 5247, 49.0 / 176, -5103.0 / 18656},
-        {35.0 / 384, 0.0, 500.0 / 1113, 125.0 / 192, -2187.0 / 6784, 11.0 / 84}};
-    constexpr double kError[7] = {71.0 / 57600,      0.0,          -71.0 / 16695, 71.0 / 1920,
-                                  -17253.0 / 339200, 22.0 / 525, -1.0 / 40};
-    constexpr int kMost = 5000;
-    double y[6], k[7][6], next[6];
-    for (int d = 0; d < 3; ++d) {
-        y[d] = ion.position[d];
-        y[3 + d] = ion.velocity[d];
-    }
-    const auto derive = [&](const double state[6], double out[6]) {
-        for (int d = 0; d < 3; ++d) out[d] = state[3 + d];
-        field(state, out + 3);
-    };
-    derive(y, k[0]);
-    double step = 0.01 * std::sqrt(limits.scale / std::max(norm(k[0] + 3), 1e-300));
-    for (int turn = 0; turn < kMost; ++turn) {
-        for (int stage = 1; stage < 7; ++stage) {
-            for (int c = 0; c < 6; ++c) {
-                double sum = 0.0;
-                for (int s = 0; s < stage; ++s) sum += kTable[stage][s] * k[s][c];
-                next[c] = y[c] + step * sum;
-            }
-            derive(next, k[stage]);
-        }
-        double error[6];
-        for (int c = 0; c < 6; ++c) {
-            error[c] = 0.0;
-            for (int s = 0; s < 7; ++s) error[c] += kError[s] * k[s][c];
-            error[c] *= step;
-        }
-        double out[3], old[3];
-        for (int d = 0; d < 3; ++d) {
-            out[d] = next[d] - limits.center[d];
-            old[d] = next[d] - ion.position[d];
-        }
-        const double size = std::max(norm(error) / (limits.scale + norm(old)),
-                                     norm(error + 3) / std::max(norm(next + 3), 1e-300)) /
-                            limits.tolerance;
-        if (!std::isfinite(size)) return false;
-        if (size <= 1.0) {
-            for (int c = 0; c < 6; ++c) {
-                y[c] = next[c];
-                k[0][c] = k[6][c];
-            }
-            if (norm(out) > limits.far) {
-                const double speed = norm(y + 3);
-                for (int d = 0; d < 3; ++d) direction[d] = y[3 + d] / speed;
-                return true;
-            }
-        }
-        step *= std::clamp(0.9 * std::pow(size + 1e-30, -0.2), 0.2, 4.0);
-    }
-    return false;
-}
-
 class HostCharges final : public ChargeSpace {
 public:
     void load(const ChargeSites& sites, const std::vector<double>& charges) override {
@@ -231,7 +165,12 @@ public:
 
     void append(const ChargeSites& sites, std::int64_t first) override {
         const std::int64_t fresh = sites.count - first;
-        s_ = sites;
+        const auto more = [first](auto& to, const auto& from) {
+            to.insert(to.end(), from.begin() + first, from.end());
+        };
+        for (auto v : kReals) more(s_.*v, sites.*v);
+        more(s_.atom, sites.atom);
+        s_.count = sites.count;
         for (auto* v : {&q_, &before_, &p_, &ex_, &ey_, &ez_}) v->resize(at(s_.count), 0.0);
         add_charges<true>(s_.x.data(), s_.y.data(), s_.z.data(), first, fresh, s_.x.data(),
                           s_.y.data(), s_.z.data(), q_.data(), first, p_.data(), ex_.data(),
@@ -306,7 +245,7 @@ public:
         }
         for (std::size_t i = 0; i < n; ++i) {
             if (!(s_.weight[i] > 0.0)) continue;
-            if (field(i) * s_.weight[i] < out.largest * (1.0 - 1e-7)) continue;
+            if (field(i) * s_.weight[i] < out.largest * (1.0 - kEqual)) continue;
             if (out.slot < 0 || s_.atom[i] < s_.atom[at(out.slot)]) {
                 out.slot = static_cast<std::int64_t>(i);
             }
@@ -326,10 +265,18 @@ public:
                     const auto field = [&](const double* x, double* out) {
                         field_at(s_.x.data(), s_.y.data(), s_.z.data(), q.data(), s_.count, x, out);
                     };
-                    double* out = directions + 3 * i;
-                    if (!fly_one(ions[at(i)], limits, field, out)) {
-                        out[0] = out[1] = out[2] = std::numeric_limits<double>::quiet_NaN();
+                    flight::Ion ion;
+                    flight::place(ions[at(i)], ion);
+                    double e[3];
+                    field(ion.next, e);
+                    flight::begin(ion, limits, e);
+                    while (ion.state == flight::kFlies) {
+                        for (int stage = 1; stage < 7; ++stage) {
+                            field(ion.next, e);
+                            flight::stage(ion, limits, stage, e);
+                        }
                     }
+                    flight::direction(ion, directions + 3 * i);
                 }
             });
         before_ = q_;
@@ -398,10 +345,7 @@ private:
 ChargeSites selected(const ChargeSites& sites, const std::vector<std::int64_t>& slots) {
     ChargeSites out;
     out.count = static_cast<std::int64_t>(slots.size());
-    for (auto v : {&ChargeSites::x, &ChargeSites::y, &ChargeSites::z, &ChargeSites::self,
-                   &ChargeSites::nx, &ChargeSites::ny, &ChargeSites::nz, &ChargeSites::weight}) {
-        out.*v = selected(sites.*v, slots);
-    }
+    for (auto v : kReals) out.*v = selected(sites.*v, slots);
     out.atom = selected(sites.atom, slots);
     return out;
 }

@@ -17,9 +17,10 @@ from numpy.typing import ArrayLike
 from mdapy import _core
 from mdapy.analysis.atom_probe._checks import number, per_atom
 from mdapy.analysis.atom_probe._hits import DetectorHits
+from mdapy.calculators import _gpu
 from mdapy.core.system import System
 from mdapy.core.threads import CancelToken, _native_token
-from mdapy.errors import CalculationFailed, InvalidParameter
+from mdapy.errors import CalculationFailed, Cancelled, InvalidParameter
 from mdapy.neighbor import NeighborList
 
 # eV / K
@@ -131,6 +132,7 @@ def evaporate(
     cutoff: float | None = None,
     coordination: int | None = None,
     seed: int = 0,
+    device: str = "cpu",
     progress: Callable[[int, int], None] | None = None,
     cancel: CancelToken | None = None,
 ) -> DetectorHits:
@@ -186,6 +188,8 @@ def evaporate(
         The neighbors of an atom inside. Default the most common number.
     seed : int64, optional
         The seed of the random numbers. Default 0.
+    device : str, optional
+        "cpu", or "cuda" for a GPU of NVIDIA or AMD. Default "cpu".
     progress : callable, optional
         Called as ``progress(done, count)``.
     cancel : CancelToken, optional
@@ -205,11 +209,13 @@ def evaporate(
     InvalidParameter
         For a periodic box, a tip that is not one piece, an element without an
         evaporation field, a shank without an angle, no atom that may leave,
-        and numbers out of range.
+        an unknown device, and numbers out of range.
     CalculationFailed
         If the charges do not converge.
     Cancelled
         If ``cancel`` was used.
+    MemoryError
+        If the charges do not fit into the memory of the GPU.
 
     Warns
     -----
@@ -224,6 +230,10 @@ def evaporate(
         raise InvalidParameter(
             "the box of a tip is not periodic: cut one out with "
             "mdapy.analysis.atom_probe.cut_tip"
+        )
+    if device not in _gpu.DEVICES:
+        raise InvalidParameter(
+            f"device is one of {', '.join(_gpu.DEVICES)}, not {device!r}"
         )
     count, seed = _whole(count, "count", 0), _whole(seed, "seed", 0)
     places = np.ascontiguousarray(tip["positions"])
@@ -282,7 +292,7 @@ def evaporate(
             _RING * distance,
         )
         far = _FAR * shank * radius
-    out = _core.analysis.field_evaporation(
+    arguments = dict(
         positions=places,
         inverse_fields=1.0 / fields,
         ion_charges=states,
@@ -307,9 +317,22 @@ def evaporate(
         far=far,
         tolerance=_TOLERANCE,
         ions=count,
-        progress=progress,
-        cancel=_native_token(cancel),
     )
+
+    def report(done: int, most: int) -> None:
+        if progress is not None:
+            progress(done, most)
+        if cancel is not None and cancel.cancelled:
+            raise Cancelled("the calculation was cancelled")
+
+    if device == "cpu":
+        run = _core.analysis.field_evaporation
+        out = run(**arguments, progress=progress, cancel=_native_token(cancel))
+    else:
+        out = _gpu.cuda().field_evaporation(
+            **arguments,
+            progress=None if progress is None and cancel is None else report,
+        )
     atoms, directions, ratios, first_fixed, converged, surface, _, unit_fields = out
     if not converged:
         raise CalculationFailed(

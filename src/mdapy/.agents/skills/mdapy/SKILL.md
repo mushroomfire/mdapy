@@ -134,6 +134,7 @@ marked with a file, read that file first: it holds what goes wrong there.
 | anharmonic phonons, line shapes ([references/phonons.md](references/phonons.md)) | `mdapy.properties.phonons` | `properties/phonon-line-shapes.md` |
 | **Experiment images** ([references/experiments.md](references/experiments.md)) | | |
 | TEM, STEM, diffraction; positrons | `mdapy.analysis.microscopy`, `mdapy.analysis.PowderDiffraction`, `mdapy.properties.defects.positron_lifetime` | `analysis/electron-microscopy.md` |
+| atom probe, its files | `mdapy.analysis.atom_probe` | `analysis/atom-probe.md` |
 | **Analysis** ([references/analysis.md](references/analysis.md)) | | |
 | fcc, bcc, hcp atoms | `mdapy.identify.CommonNeighborAnalysis` | `analysis/cna.md` |
 | the same in hot or strained crystals | `mdapy.identify.PolyhedralTemplateMatching` | `analysis/ptm.md` |

@@ -65,6 +65,8 @@ formats()  # mdapy 能读写的格式
 | `lammps-dump` | `.dump`、`.lammpstrj`、文件名 `dump.*` | 是 | 是 | 多帧 | [LAMMPS dump](../reference/formats/lammps-dump.md) |
 | `outcar` | `.outcar`、文件名 `OUTCAR*` | 是 | 否 | 多帧 | [VASP OUTCAR](../reference/formats/outcar.md) |
 | `pdb` | `.pdb`、`.ent` | 是 | 否 | 多帧 | [PDB](../reference/formats/pdb.md) |
+| `pos` | `.pos` | 是 | 是 | 单帧 | [POS 和 ePOS](../reference/formats/pos.md) |
+| `epos` | `.epos` | 是 | 是 | 单帧 | [POS 和 ePOS](../reference/formats/pos.md) |
 | `poscar` | `.vasp`、`.poscar`、文件名 `POSCAR*`、`CONTCAR*` | 是 | 是 | 单帧 | [VASP POSCAR](../reference/formats/poscar.md) |
 | `mdapy` | `.mdapy` | 是 | 是 | 多帧 | [MDAPY 文件](../reference/formats/mdapy.md) |
 
@@ -80,10 +82,11 @@ MDAPY 以文本形式读写数值时，会避免舍入误差：
 - **写入**时，用的是能读回同一个双精度数的最短文本。
 - **按 10 的幂换算单位**时，不产生舍入误差，两个方向都是精确的。例如，速度在文件里以 Å/fs 为单位，在 MDAPY 里以 Å/ps 为单位。
 
-因此，只要文件里存的就是体系中的数值，读回来就和原来完全相同。有两种格式会把其中一部分数值换一种形式保存：
+因此，只要文件里存的就是体系中的数值，读回来就和原来完全相同。下面几种格式会把其中一部分数值换一种形式保存：
 
 - [POSCAR](../reference/formats/poscar.md) 默认保存分数坐标，所以原子位置的最后几位可能改变。它也不记录盒子的原点。如果原点不为零，这个原点就会丢失，原子位置随盒子一起平移。
 - [LAMMPS dump](../reference/formats/lammps-dump.md) 保存的是倾斜盒子的外边界，盒子矢量和原点要由它算出，最后几位可能改变。
+- [POS 和 ePOS](../reference/formats/pos.md) 文件保存单精度数，约有 7 位有效数字。
 
 ## 错误 { #errors }
 
@@ -94,4 +97,4 @@ MDAPY 以文本形式读写数值时，会避免舍入误差：
 | [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter) | 帧不存在，或体系无法按该格式写出。 |
 | `FileNotFoundError` | 文件不存在。 |
 
-<!-- translated from ef23e2d94e17 -->
+<!-- translated from ce4ae2a1c131 -->

@@ -78,6 +78,8 @@ files](../performance/files.md) lists the times for gzip.
 | `lammps-dump` | `.dump`, `.lammpstrj`, names `dump.*` | yes | yes | several | [LAMMPS dump](../reference/formats/lammps-dump.md) |
 | `outcar` | `.outcar`, names `OUTCAR*` | yes | no | several | [VASP OUTCAR](../reference/formats/outcar.md) |
 | `pdb` | `.pdb`, `.ent` | yes | no | several | [PDB](../reference/formats/pdb.md) |
+| `pos` | `.pos` | yes | yes | one | [POS and ePOS](../reference/formats/pos.md) |
+| `epos` | `.epos` | yes | yes | one | [POS and ePOS](../reference/formats/pos.md) |
 | `poscar` | `.vasp`, `.poscar`, names `POSCAR*`, `CONTCAR*` | yes | yes | one | [VASP POSCAR](../reference/formats/poscar.md) |
 | `mdapy` | `.mdapy` | yes | yes | several | [MDAPY files](../reference/formats/mdapy.md) |
 
@@ -103,7 +105,7 @@ MDAPY avoids rounding when it reads and writes numbers as text:
   An example is a velocity in Å/fs in a file and in Å/ps in MDAPY.
 
 Numbers that a file stores as they are in the system therefore read back exactly the same.
-Two formats store some of them in another form:
+These formats store some of them in another form:
 
 - A [POSCAR](../reference/formats/poscar.md) contains fractional coordinates by default, so
   the positions can change in their last digits. It also has no origin of the box. If the
@@ -111,6 +113,8 @@ Two formats store some of them in another form:
 - A [LAMMPS dump](../reference/formats/lammps-dump.md) contains the outer bounds of a tilted
   box. The box vectors and the origin are calculated from them and can change in their last
   digits.
+- [POS and ePOS](../reference/formats/pos.md) files contain single-precision numbers, which have about
+  7 digits.
 
 ## Errors
 

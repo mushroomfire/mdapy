@@ -333,6 +333,7 @@ plugins:
             Transmission electron microscopy: 透射电子显微术
             Scanning transmission electron microscopy: 扫描透射电子显微术
             Atom probe tomography: 原子探针层析
+            X-ray detector images: X 射线探测器图像
             Diffraction contrast: 衍射衬度
             Defects and deformation: 缺陷与变形
             Dislocation analysis: 位错分析
@@ -945,6 +946,7 @@ nav:
           - Total scattering: analysis/total-scattering.md
           - Diffuse scattering: analysis/diffuse-scattering.md
           - Powder diffraction: analysis/powder-diffraction.md
+          - X-ray detector images: analysis/xray-detector.md
           - Electron diffraction: analysis/electron-diffraction.md
           - Transmission electron microscopy: analysis/electron-microscopy.md
           - Scanning transmission electron microscopy: analysis/scanning-microscopy.md
@@ -1057,6 +1059,7 @@ nav:
               - Structure identification: reference/api/identification.md
               - Local order: reference/api/local-order.md
               - Electron microscopy: reference/api/microscopy.md
+              - X-ray detector images: reference/api/xray.md
               - Atom probe tomography: reference/api/atom-probe.md
               - Defects and deformation: reference/api/defects.md
               - Dynamics and trajectories: reference/api/dynamics.md

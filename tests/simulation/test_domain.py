@@ -32,6 +32,7 @@ from mdapy.simulation.controls import (
     AddForce,
     Deform,
     ElectronicStopping,
+    ForceBias,
     Hold,
     Indenter,
     Langevin,
@@ -327,6 +328,11 @@ def cases(device="cpu"):
         "film": (film, eam, {"ensemble": "nvt", "temperature": 300}, 4),
         "film tri": (film, eam, {"ensemble": "npt", "temperature": 300,
                                  "pressure": 0.0, "barostat": "tri"}, 8),
+        # atoms of two masses, moved by a mask, others held
+        "force bias": (two_masses(crystal), eam, {"ensemble": "nvt", "temperature": 300,
+                     "controls": [Hold(bottom), ForceBias(
+                         every=10, moves=4, max_move=0.1, mask=middle, seed=3,
+                         name="mc")]}, 4),
         "stopping lj": (copper(5), lj, {"controls": [ElectronicStopping(
             {"Cu": (np.geomspace(0.01, 10.0, 20), np.geomspace(0.1, 3.0, 20))},
             min_energy=0.02)]}, 8),

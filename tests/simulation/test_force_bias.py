@@ -34,16 +34,22 @@ _T = 600.0
 _KT = BOLTZMANN * _T
 
 
-def moved(forces, reach, kt=1.0, seed=3, draw=0, rotation=None, indices=None):
-    """What one move of the kernel adds to atoms at 0."""
+def moved(
+    forces, reach, kt=1.0, seed=3, draw=0, rotation=None, indices=None, free=None
+):
+    """What one move of the kernel adds to atoms at 0; reach: the largest move of
+    each atom."""
     n = len(forces)
     x = np.zeros((n, 3))
     _core.core.force_bias(
         x,
         np.ascontiguousarray(forces, dtype=float),
-        np.ascontiguousarray(np.broadcast_to(reach, (n, 3)), dtype=float),
+        np.broadcast_to(reach, n).astype(float) ** -4.0,  # masses, so that it is
+        np.ones((n, 3), dtype=bool) if free is None else free,
         np.arange(n) if indices is None else indices,
         np.eye(3) if rotation is None else rotation,
+        1.0,
+        1.0,
         kt,
         seed,
         draw,
@@ -120,26 +126,40 @@ def test_draws_by_atom_move_and_threads():
     and the threads; held axes do not move, and the axes are the system's."""
     rng = np.random.default_rng(0)
     forces = rng.normal(size=(5000, 3))
-    reach = rng.uniform(0.1, 0.4, (5000, 3)) * (rng.random((5000, 3)) > 0.3)
+    reach, free = rng.uniform(0.1, 0.4, 5000), rng.random((5000, 3)) > 0.3
     with num_threads(1):
-        one = moved(forces, reach)
+        one = moved(forces, reach, free=free)
     with num_threads(4):
-        np.testing.assert_array_equal(moved(forces, reach), one)
+        np.testing.assert_array_equal(moved(forces, reach, free=free), one)
     some = rng.permutation(5000)[:700]
     np.testing.assert_array_equal(
-        moved(forces[some], reach[some], indices=some), one[some]
+        moved(forces[some], reach[some], indices=some, free=free[some]), one[some]
     )
-    assert (one[reach == 0] == 0).all() and (one[reach > 0] != 0).all()
-    others = moved(forces, reach, draw=1), moved(forces, reach, seed=4)
+    assert (one[~free] == 0).all() and (one[free] != 0).all()
+    others = (
+        moved(forces, reach, draw=1, free=free),
+        moved(forces, reach, seed=4, free=free),
+    )
     assert (
-        abs(np.corrcoef(others[0].ravel(), moved(0 * forces, reach).ravel())[0, 1])
+        abs(
+            np.corrcoef(others[0].ravel(), moved(0 * forces, reach, free=free).ravel())[
+                0, 1
+            ]
+        )
         < 0.3
     )
-    assert all((o[reach > 0] != one[reach > 0]).all() for o in others)
+    assert all((o[free] != one[free]).all() for o in others)
     turn, _ = np.linalg.qr(rng.normal(size=(3, 3)))
     np.testing.assert_allclose(
-        moved(forces @ turn, reach, rotation=turn), one @ turn, atol=1e-14
+        moved(forces @ turn, reach, rotation=turn, free=free), one @ turn, atol=1e-14
     )
+
+
+def test_lighter_atoms_move_further():
+    """The moves of two masses, 16 apart, without forces: 2 apart."""
+    d = moved(np.zeros((40_000, 3)), np.repeat([1.0, 0.5], 20_000))
+    assert d[:20_000].std() == pytest.approx(6**-0.5, rel=0.02)
+    np.testing.assert_allclose(np.abs(d).max(axis=1)[20_000:].max(), 0.5, rtol=0.02)
 
 
 def test_arrays_of_one_length():

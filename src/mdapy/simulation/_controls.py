@@ -38,6 +38,33 @@ def _name(name: Any) -> str | None:
     return name
 
 
+def _whole(value: Any, what: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, (int, np.integer)) or value < 1:
+        raise InvalidParameter(f"{what} must be a positive integer, not {value!r}")
+    return int(value)
+
+
+def _own_temperature(temperature: Any) -> tuple[float, float] | None:
+    """The temperature of a Monte Carlo at the start and the end of a run."""
+    if temperature is None:
+        return None
+    values = np.atleast_1d(np.asarray(temperature, dtype=float))
+    if values.size == 1:
+        values = np.repeat(values, 2)
+    if values.shape != (2,) or not (values > 0).all() or not np.isfinite(values).all():
+        raise InvalidParameter(
+            f"temperature must be positive, or (start, stop), not {temperature!r}"
+        )
+    return float(values[0]), float(values[1])
+
+
+def _shown(temperature: tuple[float, float] | None) -> str:
+    if temperature is None:
+        return "None"
+    first, last = temperature
+    return f"{first!r} K" if first == last else f"{first!r} to {last!r} K"
+
+
 class Hold:
     """Atoms kept still along some directions for a run: their velocities
     there are zero and their forces do nothing, as a ``movable`` column that
@@ -1070,52 +1097,92 @@ class SwapAtoms:
     ):
         from mdapy.simulation.monte_carlo._swap import _distance_of, _pairs_of
 
-        def positive(value: Any, what: str) -> int:
-            if (
-                isinstance(value, bool)
-                or not isinstance(value, (int, np.integer))
-                or value < 1
-            ):
-                raise InvalidParameter(
-                    f"{what} must be a positive integer, not {value!r}"
-                )
-            return int(value)
-
-        self.every = positive(every, "every")
-        self.swaps = positive(swaps, "swaps")
-        self.temperature: tuple[float, float] | None = None
-        if temperature is not None:
-            values = np.atleast_1d(np.asarray(temperature, dtype=float))
-            if values.size == 1:
-                values = np.repeat(values, 2)
-            if (
-                values.shape != (2,)
-                or not (values > 0).all()
-                or not np.isfinite(values).all()
-            ):
-                raise InvalidParameter(
-                    "temperature must be positive, or (start, stop), not "
-                    f"{temperature!r}"
-                )
-            self.temperature = (float(values[0]), float(values[1]))
+        self.every = _whole(every, "every")
+        self.swaps = _whole(swaps, "swaps")
+        self.temperature = _own_temperature(temperature)
         self.pairs = _pairs_of(pairs)
         self.mask = None if mask is None else _mask(mask)
         self.max_distance = _distance_of(max_distance)
-        self.seed = None if seed is None else positive(seed, "seed")
+        self.seed = None if seed is None else _whole(seed, "seed")
         self.name = _name(name)
 
     def __repr__(self) -> str:
         atoms = "every atom" if self.mask is None else f"{int(self.mask.sum())} atoms"
-        if self.temperature is None:
-            heat = "None"
-        else:
-            first, last = self.temperature
-            heat = f"{first!r} K" if first == last else f"{first!r} to {last!r} K"
+        heat = _shown(self.temperature)
         return (
             f"SwapAtoms({atoms}, every={self.every!r}, swaps={self.swaps!r}, "
             f"temperature={heat}, pairs={self.pairs!r}, "
             f"max_distance={self.max_distance!r}, seed={self.seed!r}, "
             f"name={self.name!r})"
+        )
+
+
+class ForceBias:
+    """Force-bias Monte Carlo during a run: every so many steps, moves in which
+    every atom goes at random, drawn towards the force on it, all accepted, as
+    ``mdapy.simulation.monte_carlo.force_bias_monte_carlo`` makes them. The
+    velocities, the box and the time stay, and the dynamics goes on from the
+    places the moves leave. For any potential in MDAPY's dynamics.
+
+    Parameters
+    ----------
+    every : int32
+        Steps between the moves, positive: they are made at the end of a
+        step, first after ``every`` steps of the run.
+    moves : int32
+        Number of moves each time, positive, each of every atom with one
+        computation of the forces.
+    max_move : float64
+        The longest move along an axis of the lightest atom in Å, positive,
+        among the atoms at the start of the run and those of a ``Deposit``.
+        That of an atom of mass m is shorter by the fourth root of the ratio
+        of the masses.
+    temperature : float64 or (float64, float64), optional
+        Temperature of the moves in K, positive, or its values at the start
+        and the end of the run. Default None, that of the thermostat of
+        "nvt" or "npt" at the step; "nve" and "nph" need one.
+    mask : numpy.ndarray, optional
+        (N,) bool, the atoms that move. Default all. Atoms held or moved by
+        other controls stay in either case.
+    seed : int32, optional
+        Seed of the draws, positive; unpredictable when None. The runs of
+        one MolecularDynamics with a seed draw one sequence of random
+        numbers, each run going on where the last with that seed stopped.
+    name : str, optional
+        With a name, ``thermo`` records ``<name>_energy``, the potential
+        energy in eV that the moves added since the run began, and
+        ``<name>_sampled_temperature`` in K, the temperature at which atoms
+        of a solid near equilibrium feel the forces that the atoms felt after
+        the last moves, null before the first. Default None, recording none.
+    """
+
+    def __init__(
+        self,
+        *,
+        every: int,
+        moves: int,
+        max_move: float,
+        temperature: Any = None,
+        mask: Any = None,
+        seed: int | None = None,
+        name: str | None = None,
+    ):
+        self.every = _whole(every, "every")
+        self.moves = _whole(moves, "moves")
+        if isinstance(max_move, bool) or not (np.isfinite(max_move) and max_move > 0):
+            raise InvalidParameter(f"max_move must be positive, not {max_move!r}")
+        self.max_move = float(max_move)
+        self.temperature = _own_temperature(temperature)
+        self.mask = None if mask is None else _mask(mask)
+        self.seed = None if seed is None else _whole(seed, "seed")
+        self.name = _name(name)
+
+    def __repr__(self) -> str:
+        atoms = "every atom" if self.mask is None else f"{int(self.mask.sum())} atoms"
+        return (
+            f"ForceBias({atoms}, every={self.every!r}, moves={self.moves!r}, "
+            f"max_move={self.max_move!r}, temperature={_shown(self.temperature)}, "
+            f"seed={self.seed!r}, name={self.name!r})"
         )
 
 
@@ -1191,17 +1258,6 @@ class Deposit:
         total = float(sum(elements.values()))
         self.elements = {e: float(f) / total for e, f in elements.items()}
 
-        def whole(value: Any, what: str) -> int:
-            if (
-                isinstance(value, bool)
-                or not isinstance(value, (int, np.integer))
-                or value < 1
-            ):
-                raise InvalidParameter(
-                    f"{what} must be a positive integer, not {value!r}"
-                )
-            return int(value)
-
         def samples(values: Any, what: str) -> np.ndarray:
             out = np.atleast_1d(np.array(values, dtype=float))
             if out.ndim != 1 or not len(out) or not np.isfinite(out).all():
@@ -1210,8 +1266,8 @@ class Deposit:
                 )
             return out
 
-        self.every = whole(every, "every")
-        self.atoms = whole(atoms, "atoms")
+        self.every = _whole(every, "every")
+        self.atoms = _whole(atoms, "atoms")
         self.energy = samples(energy, "energy")
         if not (self.energy > 0).all():
             raise InvalidParameter("energy must be positive")
@@ -1223,7 +1279,7 @@ class Deposit:
                 raise InvalidParameter(f"{what} must be finite, not {value!r}")
         self.azimuth = None if azimuth is None else float(azimuth)
         self.position = None if position is None else float(position)
-        self.seed = None if seed is None else whole(seed, "seed")
+        self.seed = None if seed is None else _whole(seed, "seed")
         self.name = _name(name)
 
     def _drawn(self, u: np.ndarray) -> tuple[str, float, np.ndarray]:
@@ -1290,6 +1346,7 @@ CONTROLS = (
     TwoTemperature,
     SpinLangevin,
     SwapAtoms,
+    ForceBias,
     Deposit,
     _HeatField,
 )
@@ -1298,8 +1355,8 @@ CONTROLS = (
 def of_atoms(controls: tuple, before: np.ndarray, now: np.ndarray) -> tuple:
     """The controls of a run whose masks are of the atoms of the rows before,
     with masks of the atoms of the rows now, some gone and others arrived
-    since: those are in no group, but swap and feel the electronic
-    stopping."""
+    since: those are in no group, but swap, take part in force-bias Monte Carlo
+    and feel the electronic stopping."""
     kept = np.isin(before, now)
     arrived = len(now) - int(kept.sum())
     out = []
@@ -1307,7 +1364,7 @@ def of_atoms(controls: tuple, before: np.ndarray, now: np.ndarray) -> tuple:
         mask = getattr(control, "mask", None)
         if mask is not None:
             control = copy.copy(control)
-            feel = isinstance(control, (SwapAtoms, ElectronicStopping))
+            feel = isinstance(control, (SwapAtoms, ForceBias, ElectronicStopping))
             control.mask = np.append(mask[kept], np.full(arrived, feel))
         out.append(control)
     return tuple(out)
@@ -1328,6 +1385,7 @@ def checked(controls: Any, n: int) -> tuple:
     deforms = adaptive = switches = fields = stopping = spin_baths = 0
     electrons: TwoTemperature | None = None
     trades: SwapAtoms | None = None
+    biasing = False
     deposit: Deposit | None = None
     walls: set = set()
     moving_walls = False
@@ -1337,7 +1395,8 @@ def checked(controls: Any, n: int) -> tuple:
             raise InvalidParameter(
                 "a control must be one of Hold, Move, AddForce, Langevin, Deform, "
                 "AdaptiveTimestep, Switch, Wall, Indenter, ElectronicStopping, "
-                f"TwoTemperature, SpinLangevin, SwapAtoms or Deposit, not {control!r}"
+                "TwoTemperature, SpinLangevin, SwapAtoms, ForceBias or Deposit, not "
+                f"{control!r}"
             )
         if isinstance(control, Deposit):
             if deposit is not None:
@@ -1357,6 +1416,19 @@ def checked(controls: Any, n: int) -> tuple:
             if trades is not None:
                 raise InvalidParameter("a run takes one SwapAtoms")
             trades = control
+            if control.mask is not None and len(control.mask) != n:
+                raise InvalidParameter(
+                    f"a group must have one value for each of the {n} atoms"
+                )
+            if control.name is not None:
+                if control.name in names:
+                    raise InvalidParameter(f"two controls are named {control.name!r}")
+                names.add(control.name)
+            continue
+        if isinstance(control, ForceBias):
+            if biasing:
+                raise InvalidParameter("a run takes one ForceBias")
+            biasing = True
             if control.mask is not None and len(control.mask) != n:
                 raise InvalidParameter(
                     f"a group must have one value for each of the {n} atoms"
@@ -1491,6 +1563,19 @@ def checked(controls: Any, n: int) -> tuple:
             raise InvalidParameter(
                 "atoms held or moved do not swap: leave them out of the mask of the "
                 "SwapAtoms"
+            )
+    if biasing:
+        if stopping:
+            raise InvalidParameter(
+                "a ForceBias with an ElectronicStopping is not supported: the friction of "
+                "the electrons is not the force of a potential. Slow the atoms in one "
+                "run, then move them in a second run with the ForceBias, or with "
+                "mdapy.simulation.monte_carlo.force_bias_monte_carlo"
+            )
+        if switches or fields or spin_baths or walls or electrons is not None:
+            raise InvalidParameter(
+                "a ForceBias with a Switch, a TwoTemperature, a SpinLangevin, a Wall or "
+                "a heat field is not supported"
             )
     if deposit is not None:
         if (

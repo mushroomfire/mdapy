@@ -238,6 +238,15 @@ public:
     // change of the sum of m |v|^2 / 2 of its atoms.
     double bath(int bit, double c1, double c2, double kt, std::uint64_t seed,
                 std::uint64_t counter);
+    // One move of force-bias Monte Carlo (monte_carlo/force_bias.h) of the atoms
+    // of group bit (every atom for -1), along the axes of the system in which they
+    // move freely, the vectors of the atoms being those of the system times
+    // rotation (3, 3); up to most along each for an atom of mass lightest.
+    void force_bias(int bit, const double* rotation, double most, double lightest, double kt,
+                    std::uint64_t seed, std::uint64_t draw);
+    // The sum over these atoms and axes of the square of the force times the
+    // largest move.
+    double force_bias_squares(int bit, const double* rotation, double most, double lightest) const;
     // The atoms of group bit (every atom for -1) coupled to the electrons of
     // grid: v = c1 v + c2 sqrt(kt / m) g in the directions that move freely,
     // c1, c2 and kt (cells,) those of the cell of each atom, g Gaussian of a

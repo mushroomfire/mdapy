@@ -40,6 +40,7 @@ from mdapy.simulation.controls import (
     Deform,
     Deposit,
     ElectronicStopping,
+    ForceBias,
     Hold,
     Indenter,
     Langevin,
@@ -197,6 +198,11 @@ def cases():
                           Deposit({"Al": 1, "Zr": 1}, every=20, energy=[20.0, 60.0], atoms=5,
                                   angle=[0.0, 30.0], position=30.0, seed=3, name="film")]},
         ),
+        # between the steps, moves drawn towards the forces
+        "force bias": (crystal, eam, {"ensemble": "nvt", "temperature": 300,
+                     "controls": [Hold(bottom), ForceBias(
+                         every=10, moves=4, max_move=0.1, mask=middle, seed=3,
+                         name="mc")]}),
         "hnemd": (crystal, eam, {"ensemble": "nvt", "temperature": 300,
                                  "controls": [_HeatField((0.0, 0.0, 1e-4))]}),
         "hnemd convective": (crystal, eam, {"ensemble": "nvt", "temperature": 300,

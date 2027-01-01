@@ -38,24 +38,42 @@ MDAPY_HOST_DEVICE inline double biased(double g, double u, double v) {
     return (u - 0.5) + (g < 0.0 ? y - 0.5 : 0.5 - y);
 }
 
-// The move of atom index, the draw-th of a seed: reach, its largest move along
-// each axis of the system, 0 where it does not move; its force f and its move d
-// in the frame of the dynamics, whose vectors are those of the system times r.
+// The largest move of an atom of a mass, that of the lightest being most. Square
+// roots alone, which every processor rounds alike.
+MDAPY_HOST_DEVICE inline double reach_of(double most, double lightest, double mass) {
+    return most * std::sqrt(std::sqrt(lightest / mass));
+}
+
+// The move of atom index, the draw-th of a seed, along the axes of the system
+// whose bits are set in axes, up to reach along each; its force f and its move d
+// are in the frame of the dynamics, whose vectors are those of the system times r.
 MDAPY_HOST_DEVICE inline void force_bias_move(std::uint64_t seed, std::uint64_t index,
-                                              std::uint64_t draw, double kt, const double reach[3],
+                                              std::uint64_t draw, double kt, double reach, int axes,
                                               const double r[9], const double f[3], double d[3]) {
     const random::Block first = random::philox({{index, draw, 0, 0}}, seed, kForceBiasStream);
     const random::Block second = random::philox({{index, draw, 1, 0}}, seed, kForceBiasStream);
-    const std::uint64_t words[6] = {first.v[0],  first.v[1],  first.v[2],
+    const std::uint64_t words[6] = {first.v[0], first.v[1],  first.v[2],
                                     first.v[3], second.v[0], second.v[1]};
     d[0] = d[1] = d[2] = 0.0;
     for (int a = 0; a < 3; ++a) {
-        if (!(reach[a] > 0.0)) continue;
+        if (((axes >> a) & 1) == 0) continue;
         const double along = f[0] * r[3 * a] + f[1] * r[3 * a + 1] + f[2] * r[3 * a + 2];
-        const double xi = biased(along * reach[a] / (2.0 * kt), random::open_uniform(words[2 * a]),
+        const double xi = biased(along * reach / (2.0 * kt), random::open_uniform(words[2 * a]),
                                  random::open_uniform(words[2 * a + 1]));
-        for (int k = 0; k < 3; ++k) d[k] += xi * reach[a] * r[3 * a + k];
+        for (int k = 0; k < 3; ++k) d[k] += xi * reach * r[3 * a + k];
     }
+}
+
+// The sum over those axes of the square of the force along each times reach.
+MDAPY_HOST_DEVICE inline double pull_square(double reach, int axes, const double r[9],
+                                            const double f[3]) {
+    double sum = 0.0;
+    for (int a = 0; a < 3; ++a) {
+        if (((axes >> a) & 1) == 0) continue;
+        const double pull = reach * (f[0] * r[3 * a] + f[1] * r[3 * a + 1] + f[2] * r[3 * a + 2]);
+        sum += pull * pull;
+    }
+    return sum;
 }
 
 }  // namespace mdapy::monte_carlo

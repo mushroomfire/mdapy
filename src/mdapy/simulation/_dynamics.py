@@ -1068,6 +1068,11 @@ create_box {len(potential.elements)} box
                     'md.command("fix ... atom/swap ...") swaps atoms, with its '
                     "package MC"
                 )
+            elif isinstance(control, _controls.ForceBias):
+                raise InvalidParameter(
+                    f"a ForceBias needs {_IN_MDAPY}; in LAMMPS, "
+                    'md.command("fix ... tfmc ...") makes such moves, with its package MC'
+                )
             elif isinstance(control, _controls.Deposit):
                 raise InvalidParameter(
                     "a Deposit needs MDAPY's own dynamics, which a potential of LAMMPS "
@@ -1230,15 +1235,17 @@ def _planned(
             "Langevin controls take the place of the thermostat: use them with "
             "nve or nph"
         )
-    swaps = next((c for c in checked if isinstance(c, _controls.SwapAtoms)), None)
-    if swaps is not None:
+    for control in checked:
+        if not isinstance(control, (_controls.SwapAtoms, _controls.ForceBias)):
+            continue
+        what = type(control).__name__
         if ensemble in ("nphug", "msst"):
             raise InvalidParameter(
-                f"a SwapAtoms needs a temperature, which {ensemble} does not hold"
+                f"a {what} needs a temperature, which {ensemble} does not hold"
             )
-        if ensemble in ("nve", "nph") and swaps.temperature is None:
+        if ensemble in ("nve", "nph") and control.temperature is None:
             raise InvalidParameter(
-                f"a SwapAtoms needs a temperature with {ensemble}, which has no "
+                f"a {what} needs a temperature with {ensemble}, which has no "
                 "thermostat to follow"
             )
     reference = _hugoniot(hugoniot, ensemble)
@@ -1702,7 +1709,9 @@ class MolecularDynamics:
         ``<name>_energy`` (eV), the swaps of a named ``SwapAtoms`` since its
         run began and the energy they added, with its ``max_distance`` also
         ``<name>_sweeps``, how often each pair of neighbors was tried in the
-        mean; with a ``Deposit`` atoms (int64), their number, and of a named
+        mean; ``<name>_energy`` (eV) and ``<name>_sampled_temperature`` (K) of a
+        named ``ForceBias``, the energy its moves added since its run began and
+        the temperature they sampled; with a ``Deposit`` atoms (int64), their number, and of a named
         one ``<name>_arrived``, ``<name>_left`` (int64) and
         ``<name>_energy`` (eV), the atoms that arrived and those taken out
         since its run began and the energy both added; with magnetic moments
@@ -2011,12 +2020,13 @@ class MolecularDynamics:
             Keeps the atoms every this many steps, in ``frames``. Default
             None, keeping none.
         controls : sequence of controls, optional
-            Hold, Move, AddForce, Langevin, Deform, AdaptiveTimestep or
-            SwapAtoms: what is done to groups of atoms, the box or the time
-            step during the run: atoms held, moved at a velocity, pushed, or
-            kept at a temperature, the box deformed at constant rates, the
+            Hold, Move, AddForce, Langevin, Deform, AdaptiveTimestep,
+            SwapAtoms or ForceBias: what is done to groups of atoms, the box or
+            the time step during the run: atoms held, moved at a velocity, pushed,
+            or kept at a temperature, the box deformed at constant rates, the
             time step set by the fastest atom, atoms of different elements
-            that trade places by Monte Carlo. Held and
+            that trade places by Monte Carlo, atoms moved by force-bias
+            Monte Carlo. Held and
             moved atoms take no part in the thermostat, and the temperature
             counts the directions that move freely; moved atoms not with a
             barostat, nor held ones in LAMMPS, neither with a deformation,
@@ -2165,12 +2175,13 @@ class MolecularDynamics:
             Records the thermodynamic state every this many steps, and at
             the start and the end. Default 100.
         controls : sequence of controls, optional
-            Hold, Move, AddForce, Langevin, Deform, AdaptiveTimestep or
-            SwapAtoms: what is done to groups of atoms, the box or the time
-            step during the run: atoms held, moved at a velocity, pushed, or
-            kept at a temperature, the box deformed at constant rates, the
+            Hold, Move, AddForce, Langevin, Deform, AdaptiveTimestep,
+            SwapAtoms or ForceBias: what is done to groups of atoms, the box or
+            the time step during the run: atoms held, moved at a velocity, pushed,
+            or kept at a temperature, the box deformed at constant rates, the
             time step set by the fastest atom, atoms of different elements
-            that trade places by Monte Carlo. Held and
+            that trade places by Monte Carlo, atoms moved by force-bias
+            Monte Carlo. Held and
             moved atoms take no part in the thermostat, and the temperature
             counts the directions that move freely; moved atoms not with a
             barostat, nor held ones in LAMMPS, neither with a deformation,

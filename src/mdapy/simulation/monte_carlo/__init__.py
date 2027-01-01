@@ -5,7 +5,7 @@
 
 """Monte Carlo that runs by itself: Monte Carlo swaps of atoms, force-bias Monte Carlo
 and kinetic Monte Carlo. Monte Carlo that alternates with molecular dynamics is a control,
-``mdapy.simulation.controls.SwapAtoms``."""
+``SwapAtoms`` or ``ForceBias`` of ``mdapy.simulation.controls``."""
 
 from mdapy.simulation.monte_carlo._force_bias import (
     ForceBiasResult,

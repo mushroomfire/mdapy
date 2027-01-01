@@ -120,6 +120,10 @@ class DeviceAtoms:
         self._convective, self._kick = False, 0.0  # as on the processor
         self._spin_built: Any = None  # the build the order of the sweeps is of
         self._chain: Any = None  # of the last swaps
+        # force-bias Monte Carlo, as set_force_bias takes it, and the bit of the
+        # group of its atoms, -1 for all
+        self._bias: Any = None
+        self._bias_bit = -1
         self._atoms: Any = None
         self._new_atoms(x, v)
 
@@ -267,10 +271,13 @@ class DeviceAtoms:
 
     def __groups_of_arrivals(self) -> int:
         """The bits of the groups of an atom that arrives: that of the atoms
-        an electronic stopping may slow."""
-        if self._stopping is None or self._stopping[3] < 0:
-            return 0
-        return 1 << self._stopping[3]
+        an electronic stopping may slow, and of those a ForceBias moves."""
+        bits = 0
+        if self._stopping is not None and self._stopping[3] >= 0:
+            bits |= 1 << self._stopping[3]
+        if self._bias_bit >= 0:
+            bits |= 1 << self._bias_bit
+        return bits
 
     def _present(self, values: np.ndarray, fill: Any) -> np.ndarray:
         """The rows of the atoms on the device of an array of every atom
@@ -844,8 +851,8 @@ class DeviceAtoms:
 
     def _set_groups(self) -> None:
         """The bits of the groups of the controls on the device, and after
-        them that of the atoms an electronic stopping may slow and that of
-        the atoms coupled to electrons."""
+        them that of the atoms an electronic stopping may slow, that of
+        the atoms coupled to electrons and that of the atoms a ForceBias moves."""
         masks = list(self._masks)
         if self._stopping is not None and self._stopping[3] >= 0:
             masks.append(self._stopping_mask)
@@ -857,6 +864,14 @@ class DeviceAtoms:
                 )
             self._electron_bit = len(masks)
             masks.append(self.electrons[0])
+        self._bias_bit = -1
+        if self._bias is not None and self._bias[2] is not None:
+            if len(masks) > 30:
+                raise InvalidParameter(
+                    "the GPU takes at most 31 groups moved, bathed or of a ForceBias"
+                )
+            self._bias_bit = len(masks)
+            masks.append(self._bias[2])
         if masks:
             bits = np.zeros(len(masks[0]), dtype=np.int32)
             for k, mask in enumerate(masks):
@@ -864,6 +879,24 @@ class DeviceAtoms:
             self._atoms.set_groups(self._present(bits, self.__groups_of_arrivals()))
         else:
             self._atoms.clear_groups()
+
+    def set_force_bias(self, spec: Any) -> None:
+        """As _HostAtoms.set_force_bias; the axes along which each atom moves are
+        on the device already."""
+        self._bias = spec
+        self._set_groups()
+
+    def force_bias(self, kt: float, seed: int, draw: int) -> None:
+        most, lightest, _, _, rotation = self._bias
+        self._atoms.force_bias(self._bias_bit, rotation, most, lightest, kt, seed, draw)
+
+    def force_bias_squares(self) -> float:
+        most, lightest, _, _, rotation = self._bias
+        return float(
+            self._total(
+                self._atoms.force_bias_squares(self._bias_bit, rotation, most, lightest)
+            )
+        )
 
     def set_stopping(self, spec: Any) -> None:
         """The electronic stopping of a run, as _HostAtoms.set_stopping takes

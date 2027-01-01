@@ -191,6 +191,50 @@ struct NonlocalStep {  // h += (5/3) n^(-1/6) v phi; sums phi h
     }
 };
 
+// Extended Wang and Teter (Sun and Chen, arXiv:2507.08442): their kernel at the
+// reference density n* = int n^(kappa + 1) / int n^kappa of the density itself,
+// so that the potential has a term dE/dn* dn*/dn more
+struct ExtendedMoments {  // sums n^(kappa + 1) and n^kappa
+    const double* phi;
+    MDAPY_HD void operator()(std::size_t i, double* sum) const {
+        const double n = phi[i] * phi[i], power = std::pow(n, kExtended);
+        sum[0] += n * power;
+        sum[1] += power;
+    }
+};
+
+struct ExtendedKernelStep {  // KernelStep at 2 kF; sums the energy and dE/d ln n*
+    Grid grid;
+    double diameter;
+    double* c;
+    MDAPY_HD void operator()(std::size_t i, double* sum) const {
+        const Wave w = grid.wave(i);
+        const double scale = 1.0 / static_cast<double>(grid.points), a = 0.8 * kThomasFermi * scale;
+        double slope;
+        const double k = a * lindhard(std::sqrt(w.g2) / diameter, &slope);
+        const double square =
+            w.weight * grid.volume * scale * (c[2 * i] * c[2 * i] + c[2 * i + 1] * c[2 * i + 1]);
+        sum[0] += k * square;
+        sum[1] -= a * slope / 3.0 * square;
+        c[2 * i] *= k;
+        c[2 * i + 1] *= k;
+    }
+};
+
+struct ExtendedStep {  // NonlocalStep, and h += by ((kappa + 1) n - kappa n*) n^(kappa - 1) phi
+    const double *phi, *v;
+    double* h;
+    double by, reference;
+    MDAPY_HD void operator()(std::size_t i, double* sum) const {
+        double unused = 0.0;  // phi h comes with the second term
+        NonlocalStep{phi, v, h}(i, &unused);
+        const double n = phi[i] * phi[i];
+        if (n > 0.0)
+            h[i] += by * ((kExtended + 1.0) * n - kExtended * reference) * std::pow(n, kExtended - 1.0) * phi[i];
+        sum[0] += phi[i] * h[i];
+    }
+};
+
 // The nonlocal term of Wang, Govind and Carter, expanded about n* in
 // theta = n / n* - 1: the fields a (1, theta, theta^2 / 2) with a = n^alpha, and
 // with b = n^beta, and the kernels between them. n is phi^2 with kEmpty n* added:
@@ -723,7 +767,7 @@ struct ExternalStrain {
     }
 };
 
-struct KernelStrain {  // of Wang and Teter; follows: n0 = N / V goes with the cell
+struct KernelStrain {  // of Wang and Teter; follows: n0 goes as 1 / V, as N / V and the extended one do
     Grid grid;
     const double* c;
     double diameter;

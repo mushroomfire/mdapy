@@ -54,6 +54,7 @@ with plot.style():
 | `kinetic` | 说明 | 电子温度 |
 |---|---|---|
 | `"wt"`（默认） | Wang 和 Teter 的非局域泛函，线性响应与均匀电子气相同 | 不支持 |
+| `"ext-wt"` | Sun 和 Chen 的泛函：形式与 `"wt"` 相同，但参考密度由电子密度自己决定 | 不支持 |
 | `"wgc"` | Wang、Govind 和 Carter 的非局域泛函，线性响应相同，积分核随密度变化 | 不支持 |
 | `"lkt"` | Luo、Karasiev 和 Trickey 的广义梯度近似 | 支持，这时为 LKTF |
 | `"tf-vw"` | Thomas-Fermi 动能，加上 `gradient_weight` 倍的 von Weizsäcker 项 | 支持 |
@@ -64,29 +65,31 @@ with plot.style():
 |---|---:|---:|---:|---:|
 | Kohn-Sham | 3.967 | 84 | 0.76 | 1.12 |
 | `"wt"` | 3.985 | 85 | 1.34 | 2.73 |
+| `"ext-wt"` | 3.988 | 86 | 1.42 | 2.66 |
 | `"wgc"` | 3.969 | 81 | 0.79 | 1.32 |
 | `"lkt"` | 4.066 | 90 | 2.15 | 2.95 |
 | `"tf-vw"` | 4.049 | 111 | 3.29 | 4.16 |
 
 *空位位于 108 个格点中，在固定体积下弛豫。表面模型有 9 层原子和 12 Å 真空，a = 4.05 Å，没有弛豫，`"wt"` 和 `"wgc"` 使用晶体的参考密度。Kohn-Sham 的空位能（4 × 4 × 4 的 k 点网格）和表面能没有进一步收敛。*
 
-| 力的均方根误差 (eV/Å) | Kohn-Sham 的力 | `"wt"` | `"wgc"` | `"lkt"` | `"tf-vw"` |
-|---|---:|---:|---:|---:|---:|
-| 晶体，32 个原子，沿每个轴随机位移 0.1 Å | 0.45 | 0.04 | 0.04 | 0.30 | 0.57 |
-| 随机位移 0.2 Å | 1.17 | 0.13 | 0.18 | 0.57 | 1.09 |
-| 随机位移 0.3 Å | 2.44 | 0.25 | 0.57 | 0.80 | 1.52 |
-| 1000 K 的液体，64 个原子，五个构型 | 0.64 | 0.12 | 0.21 | 0.43 | 0.76 |
+| 力的均方根误差 (eV/Å) | Kohn-Sham 的力 | `"wt"` | `"ext-wt"` | `"wgc"` | `"lkt"` | `"tf-vw"` |
+|---|---:|---:|---:|---:|---:|---:|
+| 晶体，32 个原子，沿每个轴随机位移 0.1 Å | 0.45 | 0.04 | 0.03 | 0.04 | 0.30 | 0.57 |
+| 随机位移 0.2 Å | 1.17 | 0.13 | 0.09 | 0.18 | 0.57 | 1.09 |
+| 随机位移 0.3 Å | 2.44 | 0.25 | 0.16 | 0.57 | 0.80 | 1.52 |
+| 1000 K 的液体，64 个原子，五个构型 | 0.64 | 0.12 | 0.12 | 0.21 | 0.43 | 0.76 |
 
-*液体的构型取自用 `"wt"` 做的模拟，其 Kohn-Sham 力用 600 eV 和 3 × 3 × 2 的 k 点网格计算。五个构型的平均压强，Kohn-Sham 为 −3.0 GPa，`"wt"` 为 −3.2，`"wgc"` 为 −2.5，`"lkt"` 为 −1.5，`"tf-vw"` 为 −3.6。*
+*液体的构型取自用 `"wt"` 做的模拟，其 Kohn-Sham 力用 600 eV 和 3 × 3 × 2 的 k 点网格计算。五个构型的平均压强，Kohn-Sham 为 −3.0 GPa，`"wt"` 为 −3.2，`"ext-wt"` 为 −3.6，`"wgc"` 为 −2.5，`"lkt"` 为 −1.5，`"tf-vw"` 为 −3.6。*
 
 从这些数值可以看出：
 
 - **`"wt"` 能描述密度接近正常值的块体铝。**它的力在晶体中误差约为十分之一，在液体中约为五分之一，而且液体中的力偏小 11 %。研究固态和液态铝的结构和动力学，请用它。
+- **物质膨胀或晶胞中有真空时，请用 `"ext-wt"`**，因为它不需要[参考密度](#vacuum-and-the-reference-density)。对块体铝，它与 `"wt"` 接近：随机位移的晶体中，力的误差小四分之一到三分之一，液体中两者相同；晶格常数和空位能略差一些，表面能偏差同样大。
 - **`"wgc"` 最适合静止的晶体**，包括其中的空位和表面。但是原子靠近时它[没有最低能量](#where-wgc-fails)，所以不能用于液体或高温晶体。
 - **`"lkt"` 不适合冷的铝**，力的误差达到三分之一到三分之二。[电子温度高](#electrons-at-a-temperature)时它才有用。
 - **`"tf-vw"` 的误差与力本身差不多大。**它是最简单的模型，可以用来对照和教学。
 - **只有 `"wgc"` 的表面能和空位能接近 Kohn-Sham 的结果。**其他泛函都偏高，接近两倍或者更多。
-- **物质膨胀时 `"wt"` 是错的**，只要参考密度取平均密度。a = 8 Å 时，它算出的铝的能量是每个原子 −59.4 eV，比晶体还低。下一节说明怎么办。
+- **物质膨胀时 `"wt"` 是错的**，只要参考密度取平均密度。a = 8 Å 时，它算出的铝的能量是每个原子 −59.4 eV，比晶体还低。解决办法见[真空与参考密度](#vacuum-and-the-reference-density)。
 
 ## `"wgc"` 在哪里失效 { #where-wgc-fails }
 
@@ -111,7 +114,32 @@ slab_calculator = OrbitalFreeDFT(
 )
 ```
 
-千分之一这个界限是针对铝选的。晶胞拉得很长时，还没有到这个界限，结果就可能已经错了。盒子沿某个矢量不是周期性的时候，沿这个方向至少要留出 10 Å 的空间，与 [`DFT`](dft.md) 相同。`"lkt"` 和 `"tf-vw"` 没有参考密度。
+千分之一这个界限是针对铝选的。晶胞拉得很长时，还没有到这个界限，结果就可能已经错了。
+
+`"ext-wt"` 不需要设置这个值。它从电子密度算出参考密度，这是一种加权平均，密度高的地方权重大，真空几乎不起作用。这样，表面模型和晶体可以用同一个计算器计算，得到的参考密度保存在 `calculator.last` 中：
+
+<!-- skip-test -->
+```python
+extended = OrbitalFreeDFT(
+    600.0, kinetic="ext-wt", pseudopotentials={"Al": "al.lda.lps"}
+)
+```
+
+下表让 fcc 铝一直膨胀到只剩单个原子，可以看出差别：
+
+| 能量（eV/原子） | Kohn-Sham | `"ext-wt"` | `"wt"` | `"lkt"` |
+|---|---:|---:|---:|---:|
+| a = 4.05 Å | −57.91 | −57.90 | −57.90 | −58.02 |
+| 5 Å | −56.88 | −56.88 | −56.98 | −56.75 |
+| 6 Å | −55.75 | −55.65 | −56.86 | −54.69 |
+| 8 Å | −54.51 | −53.75 | −59.41 | −51.80 |
+| 边长 16 Å 的立方盒子中的一个原子 | −53.74 | −52.37 | −63.83 | −49.81 |
+
+*都用 600 eV 和同一个赝势，不考虑自旋。`"wt"` 的参考密度取电子数除以体积，计算单个原子时必须用 `reference_density` 传入这个值。*
+
+**`"ext-wt"` 也不是完全不受真空影响。**极稀薄的电子在加权平均中仍有一点贡献，所以能量最低时，会有微量电子散布在真空里。对表面模型，我们没有看到影响：真空取 12、20 和 40 Å 时，表面能的差别不超过 0.001 J/m²。对单个铝原子，立方盒子的边长从 16 Å 增大到 24 Å，能量下降 0.02 eV，到 48 Å 时下降 0.13 eV。计算单个原子和小团簇时，盒子不要取得太大，并且只比较同样大小的盒子中的能量。
+
+盒子沿某个矢量不是周期性的时候，沿这个方向至少要留出 10 Å 的空间，与 [`DFT`](dft.md) 相同。`"lkt"` 和 `"tf-vw"` 没有参考密度。
 
 最小化程序会自动识别真空，这时预条件随密度变化。65 层原子加 12 Å 真空的表面模型，用 `"wt"` 只需迭代 21 次，否则要 91 次。
 
@@ -155,7 +183,7 @@ result.energy - result.entropy_term  # 内能
 | `pseudopotentials` | 字典、str 或路径 | `MDAPY_PSEUDO_DIR` | | 每种元素的局域赝势，或存放 UPF 文件的文件夹 |
 | `functional` | str | 赝势所用的泛函 | | 交换关联泛函：`"lda_pw"`、`"lda_pw_mod"`、`"pbe"`、`"pbe_pw"`、`"pbesol"`、`"pbesol_pw"`；设置了电子温度时还有 `"lda_gdsmfb"`、`"kdt16"` |
 | `electron_temperature` | float64 | `None` | K | 电子的温度，用于 `"lkt"` 和 `"tf-vw"` |
-| `reference_density` | float64 | 电子数除以体积 | 电子/Å³ | `"wt"` 和 `"wgc"` 所参考的[电子气的密度](#vacuum-and-the-reference-density) |
+| `reference_density` | float64 | 电子数除以体积 | 电子/Å³ | `"wt"` 和 `"wgc"` 所参考的[电子气的密度](#vacuum-and-the-reference-density)；与其他泛函一起使用会报错 |
 | `tolerance` | float64 | 1e-7 | eV/电子 | 能量的估计误差低于它时，最小化结束 |
 | `max_iterations` | int32 | 200 | | 最多迭代多少次 |
 | `restart` | bool | `True` | | 从前几次计算的密度开始 |
@@ -180,7 +208,7 @@ result.energy - result.entropy_term  # 内能
 | `parts` | eV | 能量的各个部分：`von_weizsacker`、`local_kinetic`、`nonlocal_kinetic`、`external`、`hartree`、`exchange_correlation`、`ions` |
 | `chemical_potential` | eV | 能量对电子数的导数 |
 | `least_density`、`largest_density` | 电子/Å³ | 密度的最小值和最大值 |
-| `reference_density` | 电子/Å³ | `"wt"` 和 `"wgc"` 实际使用的参考密度 |
+| `reference_density` | 电子/Å³ | `"wt"` 和 `"wgc"` 实际使用的参考密度，或 `"ext-wt"` 算出的参考密度 |
 | `grid` | | 沿每个矢量的格点数 |
 | `electrons` | | 晶胞中的价电子数 |
 | `residual` | eV/电子 | 能量的估计误差 |
@@ -207,7 +235,7 @@ result.energy - result.entropy_term  # 内能
 
 *计算晶体的能量、力和维里，原子沿每个轴随机位移 0.05 Å。每步时间是十步的平均值，步长 2 fs，从晶体和 900 K 的速度开始。*
 
-`"wt"` 的每个格点占用 96 字节内存，`"wgc"` 和 `"lkt"` 占用 128 字节。对于铝，600 eV 时每 1000 个原子约 0.1 GB，`"lkt"` 在 900 eV 时约 0.25 GB。在 CPU 上，Apple M5 用四个线程以 `"wt"` 和 600 eV 首次计算 256 个原子需要 0.14 s，2,048 个原子需要 1.1 s。
+`"wt"` 和 `"ext-wt"` 的每个格点占用 96 字节内存，`"wgc"` 和 `"lkt"` 占用 128 字节。对于铝，600 eV 时每 1000 个原子约 0.1 GB，`"lkt"` 在 900 eV 时约 0.25 GB。在 CPU 上，Apple M5 用四个线程以 `"wt"` 和 600 eV 首次计算 256 个原子需要 0.14 s，2,048 个原子需要 1.1 s。这时 `"ext-wt"` 的迭代次数与 `"wt"` 相同，时间多 15 到 25 %。
 
 ## 定义 { #definition }
 
@@ -234,7 +262,14 @@ T_\text{WT} = T_\text{TF} + T_\text{vW} +
 G(\eta) = \frac{1}{F(\eta)} - 3\eta^2 - 1 ,
 $$
 
-F 是 Lindhard 函数，在 η = 0 处等于 1；η = q / 2k<sub>F</sub>，k<sub>F</sub> 由参考密度决定。`"wgc"` 的非局域项为
+F 是 Lindhard 函数，在 η = 0 处等于 1；η = q / 2k<sub>F</sub>，k<sub>F</sub> 由参考密度决定。`"ext-wt"` 使用同样的表达式，参考密度为
+
+$$
+n^* = \frac{\int n^{\kappa + 1}}{\int n^{\kappa}} , \qquad
+\kappa = \frac{1}{2 (4/3)^{1/3} - 1} \approx 0.832 ,
+$$
+
+在均匀电子气中，它就等于密度本身。势中包含 n* 随密度的变化，维里中包含 n* 随应变的变化。`"wgc"` 的非局域项为
 
 $$
 C \iint n^{\alpha}(\mathbf r)\, w\!\left(\zeta, \mathbf r - \mathbf r'\right) n^{\beta}(\mathbf r') ,
@@ -260,9 +295,10 @@ $$
 ## 参考文献 { #references }
 
 - `"wt"`：[Wang 和 Teter (1992)](../reference/references.md#wang1992)。
+- `"ext-wt"`：[Sun 和 Chen (2026)](../reference/references.md#sun2026)。
 - `"wgc"`：[Wang、Govind 和 Carter (1999)](../reference/references.md#wang1999)。
 - `"lkt"`：[Luo、Karasiev 和 Trickey (2018)](../reference/references.md#luo2018)；有电子温度时为 [Luo、Karasiev 和 Trickey (2020)](../reference/references.md#luo2020)。
 - 有温度时的梯度项：[Perrot (1979)](../reference/references.md#perrot1979)。
 - 赝势：[Huang 和 Carter (2008)](../reference/references.md#huang2008)。
 
-<!-- translated from a091882f91d7 -->
+<!-- translated from 58e7b965593d -->

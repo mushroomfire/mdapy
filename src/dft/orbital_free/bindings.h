@@ -68,6 +68,7 @@ void bind_orbital_free(nb::module_& m, dft::Functional (*functional_of)(const st
         d["residual"] = o.residual;
         d["least"] = o.least;
         d["most"] = o.most;
+        d["reference"] = o.reference;
         d["iterations"] = o.iterations;
         d["transforms"] = o.transforms;
         d["converged"] = o.converged;

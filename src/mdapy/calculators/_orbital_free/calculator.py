@@ -32,8 +32,8 @@ from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter, MissingProperty
 
 # the functionals of the kinetic energy, as Kinetic of pointwise.h numbers them
-_KINETIC = {"tf-vw": 0, "wt": 1, "wgc": 2, "lkt": 3}
-_NONLOCAL = ("wt", "wgc")  # those with a reference density
+_KINETIC = {"tf-vw": 0, "wt": 1, "wgc": 2, "lkt": 3, "ext-wt": 4}
+_REFERRING = ("wt", "wgc")  # those that take a reference density
 _WITH_TEMPERATURE = ("tf-vw", "lkt")
 _FUNCTIONALS = (
     "lda_pw",
@@ -90,9 +90,11 @@ class OrbitalFreeDFT(Calculator):
         The kinetic energy in eV of the shortest wave that the grid of the density
         holds along each vector of the box. Not the ``encut`` of ``DFT``,
         whose density holds waves of twice the length of its cutoff.
-    kinetic : {"wt", "wgc", "lkt", "tf-vw"}, optional
+    kinetic : {"wt", "ext-wt", "wgc", "lkt", "tf-vw"}, optional
         The functional of the kinetic energy: ``"wt"`` of Wang and Teter, with
-        the linear response of the uniform electron gas; ``"wgc"`` of Wang,
+        the linear response of the uniform electron gas; ``"ext-wt"`` of Sun and
+        Chen, the same with a reference density that follows from the density
+        itself, for cells with vacuum and large changes of volume; ``"wgc"`` of Wang,
         Govind and Carter, whose kernel depends on the density, for defects and
         surfaces of crystals of simple metals; ``"lkt"`` of Luo,
         Karasiev and Trickey, a generalized gradient approximation; ``"tf-vw"``
@@ -117,7 +119,7 @@ class OrbitalFreeDFT(Calculator):
     reference_density : float64, optional
         The density in electrons/Å³ of the uniform gas whose response
         ``"wt"`` and ``"wgc"`` have. Default the electrons of the cell over its volume; a
-        cell with vacuum needs one, that of the solid.
+        cell with vacuum needs one, that of the solid. ``"ext-wt"`` takes none.
     tolerance : float64, optional
         The minimization stops when its estimate of the error of the energy
         is below this, in eV per electron. Default 1e-7.
@@ -222,8 +224,15 @@ class OrbitalFreeDFT(Calculator):
             )
         self.reference_density = None
         if reference_density is not None:
-            if kinetic not in _NONLOCAL:
-                raise InvalidParameter("reference_density is of kinetic='wt' and 'wgc'")
+            if kinetic not in _REFERRING:
+                raise InvalidParameter(
+                    "reference_density is of kinetic='wt' and 'wgc'"
+                    + (
+                        ": 'ext-wt' finds it from the density itself"
+                        if kinetic == "ext-wt"
+                        else ""
+                    )
+                )
             self.reference_density = positive("reference_density", reference_density)
         self.tolerance = positive("tolerance", tolerance)
         if max_iterations < 1:
@@ -586,8 +595,10 @@ class OrbitalFreeDFT(Calculator):
             "chemical_potential": r["chemical_potential"] * HARTREE,
             "least_density": r["least"] / BOHR**3,
             "largest_density": r["most"] / BOHR**3,
-            "reference_density": (self.reference_density or density / BOHR**3)
-            if self.kinetic in _NONLOCAL
+            "reference_density": r["reference"] / BOHR**3
+            if self.kinetic == "ext-wt"
+            else (self.reference_density or density / BOHR**3)
+            if self.kinetic in _REFERRING
             else None,
             "residual": r["residual"] * HARTREE,
             "iterations": r["iterations"],
@@ -613,7 +624,7 @@ class OrbitalFreeDFT(Calculator):
         kinetic functional is for."""
         problem = None
         if (
-            self.kinetic in _NONLOCAL
+            self.kinetic in _REFERRING
             and self.reference_density is None
             and (r["vacuum"] if r["ran_away"] else r["least"] < _VACUUM * density)
         ):

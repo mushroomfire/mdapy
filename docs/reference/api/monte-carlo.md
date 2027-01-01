@@ -26,3 +26,9 @@ the page of the [simulations](simulation.md).
 ::: mdapy.simulation.monte_carlo.semi_grand_monte_carlo
 
 ::: mdapy.simulation.monte_carlo.SemiGrandMonteCarloResult
+
+## Monte Carlo of magnetic moments
+
+::: mdapy.simulation.monte_carlo.spin_monte_carlo
+
+::: mdapy.simulation.monte_carlo.SpinMonteCarloResult

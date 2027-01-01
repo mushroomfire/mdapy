@@ -15,3 +15,9 @@
 ::: mdapy.properties.magnetism.spiralization
 
 ::: mdapy.properties.magnetism.Spiralization
+
+::: mdapy.properties.magnetism.binder_crossing
+
+::: mdapy.properties.magnetism.BinderCrossing
+
+::: mdapy.properties.magnetism.sample_magnetization

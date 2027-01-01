@@ -31,6 +31,7 @@
 #include "bindings/field_evaporation.h"
 #include "bindings/multislice.h"
 #include "bindings/positron.h"
+#include "bindings/spins.h"
 #include "cuda/cuda.h"
 #include "cuda/detector.h"
 #include "cuda/diffraction_contrast.h"
@@ -38,6 +39,7 @@
 #include "cuda/multislice.h"
 #include "cuda/positron.h"
 #include "cuda/phonons.h"
+#include "cuda/spin_monte_carlo.h"
 
 namespace nb = nanobind;
 
@@ -1760,6 +1762,8 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         nb::kw_only(), nb::arg("nx"), nb::arg("ny"), nb::arg("spectrum"), nb::arg("lx"),
         nb::arg("ly"), nb::arg("wavelength"), nb::arg("aperture"), nb::arg("aberrations"),
         nb::arg("illumination"), nb::arg("cancel").none() = nb::none());
+
+    mdapy::bindings::bind_spin_chain<mdapy::cuda::SpinChain>(m);
 
     using mdapy::cuda::PhononScattering;
     nb::class_<PhononScattering>(m, "PhononScattering")

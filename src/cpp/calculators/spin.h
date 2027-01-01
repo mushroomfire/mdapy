@@ -48,4 +48,13 @@ struct SpinTerms {
 void spin_sweep(const SpinTerms& terms, const std::int64_t* order, std::int64_t count, double h,
                 bool cayley, int iterations, double damping, const double* noise, double* spins);
 
+// The bond of each pair of a full list of n atoms: that of the types of the two
+// atoms whose vector is nearest to the vector of the pair, within near of it, or
+// -1. types (n): those of the atoms, negative for one without bonds; bonds: their
+// vectors (count, 3) and types (count, 2), 0 for any.
+void match_bonds(std::int64_t n, const std::int64_t* offsets, const index_t* neighbors,
+                 const double* vectors, const std::int32_t* types, std::int64_t count,
+                 const double* bonds, const std::int32_t* bond_types, double near,
+                 std::int32_t* found);
+
 }  // namespace mdapy::calculators

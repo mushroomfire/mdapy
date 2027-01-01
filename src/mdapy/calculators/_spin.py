@@ -18,7 +18,14 @@ shells; c is 1 with ``offset``, 0 without; the last sum, the Landau energy
 of the sizes, only when given. The exchange of LAMMPS's pair
 style spin/exchange counts a pair once: its J is twice this one. The field
 on a moment, -dE/dm_i, is what turns it in the dynamics
-(simulation/_spins.py)."""
+(simulation/_spins.py).
+
+Of atoms at rest the exchange may also be given bond by bond, by the vector
+from an atom to its neighbor and the types of the two, as a number or as a
+tensor, -e_i . J_ij e_j, and the Dzyaloshinskii-Moriya interaction as
+-sum_{i != j} D_ij . (e_i x e_j), which is the antisymmetric part of such a
+tensor, J_bc = sum_a eps_abc D_a. The bond seen from its other end has the
+transposed tensor, -D."""
 
 import copy
 import math
@@ -27,7 +34,7 @@ from typing import Any, NamedTuple
 
 import numpy as np
 
-from mdapy import units
+from mdapy import _core, units
 from mdapy.calculators import _gpu
 from mdapy.calculators._base import MFORCES, Calculator, CalculatorResult
 from mdapy.core.system import System
@@ -37,6 +44,14 @@ from mdapy.neighbor._neighbor_list import _given_or_built
 
 # eV/T
 MU_B = units.BOHR_MAGNETON
+# how far the vector of a pair may be from that of its bond, in Å
+NEAR = 0.1
+_AT_ONCE = 1 << 20  # pairs whose tensors are multiplied at once
+# eps[a, b, c]
+_EPS = np.zeros((3, 3, 3))
+for _a in range(3):
+    _EPS[_a, (_a + 1) % 3, (_a + 2) % 3] = 1.0
+    _EPS[_a, (_a + 2) % 3, (_a + 1) % 3] = -1.0
 
 
 class _Terms(NamedTuple):
@@ -45,8 +60,10 @@ class _Terms(NamedTuple):
     full list with the exchange J of each in eV, zero beyond the cutoff and
     with an atom without a moment, and its derivative with the distance; the
     vectors and distances of the pairs; the field each moment feels by
-    itself, m mu_B B in eV; the anisotropy in eV and its axis; the three
-    coefficients of the energy of the sizes."""
+    itself, m mu_B B in eV; the anisotropy in eV and its axis, one for all or
+    (N,) and (N, 3); the three coefficients of the energy of the sizes; and,
+    of bonds with more than a number J, what they add to it: for each pair
+    the number in a table of (3, 3) tensors in eV, its first 0."""
 
     directions: np.ndarray
     sizes: np.ndarray
@@ -57,18 +74,36 @@ class _Terms(NamedTuple):
     vectors: np.ndarray
     distances: np.ndarray
     fields: np.ndarray
-    anisotropy: float
+    anisotropy: float | np.ndarray
     axis: np.ndarray
     landau: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    kinds: np.ndarray | None = None
+    table: np.ndarray | None = None
+
+    def along(self, directions: np.ndarray) -> np.ndarray:
+        """(N,) the part of each direction along its axis."""
+        return np.einsum(
+            "ij,ij->i", directions, np.broadcast_to(self.axis, directions.shape)
+        )
+
+    def __turned(self, e: np.ndarray) -> np.ndarray:
+        """(P, 3) J_ij e_j of each pair in eV."""
+        out = self.couplings[:, None] * e[self.j]
+        if self.kinds is not None:
+            for at in range(0, len(out), _AT_ONCE):
+                part = slice(at, at + _AT_ONCE)
+                out[part] += np.einsum(
+                    "pab,pb->pa", self.table[self.kinds[part]], e[self.j[part]]
+                )
+        return out
 
     def pulls(self, directions: np.ndarray | None = None) -> np.ndarray:
         """(N, 3) eV, -dE/de of each moment as if e were free: twice the
         exchange with its neighbors, its own field and the pull of the axis;
         of other directions of the moments when given."""
         e = self.directions if directions is None else directions
-        return self.linear(e) + (2.0 * self.anisotropy) * np.outer(
-            (e @ self.axis) * (self.sizes > 0), self.axis
-        )
+        pull = 2.0 * self.anisotropy * self.along(e) * (self.sizes > 0)
+        return self.linear(e) + pull[:, None] * self.axis
 
     def linear(self, directions: np.ndarray | None = None) -> np.ndarray:
         """The part of ``pulls`` that does not change with the moment
@@ -76,7 +111,7 @@ class _Terms(NamedTuple):
         e = self.directions if directions is None else directions
         n = len(e)
         i = np.repeat(np.arange(n), np.diff(self.offsets))
-        weighted = self.couplings[:, None] * e[self.j]
+        weighted = self.__turned(e)
         out = np.stack(
             [np.bincount(i, weights=weighted[:, k], minlength=n) for k in range(3)],
             axis=1,
@@ -88,11 +123,17 @@ class _Terms(NamedTuple):
         ``offset`` times J."""
         e = self.directions if directions is None else directions
         i = np.repeat(np.arange(len(e)), np.diff(self.offsets))
-        aligned = np.einsum("ij,ij->i", e[i], e[self.j])
-        along = e @ self.axis
+        if self.kinds is None:
+            aligned = np.einsum("ij,ij->i", e[i], e[self.j])
+            exchange = -(self.couplings * (aligned - offset)).sum()
+        else:
+            exchange = offset * self.couplings.sum() - np.einsum(
+                "ij,ij->", e[i], self.__turned(e)
+            )
+        along = self.along(e)
         energy = float(
-            -(self.couplings * (aligned - offset)).sum()
-            - self.anisotropy * (along * along).sum()
+            exchange
+            - (self.anisotropy * along * along).sum()
             - np.einsum("ij,ij->", e, self.fields)
         )
         if any(self.landau):
@@ -117,6 +158,71 @@ def _split(magmoms: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return directions, sizes
 
 
+def _bonds_of(name: str, parts: Any, tensor: bool) -> tuple:
+    """The bonds (vectors, values) or (vectors, values, types) of an option,
+    checked, each with its reverse: the vectors (B, 3) in Å, the values in eV
+    as (B, 3, 3) tensors, and the types (B, 2) int32 of the two atoms, 0 for
+    any. tensor: whether the values are (B,) or (B, 3, 3) J, else (B, 3) D."""
+    shape = "(B,) or (B, 3, 3) J" if tensor else "(B, 3) D"
+    wrong = InvalidParameter(
+        f"the bonds of {name} are (vectors, values) or (vectors, values, types): "
+        f"finite (B, 3) vectors in Å, {shape} in eV and (B, 2) positive integers"
+    )
+    try:
+        given = [np.asarray(part, dtype=float) for part in parts]
+    except (TypeError, ValueError):
+        raise wrong from None
+    if len(given) not in (2, 3) or any(not np.isfinite(g).all() for g in given):
+        raise wrong
+    vectors, values = given[:2]
+    count = len(vectors) if vectors.ndim else 0
+    shapes = ((count,), (count, 3, 3)) if tensor else ((count, 3),)
+    if count == 0 or vectors.shape != (count, 3) or values.shape not in shapes:
+        raise wrong
+    types = np.zeros((count, 2), dtype=np.int32)
+    if len(given) == 3:
+        if given[2].shape != (count, 2) or (given[2] != np.rint(given[2])).any():
+            raise wrong
+        types = given[2].astype(np.int32)
+        if (types < 1).any():
+            raise wrong
+    if (np.einsum("ij,ij->i", vectors, vectors) <= NEAR**2).any():
+        raise InvalidParameter(f"a bond of {name} has no length")
+    if values.ndim == 1:
+        values = values[:, None, None] * np.eye(3)
+    elif not tensor:
+        values = np.einsum("abc,pa->pbc", _EPS, values)
+    # the bonds that are bond k, and those that are it seen from the other end
+    scale = float(np.abs(values).max())
+    alone = []
+    for k in range(count):
+        for sign, kinds in ((1.0, types[k]), (-1.0, types[k, ::-1])):
+            away = vectors - sign * vectors[k]
+            same = (np.einsum("ij,ij->i", away, away) < NEAR**2) & (types == kinds).all(
+                axis=1
+            )
+            found = np.flatnonzero(same)
+            if sign > 0.0 and len(found) > 1:
+                raise InvalidParameter(
+                    f"the bond {vectors[k].tolist()} of {name} is given twice"
+                )
+            if sign < 0.0 and len(found) == 0:
+                alone.append(k)
+            elif sign < 0.0 and (
+                np.abs(values[found[0]] - values[k].T).max() > 1e-6 * scale
+            ):
+                raise InvalidParameter(
+                    f"the bond {vectors[k].tolist()} of {name} and its reverse do not "
+                    "agree: the reverse has "
+                    + ("the transposed J" if tensor else "the opposite D")
+                )
+    return (
+        np.concatenate([vectors, -vectors[alone]]),
+        np.concatenate([values, values[alone].transpose(0, 2, 1)]),
+        np.concatenate([types, types[alone, ::-1]]),
+    )
+
+
 class SpinHamiltonian(Calculator):
     """The energy of the magnetic moments of atoms: a Heisenberg exchange
     between the directions of pairs, an easy axis, a magnetic field and,
@@ -132,7 +238,7 @@ class SpinHamiltonian(Calculator):
 
     Parameters
     ----------
-    exchange : (float64, float64, float64) or (numpy.ndarray, numpy.ndarray)
+    exchange : (float64, float64, float64), tuple of numpy.ndarray or Exchange
         The exchange J of a pair with its distance r, every pair counted
         twice in the energy. Three numbers a (eV), b and d (Å) give the
         Bethe-Slater curve 4 a (r/d)² (1 - b (r/d)²) exp(-(r/d)²), a half
@@ -140,7 +246,14 @@ class SpinHamiltonian(Calculator):
         each, give the distances in Å and the J in eV of shells of
         neighbors, as ``mdapy.properties`` finds them: a pair takes the J
         of the shell nearest to its distance, no force comes from the
-        exchange, and the atoms must not move.
+        exchange, and the atoms must not move. Two or three arrays
+        (vectors, couplings[, types]) give bonds: (B, 3) float64, the vector
+        in Å from an atom to its neighbor, (B,) or (B, 3, 3) float64, J in eV
+        as a number or as the tensor of -e_i . J e_j, and (B, 2) int32, the
+        ``type`` of the atom and of the neighbor, for any when left out. A
+        bond may be given from one end or from both; a pair takes the bond
+        within 0.1 Å of its vector, or none. The ``Exchange`` of
+        ``mdapy.properties.magnetism.exchange`` gives such bonds.
     cutoff : float64
         The largest distance of pairs that interact, in Å.
     offset : bool, optional
@@ -148,11 +261,18 @@ class SpinHamiltonian(Calculator):
         moments, -J (e_i . e_j - 1), which adds nothing to the energy,
         forces and pressure of a ferromagnet whose potential holds them
         already. Default True.
-    anisotropy : float64, optional
+    dmi : tuple of numpy.ndarray, optional
+        The Dzyaloshinskii-Moriya interaction by bonds (vectors, D[, types]),
+        as those of ``exchange``: (B, 3) float64, D in eV, of the energy
+        -D . (e_i x e_j), every pair counted twice. The atoms must not move.
+        Default none.
+    anisotropy : float64 or numpy.ndarray, optional
         The energy K of an easy axis in eV per atom, -K (e . n)²; negative
-        for an easy plane. Default 0.
-    axis : (float64, float64, float64), optional
-        The axis n of the anisotropy, any length. Default (0, 0, 1).
+        for an easy plane. (S,) float64, one for each ``type`` from 1 to S.
+        Default 0.
+    axis : numpy.ndarray, optional
+        (3,) float64, the axis n of the anisotropy, any length, or (S, 3),
+        one for each ``type``. Default (0, 0, 1).
     field : (float64, float64, float64), optional
         The magnetic field B in tesla. Default none.
     landau : (float64, float64) or (float64, float64, float64), optional
@@ -165,7 +285,8 @@ class SpinHamiltonian(Calculator):
         Where molecular dynamics computes it and turns the moments: on the
         processor, or on a GPU, with the potentials of an
         ``Overlay`` that are there. ``compute`` itself always runs on the
-        processor. Default "cpu".
+        processor. ``mdapy.simulation.monte_carlo.spin_monte_carlo`` runs
+        there. Default "cpu".
     precision : {"mixed", "double"}, optional
         As for the other calculators on the GPU, of which an ``Overlay``
         takes the same; the moments are computed in double precision with
@@ -177,14 +298,15 @@ class SpinHamiltonian(Calculator):
     cutoff : float64
         The cutoff in Å.
     rigid : bool
-        Whether the exchange is that of shells, which gives no forces.
+        Whether the exchange is that of shells or bonds, which give no forces.
 
     Raises
     ------
     InvalidParameter
         If the exchange is neither form, a number is not finite, d or the
         cutoff is not positive, the distances of the shells are not positive
-        and different, the axis is zero, or ``landau`` is not two or three
+        and different, bonds are given twice or differ from their reverse,
+        there is not one axis or one for each K, an axis is zero, or ``landau`` is not two or three
         finite numbers the last of which, of those not 0, is positive.
     """
 
@@ -201,7 +323,8 @@ class SpinHamiltonian(Calculator):
         cutoff: float,
         *,
         offset: bool = True,
-        anisotropy: float = 0.0,
+        dmi: Any = None,
+        anisotropy: Any = 0.0,
         axis: Any = (0.0, 0.0, 1.0),
         field: Any = (0.0, 0.0, 0.0),
         landau: Any = None,
@@ -215,6 +338,13 @@ class SpinHamiltonian(Calculator):
         if not isinstance(offset, (bool, np.bool_)):
             raise InvalidParameter(f"offset must be a bool, not {offset!r}")
         self.__offset = 1.0 if offset else 0.0
+        if all(hasattr(exchange, name) for name in ("vectors", "couplings", "cell")):
+            exchange = (exchange.vectors @ exchange.cell, 1e-3 * exchange.couplings)
+        # the bonds of the exchange, and those of the DMI
+        self.__bonds: tuple | None = None
+        self.__dmi = None if dmi is None else _bonds_of("dmi", dmi, False)
+        self.__curve: tuple[float, float, float] | None = None
+        self.__shells: tuple[np.ndarray, np.ndarray] | None = None
         try:
             parts = tuple(np.asarray(part, dtype=float) for part in exchange)
         except (TypeError, ValueError):
@@ -225,8 +355,7 @@ class SpinHamiltonian(Calculator):
                 raise InvalidParameter(
                     "the exchange (a, b, d) needs finite numbers and a positive d"
                 )
-            self.__curve: tuple[float, float, float] | None = (a, b, d)
-            self.__shells: tuple[np.ndarray, np.ndarray] | None = None
+            self.__curve = (a, b, d)
         elif (
             len(parts) == 2 and parts[0].ndim == 1 and parts[0].shape == parts[1].shape
         ):
@@ -243,22 +372,42 @@ class SpinHamiltonian(Calculator):
                     "the shells of the exchange need positive distances that "
                     "differ and finite J"
                 )
-            self.__curve = None
             self.__shells = (distances, couplings)
+        elif len(parts) in (2, 3) and parts[0].shape[1:] == (3,):
+            self.__bonds = _bonds_of("exchange", parts, True)
         else:
             raise InvalidParameter(
-                "exchange is (a, b, d) of the Bethe-Slater curve or (distances, "
-                f"couplings) of shells, not {exchange!r}"
+                "exchange is (a, b, d) of the Bethe-Slater curve, (distances, "
+                "couplings) of shells, (vectors, couplings[, types]) of bonds or an "
+                f"Exchange, not {exchange!r}"
             )
-        if not (np.ndim(anisotropy) == 0 and math.isfinite(anisotropy)):
+        k = np.asarray(anisotropy, dtype=float)
+        if k.ndim > 1 or k.size == 0 or not np.isfinite(k).all():
             raise InvalidParameter(
-                f"anisotropy must be a finite number, in eV, not {anisotropy!r}"
+                "anisotropy must be a finite number, in eV, or one for each type, "
+                f"not {anisotropy!r}"
             )
-        self.__anisotropy = float(anisotropy)
         n = np.asarray(axis, dtype=float)
-        if n.shape != (3,) or not np.isfinite(n).all() or not n.any():
-            raise InvalidParameter(f"axis must be three numbers, not all 0: {axis!r}")
-        self.__axis = n / math.sqrt(float(n @ n))
+        if n.ndim not in (1, 2) or n.shape[-1] != 3 or not np.isfinite(n).all():
+            raise InvalidParameter(
+                f"axis must be three numbers, or three for each type: {axis!r}"
+            )
+        lengths = np.sqrt((n * n).sum(axis=-1, keepdims=True))
+        if not (lengths > 0.0).all():
+            raise InvalidParameter(f"axis must not be 0: {axis!r}")
+        n = n / lengths
+        # by type: (S,) and (S, 3)
+        self.__typed = k.ndim == 1 or n.ndim == 2
+        if self.__typed:
+            count = len(k) if k.ndim == 1 else len(n)
+            if n.ndim == 2 and len(n) != count:
+                raise InvalidParameter(
+                    f"anisotropy has {count} types and axis {len(n)}: one of each, or "
+                    "one for all"
+                )
+            k, n = np.broadcast_to(k, count), np.broadcast_to(n, (count, 3))
+        self.__anisotropy = k.copy() if self.__typed else float(k)
+        self.__axis = np.ascontiguousarray(n)
         b = np.asarray(field, dtype=float)
         if b.shape != (3,) or not np.isfinite(b).all():
             raise InvalidParameter(
@@ -284,7 +433,7 @@ class SpinHamiltonian(Calculator):
             well[: len(given)] = given
         self.__landau = (float(well[0]), float(well[1]), float(well[2]))
         self.__gpu: _gpu.OnDevice | None = None
-        if self.device == "cuda":
+        if self.device == "cuda" and not self._at_rest:
             none = np.zeros(0)
             curve = self.__curve or (0.0, 0.0, 1.0)
             shells = self.__shells or (none, none)
@@ -320,7 +469,13 @@ class SpinHamiltonian(Calculator):
 
     @property
     def rigid(self) -> bool:
-        return self.__shells is not None
+        return self.__curve is None or self.__dmi is not None
+
+    @property
+    def _at_rest(self) -> bool:
+        """Whether it has terms that the dynamics does not take: bonds, a
+        DMI, or an anisotropy by type."""
+        return self.__bonds is not None or self.__dmi is not None or self.__typed
 
     @property
     def _offset(self) -> float:
@@ -342,6 +497,38 @@ class SpinHamiltonian(Calculator):
             8.0 * a * r / (d * d) * decay * (1.0 - ra - b * ra * (2.0 - ra)),
         )
 
+    def __kinds(
+        self, name: str, bonds: tuple, system: System, magnetic: np.ndarray, pairs: Any
+    ) -> np.ndarray:
+        """(P,) int32 the bond of each pair, -1 for none, from the offsets,
+        neighbors and vectors of the pairs."""
+        vectors, _, types = bonds
+        kind = np.zeros(len(system), dtype=np.int32)
+        if types.any():
+            kind = self.__types(system, f"the bonds of {name}")
+        kind = np.where(magnetic, kind, -1).astype(np.int32)
+        found = _core.calculators.match_bonds(*pairs, kind, vectors, types, NEAR)
+        # a bond that no pair has: another lattice constant or orientation
+        seen = np.bincount(found[found >= 0], minlength=len(vectors)) > 0
+        looked = np.einsum("ij,ij->i", vectors, vectors) <= (self.cutoff - NEAR) ** 2
+        there = (types == 0) | np.isin(types, kind[magnetic])
+        looked &= there.all(axis=1) & magnetic.any()
+        missing = np.flatnonzero(looked & ~seen)
+        if len(missing) and (all(system.box.pbc) or not seen.any()):
+            v = ", ".join(f"{x:.3f}" for x in vectors[missing[0]])
+            raise InvalidParameter(
+                f"no pair of atoms has the bond ({v}) Å of {name}: the crystal must have "
+                "the orientation and the lattice constant of the bonds"
+            )
+        return found
+
+    @staticmethod
+    def __types(system: System, what: str) -> np.ndarray:
+        """(N,) int32 the type of each atom."""
+        if "type" not in system.table.columns:
+            raise MissingProperty(f"{what} by type need the type column")
+        return np.asarray(system["type"], dtype=np.int32)
+
     def _spin_terms(self, system: System, neighbors: NeighborList | None) -> _Terms:
         """The terms of the moments of a system, from a list of its pairs
         that reaches the cutoff, or one built."""
@@ -357,7 +544,37 @@ class SpinHamiltonian(Calculator):
         j = neighbors.j
         i = np.repeat(np.arange(len(system)), np.diff(neighbors.offsets))
         both = (r <= self.cutoff) & (sizes[i] > 0) & (sizes[j] > 0)
-        couplings, slopes = self.__exchange(r)
+        pairs = (neighbors.offsets, j, vectors)
+        kinds = table = None
+        if self.__bonds is not None:
+            found = self.__kinds("exchange", self.__bonds, system, sizes > 0, pairs)
+            tensors = self.__bonds[1]
+            means = np.trace(tensors, axis1=1, axis2=2) / 3.0
+            couplings, slopes = np.append(means, 0.0)[found], np.zeros(r.shape)
+            rest = tensors - means[:, None, None] * np.eye(3)
+            if np.abs(rest).max() > 1e-12 * np.abs(tensors).max():
+                kinds, table = found + 1, np.concatenate([np.zeros((1, 3, 3)), rest])
+        else:
+            couplings, slopes = self.__exchange(r)
+        if self.__dmi is not None:
+            found = self.__kinds("dmi", self.__dmi, system, sizes > 0, pairs) + 1
+            more = np.concatenate([np.zeros((1, 3, 3)), self.__dmi[1]])
+            if kinds is None:
+                kinds, table = found, more
+            else:
+                # each bond of the one with each of the other
+                table = (table[:, None] + more[None]).reshape(-1, 3, 3)
+                kinds = kinds * np.int32(len(more)) + found
+        if kinds is not None:
+            kinds = np.where(both, kinds, 0).astype(np.int32)
+        anisotropy, axis = self.__anisotropy, self.__axis
+        if self.__typed:
+            kind = self.__types(system, "the anisotropy")
+            if kind.max(initial=1) > len(axis):
+                raise InvalidParameter(
+                    f"the anisotropy has {len(axis)} types, the system type {kind.max()}"
+                )
+            anisotropy, axis = anisotropy[kind - 1], axis[kind - 1]
         return _Terms(
             directions,
             sizes,
@@ -368,9 +585,11 @@ class SpinHamiltonian(Calculator):
             vectors,
             r,
             MU_B * sizes[:, None] * self.__field,
-            self.__anisotropy,
-            self.__axis,
+            anisotropy,
+            axis,
             self.__landau,
+            kinds,
+            table,
         )
 
     def compute(
@@ -422,11 +641,15 @@ class SpinHamiltonian(Calculator):
     def __repr__(self) -> str:
         if self.__shells is not None:
             exchange = f"{len(self.__shells[0])} shells"
+        elif self.__bonds is not None:
+            exchange = f"{len(self.__bonds[0])} bonds"
         else:
             exchange = "a={!r}, b={!r}, d={!r}".format(*self.__curve)
         return (
             f"SpinHamiltonian({exchange}, cutoff={self.cutoff!r}, "
-            f"offset={bool(self.__offset)!r}, anisotropy={self.__anisotropy!r}, "
+            f"offset={bool(self.__offset)!r}, "
+            + ("" if self.__dmi is None else f"dmi={len(self.__dmi[0])} bonds, ")
+            + f"anisotropy={np.asarray(self.__anisotropy).tolist()!r}, "
             f"axis={self.__axis.tolist()!r}, field={self.__field.tolist()!r}"
             + (f", landau={self.__landau!r}" if any(self.__landau) else "")
             + ("" if self.device == "cpu" else f", device={self.device!r}")

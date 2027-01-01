@@ -133,6 +133,14 @@ the top of the page finds any name.
 | Monte Carlo of swaps | atoms of different elements trade places, each trade accepted with the probability min(1, exp(−ΔE / k<sub>B</sub>T)) of Metropolis: the arrangements of an alloy in equilibrium at constant composition; `swap_monte_carlo`, and `SwapAtoms` during molecular dynamics |
 | semi-grand canonical ensemble | the number of atoms is constant and the chemical potentials of the elements are given, so that atoms change their element and the composition fluctuates; `semi_grand_monte_carlo`, and `ChangeElements` during molecular dynamics |
 | variance-constrained ensemble | the semi-grand canonical ensemble with the energy N κ (x − x<sub>0</sub>)² added, which holds the fraction x of an element near the target x<sub>0</sub>, also inside a miscibility gap; `fractions` and `stiffness` of `semi_grand_monte_carlo` and `ChangeElements` |
+| Monte Carlo of magnetic moments | the directions of the moments of atoms at rest change by heat bath, over-relaxation and Metropolis moves, which lead to equilibrium at a temperature; `spin_monte_carlo` |
+| heat bath (move of a moment) | a new direction drawn from the equilibrium distribution of the moment in the field of its neighbors, whatever the old direction was; `spin_monte_carlo` |
+| over-relaxation | half a turn of a moment about its field, which leaves the energy of the exchange as it is; `over_relaxation` of `spin_monte_carlo` |
+| constrained Monte Carlo | Monte Carlo of moments with the direction of their total held, by moves of two at once; its mean torque is minus the slope of the free energy over the angle; `direction` of `spin_monte_carlo` |
+| effective share | of `spin_monte_carlo` with a `direction`: how many equally weighted samples a run is worth, divided by their number, as each counts with the square of the total moment |
+| color (Monte Carlo of moments) | a number for each moment, different for any two with a bond; the moments of one color move at once |
+| sublattice | the magnetic atoms whose moments point alike in an antiferromagnet or a ferrimagnet; `sublattices` of `spin_monte_carlo` |
+| Binder cumulant | 1 − ⟨M⁴⟩ / (3 ⟨M²⟩²) of the mean moment M: 2/3 in perfect order, about 4/9 without; the curves of two boxes of different size cross near the Curie temperature; `binder_crossing` |
 | place (Monte Carlo of changes of element) | an atom that may change: one that `mask` allows, of an element in `chemical_potentials`; fractions are among these |
 | virtual change (of element) | an atom of one element tried as another in a configuration: the change of the energy is computed and nothing is changed; `chemical_potential_difference` |
 | excess (of a chemical potential difference) | the chemical potential of one element minus that of another without the term of ideal mixing, k<sub>B</sub>T ln(x / (1 − x)), finite also in a pure crystal: `ChemicalPotentialDifference.excess` |
@@ -662,8 +670,8 @@ Boolean options are named positively, for example `include_self=True`.
   `minimize`, `neb`, `dimer`, `ParallelTempering`, `temperature_ladder`,
   `thermal_velocities`, `set_pka`, the controls of a run in
   `mdapy.simulation.controls`, and Monte Carlo in `mdapy.simulation.monte_carlo`:
-  `swap_monte_carlo`, `semi_grand_monte_carlo`, `find_events`,
-  `kinetic_monte_carlo`.
+  `swap_monte_carlo`, `semi_grand_monte_carlo`, `spin_monte_carlo`,
+  `find_events`, `kinetic_monte_carlo`.
 - **Properties of materials** are functions in `mdapy.properties`, grouped by what
   they give, whatever the method: `defects`, `elastic`, `phonons`, `transport`,
   `thermodynamics`, `electronic` and `magnetism`, such as

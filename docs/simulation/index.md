@@ -258,6 +258,9 @@ The page of each feature says more, for example whether it runs on many processe
 - **[Monte Carlo changes of element](semi-grand-monte-carlo.md)** Let the composition adjust to
   given chemical potentials, alone or during molecular dynamics, and measure the chemical potential
   at a fraction that is held. `semi_grand_monte_carlo`, `ChangeElements` · *processor · GPU*
+- **[Monte Carlo of magnetic moments](spin-monte-carlo.md)** Compute the magnetization, the
+  susceptibility and the Curie temperature of a magnet from its exchange interactions, and its
+  anisotropy at a temperature. `spin_monte_carlo` · *processor · GPU*
 - **[Kinetic Monte Carlo](kinetic-monte-carlo.md)** Find the events that lead out of a
   state, and follow them from state to state over long times. `find_events`,
   `kinetic_monte_carlo` · *processor · forces on the GPU*

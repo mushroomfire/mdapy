@@ -9,11 +9,13 @@
 | 原子运动的同时，元素怎样排布？ | `SwapAtoms` | [在分子动力学中交换](swap-monte-carlo.md#swaps-in-molecular-dynamics) |
 | 在给定的化学势下，一种元素能溶解多少另一种元素？ | `semi_grand_monte_carlo`、`ChangeElements` | [蒙特卡洛改变元素](semi-grand-monte-carlo.md) |
 | 混溶隙内的化学势是多少？ | 同上，加 `fractions` | [固定原子分数](semi-grand-monte-carlo.md#holding-the-fraction) |
+| 磁体在什么温度下失去磁有序？ | `spin_monte_carlo` | [自旋蒙特卡洛](spin-monte-carlo.md) |
+| 某一温度下磁体的各向异性有多大？ | 同上，加 `direction` | [某一温度下的各向异性](spin-monte-carlo.md#anisotropy-at-a-temperature) |
 | 会发生哪些很少见的跳跃，要过多久？ | `find_events`、`kinetic_monte_carlo` | [动力学蒙特卡洛](kinetic-monte-carlo.md) |
 | 小体系的各个状态之间隔着势垒时，它的性质如何？ | `ParallelTempering`、`temperature_ladder` | [副本交换（并行回火）](parallel-tempering.md) |
 
-`swap_monte_carlo`、`semi_grand_monte_carlo`、`find_events` 和 `kinetic_monte_carlo` 位于 `mdapy.simulation.monte_carlo`。`SwapAtoms` 和 `ChangeElements` 是分子动力学的[控制项](controls.md)，位于 `mdapy.simulation.controls`，`ParallelTempering` 和 `temperature_ladder` 位于 `mdapy.simulation`。
+`swap_monte_carlo`、`semi_grand_monte_carlo`、`spin_monte_carlo`、`find_events` 和 `kinetic_monte_carlo` 位于 `mdapy.simulation.monte_carlo`。`SwapAtoms` 和 `ChangeElements` 是分子动力学的[控制项](controls.md)，位于 `mdapy.simulation.controls`，`ParallelTempering` 和 `temperature_ladder` 位于 `mdapy.simulation`。
 
-这些方法中只有动力学蒙特卡洛给出时间，因为它按速率抽取每个事件。交换原子（包括只交换近邻）和改变元素都能达到平衡，但达到平衡的过程并不代表真实的时间演化。副本交换中各个副本的温度不断改变，所以它们的轨迹也不是体系在某一温度下的运动。
+这些方法中只有动力学蒙特卡洛给出时间，因为它按速率抽取每个事件。交换原子（包括只交换近邻）、改变元素和转动磁矩都能达到平衡，但达到平衡的过程并不代表真实的时间演化。副本交换中各个副本的温度不断改变，所以它们的轨迹也不是体系在某一温度下的运动。
 
-<!-- translated from d4b9089fd3e6 -->
+<!-- translated from aee339045cbd -->

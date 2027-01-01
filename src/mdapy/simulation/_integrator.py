@@ -1233,6 +1233,12 @@ class _Native:
         # terms are those of the places of the atoms now; the bath of the
         # run; whether all the moments move together (_spins.py)
         self.__spin_model = _spins.model_of(calculator)
+        if self.__spin_model is not None and self.__spin_model._at_rest:
+            raise InvalidParameter(
+                "the dynamics of the moments takes the exchange of a SpinHamiltonian as a "
+                "curve or shells and one anisotropy for all atoms, not bonds, dmi or an "
+                "anisotropy by type; spin_monte_carlo takes them all"
+            )
         sources = _spins.sources(calculator)
         self.__spin_alone = self.__spin_model is not None and len(sources) == 1
         self.__spins: _spins.Spins | None = None

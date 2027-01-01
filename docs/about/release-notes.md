@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- New: [Monte Carlo of magnetic moments](../simulation/spin-monte-carlo.md). `spin_monte_carlo` in
+  `mdapy.simulation.monte_carlo` computes the mean moment, the susceptibility, the heat capacity and
+  the Binder cumulant of a magnet at given temperatures from a `SpinHamiltonian`, on the processor and
+  on the GPU, as a `SpinMonteCarloResult`. With `direction` it holds the direction of the total moment
+  and returns the torque, which gives the anisotropy at a temperature.
+- [`SpinHamiltonian`](../simulation/spin-lattice.md#parameters) takes the exchange also as an
+  `Exchange`, or bond by bond as numbers or 3 × 3 tensors, for each pair of types if you like. `dmi` adds
+  the Dzyaloshinskii–Moriya interaction of bonds, and `anisotropy` and `axis` take a value for each
+  type. Molecular dynamics does not move moments with these new terms yet.
+- New in `mdapy.properties.magnetism`: `binder_crossing` finds the Curie temperature where the Binder
+  cumulants of two box sizes cross, as a `BinderCrossing`, and `sample_magnetization` runs the
+  simulations for it.
 - New: [Monte Carlo changes of element](../simulation/semi-grand-monte-carlo.md).
   `semi_grand_monte_carlo` in `mdapy.simulation.monte_carlo` lets atoms change their element at given
   chemical potentials, so that the composition adjusts to equilibrium, with an EAM, a NEP or a MIRAP

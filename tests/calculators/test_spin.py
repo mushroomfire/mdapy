@@ -247,10 +247,10 @@ def test_what_is_refused():
             SpinHamiltonian(bad, CUTOFF)
     with pytest.raises(InvalidParameter, match="offset"):
         SpinHamiltonian((A, B, D), CUTOFF, offset=1)
-    for bad in (np.nan, [1.0, 2.0]):
+    for bad in (np.nan, [[1.0, 2.0]], [], [1.0, np.inf]):
         with pytest.raises(InvalidParameter, match="anisotropy"):
             SpinHamiltonian((A, B, D), CUTOFF, anisotropy=bad)
-    for bad in ((0, 0, 0), (1, 0), (1, np.nan, 0)):
+    for bad in ((0, 0, 0), (1, 0), (1, np.nan, 0), ((1, 0, 0), (0, 0, 0))):
         with pytest.raises(InvalidParameter, match="axis"):
             SpinHamiltonian((A, B, D), CUTOFF, axis=bad)
     for bad in ((1, 0), (1, np.inf, 0), 5.0):

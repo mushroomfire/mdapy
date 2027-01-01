@@ -24,6 +24,7 @@
 #include <vector>
 
 #include "bindings/control.h"
+#include "bindings/spins.h"
 #include "bindings/frames.h"
 #include "calculators/adp.h"
 #include "calculators/d3.h"
@@ -196,6 +197,31 @@ void spin_sweep(nb::ndarray<double, nb::shape<-1, 3>, nb::c_contig, nb::device::
     nb::gil_scoped_release release;
     calculators::spin_sweep(terms, order.data(), static_cast<std::int64_t>(order.shape(0)), h,
                             cayley, iterations, damping, drawn, spins.data());
+}
+
+// The bond of each pair, or -1.
+nb::object match_bonds(Offsets offsets, Neighbors neighbors, Positions vectors, Species types,
+                       Positions bonds,
+                       nb::ndarray<const std::int32_t, nb::shape<-1, 2>, nb::c_contig,
+                                   nb::device::cpu>
+                           bond_types,
+                       double near) {
+    const auto n = static_cast<std::int64_t>(types.shape(0));
+    const auto pairs = static_cast<std::int64_t>(neighbors.shape(0));
+    if (offsets.shape(0) != types.shape(0) + 1 || offsets.data()[n] != pairs ||
+        vectors.shape(0) != neighbors.shape(0) || !within(neighbors.data(), pairs, n) ||
+        bond_types.shape(0) != bonds.shape(0)) {
+        throw std::invalid_argument("the bonds or the pairs do not fit");
+    }
+    auto* found = new std::int32_t[neighbors.shape(0)];
+    nb::capsule owner(found, [](void* p) noexcept { delete[] static_cast<std::int32_t*>(p); });
+    {
+        nb::gil_scoped_release release;
+        calculators::match_bonds(n, offsets.data(), neighbors.data(), vectors.data(), types.data(),
+                                 static_cast<std::int64_t>(bonds.shape(0)), bonds.data(),
+                                 bond_types.data(), near, found);
+    }
+    return nb::ndarray<nb::numpy, std::int32_t>(found, {neighbors.shape(0)}, owner).cast();
 }
 
 // The number of centres among the atoms, the first of them.
@@ -1416,6 +1442,9 @@ void bind_calculators(nb::module_& m) {
           nb::arg("fields"), nb::arg("anisotropy"), nb::arg("axis"), nb::arg("h"),
           nb::arg("cayley"), nb::arg("iterations"), nb::arg("damping"),
           nb::arg("noise").none() = nb::none());
+    m.def("match_bonds", &match_bonds, nb::arg("offsets"), nb::arg("neighbors"),
+          nb::arg("vectors"), nb::arg("types"), nb::arg("bonds"), nb::arg("bond_types"),
+          nb::arg("near"));
     m.def("build_once", &build_once, nb::arg("positions"), nb::arg("matrix"), nb::arg("origin"),
           nb::arg("pbc"), nb::arg("cutoff"), nb::arg("centers"), nb::arg("ids"),
           nb::arg("full"));
@@ -1543,6 +1572,23 @@ void bind_calculators(nb::module_& m) {
         .def_prop_ro("origin",
                      [](const monte_carlo::SwapChain& chain) { return copied(chain.origin()); });
     nb::class_<monte_carlo::ChangeChain> changes(m, "ChangeChain");
+    bind_spin_chain<monte_carlo::SpinChain>(m);
+    m.def(
+        "color_spins",
+        [](SpinLongs offsets, SpinIndices neighbors, SpinLongs order) {
+            const auto n = static_cast<std::int64_t>(order.shape(0));
+            check_bonds(n, offsets, neighbors);
+            if (!std::all_of(order.data(), order.data() + n,
+                             [n](std::int64_t i) { return i >= 0 && i < n; })) {
+                throw std::invalid_argument("the order names spins that are not there");
+            }
+            std::int32_t* colors;
+            nb::object out = spin_array({order.shape(0)}, colors);
+            nb::gil_scoped_release release;
+            monte_carlo::color_spins(n, offsets.data(), neighbors.data(), order.data(), colors);
+            return out;
+        },
+        nb::arg("offsets"), nb::arg("neighbors"), nb::arg("order"));
     bind_changes<monte_carlo::EamSwaps, calculators::EamPotential>(changes);
     bind_changes<monte_carlo::NepSwaps, calculators::NepModel>(changes);
     bind_changes<monte_carlo::MirapSwaps, calculators::MirapModel>(changes);

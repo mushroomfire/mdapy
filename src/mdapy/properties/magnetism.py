@@ -7,11 +7,18 @@
 spirals, from those of a mesh the exchange interactions of a ferromagnet,
 the stiffness of its spin waves and its Curie temperature, and from the first
 order of the spin-orbit coupling its Dzyaloshinskii-Moriya interaction. Also
-the atoms and moments of a spiral or of a spin wave, for pictures and runs.
+the atoms and moments of a spiral or of a spin wave, for pictures and runs,
+and the Curie temperature of runs of several sizes, where their cumulants of
+Binder cross.
 
 >>> from mdapy.properties.magnetism import exchange
 """
 
+from mdapy.properties._binder import (
+    BinderCrossing,
+    binder_crossing,
+    sample_magnetization,
+)
 from mdapy.properties._magnetism import (
     Exchange,
     SpiralEnergies,
@@ -23,10 +30,13 @@ from mdapy.properties._magnetism import (
 from mdapy.properties._spiral_supercell import spiral_supercell
 
 __all__ = [
+    "BinderCrossing",
     "Exchange",
     "SpiralEnergies",
     "Spiralization",
+    "binder_crossing",
     "exchange",
+    "sample_magnetization",
     "spiral_energies",
     "spiral_supercell",
     "spiralization",

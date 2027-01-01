@@ -1947,6 +1947,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/simulation/running/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/simulation/semi-grand-monte-carlo/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/simulation/semi-grand-monte-carlo/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/simulation/semi-grand-monte-carlo/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/simulation/shock/</loc>
         <lastmod>2027-01-01</lastmod>
         <changefreq>daily</changefreq>
@@ -4290,6 +4297,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/simulation/running/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devsimulation/running/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/simulation/semi-grand-monte-carlo/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/simulation/semi-grand-monte-carlo/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devsimulation/semi-grand-monte-carlo/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/simulation/shock/</loc>

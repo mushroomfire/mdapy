@@ -1578,6 +1578,8 @@
       
         
       
+        
+      
     
     
     
@@ -2469,6 +2471,9 @@ system that has several states.</p>
 <li><strong><a href="swap-monte-carlo/">Monte Carlo swaps of atoms</a></strong> Find the chemical order of an alloy
   with an EAM, a NEP or a MIRAP potential, alone or during molecular dynamics.
   <code>swap_monte_carlo</code>, <code>SwapAtoms</code> · <em>processor · GPU</em></li>
+<li><strong><a href="semi-grand-monte-carlo/">Monte Carlo changes of element</a></strong> Let the composition adjust to
+  given chemical potentials, alone or during molecular dynamics, and measure the chemical potential
+  at a fraction that is held. <code>semi_grand_monte_carlo</code>, <code>ChangeElements</code> · <em>processor · GPU</em></li>
 <li><strong><a href="kinetic-monte-carlo/">Kinetic Monte Carlo</a></strong> Find the events that lead out of a
   state, and follow them from state to state over long times. <code>find_events</code>,
   <code>kinetic_monte_carlo</code> · <em>processor · forces on the GPU</em></li>
@@ -2495,7 +2500,7 @@ flowchart TB
     WL --&gt; R
     WG --&gt; R
     WC --&gt; R
-    R["&lt;b&gt;md.run&lt;/b&gt;(steps, …), once or many times: equilibrate, then load&lt;br/&gt;&lt;i&gt;ensemble&lt;/i&gt;: nve · nvt · npt · nph · nphug · msst&lt;br/&gt;&lt;i&gt;controls&lt;/i&gt;: Hold · Move · AddForce · Langevin · Deform&lt;br/&gt;Indenter · Wall · AdaptiveTimestep · Switch · ElectronicStopping&lt;br/&gt;TwoTemperature · SpinLangevin · SwapAtoms · Deposit&lt;br/&gt;&lt;i&gt;records&lt;/i&gt;: thermo · frames · log · restart"]
+    R["&lt;b&gt;md.run&lt;/b&gt;(steps, …), once or many times: equilibrate, then load&lt;br/&gt;&lt;i&gt;ensemble&lt;/i&gt;: nve · nvt · npt · nph · nphug · msst&lt;br/&gt;&lt;i&gt;controls&lt;/i&gt;: Hold · Move · AddForce · Langevin · Deform&lt;br/&gt;Indenter · Wall · AdaptiveTimestep · Switch · ElectronicStopping&lt;br/&gt;TwoTemperature · SpinLangevin · SwapAtoms · ChangeElements · Deposit&lt;br/&gt;&lt;i&gt;records&lt;/i&gt;: thermo · frames · log · restart"]
     R --&gt; T["&lt;b&gt;md.thermo&lt;/b&gt;&lt;br/&gt;a table of the state"]
     R --&gt; F["&lt;b&gt;md.frames · md.system&lt;/b&gt;&lt;br/&gt;the atoms"]
     R --&gt; L["&lt;b&gt;files&lt;/b&gt;&lt;br/&gt;log · restart"]

@@ -2371,7 +2371,7 @@
 </tr>
 <tr>
 <td>控制项（controls）</td>
-<td>分子动力学运行的控制项：<code>Hold</code>、<code>Move</code>、<code>AddForce</code> 和 <code>Langevin</code>（运行中对原子组的操作），<code>Deform</code>（对盒子的操作），<code>AdaptiveTimestep</code>（步长多长），<code>Switch</code>（把势函数过渡为另一个），<code>Wall</code>（反射原子的平面壁），<code>Indenter</code>（推动原子的压头），<code>ElectronicStopping</code>（电子对快原子的摩擦），<code>TwoTemperature</code>（双温模型的电子），<code>SpinLangevin</code>（磁矩的热浴），<code>SwapAtoms</code>（不同元素的原子交换位置），以及 <code>Deposit</code>（到达表面的原子），通过 <code>run</code> 或 <code>iterate</code> 的 <code>controls</code> 给出</td>
+<td>分子动力学运行的控制项：<code>Hold</code>、<code>Move</code>、<code>AddForce</code> 和 <code>Langevin</code>（运行中对原子组的操作），<code>Deform</code>（对盒子的操作），<code>AdaptiveTimestep</code>（步长多长），<code>Switch</code>（把势函数过渡为另一个），<code>Wall</code>（反射原子的平面壁），<code>Indenter</code>（推动原子的压头），<code>ElectronicStopping</code>（电子对快原子的摩擦），<code>TwoTemperature</code>（双温模型的电子），<code>SpinLangevin</code>（磁矩的热浴），<code>SwapAtoms</code>（不同元素的原子交换位置），<code>ChangeElements</code>（原子变成另一种元素），以及 <code>Deposit</code>（到达表面的原子），通过 <code>run</code> 或 <code>iterate</code> 的 <code>controls</code> 给出</td>
 </tr>
 <tr>
 <td>壁面（wall）</td>
@@ -2548,6 +2548,18 @@
 <tr>
 <td>原子交换蒙特卡洛（Monte Carlo of swaps）</td>
 <td>不同元素的原子交换位置，每次交换按 Metropolis 概率 min(1, exp(−ΔE / k<sub>B</sub>T)) 接受：恒定成分下合金的平衡原子排布；<code>swap_monte_carlo</code>，分子动力学过程中用 <code>SwapAtoms</code></td>
+</tr>
+<tr>
+<td>半巨正则系综（semi-grand canonical ensemble）</td>
+<td>原子总数不变，给定各元素的化学势，原子可以改变元素，组分随之涨落；<code>semi_grand_monte_carlo</code>，分子动力学过程中用 <code>ChangeElements</code></td>
+</tr>
+<tr>
+<td>方差约束系综（variance-constrained ensemble）</td>
+<td>在半巨正则系综中加上能量 N κ (x − x<sub>0</sub>)²，把一种元素的原子分数 x 固定在目标 x<sub>0</sub> 附近，在混溶隙内也行；<code>semi_grand_monte_carlo</code> 和 <code>ChangeElements</code> 的 <code>fractions</code> 与 <code>stiffness</code></td>
+</tr>
+<tr>
+<td>可改变的位置（place）</td>
+<td>改变元素时，<code>mask</code> 允许、且元素在 <code>chemical_potentials</code> 中的原子；原子分数按这些原子计算</td>
 </tr>
 <tr>
 <td>虚拟换元（virtual change）</td>
@@ -4707,12 +4719,12 @@
 <li><strong>构建结构</strong>用 <code>build_*</code> 函数。</li>
 <li><strong>读写</strong>用 <code>read</code>、<code>write</code> 和 <code>read_trajectory</code>。</li>
 <li>与其他软件包的<strong>转换</strong>位于 <code>mdapy.interop</code>，是 <code>to_*</code> 和 <code>from_*</code> 函数。</li>
-<li><strong>运行模拟</strong>位于 <code>mdapy.simulation</code>：<code>MolecularDynamics</code>、<code>minimize</code>、<code>neb</code>、<code>dimer</code>、<code>ParallelTempering</code>、<code>temperature_ladder</code>、<code>thermal_velocities</code>、<code>set_pka</code>，<code>mdapy.simulation.controls</code> 中一次运行的控制项，以及 <code>mdapy.simulation.monte_carlo</code> 中的蒙特卡洛：<code>swap_monte_carlo</code>、<code>find_events</code>、<code>kinetic_monte_carlo</code>。</li>
+<li><strong>运行模拟</strong>位于 <code>mdapy.simulation</code>：<code>MolecularDynamics</code>、<code>minimize</code>、<code>neb</code>、<code>dimer</code>、<code>ParallelTempering</code>、<code>temperature_ladder</code>、<code>thermal_velocities</code>、<code>set_pka</code>，<code>mdapy.simulation.controls</code> 中一次运行的控制项，以及 <code>mdapy.simulation.monte_carlo</code> 中的蒙特卡洛：<code>swap_monte_carlo</code>、<code>semi_grand_monte_carlo</code>、<code>find_events</code>、<code>kinetic_monte_carlo</code>。</li>
 <li><strong>材料性质</strong>是 <code>mdapy.properties</code> 中的函数，按给出的结果分组，与方法无关：<code>defects</code>、<code>elastic</code>、<code>phonons</code>、<code>transport</code>、<code>thermodynamics</code>、<code>electronic</code> 和 <code>magnetism</code>，如 <code>mdapy.properties.elastic.elastic_constants</code>。</li>
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 08fc7b57ba81 -->
+<!-- translated from fb7b0c1f64d7 -->
 
 
 

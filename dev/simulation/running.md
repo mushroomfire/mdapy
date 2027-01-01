@@ -177,7 +177,7 @@ md.run(
 | `hugoniot`, `shock_velocity`, `msst` | | `None` | | for `"nphug"` and `"msst"`: see [Hugoniostat](hugoniostat.md#parameters) and [Multiscale shock technique](msst.md#parameters) |
 | `thermo` | int32 | 100 | | the number of steps between two records of the thermodynamic state; the start and the end are always recorded |
 | `save_every` | int32 | `None` | | the number of steps between two copies of the atoms kept in `frames`; `iterate` requires it |
-| `controls` | sequence | `None` | | `Hold`, `Move`, `AddForce`, `Langevin`, `Deform`, `AdaptiveTimestep`, `Switch`, `Wall`, `Indenter`, `ElectronicStopping`, `TwoTemperature`, `SpinLangevin`, `SwapAtoms` or `Deposit`: what acts on the atoms, the box, the time step or the potential during the run: see [Groups and controls](controls.md) |
+| `controls` | sequence | `None` | | `Hold`, `Move`, `AddForce`, `Langevin`, `Deform`, `AdaptiveTimestep`, `Switch`, `Wall`, `Indenter`, `ElectronicStopping`, `TwoTemperature`, `SpinLangevin`, `SwapAtoms`, `ChangeElements` or `Deposit`: what acts on the atoms, the box, the time step or the potential during the run: see [Groups and controls](controls.md) |
 | `progress` | callable | `None` | | a function called as `progress(done, total)` with the steps run so far |
 | `cancel` | `CancelToken` | `None` | | stops the run, which raises `Cancelled` |
 | `restart` | str or path | `None` | | a file to write the whole state of the run to, every `restart_every` steps and at the end, so that it can be continued (MDAPY only): see [Restart](restart.md) |

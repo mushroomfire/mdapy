@@ -254,6 +254,7 @@ it first. The links below are the Markdown of the pages.
 
 - [Overview](https://mushroomfire.github.io/mdapy/dev/simulation/monte-carlo.md): Monte Carlo methods change a system by random trial moves instead of following the motion of its atoms.
 - [Monte Carlo swaps of atoms](https://mushroomfire.github.io/mdapy/dev/simulation/swap-monte-carlo.md): Which elements sit next to each other in an alloy depends on the temperature.
+- [Monte Carlo changes of element](https://mushroomfire.github.io/mdapy/dev/simulation/semi-grand-monte-carlo.md): How much of one metal does another dissolve, and where does an alloy separate into two?
 - [Kinetic Monte Carlo](https://mushroomfire.github.io/mdapy/dev/simulation/kinetic-monte-carlo.md): Molecular dynamics reaches nanoseconds.
 - [Parallel tempering](https://mushroomfire.github.io/mdapy/dev/simulation/parallel-tempering.md): A cluster, a small alloy or a defect may have several states with high barriers between them.
 

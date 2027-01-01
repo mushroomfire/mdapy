@@ -1752,6 +1752,8 @@
       
         
       
+        
+      
     
     
     
@@ -2411,12 +2413,16 @@
 <td>蒙特卡洛交换原子：每隔 <code>every</code> 步，让不同元素的原子尝试交换位置，由能量的变化决定是否接受，见<a href="../swap-monte-carlo/#swaps-in-molecular-dynamics">蒙特卡洛交换原子</a></td>
 </tr>
 <tr>
+<td><code>ChangeElements(*, every, changes, chemical_potentials, fractions=None, stiffness=None, temperature=None, mask=None, seed=None, name=None)</code></td>
+<td>蒙特卡洛改变元素：每隔 <code>every</code> 步，让原子在给定的化学势下尝试变成另一种元素，组分因此会改变，见<a href="../semi-grand-monte-carlo/#changes-in-molecular-dynamics">蒙特卡洛改变元素</a></td>
+</tr>
+<tr>
 <td><code>Deposit(elements, *, every, energy, atoms=1, angle=0.0, azimuth=None, position=None, seed=None, name=None)</code></td>
 <td>每隔 <code>every</code> 步让原子飞向表面，并移除离开表面的原子，见<a href="../deposition/">沉积</a></td>
 </tr>
 </tbody>
 </table>
-<p>这些控制项都能用于 MDAPY 自带的分子动力学，在 CPU 和 <a href="../gpu/">GPU</a> 上都可以。<code>Switch</code>、<code>SpinLangevin</code>、<code>SwapAtoms</code> 和 <code>Deposit</code> 不能在 LAMMPS 中使用。</p>
+<p>这些控制项都能用于 MDAPY 自带的分子动力学，在 CPU 和 <a href="../gpu/">GPU</a> 上都可以。<code>Switch</code>、<code>SpinLangevin</code>、<code>SwapAtoms</code>、<code>ChangeElements</code> 和 <code>Deposit</code> 不能在 LAMMPS 中使用。</p>
 <p>上面四个作用于原子组的控制项，参数如下：</p>
 <table>
 <thead>
@@ -2505,7 +2511,7 @@
 <li><code>Hold</code> 和 <code>Move</code> 去掉各自原子上的力。</li>
 <li>热浴和 <code>TwoTemperature</code> 再作用后半步，然后电子导热。</li>
 </ol>
-<p><a href="../deposition/"><code>Deposit</code></a> 在这一切之前起作用，<code>Switch</code> 的 λ 也在那时设定。<code>SwapAtoms</code>、<code>Deform</code> 和 <code>AdaptiveTimestep</code> 按这个先后在一步结束时起作用。完整的一步见<a href="../ensembles/#how-mdapy-integrates">流程图</a>。</p>
+<p><a href="../deposition/"><code>Deposit</code></a> 在这一切之前起作用，<code>Switch</code> 的 λ 也在那时设定。<code>SwapAtoms</code>、<code>ChangeElements</code>、<code>Deform</code> 和 <code>AdaptiveTimestep</code> 按这个先后在一步结束时起作用。完整的一步见<a href="../ensembles/#how-mdapy-integrates">流程图</a>。</p>
 <p><strong>在 LAMMPS 中。</strong> <code>Hold</code> 变成 <code>fix setforce</code> 加 <code>velocity set</code>，<code>Move</code> 变成 <code>fix move linear</code>，<code>AddForce</code> 变成 <code>fix addforce</code>，<code>Langevin</code> 变成 <code>fix langevin</code>。系综的 fix 作用于自由运动的原子，计算温度时所用的方向与 MDAPY 相同。LAMMPS 按定义的先后执行 fix，所以 MDAPY 最先定义压头和附加的力。这样得到的模拟与 MDAPY 中的逐步一致，只有使用 <code>Langevin</code> 热浴时例外：LAMMPS 产生的随机力不同，两者只在平均值上一致。</p>
 <p><strong>在 GPU 上。</strong> 控制项的作用与 CPU 上相同。<code>seed</code> 相同时，<code>Langevin</code> 热浴在两边产生的随机数也相同。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
@@ -2528,7 +2534,7 @@
 <li>在 LAMMPS 中，用了超过 24 个控制项；或者只沿某些方向固定原子，而盒子的第一个矢量不沿 x，或第二个不在 xy 平面内。</li>
 </ul>
 <p>其他控制项的错误列在它们各自的页面上。</p>
-<!-- translated from dfb7fe645bf0 -->
+<!-- translated from 3bb97f692539 -->
 
 
 

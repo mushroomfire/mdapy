@@ -1580,6 +1580,8 @@
       
         
       
+        
+      
     
     
     
@@ -2408,6 +2410,7 @@
 <ul>
 <li><strong><a href="monte-carlo/">蒙特卡洛概览</a></strong> 哪个函数回答哪类问题，哪种方法能给出时间。</li>
 <li><strong><a href="swap-monte-carlo/">蒙特卡洛交换原子</a></strong> 用蒙特卡洛（MC）交换原子，找出合金的化学有序，支持 EAM、NEP 和 MIRAP 势函数，可以单独做，也可以在 MD 中做。<code>swap_monte_carlo</code>、<code>SwapAtoms</code> · <em>CPU · GPU</em></li>
+<li><strong><a href="semi-grand-monte-carlo/">蒙特卡洛改变元素</a></strong> 给定化学势，让组分自己达到平衡，可以单独做，也可以在 MD 中做；还可以固定原子分数，测量那里的化学势。<code>semi_grand_monte_carlo</code>、<code>ChangeElements</code> · <em>CPU · GPU</em></li>
 <li><strong><a href="kinetic-monte-carlo/">动力学蒙特卡洛</a></strong> 找出从一个状态出发会发生哪些事件，再一个状态接一个状态地走下去，模拟很长的时间。<code>find_events</code>、<code>kinetic_monte_carlo</code> · <em>CPU · 力在 GPU 上</em></li>
 <li><strong><a href="parallel-tempering/">副本交换（并行回火）</a></strong> 小体系的各个状态之间有势垒时，同时在许多温度下模拟来采样。<code>ParallelTempering</code> · <em>CPU · GPU</em></li>
 </ul>
@@ -2430,7 +2433,7 @@ flowchart TB
     WL --&gt; R
     WG --&gt; R
     WC --&gt; R
-    R["&lt;b&gt;md.run&lt;/b&gt;(steps, …)，一次或多次：先平衡，再加载&lt;br/&gt;&lt;i&gt;ensemble&lt;/i&gt;：nve · nvt · npt · nph · nphug · msst&lt;br/&gt;&lt;i&gt;controls&lt;/i&gt;：Hold · Move · AddForce · Langevin · Deform&lt;br/&gt;Indenter · Wall · AdaptiveTimestep · Switch · ElectronicStopping&lt;br/&gt;TwoTemperature · SpinLangevin · SwapAtoms · Deposit&lt;br/&gt;&lt;i&gt;记录&lt;/i&gt;：thermo · 帧 · log · restart"]
+    R["&lt;b&gt;md.run&lt;/b&gt;(steps, …)，一次或多次：先平衡，再加载&lt;br/&gt;&lt;i&gt;ensemble&lt;/i&gt;：nve · nvt · npt · nph · nphug · msst&lt;br/&gt;&lt;i&gt;controls&lt;/i&gt;：Hold · Move · AddForce · Langevin · Deform&lt;br/&gt;Indenter · Wall · AdaptiveTimestep · Switch · ElectronicStopping&lt;br/&gt;TwoTemperature · SpinLangevin · SwapAtoms · ChangeElements · Deposit&lt;br/&gt;&lt;i&gt;记录&lt;/i&gt;：thermo · 帧 · log · restart"]
     R --&gt; T["&lt;b&gt;md.thermo&lt;/b&gt;&lt;br/&gt;热力学状态表"]
     R --&gt; F["&lt;b&gt;md.frames · md.system&lt;/b&gt;&lt;br/&gt;原子"]
     R --&gt; L["&lt;b&gt;文件&lt;/b&gt;&lt;br/&gt;log · restart"]
@@ -2463,7 +2466,7 @@ flowchart TB
 </ul>
 <h2 id="what-comes-out">输出结果<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p><code>md.thermo</code> 是一张 polars 表，每次记录占一行。<code>md.frames</code>、<code>md.iterate</code> 和 <code>md.system</code> 返回 <code>System</code> 对象，和从文件读入的结构一样，可以用于所有<a href="../analysis/">分析</a>和<a href="../analysis/visualization/rendering/">画图</a>。有三个例子演示了完整的研究：<a href="../examples/cluster-melting/">铜团簇熔化</a>、<a href="../examples/radiation-cascade/">钨和 MoNbTaVW 的辐照损伤</a>以及<a href="../examples/shock/">铜的冲击与层裂</a>。</p>
-<!-- translated from 2474b12e8924 -->
+<!-- translated from a0e337f1280e -->
 
 
 

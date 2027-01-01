@@ -2371,7 +2371,7 @@ the top of the page finds any name.</p>
 </tr>
 <tr>
 <td>controls</td>
-<td>of a run of molecular dynamics: <code>Hold</code>, <code>Move</code>, <code>AddForce</code> and <code>Langevin</code>, what is done to groups of atoms during the run, <code>Deform</code>, what is done to the box, <code>AdaptiveTimestep</code>, how long the steps are, <code>Switch</code>, the potential turned into another, <code>Wall</code>, flat walls that reflect the atoms, <code>Indenter</code>, indenters that push them, <code>ElectronicStopping</code>, the friction of the electrons on the fast atoms, <code>TwoTemperature</code>, the electrons of a two-temperature model, <code>SpinLangevin</code>, the bath of magnetic moments, <code>SwapAtoms</code>, atoms of different elements that trade places, and <code>Deposit</code>, the atoms that arrive at a surface, given by <code>controls</code> of <code>run</code> or <code>iterate</code></td>
+<td>of a run of molecular dynamics: <code>Hold</code>, <code>Move</code>, <code>AddForce</code> and <code>Langevin</code>, what is done to groups of atoms during the run, <code>Deform</code>, what is done to the box, <code>AdaptiveTimestep</code>, how long the steps are, <code>Switch</code>, the potential turned into another, <code>Wall</code>, flat walls that reflect the atoms, <code>Indenter</code>, indenters that push them, <code>ElectronicStopping</code>, the friction of the electrons on the fast atoms, <code>TwoTemperature</code>, the electrons of a two-temperature model, <code>SpinLangevin</code>, the bath of magnetic moments, <code>SwapAtoms</code>, atoms of different elements that trade places, <code>ChangeElements</code>, atoms that become of another element, and <code>Deposit</code>, the atoms that arrive at a surface, given by <code>controls</code> of <code>run</code> or <code>iterate</code></td>
 </tr>
 <tr>
 <td>wall</td>
@@ -2550,6 +2550,18 @@ the top of the page finds any name.</p>
 <td>atoms of different elements trade places, each trade accepted with the probability min(1, exp(−ΔE / k<sub>B</sub>T)) of Metropolis: the arrangements of an alloy in equilibrium at constant composition; <code>swap_monte_carlo</code>, and <code>SwapAtoms</code> during molecular dynamics</td>
 </tr>
 <tr>
+<td>semi-grand canonical ensemble</td>
+<td>the number of atoms is constant and the chemical potentials of the elements are given, so that atoms change their element and the composition fluctuates; <code>semi_grand_monte_carlo</code>, and <code>ChangeElements</code> during molecular dynamics</td>
+</tr>
+<tr>
+<td>variance-constrained ensemble</td>
+<td>the semi-grand canonical ensemble with the energy N κ (x − x<sub>0</sub>)² added, which holds the fraction x of an element near the target x<sub>0</sub>, also inside a miscibility gap; <code>fractions</code> and <code>stiffness</code> of <code>semi_grand_monte_carlo</code> and <code>ChangeElements</code></td>
+</tr>
+<tr>
+<td>place (Monte Carlo of changes of element)</td>
+<td>an atom that may change: one that <code>mask</code> allows, of an element in <code>chemical_potentials</code>; fractions are among these</td>
+</tr>
+<tr>
 <td>virtual change (of element)</td>
 <td>an atom of one element tried as another in a configuration: the change of the energy is computed and nothing is changed; <code>chemical_potential_difference</code></td>
 </tr>
@@ -2570,8 +2582,8 @@ the top of the page finds any name.</p>
 <td>the atoms that leave a surface for each atom that hits it</td>
 </tr>
 <tr>
-<td>drawn, attempted, accepted (swaps)</td>
-<td>of the Monte Carlo of swaps: picked at random; of these, not overlapping an earlier one of the same batch, so that the energy change was computed; and of these, made</td>
+<td>drawn, attempted, accepted (swaps, changes)</td>
+<td>of the Monte Carlo of swaps or of changes of element: picked at random; of these, not overlapping an earlier one of the same batch, so that the energy change was computed; and of these, made</td>
 </tr>
 <tr>
 <td>sweep (of swaps of neighbors)</td>
@@ -4718,7 +4730,8 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
   <code>minimize</code>, <code>neb</code>, <code>dimer</code>, <code>ParallelTempering</code>, <code>temperature_ladder</code>,
   <code>thermal_velocities</code>, <code>set_pka</code>, the controls of a run in
   <code>mdapy.simulation.controls</code>, and Monte Carlo in <code>mdapy.simulation.monte_carlo</code>:
-  <code>swap_monte_carlo</code>, <code>find_events</code>, <code>kinetic_monte_carlo</code>.</li>
+  <code>swap_monte_carlo</code>, <code>semi_grand_monte_carlo</code>, <code>find_events</code>,
+  <code>kinetic_monte_carlo</code>.</li>
 <li><strong>Properties of materials</strong> are functions in <code>mdapy.properties</code>, grouped by what
   they give, whatever the method: <code>defects</code>, <code>elastic</code>, <code>phonons</code>, <code>transport</code>,
   <code>thermodynamics</code>, <code>electronic</code> and <code>magnetism</code>, such as

@@ -1692,6 +1692,45 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#monte-carlo-of-changes-of-element" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monte Carlo of changes of element
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Monte Carlo of changes of element">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.monte_carlo.semi_grand_monte_carlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        semi_grand_monte_carlo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.monte_carlo.SemiGrandMonteCarloResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SemiGrandMonteCarloResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2239,6 +2278,45 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#monte-carlo-of-changes-of-element" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monte Carlo of changes of element
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Monte Carlo of changes of element">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.monte_carlo.semi_grand_monte_carlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        semi_grand_monte_carlo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.monte_carlo.SemiGrandMonteCarloResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SemiGrandMonteCarloResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2261,8 +2339,8 @@
 
 <h1 id="monte-carlo">Monte Carlo<a class="headerlink" href="#monte-carlo" title="Permanent link">&para;</a></h1>
 <p><code>from mdapy.simulation.monte_carlo import ...</code></p>
-<p>Parallel tempering and the control <code>SwapAtoms</code> of molecular dynamics are on the page of the
-<a href="../simulation/">simulations</a>.</p>
+<p>Parallel tempering and the controls <code>SwapAtoms</code> and <code>ChangeElements</code> of molecular dynamics are on
+the page of the <a href="../simulation/">simulations</a>.</p>
 <h2 id="kinetic-monte-carlo">Kinetic Monte Carlo<a class="headerlink" href="#kinetic-monte-carlo" title="Permanent link">&para;</a></h2>
 
 
@@ -4055,6 +4133,589 @@ swap, such as two of one element, do not count.</p>
 the mean: the swaps drawn that did not overlap an earlier one of
 their batch, those with nothing to swap too, over the number of
 pairs. None without.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="monte-carlo-of-changes-of-element">Monte Carlo of changes of element<a class="headerlink" href="#monte-carlo-of-changes-of-element" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.simulation.monte_carlo.semi_grand_monte_carlo" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">semi_grand_monte_carlo</span>
+
+
+<a href="#mdapy.simulation.monte_carlo.semi_grand_monte_carlo" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">semi_grand_monte_carlo</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">changes</span><span class="p">,</span> <span class="n">chemical_potentials</span><span class="p">,</span> <span class="n">fractions</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">stiffness</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">equilibration</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">record_every</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Metropolis Monte Carlo of the composition: atoms become of another
+element at given chemical potentials, with every place and the number of
+atoms fixed.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>system</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms, with an <code>element</code> column.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>calculator</code>
+            </td>
+            <td>
+                  <code>(EAM, NEP or MIRAP)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The potential, on the processor or on the GPU, a MIRAP without message
+layers, magnetic moments and experts. The changes are computed in double
+precision, those of a MIRAP on the GPU in the precision of the potential.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperature</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Temperature in K, positive.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>changes</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of changes drawn, rounded up to whole batches. Fewer are
+attempted, about half in a large system: a change that overlaps an
+earlier one of its batch is dropped.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>chemical_potentials</code>
+            </td>
+            <td>
+                  <code>mapping of str to float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The elements that atoms change between, at least two, and the chemical
+potential of each in eV. Only differences matter, and a larger one
+gives more atoms of its element. They are whole chemical potentials,
+with the part of the masses, as <code>chemical_potential_difference</code> and
+<code>free_energy</code> compute them. Elements without atoms are allowed;
+atoms of other elements stay as they are.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>fractions</code>
+            </td>
+            <td>
+                  <code>mapping of str to float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Holds the fraction of these elements near a target, over the places
+that may change; for all elements of <code>chemical_potentials</code> but one
+at most. Default None, no constraint.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>stiffness</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>How strongly the fractions are held, in eV per atom: the energy
+N * stiffness * (x - target)^2 is added for each, N the number of
+places. Needed with <code>fractions</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mask</code>
+            </td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) bool, the atoms that may change. Default all.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>equilibration</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of changes drawn at the start that the averages of the result
+leave out, less than <code>changes</code>. Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>record_every</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Records the energy and the numbers of atoms every this many changes
+drawn, rounded up to whole batches. Default as many as there are atoms
+that may change.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>seed</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Seed of the draws, not negative: the same seed, the same changes, for
+any number of threads. Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>log</code>
+            </td>
+            <td>
+                  <code>(<span title="str">str</span>, PathLike or stream)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Writes each record to this file, which it overwrites, or to this
+stream. Default None, writing none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>progress</code>
+            </td>
+            <td>
+                  <code><span title="callable">callable</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Called as <code>progress(done, total)</code> with the changes drawn.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cancel</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CancelToken (mdapy.core.threads.CancelToken)" href="../utilities/#mdapy.CancelToken">CancelToken</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Stops the run, which raises <code>mdapy.errors.Cancelled</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="SemiGrandMonteCarloResult
+
+
+  
+      dataclass
+   (mdapy.simulation.monte_carlo._semi_grand.SemiGrandMonteCarloResult)" href="#mdapy.simulation.monte_carlo.SemiGrandMonteCarloResult">SemiGrandMonteCarloResult</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms at the end, the records, and the mean fractions; with a
+constraint also the chemical potentials at these.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For invalid options, a potential that changes of element do not take,
+an element that the potential does not have or whose atoms have several
+masses or types, or no atom that may change.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="MissingProperty (mdapy.errors.MissingProperty)" href="../utilities/#mdapy.errors.MissingProperty">MissingProperty</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the system has no elements.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the energy is not finite.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Cancelled (mdapy.errors.Cancelled)" href="../utilities/#mdapy.errors.Cancelled">Cancelled</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If cancelled.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.simulation.monte_carlo.SemiGrandMonteCarloResult" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">SemiGrandMonteCarloResult</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.simulation.monte_carlo.SemiGrandMonteCarloResult" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SemiGrandMonteCarloResult</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">records</span><span class="p">,</span> <span class="n">drawn</span><span class="p">,</span> <span class="n">attempted</span><span class="p">,</span> <span class="n">accepted</span><span class="p">,</span> <span class="n">acceptance</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">chemical_potentials</span><span class="p">,</span> <span class="n">fractions</span><span class="p">,</span> <span class="n">fraction_errors</span><span class="p">,</span> <span class="n">measured_chemical_potentials</span><span class="p">,</span> <span class="n">chemical_potential_errors</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The outcome of <code>semi_grand_monte_carlo</code>. A place is an atom that may
+change: one that the mask allows, of an element of <code>chemical_potentials</code>.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.SemiGrandMonteCarloResult.system">system</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms after the last change, with <code>energy</code> in <code>info</code>. The
+element, and the type and the mass where the system has them, are the
+new ones; velocities are those of the new masses, with the kinetic
+energy and the total momentum of zero kept; other columns stay.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.SemiGrandMonteCarloResult.records">records</span></code></td>
+            <td>
+                  <code>DataFrame</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The start and then one row every <code>record_every</code> changes drawn:
+<code>drawn</code>, <code>attempted</code> and <code>accepted</code> (int64, the changes so far),
+<code>energy</code> (float64, eV) and <code>n_&lt;element&gt;</code> (int64), the number of
+places with each element of <code>chemical_potentials</code>; with <code>fractions</code>
+also <code>mu_&lt;element&gt;</code> (float64, eV), the chemical potential that acts
+on each constrained element at that number.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.SemiGrandMonteCarloResult.drawn">drawn</span></code></td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of changes drawn.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.SemiGrandMonteCarloResult.attempted">attempted</span></code></td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of changes attempted: of those drawn, the ones that did not
+overlap an earlier one of their batch.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.SemiGrandMonteCarloResult.accepted">accepted</span></code></td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of changes accepted.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.SemiGrandMonteCarloResult.acceptance">acceptance</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>accepted</code> over <code>attempted</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.SemiGrandMonteCarloResult.temperature">temperature</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The temperature in K.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.SemiGrandMonteCarloResult.chemical_potentials">chemical_potentials</span></code></td>
+            <td>
+                  <code>dict of str to float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The chemical potentials given, in eV.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.SemiGrandMonteCarloResult.fractions">fractions</span></code></td>
+            <td>
+                  <code>dict of str to float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The mean fraction of the places with each element, over the records
+after <code>equilibration</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.SemiGrandMonteCarloResult.fraction_errors">fraction_errors</span></code></td>
+            <td>
+                  <code>dict of str to float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Their standard errors, from ten blocks of records that follow each
+other; NaN with fewer than ten.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.SemiGrandMonteCarloResult.measured_chemical_potentials">measured_chemical_potentials</span></code></td>
+            <td>
+                  <code>dict of str to float64 or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>With <code>fractions</code>, the chemical potential of each element at the mean
+fractions, in eV: as given for one without a constraint. Only
+differences matter. None without a constraint.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.SemiGrandMonteCarloResult.chemical_potential_errors">chemical_potential_errors</span></code></td>
+            <td>
+                  <code>dict of str to float64 or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Their standard errors in eV, as <code>fraction_errors</code>; 0 for an element
+without a constraint.</p>
               </div>
             </td>
           </tr>

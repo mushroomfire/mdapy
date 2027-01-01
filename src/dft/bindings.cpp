@@ -2619,8 +2619,8 @@ NB_MODULE(_dft, m) {
                                   array_of(d.head, {c, f, h, h}), array_of(d.bare, {c, f, h, h}));
         })
         .def("curvature", [](mdapy::dft::Rpa& r, std::size_t slot, int spin, std::array<double, 3> k) {
-            const auto m = r.curvature(slot, spin, Vec3{k[0], k[1], k[2]});
-            return array_of(std::vector<double>(m.begin(), m.end()), {3, 3});
+            const auto sum = r.curvature(slot, spin, Vec3{k[0], k[1], k[2]});
+            return array_of(std::vector<double>(sum.begin(), sum.end()), {3, 3});
         });
 
     // the coefficients of the second-order extrapolation from the positions

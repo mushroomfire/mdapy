@@ -40,6 +40,8 @@ _FALLS = 0.8
 _METAL_SCALE = 0.15
 # the lowest gap in hartree for which the scale of the frequencies is made
 _LEAST_GAP = 4e-3
+# the gap in hartree below which a crystal has none
+_LEAST_BETWEEN = 1e-5
 # occupations this close to 0 or 1 are those of an insulator
 _WHOLE = 1e-6
 
@@ -300,13 +302,16 @@ class Response:
         """The correlation energy per cell for each cutoff of the response,
         with its part of q = 0: ``energies`` (C,), ``dielectric`` and ``bare``
         (F, 3, 3) with and without the local fields, and ``plasma`` (3, 3), the
-        squared plasma frequency of the free carriers."""
+        squared plasma frequency of the free carriers; ``rest`` (C,) the
+        energies without the part of q = 0 of the sum of both, and ``heads``
+        (C, F, 3, 3) the tensors that it takes."""
         mesh, count = self.mesh, len(self.mesh.points)
         scale = 2 * full / (count * self.volume)
         rank, size = self.__share
         mine = np.arange(rank, len(w), size, dtype=np.int32)
         out = {
             "energies": np.zeros(len(cutoffs)),
+            "rest": np.zeros(len(cutoffs)),
             "plasma": np.zeros((3, 3)),
         }
         for i, q in enumerate(mesh.first):
@@ -331,6 +336,8 @@ class Response:
             logarithm, trace = np.zeros((2, len(cutoffs), len(w)))
             logarithm[:, mine], trace[:, mine] = found[0], found[1]
             part = self.sum(logarithm - trace)
+            share = mesh.weights[i] * weights / (2 * math.pi)
+            out["rest"] += part @ share
             if zero:
                 head, bare = np.zeros((2, len(cutoffs), len(w), 3, 3))
                 head[:, mine], bare[:, mine] = found[2], found[3]
@@ -345,7 +352,8 @@ class Response:
                 if not metal:
                     part -= np.trace(bare, axis1=2, axis2=3) / 3
                 out["dielectric"], out["bare"] = head[0], bare[0] + np.eye(3)
-            out["energies"] += mesh.weights[i] * part @ weights / (2 * math.pi)
+                out["heads"] = head
+            out["energies"] += part @ share
         return out
 
     def curvature(self, full: float) -> np.ndarray:
@@ -404,11 +412,17 @@ def _occupied(
     )[0]  # fmt: skip
     f = np.asarray(f).reshape(spins, points, bands) / full
     metal = bool((np.minimum(f, 1 - f) > _WHOLE).any())
-    f = f if metal else np.rint(f)
+    if metal:
+        return f, True
+    f = np.rint(f)
     held = f.sum(axis=2)
-    if not metal and np.ptp(held, axis=1).any():
-        raise ValueError("the bands of the mesh cross the Fermi level")
-    return f, metal
+    gap = energies[f == 0].min() - energies[f > 0].max()
+    if np.ptp(held, axis=1).any() or gap < _LEAST_BETWEEN:
+        raise ValueError(
+            'the bands have no gap at the Fermi level: smearing="fermi-dirac" or '
+            '"gaussian" takes a metal'
+        )
+    return f, False
 
 
 def energy(
@@ -501,6 +515,9 @@ def energy(
         "cutoffs": cutoffs,
         "correlations": found["energies"],
         "frequencies": w,
+        "weights": weights,
+        "rest": found["rest"],
+        "heads": found["heads"],
         "dielectric": found["dielectric"],
         "bare": found["bare"],
         "plasma": found["plasma"],

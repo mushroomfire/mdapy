@@ -11,6 +11,8 @@ the GPU: the response and the exchange of random Hamiltonians against NumPy, the
 empty lattice against the electron gas, and silicon."""
 
 import math
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
 import numpy as np
@@ -54,6 +56,16 @@ def test_the_logarithm_is_the_plasmon_formula_and_its_second_order_mp2():
     assert weights @ energy / (2 * math.pi) == pytest.approx(plasmons, rel=1e-10)
     second = -0.5 * np.einsum("wij,wji->w", x, x) @ weights / (2 * math.pi)
     assert second == pytest.approx(-2 * (v**2 / (d[:, None] + d)).sum(), rel=1e-10)
+
+
+@pytest.mark.parametrize("rs", [1.0, 2.0, 5.0])
+def test_the_infinite_electron_gas(rs):
+    # the fit of Perdew and Wang, Phys. Rev. B 45, 13244 (1992), to the energies
+    # of the random-phase approximation, its constants as in libxc 5.1.7 (MPL-2.0)
+    series = 5.1486 * rs**0.5 + 1.6483 * rs + 0.23647 * rs**1.5 + 0.20614 * rs**1.75
+    fit = math.log1p(1 / (2 * 0.031091 * series))
+    fit *= -2 * 0.031091 * (1 + 0.082477 * rs)
+    assert reference.infinite_gas(rs) == pytest.approx(fit, abs=7e-5)
 
 
 def test_the_window_falls_over_the_last_fifth():
@@ -155,6 +167,196 @@ def test_k_plus_q_comes_back_into_the_mesh():
     for q in range(6):
         index, shift = mesh.moved(q)
         np.testing.assert_allclose(mesh.k + mesh.k[q], mesh.k[index] + shift)
+
+
+@pytest.fixture
+def on_processor(monkeypatch):
+    """The part of the GPU by NumPy."""
+
+    def memory():
+        return {"free": 16e9, "reserved": 0.0, "in_use": 0.0}
+
+    part = SimpleNamespace(
+        Rpa=reference.Calls, sphere=reference.sphere, occupy=reference.occupy,
+        memory=memory, fft_grid=lambda cell, cutoff: (24, 24, 24),
+    )  # fmt: skip
+    monkeypatch.setattr(loader, "module", lambda: part)
+    return part
+
+
+@pytest.mark.parametrize("where", ["processor", "gpu"])
+def test_the_empty_lattice_is_the_electron_gas(where, request):
+    if where == "gpu":
+        _dft = gpu.device()
+    else:
+        _dft = request.getfixturevalue("on_processor")
+    rs, kt = 2.07, 0.01
+    n, cutoff, reach = (4, 5.5, 2.0) if where == "gpu" else (2, 3.6, 1.5)
+    cell = reference.fcc_gas(rs)
+    largest = 0.5 * (reach * reference.fermi_wave_vector(rs)) ** 2
+    w, weights = rpa.frequencies(16, 0.43)
+    correlation, exchange, level = reference.empty_lattice(rs, kt, n, largest, w, weights)  # fmt: skip
+    grid = _dft.fft_grid(cell, 4 * cutoff)
+    ops = symmetries.operations(cell, np.zeros((1, 3)), [0])
+    none = np.zeros((1, 1601))
+    arguments = (
+        cell, grid, cutoff, [none], [[0]], [np.zeros((1, 1))], radial.DQ,
+        np.zeros((1, 3)), np.zeros(1, dtype=np.int32), np.zeros((1, *grid)),
+    )  # fmt: skip
+    mesh = rpa.Mesh.of([n, n, n], ops)
+    response = rpa.Response(arguments, cell, tuple(grid), cutoff, mesh, ops, 1)
+    f = 1 / (1 + np.exp(np.minimum((response.solve() - level) / kt, 700)))
+    response.occupy(f)
+    assert response.exchange(2.0, None) == pytest.approx(exchange, rel=1e-8)
+    squared = 4 * math.pi * 3 / response.volume  # of the plasma frequency
+    curvature = response.curvature(2.0)
+    np.testing.assert_allclose(curvature, squared * np.eye(3), rtol=1e-6, atol=1e-8)
+    found = response.correlation(2.0, np.array([largest]), w, weights, True, curvature)
+    plasmon = weights @ np.log1p(squared / w**2) / (2 * math.pi)
+    assert plasmon == pytest.approx(math.sqrt(squared) / 2, rel=1e-2)
+    exact = correlation + plasmon / n**3
+    assert found["energies"][0] == pytest.approx(exact, rel=1e-7)
+
+
+class Process:
+    """Process rank of two that are threads: their sums."""
+
+    def __init__(self, rank, shared):
+        self.rank, self.shared = rank, shared
+
+    def Get_size(self):  # noqa: N802
+        return 2
+
+    def Get_rank(self):  # noqa: N802
+        return self.rank
+
+    def Allreduce(self, mine, total):  # noqa: N802
+        self.shared.parts[self.rank] = mine
+        self.shared.barrier.wait()
+        total[...] = self.shared.parts[0] + self.shared.parts[1]
+        self.shared.barrier.wait()
+
+
+def _model(monkeypatch, spins=1, electrons=4.0):
+    """Silicon's lattice with local potentials in place of a field."""
+    cell = 5.13 * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0.0]])
+    grid = (12, 12, 12)
+    r = np.stack(np.meshgrid(*(np.arange(n) / n for n in grid), indexing="ij"), -1)
+    waves = np.indices((7, 7, 7)).reshape(3, -1).T - 3
+    length = np.square(waves @ np.linalg.inv(cell).T * 10.26).sum(axis=1)
+    v = np.zeros(grid)
+    for m, square in zip(waves, np.rint(length)):
+        for atom in (0.0, 0.25):
+            strength = {3: -0.08, 8: 0.015, 11: 0.03}.get(square, 0.0)
+            v += strength * np.cos(2 * math.pi * (r - atom) @ m)
+    v = np.array([v] * spins)
+    monkeypatch.setattr(rpa, "field", lambda ground, functional: (v, -2.0))
+    monkeypatch.setattr(radial, "projector_table", lambda *_: np.zeros((0, 1)))
+    atom = SimpleNamespace(valence=electrons, projectors=[], dij=np.zeros((0, 0)))
+    return {
+        "cell": cell, "grid": grid, "pseudos": [atom], "kinds": [0, 0],
+        "positions": np.array([[0.0] * 3, [0.25] * 3]), "moments": None,
+        "spins": spins, "symmetric": True,
+    }  # fmt: skip
+
+
+def test_an_insulator_with_and_without_its_symmetry(monkeypatch, on_processor):
+    ground = _model(monkeypatch)
+    some = rpa.energy(ground, "pbe", 2.0, [2] * 3, [3] * 3, count=4)
+    ground["symmetric"] = False
+    every = rpa.energy(ground, "pbe", 2.0, [2] * 3, [3] * 3, count=4)
+    assert not some["metal"] and some["mesh"].tolist() == [2, 2, 2]
+    for name in ("exchange", "correlation", "dielectric", "correlations"):
+        np.testing.assert_allclose(some[name], every[name], rtol=1e-9, atol=1e-10)
+    assert some["exchange"] < some["correlation"] < 0
+
+
+def test_two_spins_in_one_potential_are_none(monkeypatch, on_processor):
+    pair, one = (
+        rpa.energy(_model(monkeypatch, n), "pbe", 2.0, [2, 1, 1], count=4)
+        for n in (2, 1)
+    )
+    for name in ("exchange", "correlation", "dielectric"):
+        np.testing.assert_allclose(pair[name], one[name], rtol=1e-9, atol=1e-10)
+
+
+def test_a_metal_and_two_processes(monkeypatch, on_processor):
+    ground = _model(monkeypatch, electrons=1.5)
+    given = {"count": 5, "smearing": "fermi-dirac", "sigma": 0.02}
+    one = rpa.energy(ground, "pbe", 2.0, [2] * 3, None, 1.2, **given)
+    assert one["metal"] and np.linalg.eigvalsh(one["plasma"]).min() >= 0
+    assert one["exchange_mesh"].tolist() == [2, 2, 2]
+    shared = SimpleNamespace(parts=[None, None], barrier=threading.Barrier(2, timeout=60))  # fmt: skip
+
+    def run(rank):
+        comm = Process(rank, shared)
+        return rpa.energy(ground, "pbe", 2.0, [2] * 3, None, 1.2, comm=comm, **given)
+
+    with ThreadPoolExecutor(2) as pool:
+        for two in pool.map(run, (0, 1)):
+            for name in ("exchange", "correlation", "dielectric", "plasma"):
+                np.testing.assert_allclose(two[name], one[name], rtol=1e-9, atol=1e-12)
+    with pytest.raises(ValueError, match="takes the mesh of its correlation"):
+        rpa.energy(ground, "pbe", 2.0, [2] * 3, [3] * 3, **given)
+    atom = SimpleNamespace(valence=1.0, projectors=[], dij=np.zeros((0, 0)))
+    with pytest.raises(ValueError, match="no gap"):
+        rpa.energy({**ground, "pseudos": [atom]}, "pbe", 2.0, [2] * 3, count=5)
+
+
+def test_the_field_of_the_bands(monkeypatch, on_processor):
+    """The potential of the density with the cores, the energy of that without."""
+    grid = (6, 6, 6)
+    rng = np.random.default_rng(0)
+    density = rng.uniform(size=grid)
+    given = []
+
+    def potentials(cell, cutoff, functional, rho, core=None):
+        given.append(core)
+        return 2 * rho, (0.1, -3.0 if core is None else -5.0, 0.0)
+
+    on_processor.potentials = potentials
+    on_processor.structure_sum = lambda m, x, kinds, one, f: f[0].astype(complex)
+    waves = reference.sphere(4.0 * np.eye(3), np.zeros(3), 4.0)[0]
+    still = (waves == 0).all(axis=1).astype(float)  # a constant each
+    monkeypatch.setattr(rpa.scf, "form_factors", lambda *_: (0.5 * still[None], 0.2 * still[None], None))  # fmt: skip
+    ground = {
+        "cell": 4.0 * np.eye(3), "grid": grid, "density_cutoff": 4.0, "kinds": [0],
+        "density": density, "positions": np.zeros((1, 3)), "pseudos": [None],
+    }  # fmt: skip
+    potential, energy = rpa.field(ground, "pbe")
+    np.testing.assert_allclose(potential, 2 * density[None] + 0.5)
+    np.testing.assert_allclose(given[0], np.full(grid, 0.2))
+    assert energy == -3.0 and given[1] is None
+
+
+def test_the_energy_of_a_structure(monkeypatch, on_processor):
+    """The parts in eV, through the calculator."""
+    ground = _model(monkeypatch)
+    on_processor.device_count, on_processor.set_device = lambda: 1, lambda _: None
+    for atom in ground["pseudos"]:
+        atom.ultrasoft, atom.functional = False, "PBE"
+    field = {
+        **ground, "fermi": 0.0, "energy": -200.0, "bands": 4, "hubbard": None,
+        "mesh": np.array([1, 1, 1]),
+    }  # fmt: skip
+    monkeypatch.setattr(DFT, "_fixed_density", lambda self, system: field)
+    dft = DFT(54.0, smearing="fixed", pseudopotentials={"Si": "Si.upf"})
+    system = primitive_cell(build_crystal("diamond", 5.43, elements="Si"))
+    structure = electronic_structure(system, dft)
+    result = structure.rpa(exchange_mesh=2, frequencies=3, cutoff=30.0)
+    direct = rpa.energy(ground, "pbe", 54.0 / HARTREE, [1] * 3, [2] * 3, 30.0 / HARTREE, 3)  # fmt: skip
+    assert result.exchange == pytest.approx(direct["exchange"] * HARTREE)
+    assert result.semilocal == pytest.approx(-2.0 * HARTREE)
+    parts = result.exchange + result.correlation - result.semilocal
+    assert result.energy == pytest.approx(-200.0 + parts)
+    assert result.cutoffs[0] == pytest.approx(30.0)
+    with pytest.raises(InvalidParameter, match="cutoff must be positive"):
+        structure.rpa(cutoff=40.0)
+    with pytest.raises(InvalidParameter, match="frequencies"):
+        structure.rpa(frequencies=0)
+    monkeypatch.setattr(on_processor, "memory", lambda: {"free": 1e9, "reserved": 0, "in_use": 0})  # fmt: skip
+    with pytest.raises(InvalidParameter, match="rpa: all .* a smaller cell"):
+        structure.rpa()
 
 
 # --- the GPU -----------------------------------------------------------------
@@ -271,35 +473,6 @@ def test_the_sum_rule_of_numpy():
     np.testing.assert_allclose(found, total, rtol=1e-3, atol=1e-3 * abs(total).max())
 
 
-def test_the_empty_lattice_is_the_electron_gas():
-    _dft = gpu.device()
-    rs, kt, n, cutoff = 2.07, 0.01, 4, 5.5
-    cell = reference.fcc_gas(rs)
-    largest = 0.5 * (2.0 * reference.fermi_wave_vector(rs)) ** 2
-    w, weights = rpa.frequencies(16, 0.43)
-    correlation, exchange, level = reference.empty_lattice(rs, kt, n, largest, w, weights)  # fmt: skip
-    grid = _dft.fft_grid(cell, 4 * cutoff)
-    ops = symmetries.operations(cell, np.zeros((1, 3)), [0])
-    none = np.zeros((1, 1601))
-    arguments = (
-        cell, grid, cutoff, [none], [[0]], [np.zeros((1, 1))], radial.DQ,
-        np.zeros((1, 3)), np.zeros(1, dtype=np.int32), np.zeros((1, *grid)),
-    )  # fmt: skip
-    mesh = rpa.Mesh.of([n, n, n], ops)
-    response = rpa.Response(arguments, cell, tuple(grid), cutoff, mesh, ops, 1)
-    f = 1 / (1 + np.exp(np.minimum((response.solve() - level) / kt, 700)))
-    response.occupy(f)
-    assert response.exchange(2.0, None) == pytest.approx(exchange, rel=1e-8)
-    squared = 4 * math.pi * 3 / response.volume  # of the plasma frequency
-    curvature = response.curvature(2.0)
-    np.testing.assert_allclose(curvature, squared * np.eye(3), rtol=1e-6, atol=1e-8)
-    found = response.correlation(2.0, np.array([largest]), w, weights, True, curvature)
-    plasmon = weights @ np.log1p(squared / w**2) / (2 * math.pi)
-    assert plasmon == pytest.approx(math.sqrt(squared) / 2, rel=1e-2)
-    exact = correlation + plasmon / n**3
-    assert found["energies"][0] == pytest.approx(exact, rel=1e-7)
-
-
 def _silicon(**settings):
     gpu.device()
     settings = {"smearing": "fixed", "kpoints": (2, 2, 2), **settings}
@@ -356,11 +529,3 @@ def test_silicon_at_imaginary_frequencies_is_its_spectrum():
     bare = np.trace(found["bare"], axis1=1, axis2=2) / 3
     np.testing.assert_allclose(bare - 1, direct - 1, rtol=5e-3)
     assert (np.trace(found["dielectric"], axis1=1, axis2=2) / 3 < bare).all()
-
-
-def test_what_it_does_not_take():
-    structure = _silicon()
-    with pytest.raises(InvalidParameter, match="cutoff must be positive"):
-        structure.rpa(cutoff=150.0)
-    with pytest.raises(InvalidParameter, match="frequencies"):
-        structure.rpa(frequencies=0)

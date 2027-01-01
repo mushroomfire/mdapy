@@ -25,9 +25,8 @@ from mdapy.analysis._scattering import (
 )
 from mdapy.analysis.microscopy._lens import Lens
 from mdapy.analysis.microscopy._multislice import _disc, _grid_size, _order, _voltage
-from mdapy.analysis.microscopy._specimen import _frames, _unit, _View
+from mdapy.analysis.microscopy._specimen import _frames, _turn, _unit, _View
 from mdapy.analysis.microscopy._transmission import ExitWave, Micrograph
-from mdapy.build._crystal import _directions
 from mdapy.calculators import _gpu
 from mdapy.core.result import Result
 from mdapy.core.system import System
@@ -416,7 +415,7 @@ class DiffractionContrast:
         self.__zone = _unit(zone_axis, "zone_axis")
         self.__crystal = crystal
         matrix = np.asarray(crystal.box.matrix, dtype=np.float64)
-        self.__reciprocal = np.linalg.inv(matrix).T @ self.__turn(matrix, orientation).T
+        self.__reciprocal = np.linalg.inv(matrix).T @ _turn(matrix, orientation).T
         self.__squares(set(crystal["element"].tolist()))
         self.reflection = self.__indices([reflection], "reflection")[0]
         self.g = self.reflection @ self.__reciprocal
@@ -478,23 +477,6 @@ class DiffractionContrast:
                 f"k_max = {self.k_max:g} 1/Å must be below half of the distance of the "
                 f"closest beams, {nearest / 2:.4g} 1/Å"
             )
-
-    @staticmethod
-    def __turn(matrix: np.ndarray, orientation: Any) -> np.ndarray:
-        """(3, 3) the rotation of the crystal from its cell into the sample."""
-        if orientation is None:
-            return np.eye(3)
-        vectors = _directions(orientation, True) @ matrix
-        # the first along x and the second in the xy plane, as build_crystal has them
-        x = vectors[0] / np.linalg.norm(vectors[0])
-        y = vectors[1] - (vectors[1] @ x) * x
-        if not np.linalg.norm(y) > 1e-6 * np.linalg.norm(vectors[1]):
-            raise InvalidParameter("the directions of orientation must differ")
-        y /= np.linalg.norm(y)
-        z = np.cross(x, y)
-        if not vectors[2] @ z > 0:
-            raise InvalidParameter("orientation must be right-handed")
-        return np.array([x, y, z])
 
     @staticmethod
     def __indices(values: Any, name: str) -> np.ndarray:

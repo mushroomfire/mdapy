@@ -11,7 +11,7 @@ import math
 import warnings
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from numpy.typing import ArrayLike
@@ -66,6 +66,9 @@ from mdapy.properties._phonons import (
 from mdapy.properties._tunneling import TunnelingScan
 from mdapy.properties._zero_field import ZeroFieldSplitting, _occupied, _spin_spin
 from mdapy.transform._periodic import replicate
+
+if TYPE_CHECKING:
+    from mdapy.analysis.microscopy import BondingPotential
 
 # the largest distance in 1/Å (with 2 pi) between neighbours of the default
 # mesh of the density of states along each reciprocal lattice vector
@@ -2626,6 +2629,57 @@ class ElectronicStructure:
             field = dipoles.field_of(total, cell, axis, start, width, ions)
             potential += dipoles.potential(cell, grid, axis, start, width, field)
         return self.__field(potential * HARTREE, "eV")
+
+    def bonding_potential(
+        self, *, orientation: Sequence[Sequence[int]] | None = None
+    ) -> "BondingPotential":
+        """What the bonds of the crystal change in its electrostatic potential for
+        the electrons of a microscope: the density of the self-consistent field
+        less that of free atoms. True free atoms take the place of those of the
+        pseudopotentials, with the functional and the configuration of the files
+        (PBE for r2SCAN and HSE06), so that the cores are those of the scattering
+        factors of ``mdapy.analysis.microscopy``.
+
+        Parameters
+        ----------
+        orientation : sequence of three directions, optional
+            The directions of the crystal along x, y and z of the sample in the
+            microscope, as for ``build_crystal``. Default the crystal lies in the
+            sample as in the cell.
+
+        Returns
+        -------
+        BondingPotential
+            For ``TransmissionMicroscopy``, ``ConvergentBeamDiffraction`` and
+            ``ScanningMicroscopy``, and the structure factors.
+
+        Raises
+        ------
+        InvalidParameter
+            For an excited state or a cell with a charge, or a pseudopotential whose
+            free atom is not that of its configuration.
+        """
+        from mdapy.analysis.microscopy import BondingPotential
+        from mdapy.calculators._dft.calculator import BOHR
+        from mdapy.properties._deformation import deformation
+
+        fixed = self.__fixed
+        if fixed.get("excited"):
+            raise InvalidParameter(
+                "bonding_potential takes no excited state: a sample in a microscope "
+                "is in its ground state"
+            )
+        if fixed["charge"] != 0.0:
+            raise InvalidParameter(
+                "no bonding potential of a charged cell: with its uniform background "
+                "the density is not that of a sample"
+            )
+        change = deformation(fixed, self.__total(fixed["density"]))
+        return BondingPotential(
+            self.system,
+            self.__field(change / BOHR**3, "e/Å^3"),
+            orientation=orientation,
+        )
 
     def bader(self) -> BaderResult:
         """Bader's partition of the valence density among the atoms, by the

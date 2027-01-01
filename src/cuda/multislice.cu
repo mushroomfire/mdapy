@@ -124,6 +124,38 @@ __global__ void weigh_kernel(const LineArgs l, const PartArgs p, const bool add_
     });
 }
 
+// The atoms of a site along y, times what the bonds add, into the waves of the slow part
+// or added to them.
+template <class R>
+__global__ void bonds_kernel(const LineArgs l, const PartArgs p, const PartArgs bond,
+                             const bool add_up, const Cx<R>* __restrict__ roots,
+                             const int* __restrict__ places, const int* __restrict__ limits,
+                             const Cx<float>* __restrict__ bonds, const Cx<R>* __restrict__ atoms,
+                             Cx<R>* __restrict__ out) {
+    Cx<R>* shared = shared_memory<R>();
+    const Columns b(l, p.columns);
+    const Cx<R>* from = atoms + b.first;
+    load_columns(shared, l, b, [&](unsigned c, int j) {
+        return from[static_cast<long long>(j) * p.columns + c];
+    });
+    run_passes<R, -1, true>(shared, b.shape(l), l.pass, l.passes, roots, b.valid);
+    each_of_columns(l, b, [&](unsigned c, int f) {
+        const int row = column_of(f, l.n, p.reach_y);
+        if (row < 0) return;
+        const int k = f <= l.n - f ? f : l.n - f, column = b.first + static_cast<int>(c);
+        const int h = column <= p.reach_x ? column : p.columns - column;
+        Cx<R>& to = out[static_cast<long long>(row) * p.columns + column];
+        Cx<R> value = none<R>();
+        if (k <= limits[h] && k <= bond.reach_y && h <= bond.reach_x) {
+            const Cx<float> f_bond = bonds[static_cast<long long>(column_of(f, l.n, bond.reach_y)) * bond.columns +
+                                           column_of(column, p.columns, bond.reach_x)];
+            value = mul(shared[(static_cast<unsigned>(places[f]) << l.log_c) + c],
+                        Cx<R>{static_cast<R>(f_bond.x), static_cast<R>(f_bond.y)});
+        }
+        to = add_up ? add(to, value) : value;
+    });
+}
+
 // The potential, back along y: the sum of the atoms of an element times its
 // factors, of the waves of the other elements and of those of the slow part, of
 // which any may be missing.
@@ -637,13 +669,15 @@ struct Multislice<Real>::State {
         }
     };
 
-    int nx, ny, reach_x, reach_y, kept, planes, elements, width;
+    int nx, ny, reach_x, reach_y, kept, planes, elements, kinds, width;
     SliceArgs wave;  // the grid of the waves
     double beta, scale;
     std::size_t most;
     std::vector<std::int64_t> offsets;
     Buffer<int> limits;
     Part slow, rest;
+    PartArgs bond;
+    Buffer<Cx<float>> bonds;  // sites x (2 reach_y + 1) x (2 reach_x + 1)
     Buffer<double> x, y, weights;
     Buffer<Complex> propagator;
     Plan<Real> line_x, line_y, fine_x, fine_y, wave_x, wave_y;
@@ -660,8 +694,8 @@ struct Multislice<Real>::State {
 
     explicit State(const analysis::SliceSample& s)
         : nx(s.nx), ny(s.ny), reach_x(s.reach_x), reach_y(s.reach_y), kept(2 * s.reach_x + 1),
-          planes(s.planes), elements(s.elements), width(s.width), beta(s.beta), most(most_shared()),
-          offsets(s.offsets, s.offsets + static_cast<std::ptrdiff_t>(s.planes) * 2 * s.elements + 1),
+          planes(s.planes), elements(s.elements), kinds(s.kinds()), width(s.width), beta(s.beta), most(most_shared()),
+          offsets(s.offsets, s.offsets + static_cast<std::ptrdiff_t>(s.planes) * s.kinds() + 1),
           line_x(s.nx), line_y(s.ny), fine_x(2 * s.nx), fine_y(2 * s.ny), wave_x(s.wave_nx),
           wave_y(s.wave_ny) {
         wave.nx = s.wave_nx;
@@ -697,6 +731,8 @@ struct Multislice<Real>::State {
         };
         make(slow, s.slow, 0, tables);
         make(rest, s.rest, elements, tables + 2);
+        bond = {s.bond_x, s.bond_y, 2 * s.bond_x + 1};
+        bonds.upload(reinterpret_cast<const Cx<float>*>(s.bonds), static_cast<std::size_t>(s.sites) * bond_size());
         propagator_kernel<Real><<<blocks(static_cast<long long>(disc)), kBlock>>>(s, wave, propagator.data());
         MDAPY_LAUNCHED();
         wait();
@@ -712,7 +748,7 @@ struct Multislice<Real>::State {
         int crowd = 1;
         for (std::size_t b = 0; b + 1 < offsets.size(); ++b) {
             touched.clear();
-            const int finer = grid_of(static_cast<int>(b % static_cast<std::size_t>(2 * elements)));
+            const int finer = grid_of(static_cast<int>(b % static_cast<std::size_t>(kinds)));
             for (std::int64_t i = offsets[b]; i < offsets[b + 1]; ++i) {
                 const auto cell = [&](double at, int n) {
                     const double place = at - n * std::floor(at / n);
@@ -730,13 +766,16 @@ struct Multislice<Real>::State {
     }
 
     // 1 for the kinds on the grid of the waves, 2 for those on the finer one.
-    int grid_of(int kind) const { return kind < elements ? 1 : 2; }
+    int grid_of(int kind) const { return kind < elements || kind >= 2 * elements ? 1 : 2; }
+    std::size_t bond_size() const {
+        return static_cast<std::size_t>(2 * bond.reach_y + 1) * static_cast<std::size_t>(bond.columns);
+    }
     // Where the atoms of a kind of a plane begin.
     std::int64_t offset(int plane, int kind) const {
-        return offsets[static_cast<std::size_t>(plane) * static_cast<std::size_t>(2 * elements) +
+        return offsets[static_cast<std::size_t>(plane) * static_cast<std::size_t>(kinds) +
                        static_cast<std::size_t>(kind)];
     }
-    bool empty(int plane) const { return offset(plane, 0) == offset(plane, 2 * elements); }
+    bool empty(int plane) const { return offset(plane, 0) == offset(plane, kinds); }
     SliceArgs slice() const {
         SliceArgs s{};
         s.nx = nx;
@@ -807,6 +846,17 @@ struct Multislice<Real>::State {
             atoms.data(), waves_of.data());
     }
 
+    // The atoms of a site to the waves of the slow part, as weigh.
+    void weigh_bonds(int kind, bool add_up) {
+        slow_waves.resize(static_cast<std::size_t>(2 * slow.shape.reach_y + 1) *
+                          static_cast<std::size_t>(slow.shape.columns));
+        Launch launch;
+        const LineArgs l = line_y.lines(true, 1, 1, slow.shape.columns, most, launch);
+        run(bonds_kernel<Real>, launch, l, slow.shape, bond, add_up, line_y.roots.data(), line_y.places.data(),
+            slow.limits.data(), bonds.data() + static_cast<std::size_t>(kind - 2 * elements) * bond_size(),
+            atoms.data(), slow_waves.data());
+    }
+
     // The transmissions of parts planes from plane on.
     void transmission(int plane, int parts, Complex* out) {
         SliceArgs s = slice();
@@ -818,6 +868,11 @@ struct Multislice<Real>::State {
         for (int kind = 0; kind < elements; ++kind) {
             if (!along_x(plane, parts, kind)) continue;
             weigh(kind, any_slow, slow_waves);
+            any_slow = true;
+        }
+        for (int kind = 2 * elements; kind < kinds; ++kind) {
+            if (!along_x(plane, parts, kind)) continue;
+            weigh_bonds(kind, any_slow);
             any_slow = true;
         }
         // the last element with atoms goes straight into the potential

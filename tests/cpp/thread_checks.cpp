@@ -2185,7 +2185,9 @@ void electron_waves() {
         y.push_back(std::fmod(31.7 * i, 100.0));
     }
     const std::vector<double> weights(300, 1.0);
-    const std::vector<std::int64_t> offsets{0, 50, 100, 150, 200, 250, 300};
+    // the kinds of each plane: an element twice and a site with bonds
+    const std::vector<std::int64_t> offsets{0, 40, 80, 100, 140, 180, 200, 240, 280, 300};
+    const std::vector<std::complex<float>> bonds(15, {1e-5F, 0.0F});
     mdapy::analysis::SliceSample sample{};
     sample.nx = sample.ny = n;
     sample.reach_x = sample.reach_y = reach;
@@ -2202,6 +2204,10 @@ void electron_waves() {
     sample.radius = 0.01;
     sample.width = 8;
     sample.beta = 16.0;
+    sample.sites = 1;
+    sample.bond_x = 2;
+    sample.bond_y = 1;
+    sample.bonds = bonds.data();
     sample.atoms = 300;
     sample.x = x.data();
     sample.y = y.data();

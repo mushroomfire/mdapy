@@ -2558,6 +2558,38 @@ the top of the page finds any name.</p>
 <td>the semi-grand canonical ensemble with the energy N κ (x − x<sub>0</sub>)² added, which holds the fraction x of an element near the target x<sub>0</sub>, also inside a miscibility gap; <code>fractions</code> and <code>stiffness</code> of <code>semi_grand_monte_carlo</code> and <code>ChangeElements</code></td>
 </tr>
 <tr>
+<td>Monte Carlo of magnetic moments</td>
+<td>the directions of the moments of atoms at rest change by heat bath, over-relaxation and Metropolis moves, which lead to equilibrium at a temperature; <code>spin_monte_carlo</code></td>
+</tr>
+<tr>
+<td>heat bath (move of a moment)</td>
+<td>a new direction drawn from the equilibrium distribution of the moment in the field of its neighbors, whatever the old direction was; <code>spin_monte_carlo</code></td>
+</tr>
+<tr>
+<td>over-relaxation</td>
+<td>half a turn of a moment about its field, which leaves the energy of the exchange as it is; <code>over_relaxation</code> of <code>spin_monte_carlo</code></td>
+</tr>
+<tr>
+<td>constrained Monte Carlo</td>
+<td>Monte Carlo of moments with the direction of their total held, by moves of two at once; its mean torque is minus the slope of the free energy over the angle; <code>direction</code> of <code>spin_monte_carlo</code></td>
+</tr>
+<tr>
+<td>effective share</td>
+<td>of <code>spin_monte_carlo</code> with a <code>direction</code>: how many equally weighted samples a run is worth, divided by their number, as each counts with the square of the total moment</td>
+</tr>
+<tr>
+<td>color (Monte Carlo of moments)</td>
+<td>a number for each moment, different for any two with a bond; the moments of one color move at once</td>
+</tr>
+<tr>
+<td>sublattice</td>
+<td>the magnetic atoms whose moments point alike in an antiferromagnet or a ferrimagnet; <code>sublattices</code> of <code>spin_monte_carlo</code></td>
+</tr>
+<tr>
+<td>Binder cumulant</td>
+<td>1 − ⟨M⁴⟩ / (3 ⟨M²⟩²) of the mean moment M: 2/3 in perfect order, about 4/9 without; the curves of two boxes of different size cross near the Curie temperature; <code>binder_crossing</code></td>
+</tr>
+<tr>
 <td>place (Monte Carlo of changes of element)</td>
 <td>an atom that may change: one that <code>mask</code> allows, of an element in <code>chemical_potentials</code>; fractions are among these</td>
 </tr>
@@ -4750,8 +4782,8 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
   <code>minimize</code>, <code>neb</code>, <code>dimer</code>, <code>ParallelTempering</code>, <code>temperature_ladder</code>,
   <code>thermal_velocities</code>, <code>set_pka</code>, the controls of a run in
   <code>mdapy.simulation.controls</code>, and Monte Carlo in <code>mdapy.simulation.monte_carlo</code>:
-  <code>swap_monte_carlo</code>, <code>semi_grand_monte_carlo</code>, <code>find_events</code>,
-  <code>kinetic_monte_carlo</code>.</li>
+  <code>swap_monte_carlo</code>, <code>semi_grand_monte_carlo</code>, <code>spin_monte_carlo</code>,
+  <code>find_events</code>, <code>kinetic_monte_carlo</code>.</li>
 <li><strong>Properties of materials</strong> are functions in <code>mdapy.properties</code>, grouped by what
   they give, whatever the method: <code>defects</code>, <code>elastic</code>, <code>phonons</code>, <code>transport</code>,
   <code>thermodynamics</code>, <code>electronic</code> and <code>magnetism</code>, such as

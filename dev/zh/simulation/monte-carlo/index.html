@@ -1584,6 +1584,8 @@
       
         
       
+        
+      
     
     
     
@@ -1710,6 +1712,34 @@
     
   
     蒙特卡洛改变元素
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spin-monte-carlo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    自旋蒙特卡洛
   
 
     
@@ -2309,6 +2339,16 @@
 <td><a href="../semi-grand-monte-carlo/#holding-the-fraction">固定原子分数</a></td>
 </tr>
 <tr>
+<td>磁体在什么温度下失去磁有序？</td>
+<td><code>spin_monte_carlo</code></td>
+<td><a href="../spin-monte-carlo/">自旋蒙特卡洛</a></td>
+</tr>
+<tr>
+<td>某一温度下磁体的各向异性有多大？</td>
+<td>同上，加 <code>direction</code></td>
+<td><a href="../spin-monte-carlo/#anisotropy-at-a-temperature">某一温度下的各向异性</a></td>
+</tr>
+<tr>
 <td>结构在某个温度下怎样弛豫和混合，不关心中间的过程？</td>
 <td><code>force_bias_monte_carlo</code></td>
 <td><a href="../force-bias/">力偏置蒙特卡洛</a></td>
@@ -2330,9 +2370,9 @@
 </tr>
 </tbody>
 </table>
-<p><code>swap_monte_carlo</code>、<code>semi_grand_monte_carlo</code>、<code>force_bias_monte_carlo</code>、<code>find_events</code> 和 <code>kinetic_monte_carlo</code> 位于 <code>mdapy.simulation.monte_carlo</code>。<code>SwapAtoms</code>、<code>ChangeElements</code> 和 <code>ForceBias</code> 是分子动力学的<a href="../controls/">控制项</a>，位于 <code>mdapy.simulation.controls</code>，<code>ParallelTempering</code> 和 <code>temperature_ladder</code> 位于 <code>mdapy.simulation</code>。</p>
-<p>这些方法中只有动力学蒙特卡洛给出时间，因为它按速率抽取每个事件。交换原子（包括只交换近邻）、改变元素和力偏置蒙特卡洛的移动都能达到平衡，但达到平衡的过程并不代表真实的时间演化。副本交换中各个副本的温度不断改变，所以它们的轨迹也不是体系在某一温度下的运动。</p>
-<!-- translated from 86f4339b0c33 -->
+<p><code>swap_monte_carlo</code>、<code>semi_grand_monte_carlo</code>、<code>spin_monte_carlo</code>、<code>force_bias_monte_carlo</code>、<code>find_events</code> 和 <code>kinetic_monte_carlo</code> 位于 <code>mdapy.simulation.monte_carlo</code>。<code>SwapAtoms</code>、<code>ChangeElements</code> 和 <code>ForceBias</code> 是分子动力学的<a href="../controls/">控制项</a>，位于 <code>mdapy.simulation.controls</code>，<code>ParallelTempering</code> 和 <code>temperature_ladder</code> 位于 <code>mdapy.simulation</code>。</p>
+<p>这些方法中只有动力学蒙特卡洛给出时间，因为它按速率抽取每个事件。交换原子（包括只交换近邻）、改变元素、转动磁矩和力偏置蒙特卡洛的移动都能达到平衡，但达到平衡的过程并不代表真实的时间演化。副本交换中各个副本的温度不断改变，所以它们的轨迹也不是体系在某一温度下的运动。</p>
+<!-- translated from 4126d2ce7819 -->
 
 
 

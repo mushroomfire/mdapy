@@ -1879,6 +1879,39 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.magnetism.binder_crossing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        binder_crossing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.magnetism.BinderCrossing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BinderCrossing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.magnetism.sample_magnetization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sample_magnetization
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2449,6 +2482,39 @@
     <span class="md-ellipsis">
       
         Spiralization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.magnetism.binder_crossing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        binder_crossing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.magnetism.BinderCrossing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BinderCrossing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.magnetism.sample_magnetization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sample_magnetization
       
     </span>
   </a>
@@ -3917,6 +3983,593 @@ reciprocal lattice vector.</p>
 
 
   </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.magnetism.binder_crossing" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">binder_crossing</span>
+
+
+<a href="#mdapy.properties.magnetism.binder_crossing" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">binder_crossing</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">skip</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">blocks</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">resamples</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>The cumulant of Binder and the susceptibility of each size at each
+temperature, from the magnetization of runs, and the temperatures where
+the cumulants of two sizes cross: the Curie temperature, with its error.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>samples</code>
+            </td>
+            <td>
+                  <code>mapping</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>(size, temperature)</code>, the size of the cell (int32) and the
+temperature in K (float64), to the magnetization of a run, (F, 3)
+float64 or its size (F,) float64, or to a sequence of those of
+several runs: what <code>sample_magnetization</code> returns, or the column
+<code>magnetization</code> of the <code>thermo</code> of runs made elsewhere.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>atoms</code>
+            </td>
+            <td>
+                  <code>mapping</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The number of magnetic atoms of each size, for the susceptibility.
+Default None: no susceptibility.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>skip</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The part of each run left out at its start, while it settles, from 0
+to less than 1. Default 0.5.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.5</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>blocks</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The blocks each run is cut into for the errors, 2 at least; a block
+must be long against the time the magnetization takes to change.
+Default 8.</p>
+              </div>
+            </td>
+            <td>
+                  <code>8</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>resamples</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The draws of the bootstrap. Default 1000.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1000</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>seed</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The seed of the bootstrap; unpredictable when None.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="BinderCrossing
+
+
+  
+      dataclass
+   (mdapy.properties._binder.BinderCrossing)" href="#mdapy.properties.magnetism.BinderCrossing">BinderCrossing</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If there are no samples, a key is not <code>(size, temperature)</code> with a
+positive temperature, a magnetization is not (F, 3) or (F,) and
+finite, a run is too short for its blocks, a size is missing from
+<code>atoms</code>, or <code>skip</code>, <code>blocks</code> or <code>resamples</code> is out of range.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.magnetism.BinderCrossing" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">BinderCrossing</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.magnetism.BinderCrossing" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">BinderCrossing</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">sizes</span><span class="p">,</span> <span class="n">binder</span><span class="p">,</span> <span class="n">binder_error</span><span class="p">,</span> <span class="n">magnetization</span><span class="p">,</span> <span class="n">magnetization_error</span><span class="p">,</span> <span class="n">susceptibility</span><span class="p">,</span> <span class="n">susceptibility_error</span><span class="p">,</span> <span class="n">crossing</span><span class="p">,</span> <span class="n">crossing_error</span><span class="p">,</span> <span class="n">counts</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The cumulant of Binder and the susceptibility of cells of several
+sizes over temperatures, and where the cumulants of two sizes cross.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.magnetism.BinderCrossing.temperatures">temperatures</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T,) float64 the temperatures in K, ascending.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.magnetism.BinderCrossing.sizes">sizes</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S,) int64 the sizes of the cells, ascending, as the samples name
+them.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.magnetism.BinderCrossing.binder">binder</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, T) float64 the cumulant 1 - <M^4> / (3 <M^2>^2) of each size at
+each temperature; NaN where there is no sample.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.magnetism.BinderCrossing.binder_error">binder_error</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, T) float64 its standard error.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.magnetism.BinderCrossing.magnetization">magnetization</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, T) float64 the mean size &lt;|M|&gt; of the magnetization, in the unit
+of the samples (Bohr magnetons per atom for those of <code>thermo</code>).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.magnetism.BinderCrossing.magnetization_error">magnetization_error</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, T) float64 its standard error.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.magnetism.BinderCrossing.susceptibility">susceptibility</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, T) float64 N (<M^2> - &lt;|M|&gt;^2) / (k T) in the squared unit of the
+samples per eV; None without <code>atoms</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.magnetism.BinderCrossing.susceptibility_error">susceptibility_error</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, T) float64 its standard error.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.magnetism.BinderCrossing.crossing">crossing</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S - 1,) float64 the temperature in K where the cumulants of each
+size and the next cross: where their difference, positive below the
+Curie temperature, first turns negative, on the line between the two
+temperatures; NaN where it does not.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.magnetism.BinderCrossing.crossing_error">crossing_error</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S - 1,) float64 its standard error; NaN where fewer than half of the
+draws of the bootstrap cross.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.magnetism.BinderCrossing.counts">counts</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, T) int64 the values of the magnetization used of each size at
+each temperature.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.magnetism.sample_magnetization" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">sample_magnetization</span>
+
+
+<a href="#mdapy.properties.magnetism.sample_magnetization" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">sample_magnetization</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">sizes</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">replicas</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">processes</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Runs a simulation at every size and temperature, several times with
+other seeds, in processes of one thread each, and collects the
+magnetization each recorded.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>run</code>
+            </td>
+            <td>
+                  <code><span title="callable">callable</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>run(size, temperature, seed)</code> runs one simulation of a cell of
+that size (int32) at that temperature (float64, K) with that seed
+(int32, positive) and returns its magnetization over time, (F, 3)
+float64 or its size (F,) float64, such as the column
+<code>magnetization</code> of <code>thermo</code>. With more than one process it must
+be a function of a module, or of a script whose runs start under
+<code>if __name__ == "__main__":</code>, since each process loads it anew.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperatures</code>
+            </td>
+            <td>
+                  <code>sequence of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The temperatures in K.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sizes</code>
+            </td>
+            <td>
+                  <code>sequence of int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The sizes of the cells, as <code>run</code> understands them.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>replicas</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The runs of each size and temperature. Default 1.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>processes</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The processes that run at once; 1 runs in this process. Default the
+number of processors, at most that of the runs.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>seed</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The seed the seeds of the runs come from; unpredictable when None.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="dict">dict</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>(size, temperature)</code> to the list of the magnetizations of its
+runs, each (F, 3) or (F,) float64: what <code>binder_crossing</code> takes.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>run</code> is not callable or cannot be sent to another process,
+there is no temperature or size, or <code>replicas</code> or <code>processes</code> is
+not a positive integer.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
 
     </div>
 

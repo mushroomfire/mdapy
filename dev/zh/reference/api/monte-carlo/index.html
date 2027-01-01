@@ -1772,6 +1772,45 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#monte-carlo-of-magnetic-moments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monte Carlo of magnetic moments
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Monte Carlo of magnetic moments">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.monte_carlo.spin_monte_carlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spin_monte_carlo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.monte_carlo.SpinMonteCarloResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SpinMonteCarloResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2386,6 +2425,45 @@
     <span class="md-ellipsis">
       
         SemiGrandMonteCarloResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#monte-carlo-of-magnetic-moments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monte Carlo of magnetic moments
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Monte Carlo of magnetic moments">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.monte_carlo.spin_monte_carlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spin_monte_carlo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.monte_carlo.SpinMonteCarloResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SpinMonteCarloResult
       
     </span>
   </a>
@@ -5202,6 +5280,537 @@ differences matter. None without a constraint.</p>
               <div class="doc-md-description">
                 <p>Their standard errors in eV, as <code>fraction_errors</code>; 0 for an element
 without a constraint.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="monte-carlo-of-magnetic-moments">Monte Carlo of magnetic moments<a class="headerlink" href="#monte-carlo-of-magnetic-moments" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.simulation.monte_carlo.spin_monte_carlo" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">spin_monte_carlo</span>
+
+
+<a href="#mdapy.simulation.monte_carlo.spin_monte_carlo" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">spin_monte_carlo</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">hamiltonian</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">sweeps</span><span class="p">,</span> <span class="n">equilibration</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">over_relaxation</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">sublattices</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">record_every</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">blocks</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Monte Carlo of the directions of the magnetic moments of atoms at rest: their
+averages at one or several temperatures.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>system</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms, with their moments in the column <code>magmoms</code>, (N, 3)
+float64 in Bohr magnetons. The directions are those the first
+temperature starts from; the sizes stay. An atom with a zero moment
+takes no part.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>hamiltonian</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="SpinHamiltonian (mdapy.calculators._spin.SpinHamiltonian)" href="../calculators/#mdapy.calculators.SpinHamiltonian">SpinHamiltonian</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The energy of the moments. Its <code>device</code> tells where the moments
+move.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperatures</code>
+            </td>
+            <td>
+                  <code>float64 or sequence of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The temperatures in K, positive. Each starts from the moments at the
+end of the one before.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sweeps</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The sweeps at each temperature that are measured, rounded up to a
+multiple of <code>record_every</code>. In a sweep every moment is drawn from
+its heat bath, then turned <code>over_relaxation</code> times, then, with an
+anisotropy, moved by a step of Metropolis.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>equilibration</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The sweeps before them, at each temperature, which are not measured.
+Default a quarter of <code>sweeps</code>. The steps of Metropolis and of a
+<code>direction</code> find their width in them: with 0 they keep a wide one.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>over_relaxation</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>How often a sweep turns every moment by half a turn about its field,
+0 or more. Default 2; not with a <code>direction</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>direction</code>
+            </td>
+            <td>
+                  <code>array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) float64, a direction in which the sum of all moments is held
+while each of them moves: the moments then start turned together so
+that their sum lies along it, and every move is of two moments at
+once. Default None, holding nothing.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sublattices</code>
+            </td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) int64, a label for each atom: the moment of the atoms of each
+label is measured too. Default none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>record_every</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The sweeps between two measurements. Default 1.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>blocks</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The blocks the measurements of a temperature are cut into for the
+errors, 2 at least. Default 8.</p>
+              </div>
+            </td>
+            <td>
+                  <code>8</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>seed</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Seed of the random numbers, not negative: the same seed, the same
+moments, for any number of threads. Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>log</code>
+            </td>
+            <td>
+                  <code>(<span title="str">str</span>, PathLike or stream)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Writes each record to this file, which it overwrites, or to this
+stream. Default None, writing none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>progress</code>
+            </td>
+            <td>
+                  <code><span title="callable">callable</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Called as <code>progress(done, total)</code> with the sweeps done, those of
+the equilibration too.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cancel</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CancelToken (mdapy.core.threads.CancelToken)" href="../utilities/#mdapy.CancelToken">CancelToken</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Stops the run, which raises <code>mdapy.errors.Cancelled</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="SpinMonteCarloResult
+
+
+  
+      dataclass
+   (mdapy.simulation.monte_carlo._spins.SpinMonteCarloResult)" href="#mdapy.simulation.monte_carlo.SpinMonteCarloResult">SpinMonteCarloResult</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The averages with their errors, the records and the moments at the
+end of each temperature.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For invalid options, another calculator, no moments, bonds that the
+system does not have, fewer measurements than blocks, a box so thin
+that an atom is its own neighbor by a tensor, or with a
+<code>direction</code> a single moment or moments that add up to zero.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code>MissingProperty</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the system has no <code>magmoms</code>, or no <code>type</code> where the
+Hamiltonian goes by type.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the energy is not finite.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Cancelled (mdapy.errors.Cancelled)" href="../utilities/#mdapy.errors.Cancelled">Cancelled</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If cancelled.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Warns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="UserWarning">UserWarning</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If with a <code>direction</code> the <code>effective_share</code> of a temperature is
+below one half: the moments then have hardly any sum to hold, as
+above the Curie temperature, and the averages mean little.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.simulation.monte_carlo.SpinMonteCarloResult" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">SpinMonteCarloResult</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.simulation.monte_carlo.SpinMonteCarloResult" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SpinMonteCarloResult</span><span class="p">(</span><span class="n">averages</span><span class="p">,</span> <span class="n">records</span><span class="p">,</span> <span class="n">magnetization</span><span class="p">,</span> <span class="n">systems</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The outcome of <code>spin_monte_carlo</code>.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.SpinMonteCarloResult.averages">averages</span></code></td>
+            <td>
+                  <code>DataFrame</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>One row for each temperature, in the order given, all float64, each
+average followed by its standard error in a column of the same name
+with <code>_error</code>: <code>temperature</code> (K, without one), <code>energy</code> (eV per
+moment), <code>heat_capacity</code> (of the moments alone, in Boltzmann
+constants per moment), <code>magnetization</code> (the mean size of the mean
+moment, Bohr magnetons), <code>susceptibility</code> (squared Bohr magnetons
+per eV and moment), <code>binder</code> (the cumulant of Binder) and
+<code>acceptance</code> (without an error). With <code>sublattices</code> also
+<code>magnetization_L</code>, <code>susceptibility_L</code> and <code>binder_L</code> of the
+moments of each label L. With a <code>direction</code> instead: <code>energy</code>,
+<code>magnetization</code> (the mean moment along the direction, Bohr
+magnetons), <code>torque</code> ((3,) float64, eV per moment, the torque of
+the energy on the moments), <code>magnetization_L</code> along the direction,
+<code>acceptance</code>, and <code>effective_share</code> (without an error): the
+number of equally weighted samples worth as much as those taken,
+over their number.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.SpinMonteCarloResult.records">records</span></code></td>
+            <td>
+                  <code>DataFrame</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>One row every <code>record_every</code> sweeps: <code>temperature</code> (float64, K),
+<code>sweep</code> (int64, counted at each temperature after the
+equilibration), <code>energy</code> (float64, eV, of the whole system) and
+<code>magnetization</code> ((3,) float64, the mean moment in Bohr magnetons);
+with <code>sublattices</code> also <code>magnetization_L</code> ((3,) float64), the
+mean moment of each label L, and with a <code>direction</code> <code>torque</code>
+((3,) float64, eV per moment). Those of a <code>direction</code> are the
+samples before their weights.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.SpinMonteCarloResult.magnetization">magnetization</span></code></td>
+            <td>
+                  <code>tuple of numpy.ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For each temperature, (F, 3) float64, the column of <code>records</code>:
+what <code>mdapy.properties.magnetism.binder_crossing</code> takes.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.SpinMonteCarloResult.systems">systems</span></code></td>
+            <td>
+                  <code>tuple of System</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The system at the end of each temperature, its moments in
+<code>magmoms</code> and its <code>energy</code> in <code>info</code>.</p>
               </div>
             </td>
           </tr>

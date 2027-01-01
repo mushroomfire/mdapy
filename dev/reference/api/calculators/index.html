@@ -6722,7 +6722,7 @@ positive.</p>
 
 
 <a href="#mdapy.calculators.SpinHamiltonian" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SpinHamiltonian</span><span class="p">(</span><span class="n">exchange</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">anisotropy</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span> <span class="n">field</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">landau</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s1">'cpu'</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SpinHamiltonian</span><span class="p">(</span><span class="n">exchange</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">dmi</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">anisotropy</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span> <span class="n">field</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">landau</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s1">'cpu'</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -6759,7 +6759,7 @@ Bohr magnetons; an atom with a zero moment takes no part.</p>
                 <code>exchange</code>
             </td>
             <td>
-                  <code>(float64, float64, float64) or (ndarray, ndarray)</code>
+                  <code>(float64, float64, float64), tuple of numpy.ndarray or Exchange</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -6770,7 +6770,14 @@ that of LAMMPS's pair style spin/exchange. Two arrays, (S,) float64
 each, give the distances in Å and the J in eV of shells of
 neighbors, as <code>mdapy.properties</code> finds them: a pair takes the J
 of the shell nearest to its distance, no force comes from the
-exchange, and the atoms must not move.</p>
+exchange, and the atoms must not move. Two or three arrays
+(vectors, couplings[, types]) give bonds: (B, 3) float64, the vector
+in Å from an atom to its neighbor, (B,) or (B, 3, 3) float64, J in eV
+as a number or as the tensor of -e_i . J e_j, and (B, 2) int32, the
+<code>type</code> of the atom and of the neighbor, for any when left out. A
+bond may be given from one end or from both; a pair takes the bond
+within 0.1 Å of its vector, or none. The <code>Exchange</code> of
+<code>mdapy.properties.magnetism.exchange</code> gives such bonds.</p>
               </div>
             </td>
             <td>
@@ -6814,15 +6821,35 @@ already. Default True.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
+                <code>dmi</code>
+            </td>
+            <td>
+                  <code>tuple of numpy.ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The Dzyaloshinskii-Moriya interaction by bonds (vectors, D[, types]),
+as those of <code>exchange</code>: (B, 3) float64, D in eV, of the energy
+-D . (e_i x e_j), every pair counted twice. The atoms must not move.
+Default none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
                 <code>anisotropy</code>
             </td>
             <td>
-                  <code>float64</code>
+                  <code>float64 or ndarray</code>
             </td>
             <td>
               <div class="doc-md-description">
                 <p>The energy K of an easy axis in eV per atom, -K (e . n)²; negative
-for an easy plane. Default 0.</p>
+for an easy plane. (S,) float64, one for each <code>type</code> from 1 to S.
+Default 0.</p>
               </div>
             </td>
             <td>
@@ -6834,11 +6861,12 @@ for an easy plane. Default 0.</p>
                 <code>axis</code>
             </td>
             <td>
-                  <code>(float64, float64, float64)</code>
+                  <code>ndarray</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The axis n of the anisotropy, any length. Default (0, 0, 1).</p>
+                <p>(3,) float64, the axis n of the anisotropy, any length, or (S, 3),
+one for each <code>type</code>. Default (0, 0, 1).</p>
               </div>
             </td>
             <td>
@@ -6893,7 +6921,8 @@ energy does not change with the sizes, but for the field.</p>
                 <p>Where molecular dynamics computes it and turns the moments: on the
 processor, or on a GPU, with the potentials of an
 <code>Overlay</code> that are there. <code>compute</code> itself always runs on the
-processor. Default "cpu".</p>
+processor. <code>mdapy.simulation.monte_carlo.spin_monte_carlo</code> runs
+there. Default "cpu".</p>
               </div>
             </td>
             <td>
@@ -6951,7 +6980,7 @@ has no other.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Whether the exchange is that of shells, which gives no forces.</p>
+                <p>Whether the exchange is that of shells or bonds, which give no forces.</p>
               </div>
             </td>
           </tr>
@@ -6976,7 +7005,8 @@ has no other.</p>
               <div class="doc-md-description">
                 <p>If the exchange is neither form, a number is not finite, d or the
 cutoff is not positive, the distances of the shells are not positive
-and different, the axis is zero, or <code>landau</code> is not two or three
+and different, bonds are given twice or differ from their reverse,
+there is not one axis or one for each K, an axis is zero, or <code>landau</code> is not two or three
 finite numbers the last of which, of those not 0, is positive.</p>
               </div>
             </td>

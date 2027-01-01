@@ -1982,6 +1982,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/simulation/spin-lattice/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/simulation/spin-monte-carlo/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/simulation/spin-monte-carlo/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/simulation/spin-monte-carlo/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/simulation/swap-monte-carlo/</loc>
         <lastmod>2027-01-01</lastmod>
         <changefreq>daily</changefreq>
@@ -4346,6 +4353,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/simulation/spin-lattice/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devsimulation/spin-lattice/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/simulation/spin-monte-carlo/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/simulation/spin-monte-carlo/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devsimulation/spin-monte-carlo/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/simulation/swap-monte-carlo/</loc>

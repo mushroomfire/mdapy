@@ -2383,7 +2383,7 @@
 
 <h1 id="_1">交换相互作用<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <p class="runs-on"><strong>运行环境</strong> <a href="../../getting-started/installation/#on-a-gpu">GPU</a> · <a href="../verification/#exchange-interactions">验证方法</a></p>
-<p><code>exchange</code> 计算铁磁体的交换相互作用 J，可以用作<a href="../../simulation/spin-lattice/">自旋-晶格模型</a>或磁性蒙特卡洛（MC）模拟的输入。它还返回自旋波的刚度，以及用平均场和无规相近似两种方法得到的居里温度。</p>
+<p><code>exchange</code> 计算铁磁体的交换相互作用 J，可以用作<a href="../../simulation/spin-lattice/">自旋-晶格模型</a>或<a href="../../simulation/spin-monte-carlo/">自旋蒙特卡洛</a>模拟的输入：<code>SpinHamiltonian(result, cutoff)</code>。它还返回自旋波的刚度，以及用平均场和无规相近似两种方法得到的居里温度。</p>
 <p>为得到 J，<code>exchange</code> 把磁矩转成平面<a href="../spin-spirals/">自旋螺旋</a>，在经过 Γ 点的波矢网格上计算它们的能量。如果一个经典 Heisenberg 模型具有相同的能量，它的相互作用就是 J。对称性等价的一组近邻称为一个近邻星（star），每个近邻星有一个 J。每个自旋螺旋需要对原胞做一次自洽计算：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -2625,7 +2625,7 @@ k_B T_C^{\mathrm{RPA}} = \frac{2}{3} \Bigl\langle \frac{1}{\Delta E(\mathbf q)} 
 \]</div>
 <p>其中的平均对布里渊区进行。第一个平均取自网格上的自旋螺旋。第二个平均则把 ΔE 插值到沿每个矢量有 32、64 和 128 个波矢的网格上，不含 Γ 点，再外推到无限密的网格。</p>
 <p><code>exchange</code> 不支持每个晶胞有几个磁性原子、锥形自旋螺旋，也不支持固定磁矩的大小；除无规相近似外，它不对居里温度做其他修正。由自旋轨道耦合引起的 <a href="../dmi/">Dzyaloshinskii–Moriya 相互作用</a>另有一页。</p>
-<!-- translated from 46fa487c8b3e -->
+<!-- translated from 46ff5da2326a -->
 
 
 

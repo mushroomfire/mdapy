@@ -1658,6 +1658,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Parameters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bond-by-bond" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bond by bond
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-bath-of-the-moments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The bath of the moments
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1818,6 +1846,8 @@
   
     
     
+      
+        
       
         
       
@@ -2352,6 +2382,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Parameters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bond-by-bond" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bond by bond
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-bath-of-the-moments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The bath of the moments
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2632,10 +2690,11 @@ and you can use the time step of the atoms:</p>
 moment on a sphere and keeps its size.</p>
 <p>The mean size of the moments is recorded in the column <code>mean_moment</code> of <code>thermo</code>. With
 <code>"npt"</code> the box follows the pressure of the atoms and the moments together, so you obtain
-the lattice constant of a magnet at a temperature. To simulate the moments on a lattice at
-rest, hold all atoms with a <a href="../controls/"><code>Hold</code></a>.</p>
+the lattice constant of a magnet at a temperature. For moments of fixed sizes on a lattice at
+rest, <a href="../spin-monte-carlo/"><code>spin_monte_carlo</code></a> computes these averages directly. To simulate
+them here, hold all atoms with a <a href="../controls/"><code>Hold</code></a>.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>SpinHamiltonian(exchange, cutoff, *, offset=True, anisotropy=0.0, axis=(0, 0, 1), field=(0, 0, 0), landau=None, device="cpu", precision=None)</code>
+<p><code>SpinHamiltonian(exchange, cutoff, *, offset=True, dmi=None, anisotropy=0.0, axis=(0, 0, 1), field=(0, 0, 0), landau=None, device="cpu", precision=None)</code>
 is a calculator of <code>mdapy.calculators</code>. Alone it computes the energy of moments on atoms.
 <code>Overlay([potential, spins])</code> adds this energy to the potential of the atoms.</p>
 <table>
@@ -2651,10 +2710,10 @@ is a calculator of <code>mdapy.calculators</code>. Alone it computes the energy 
 <tbody>
 <tr>
 <td><code>exchange</code></td>
-<td>(3,) float64, or two (S,) float64</td>
+<td>(3,) float64, two (S,) float64, bonds or an <code>Exchange</code></td>
 <td></td>
 <td>eV, Å</td>
-<td>the exchange J of a pair at the distance r. <code>(a, b, d)</code> is the curve J(r) = 4a (r/d)² (1 − b (r/d)²) exp(−(r/d)²), with a in eV and d in Å. <code>(distances, couplings)</code> lists shells of neighbors, their distances in Å and their J in eV, for atoms that do not move</td>
+<td>the exchange J of a pair at the distance r. <code>(a, b, d)</code> is the curve J(r) = 4a (r/d)² (1 − b (r/d)²) exp(−(r/d)²), with a in eV and d in Å. <code>(distances, couplings)</code> lists shells of neighbors, their distances in Å and their J in eV, for atoms that do not move. <a href="#bond-by-bond">Bonds</a> give J for each vector, and the <a href="../../dft/exchange/"><code>Exchange</code></a> of a DFT calculation is taken as it is</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
@@ -2671,18 +2730,25 @@ is a calculator of <code>mdapy.calculators</code>. Alone it computes the energy 
 <td>whether the exchange energy of a pair is counted from aligned moments, −J (e<sub>i</sub>·e<sub>j</sub> − 1)</td>
 </tr>
 <tr>
+<td><code>dmi</code></td>
+<td>bonds</td>
+<td><code>None</code></td>
+<td>eV, Å</td>
+<td>the vectors <strong>D</strong> of the Dzyaloshinskii–Moriya interaction, <a href="#bond-by-bond">bond by bond</a></td>
+</tr>
+<tr>
 <td><code>anisotropy</code></td>
-<td>float64</td>
+<td>float64 or (S,) float64</td>
 <td><code>0.0</code></td>
 <td>eV</td>
-<td>the constant K of an easy axis, with the energy −K (e·n)² for each atom; negative for an easy plane</td>
+<td>the constant K of an easy axis, with the energy −K (e·n)² for each atom; negative for an easy plane. (S,) values are those of the <code>type</code> 1 to S</td>
 </tr>
 <tr>
 <td><code>axis</code></td>
-<td>(3,) float64</td>
+<td>(3,) or (S, 3) float64</td>
 <td><code>(0, 0, 1)</code></td>
 <td></td>
-<td>the axis n, of any length</td>
+<td>the axis n, of any length, or one for each <code>type</code></td>
 </tr>
 <tr>
 <td><code>field</code></td>
@@ -2714,6 +2780,66 @@ is a calculator of <code>mdapy.calculators</code>. Alone it computes the energy 
 </tr>
 </tbody>
 </table>
+<h3 id="bond-by-bond">Bond by bond<a class="headerlink" href="#bond-by-bond" title="Permanent link">&para;</a></h3>
+<p>For atoms that do not move, <code>exchange</code> and <code>dmi</code> also take a list of bonds, as arrays <code>(vectors, values)</code>
+or <code>(vectors, values, types)</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Array</th>
+<th>Type</th>
+<th>Unit</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vectors</code></td>
+<td>(B, 3) float64</td>
+<td>Å</td>
+<td>the vector from an atom to its neighbor. A pair takes the bond whose vector is its own within 0.1 Å, and has no interaction if there is none</td>
+</tr>
+<tr>
+<td><code>values</code> of <code>exchange</code></td>
+<td>(B,) or (B, 3, 3) float64</td>
+<td>eV</td>
+<td>J of the bond, as a number or as a tensor</td>
+</tr>
+<tr>
+<td><code>values</code> of <code>dmi</code></td>
+<td>(B, 3) float64</td>
+<td>eV</td>
+<td>the vector <strong>D</strong> of the bond</td>
+</tr>
+<tr>
+<td><code>types</code></td>
+<td>(B, 2) int32</td>
+<td></td>
+<td>the <code>type</code> of the atom and of its neighbor, 1 or more. Without them the bonds hold for all atoms</td>
+</tr>
+</tbody>
+</table>
+<p>The energy of these bonds is</p>
+<div class="arithmatex">\[
+E = -\sum_{i \ne j} \mathbf e_i \cdot J_{ij}\, \mathbf e_j
+  - \sum_{i \ne j} \mathbf D_{ij} \cdot (\mathbf e_i \times \mathbf e_j) .
+\]</div>
+<p>Give a bond from one of its atoms or from both. Seen from the other atom the vector is reversed, J is
+transposed and <strong>D</strong> changes its sign. MDAPY adds the reversed bond where you leave it out. The bonds
+must fit the crystal: the same lattice constant and the same orientation. A bond that no pair of atoms
+has is refused. With <code>offset</code>, −1 goes with J, and for a tensor with the mean of its diagonal.</p>
+<div class="admonition note">
+<p class="admonition-title">Converting from other codes</p>
+<p>The sums count every pair twice. If a code counts each pair once, its J is twice that of MDAPY. If
+it writes the energy as <span class="arithmatex">\(+\mathbf D_{ij} \cdot (\mathbf e_i \times \mathbf e_j)\)</span>, its <strong>D</strong> has the
+opposite sign. For a code with both, <span class="arithmatex">\(\mathbf D_\mathrm{MDAPY} = -\mathbf D / 2\)</span>.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Not in molecular dynamics yet</p>
+<p>Bonds, <code>dmi</code> and values for each type work in <code>compute</code> and in <a href="../spin-monte-carlo/"><code>spin_monte_carlo</code></a>,
+not in <code>MolecularDynamics</code>, which refuses them.</p>
+</div>
+<h3 id="the-bath-of-the-moments">The bath of the moments<a class="headerlink" href="#the-bath-of-the-moments" title="Permanent link">&para;</a></h3>
 <p><code>SpinLangevin(temperature, damping, *, longitudinal=None, precession=True, seed=None)</code> of
 <code>mdapy.simulation.controls</code> is passed to <code>run</code> or <code>iterate</code> as <code>controls</code>. A run accepts one
 of them.</p>
@@ -2922,7 +3048,7 @@ which conserves the energy.</p>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td>a parameter of <code>SpinHamiltonian</code> is invalid: <code>exchange</code> has neither of the two forms, a number is not finite, <code>d</code> or the cutoff is not positive, the distances of the shells are not positive and different, the axis is zero, or <code>landau</code> is not two or three numbers of which the last that is not 0 is positive</td>
+<td>a parameter of <code>SpinHamiltonian</code> is invalid: <code>exchange</code> has none of its forms, a number is not finite, <code>d</code> or the cutoff is not positive, the distances of the shells are not positive and different, bonds are given twice, differ from their reverse or fit no pair of atoms, the axis is zero, or <code>landau</code> is not two or three numbers of which the last that is not 0 is positive</td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
@@ -2934,7 +3060,7 @@ which conserves the energy.</p>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td>an <code>Overlay</code> contains two <code>SpinHamiltonian</code>, the atoms move with the exchange of shells, or the first vector of the box is not along x or the second not in the xy plane</td>
+<td>an <code>Overlay</code> contains two <code>SpinHamiltonian</code>, the atoms move with the exchange of shells, the moments move with bonds, <code>dmi</code> or an anisotropy for each type, or the first vector of the box is not along x or the second not in the xy plane</td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
@@ -2944,6 +3070,8 @@ which conserves the energy.</p>
 </table>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="../spin-monte-carlo/">Monte Carlo of magnetic moments</a> computes averages at a temperature for
+  atoms at rest.</li>
 <li><a href="../../analysis/spin-structure-factor/">Spin structure factor</a> computes the spin waves of a
   run.</li>
 <li>LAMMPS has <a href="https://docs.lammps.org/fix_nve_spin.html"><code>fix nve/spin</code></a>,

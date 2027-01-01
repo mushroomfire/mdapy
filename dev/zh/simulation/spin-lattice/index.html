@@ -1660,6 +1660,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="参数">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bond-by-bond" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        逐键给出
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-bath-of-the-moments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        磁矩的热浴
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1820,6 +1848,8 @@
   
     
     
+      
+        
       
         
       
@@ -2354,6 +2384,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="参数">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bond-by-bond" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        逐键给出
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-bath-of-the-moments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        磁矩的热浴
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2590,9 +2648,9 @@
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">still</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span>
 </code></pre></div>
 <p>设了 <code>longitudinal</code> 时，热浴把磁矩作为矢量移动，所以磁矩的大小会变，<code>damping</code> 必须为 0。没有 <code>longitudinal</code> 时，只有 Gilbert 阻尼起作用，它让每个磁矩在球面上移动，大小不变。</p>
-<p><code>thermo</code> 的 <code>mean_moment</code> 列记录磁矩的平均大小。使用 <code>"npt"</code> 时，盒子随原子和磁矩的总压强变化，所以可以得到磁体在某个温度下的晶格常数。如果要模拟静止晶格上的磁矩，请用 <a href="../controls/"><code>Hold</code></a> 固定所有原子。</p>
+<p><code>thermo</code> 的 <code>mean_moment</code> 列记录磁矩的平均大小。使用 <code>"npt"</code> 时，盒子随原子和磁矩的总压强变化，所以可以得到磁体在某个温度下的晶格常数。对静止晶格上大小不变的磁矩，<a href="../spin-monte-carlo/"><code>spin_monte_carlo</code></a> 直接计算这些平均值。如果要在这里模拟它们，请用 <a href="../controls/"><code>Hold</code></a> 固定所有原子。</p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>SpinHamiltonian(exchange, cutoff, *, offset=True, anisotropy=0.0, axis=(0, 0, 1), field=(0, 0, 0), landau=None, device="cpu", precision=None)</code> 是 <code>mdapy.calculators</code> 中的计算器。单独使用时，它计算原子上磁矩的能量；<code>Overlay([potential, spins])</code> 把这个能量加到原子的势函数上。</p>
+<p><code>SpinHamiltonian(exchange, cutoff, *, offset=True, dmi=None, anisotropy=0.0, axis=(0, 0, 1), field=(0, 0, 0), landau=None, device="cpu", precision=None)</code> 是 <code>mdapy.calculators</code> 中的计算器。单独使用时，它计算原子上磁矩的能量；<code>Overlay([potential, spins])</code> 把这个能量加到原子的势函数上。</p>
 <table>
 <thead>
 <tr>
@@ -2606,10 +2664,10 @@
 <tbody>
 <tr>
 <td><code>exchange</code></td>
-<td>(3,) float64，或两个 (S,) float64</td>
+<td>(3,) float64、两个 (S,) float64、键的列表或 <code>Exchange</code></td>
 <td></td>
 <td>eV, Å</td>
-<td>距离为 r 的原子对的交换作用 J。<code>(a, b, d)</code> 表示曲线 J(r) = 4a (r/d)² (1 − b (r/d)²) exp(−(r/d)²)，a 的单位是 eV，d 的单位是 Å。<code>(distances, couplings)</code> 逐个列出近邻壳层的距离（Å）和 J（eV），用于不移动的原子</td>
+<td>距离为 r 的原子对的交换作用 J。<code>(a, b, d)</code> 表示曲线 J(r) = 4a (r/d)² (1 − b (r/d)²) exp(−(r/d)²)，a 的单位是 eV，d 的单位是 Å。<code>(distances, couplings)</code> 逐个列出近邻壳层的距离（Å）和 J（eV），用于不移动的原子。<a href="#bond-by-bond">键的列表</a>为每个矢量给出 J；DFT 算出的 <a href="../../dft/exchange/"><code>Exchange</code></a> 可以直接传入</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
@@ -2626,18 +2684,25 @@
 <td>原子对的交换能是否以磁矩同向时为零点，即 −J (e<sub>i</sub>·e<sub>j</sub> − 1)</td>
 </tr>
 <tr>
+<td><code>dmi</code></td>
+<td>键的列表</td>
+<td><code>None</code></td>
+<td>eV, Å</td>
+<td>Dzyaloshinskii–Moriya 相互作用的矢量 <strong>D</strong>，<a href="#bond-by-bond">逐键给出</a></td>
+</tr>
+<tr>
 <td><code>anisotropy</code></td>
-<td>float64</td>
+<td>float64 或 (S,) float64</td>
 <td><code>0.0</code></td>
 <td>eV</td>
-<td>易轴的常数 K，每个原子的能量是 −K (e·n)²；负值表示易面</td>
+<td>易轴的常数 K，每个原子的能量是 −K (e·n)²；负值表示易面。(S,) 个值依次属于 <code>type</code> 1 到 S</td>
 </tr>
 <tr>
 <td><code>axis</code></td>
-<td>(3,) float64</td>
+<td>(3,) 或 (S, 3) float64</td>
 <td><code>(0, 0, 1)</code></td>
 <td></td>
-<td>轴 n，长度任意</td>
+<td>轴 n，长度任意；也可以每个 <code>type</code> 一个</td>
 </tr>
 <tr>
 <td><code>field</code></td>
@@ -2669,6 +2734,59 @@
 </tr>
 </tbody>
 </table>
+<h3 id="bond-by-bond">逐键给出<a class="headerlink" href="#bond-by-bond" title="Permanent link">&para;</a></h3>
+<p>原子不移动时，<code>exchange</code> 和 <code>dmi</code> 也接受键的列表，写成数组 <code>(vectors, values)</code> 或 <code>(vectors, values, types)</code>：</p>
+<table>
+<thead>
+<tr>
+<th>数组</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vectors</code></td>
+<td>(B, 3) float64</td>
+<td>Å</td>
+<td>从一个原子到近邻的矢量。矢量与某个键相差不到 0.1 Å 的原子对取这个键；没有相符的键时没有相互作用</td>
+</tr>
+<tr>
+<td><code>exchange</code> 的 <code>values</code></td>
+<td>(B,) 或 (B, 3, 3) float64</td>
+<td>eV</td>
+<td>键的 J，可以是一个数，也可以是张量</td>
+</tr>
+<tr>
+<td><code>dmi</code> 的 <code>values</code></td>
+<td>(B, 3) float64</td>
+<td>eV</td>
+<td>键的矢量 <strong>D</strong></td>
+</tr>
+<tr>
+<td><code>types</code></td>
+<td>(B, 2) int32</td>
+<td></td>
+<td>原子和近邻的 <code>type</code>，不小于 1。不给时，这些键适用于所有原子</td>
+</tr>
+</tbody>
+</table>
+<p>这些键的能量是</p>
+<div class="arithmatex">\[
+E = -\sum_{i \ne j} \mathbf e_i \cdot J_{ij}\, \mathbf e_j
+  - \sum_{i \ne j} \mathbf D_{ij} \cdot (\mathbf e_i \times \mathbf e_j) .
+\]</div>
+<p>一个键可以只从其中一个原子给出，也可以从两个原子各给一次。从另一个原子看，矢量反向，J 转置，<strong>D</strong> 变号。没有给出的反向键由 MDAPY 补上。键必须与晶体相符，即晶格常数和取向都相同；没有任何原子对具有的键会被拒绝。设 <code>offset</code> 时，−1 与 J 相乘；J 是张量时，取对角元的平均值。</p>
+<div class="admonition note">
+<p class="admonition-title">从其他程序换算</p>
+<p>求和时每对原子计两次。如果某个程序每对只计一次，它的 J 是 MDAPY 的两倍。如果它把能量写成 <span class="arithmatex">\(+\mathbf D_{ij} \cdot (\mathbf e_i \times \mathbf e_j)\)</span>，它的 <strong>D</strong> 符号相反。两者都成立时，<span class="arithmatex">\(\mathbf D_\mathrm{MDAPY} = -\mathbf D / 2\)</span>。</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">分子动力学暂不支持</p>
+<p>键的列表、<code>dmi</code> 和按类型给的值可用于 <code>compute</code> 和 <a href="../spin-monte-carlo/"><code>spin_monte_carlo</code></a>，不能用于 <code>MolecularDynamics</code>，后者会拒绝它们。</p>
+</div>
+<h3 id="the-bath-of-the-moments">磁矩的热浴<a class="headerlink" href="#the-bath-of-the-moments" title="Permanent link">&para;</a></h3>
 <p><code>mdapy.simulation.controls</code> 中的 <code>SpinLangevin(temperature, damping, *, longitudinal=None, precession=True, seed=None)</code> 通过 <code>controls</code> 传给 <code>run</code> 或 <code>iterate</code>，一段模拟只能有一个。</p>
 <table>
 <thead>
@@ -2812,7 +2930,7 @@ E = -\sum_{i \ne j} J(r_{ij})\,(\mathbf e_i \cdot \mathbf e_j - 1)
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td><code>SpinHamiltonian</code> 的参数无效：<code>exchange</code> 不是两种形式之一，有的数值不是有限数，<code>d</code> 或截断半径不为正，壳层的距离不为正或有重复，轴为零，或者 <code>landau</code> 不是两个或三个数，或其中最后一个不为 0 的数不为正</td>
+<td><code>SpinHamiltonian</code> 的参数无效：<code>exchange</code> 不是上述形式之一，有的数值不是有限数，<code>d</code> 或截断半径不为正，壳层的距离不为正或有重复，键重复给出、与反向的键不一致或没有原子对与之相符，轴为零，或者 <code>landau</code> 不是两个或三个数，或其中最后一个不为 0 的数不为正</td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
@@ -2824,7 +2942,7 @@ E = -\sum_{i \ne j} J(r_{ij})\,(\mathbf e_i \cdot \mathbf e_j - 1)
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td><code>Overlay</code> 中有两个 <code>SpinHamiltonian</code>，使用按壳层给的交换作用时原子在移动，或者盒子的第一个矢量不沿 x 或第二个不在 xy 平面内</td>
+<td><code>Overlay</code> 中有两个 <code>SpinHamiltonian</code>，使用按壳层给的交换作用时原子在移动，用键的列表、<code>dmi</code> 或按类型给的各向异性时磁矩在运动，或者盒子的第一个矢量不沿 x 或第二个不在 xy 平面内</td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
@@ -2834,6 +2952,7 @@ E = -\sum_{i \ne j} J(r_{ij})\,(\mathbf e_i \cdot \mathbf e_j - 1)
 </table>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="../spin-monte-carlo/">自旋蒙特卡洛</a>计算静止原子上的磁矩在某一温度下的平均值。</li>
 <li><a href="../../analysis/spin-structure-factor/">自旋结构因子</a>计算一段模拟中的自旋波。</li>
 <li>LAMMPS 有 <a href="https://docs.lammps.org/fix_nve_spin.html"><code>fix nve/spin</code></a>、<a href="https://docs.lammps.org/pair_spin_exchange.html"><code>pair_style spin/exchange</code></a> 和 <a href="https://docs.lammps.org/fix_langevin_spin.html"><code>fix langevin/spin</code></a>。</li>
 <li><a href="../../reference/references/#omelyan2001">Omelyan、Mryglod 和 Folk (2001)</a> 把一步拆成磁矩的运动和原子的运动。</li>
@@ -2845,7 +2964,7 @@ E = -\sum_{i \ne j} J(r_{ij})\,(\mathbf e_i \cdot \mathbf e_j - 1)
 <li><a href="../../reference/references/#leimkuhler2013">Leimkuhler 和 Matthews (2013)</a> 把一步的随机运动分到相邻两步。</li>
 <li><a href="../../reference/references/#nurdin2000">Nurdin 和 Schotte (2000)</a> 推导了怎样由磁矩的构型计算温度。</li>
 </ul>
-<!-- translated from 20fd5b9c2600 -->
+<!-- translated from 3add33ebffd0 -->
 
 
 

@@ -2558,6 +2558,38 @@
 <td>在半巨正则系综中加上能量 N κ (x − x<sub>0</sub>)²，把一种元素的原子分数 x 固定在目标 x<sub>0</sub> 附近，在混溶隙内也行；<code>semi_grand_monte_carlo</code> 和 <code>ChangeElements</code> 的 <code>fractions</code> 与 <code>stiffness</code></td>
 </tr>
 <tr>
+<td>自旋蒙特卡洛（Monte Carlo of magnetic moments）</td>
+<td>原子静止不动，磁矩的方向通过热浴法、过弛豫和 Metropolis 三种移动改变，达到某一温度下的平衡；<code>spin_monte_carlo</code></td>
+</tr>
+<tr>
+<td>热浴法（heat bath，磁矩的移动）</td>
+<td>不管原来的方向如何，按磁矩在近邻场中的平衡分布直接抽取新方向；<code>spin_monte_carlo</code></td>
+</tr>
+<tr>
+<td>过弛豫（over-relaxation）</td>
+<td>磁矩绕自己的场转半圈，交换能量不变；<code>spin_monte_carlo</code> 的 <code>over_relaxation</code></td>
+</tr>
+<tr>
+<td>约束蒙特卡洛（constrained Monte Carlo）</td>
+<td>固定总磁矩的方向、每次同时移动两个磁矩的自旋蒙特卡洛；平均力矩等于自由能对角度的斜率取负；<code>spin_monte_carlo</code> 的 <code>direction</code></td>
+</tr>
+<tr>
+<td>有效份额（effective share）</td>
+<td>带 <code>direction</code> 的 <code>spin_monte_carlo</code> 中：每个样本按总磁矩的平方加权，整次运行相当于多少个等权样本，再除以样本数</td>
+</tr>
+<tr>
+<td>着色（color，自旋蒙特卡洛中）</td>
+<td>给每个磁矩一个编号，有键相连的两个磁矩编号不同；同一种颜色的磁矩同时移动</td>
+</tr>
+<tr>
+<td>子晶格（sublattice）</td>
+<td>反铁磁体或亚铁磁体中磁矩方向相同的那些磁性原子；<code>spin_monte_carlo</code> 的 <code>sublattices</code></td>
+</tr>
+<tr>
+<td>Binder 累积量（Binder cumulant）</td>
+<td>平均磁矩 M 的 1 − ⟨M⁴⟩ / (3 ⟨M²⟩²)：完全有序时为 2/3，无序时约为 4/9；大小不同的两个盒子的曲线在居里温度附近相交；<code>binder_crossing</code></td>
+</tr>
+<tr>
 <td>可改变的位置（place）</td>
 <td>改变元素时，<code>mask</code> 允许、且元素在 <code>chemical_potentials</code> 中的原子；原子分数按这些原子计算</td>
 </tr>
@@ -4739,12 +4771,12 @@
 <li><strong>构建结构</strong>用 <code>build_*</code> 函数。</li>
 <li><strong>读写</strong>用 <code>read</code>、<code>write</code> 和 <code>read_trajectory</code>。</li>
 <li>与其他软件包的<strong>转换</strong>位于 <code>mdapy.interop</code>，是 <code>to_*</code> 和 <code>from_*</code> 函数。</li>
-<li><strong>运行模拟</strong>位于 <code>mdapy.simulation</code>：<code>MolecularDynamics</code>、<code>minimize</code>、<code>neb</code>、<code>dimer</code>、<code>ParallelTempering</code>、<code>temperature_ladder</code>、<code>thermal_velocities</code>、<code>set_pka</code>，<code>mdapy.simulation.controls</code> 中一次运行的控制项，以及 <code>mdapy.simulation.monte_carlo</code> 中的蒙特卡洛：<code>swap_monte_carlo</code>、<code>semi_grand_monte_carlo</code>、<code>find_events</code>、<code>kinetic_monte_carlo</code>。</li>
+<li><strong>运行模拟</strong>位于 <code>mdapy.simulation</code>：<code>MolecularDynamics</code>、<code>minimize</code>、<code>neb</code>、<code>dimer</code>、<code>ParallelTempering</code>、<code>temperature_ladder</code>、<code>thermal_velocities</code>、<code>set_pka</code>，<code>mdapy.simulation.controls</code> 中一次运行的控制项，以及 <code>mdapy.simulation.monte_carlo</code> 中的蒙特卡洛：<code>swap_monte_carlo</code>、<code>semi_grand_monte_carlo</code>、<code>spin_monte_carlo</code>、<code>find_events</code>、<code>kinetic_monte_carlo</code>。</li>
 <li><strong>材料性质</strong>是 <code>mdapy.properties</code> 中的函数，按给出的结果分组，与方法无关：<code>defects</code>、<code>elastic</code>、<code>phonons</code>、<code>transport</code>、<code>thermodynamics</code>、<code>electronic</code> 和 <code>magnetism</code>，如 <code>mdapy.properties.elastic.elastic_constants</code>。</li>
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 2c598bcd423c -->
+<!-- translated from b83df40923ec -->
 
 
 

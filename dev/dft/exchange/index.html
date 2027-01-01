@@ -2382,8 +2382,9 @@
 <h1 id="exchange-interactions">Exchange interactions<a class="headerlink" href="#exchange-interactions" title="Permanent link">&para;</a></h1>
 <p class="runs-on"><strong>Runs on</strong> a <a href="../../getting-started/installation/#on-a-gpu">GPU</a> · <a href="../verification/#exchange-interactions">How it was checked</a></p>
 <p><code>exchange</code> computes the exchange interactions J of a ferromagnet, which a <a href="../../simulation/spin-lattice/">spin-lattice
-model</a> or a Monte Carlo simulation of the magnet takes as
-input. It also returns the stiffness of the spin waves and the Curie temperature in two
+model</a> or a <a href="../../simulation/spin-monte-carlo/">Monte Carlo
+simulation</a> of the magnet takes as input:
+<code>SpinHamiltonian(result, cutoff)</code>. It also returns the stiffness of the spin waves and the Curie temperature in two
 approximations, the mean field and the random phase approximation.</p>
 <p>To find J, <code>exchange</code> turns the moments into flat <a href="../spin-spirals/">spin spirals</a> and
 computes their energies on a mesh of wave vectors through Γ. The interactions J are those

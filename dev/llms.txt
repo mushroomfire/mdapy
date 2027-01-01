@@ -106,7 +106,7 @@ it first. The links below are the Markdown of the pages.
 - [Fixed total moment](https://mushroomfire.github.io/mdapy/dev/dft/fixed-moment.md): With `total_magnetization`, you hold the magnetic moment of the cell at a value M, in Bohr magnetons, and compute the energy, the forces and the virial at ...
 - [Noncollinear magnetism and spin-orbit coupling](https://mushroomfire.github.io/mdapy/dev/dft/noncollinear.md): With collinear spins, every moment points up or down along one axis.
 - [Spin spirals](https://mushroomfire.github.io/mdapy/dev/dft/spin-spirals.md): In a spin spiral, the magnetic moments turn from cell to cell by an angle that is proportional to the distance.
-- [Exchange interactions](https://mushroomfire.github.io/mdapy/dev/dft/exchange.md): `exchange` computes the exchange interactions J of a ferromagnet, which a spin-lattice model or a Monte Carlo simulation of the magnet takes as input.
+- [Exchange interactions](https://mushroomfire.github.io/mdapy/dev/dft/exchange.md): `exchange` computes the exchange interactions J of a ferromagnet, which a spin-lattice model or a Monte Carlo simulation of the magnet takes as input: ...
 - [Dzyaloshinskii–Moriya interaction](https://mushroomfire.github.io/mdapy/dev/dft/dmi.md): In a ferromagnet without inversion symmetry, spin-orbit coupling makes the moments prefer to rotate in one sense rather than the other.
 - [Magnetic anisotropy](https://mushroomfire.github.io/mdapy/dev/dft/magnetic-anisotropy.md): The energy of a magnet depends on the direction of its magnetization in the crystal.
 
@@ -256,6 +256,7 @@ it first. The links below are the Markdown of the pages.
 - [Overview](https://mushroomfire.github.io/mdapy/dev/simulation/monte-carlo.md): Monte Carlo methods change a system by random trial moves instead of following the motion of its atoms.
 - [Monte Carlo swaps of atoms](https://mushroomfire.github.io/mdapy/dev/simulation/swap-monte-carlo.md): Which elements sit next to each other in an alloy depends on the temperature.
 - [Monte Carlo changes of element](https://mushroomfire.github.io/mdapy/dev/simulation/semi-grand-monte-carlo.md): How much of one metal does another dissolve, and where does an alloy separate into two?
+- [Monte Carlo of magnetic moments](https://mushroomfire.github.io/mdapy/dev/simulation/spin-monte-carlo.md): At which temperature does a magnet lose its order, and how does its anisotropy weaken on the way?
 - [Force-bias Monte Carlo](https://mushroomfire.github.io/mdapy/dev/simulation/force-bias.md): Force-bias Monte Carlo moves all atoms at once, each by a random distance that is more likely to point along the force on it than against it.
 - [Kinetic Monte Carlo](https://mushroomfire.github.io/mdapy/dev/simulation/kinetic-monte-carlo.md): Molecular dynamics reaches nanoseconds.
 - [Parallel tempering](https://mushroomfire.github.io/mdapy/dev/simulation/parallel-tempering.md): A cluster, a small alloy or a defect may have several states with high barriers between them.

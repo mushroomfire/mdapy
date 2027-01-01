@@ -11,7 +11,7 @@ set -eu
 R=${R:-/opt/rocm}
 OUT=build/hip-barriers
 mkdir -p $OUT
-FLAGS=(-x hip -O3 -DNDEBUG -std=c++17 -fgpu-default-stream=per-thread -DHIP_API_PER_THREAD_DEFAULT_STREAM=1
+FLAGS=(-x hip -O3 -DNDEBUG -std=c++20 -fgpu-default-stream=per-thread -DHIP_API_PER_THREAD_DEFAULT_STREAM=1
        -DHIPBLAS_V2 -Isrc -Isrc/cpp --cuda-device-only -S)
 status=0
 for arch in ${ARCHS:-gfx90a gfx942}; do

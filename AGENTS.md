@@ -9,7 +9,7 @@ before you start.
 
 ## Set up, test, lint
 
-Python 3.11 or newer and a C++17 compiler.
+Python 3.11 or newer and a C++20 compiler.
 
 ```bash
 pip install -e ".[dev,docs]"          # again after every change of C++ code

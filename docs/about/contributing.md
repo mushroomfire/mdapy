@@ -389,7 +389,7 @@ The remaining tests need other programs or a particular machine:
 
 ## Compiled code
 
-- MDAPY uses C++17. All compiled code goes into the single extension module `mdapy._core`, and
+- MDAPY uses C++20. All compiled code goes into the single extension module `mdapy._core`, and
   each area registers a submodule from `src/cpp/bindings/`. The [GPU part](#the-gpu-part) is a
   package of its own.
 - Kernels never create threads or use OpenMP. They call `mdapy::parallel_for` or

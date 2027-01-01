@@ -5,7 +5,7 @@
 //
 // A libFuzzer target of the text tables, built as fuzz_numbers.cpp is:
 //
-//   clang++ -std=c++17 -O1 -g -fsanitize=fuzzer,address,undefined -ffp-contract=off
+//   clang++ -std=c++20 -O1 -g -fsanitize=fuzzer,address,undefined -ffp-contract=off
 //       -Isrc/cpp -o fuzz_table tests/fuzz/fuzz_table.cpp
 //       src/cpp/core/parallel.cpp src/cpp/io/text.cpp
 //

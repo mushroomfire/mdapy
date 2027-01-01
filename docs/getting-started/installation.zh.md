@@ -151,7 +151,7 @@ pip install .
 
 | 需要 | 版本 | 怎样得到 |
 |---|---|---|
-| C++ 编译器 | C++17：GCC、Clang 或 MSVC | Debian、Ubuntu：`sudo apt install g++`；Fedora、RHEL：`sudo dnf install gcc-c++`；macOS：`xcode-select --install`；Windows：带有“使用 C++ 的桌面开发”的 Visual Studio |
+| C++ 编译器 | C++20：GCC 11 或更新版本、Clang，或 Visual Studio 2022 的 MSVC | Debian、Ubuntu：`sudo apt install g++`；Fedora、RHEL：`sudo dnf install gcc-c++`；macOS：`xcode-select --install`；Windows：带有“使用 C++ 的桌面开发”的 Visual Studio |
 | CMake | 3.18 或更新 | `pip install cmake`，或系统的软件包 |
 | scikit-build-core、nanobind | 0.10 或更新，2.4 或更新 | `pip` 为构建自动下载 |
 | NumPy、polars | 2.3.5 或更新，2 或更新 | `pip` 与 MDAPY 一起安装 |
@@ -219,4 +219,4 @@ python -c "import polars; print(polars.get_index_type())"   # UInt64
 
 要开发 MDAPY 本身，请用 `pip install -e ".[dev,docs]"` 安装克隆的仓库。[参与贡献](../about/contributing.md#development-setup)说明其中的可选依赖、各种命令，以及测试所对照的程序。
 
-<!-- translated from 6610d38f7485 -->
+<!-- translated from ad5336a6f867 -->

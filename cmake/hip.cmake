@@ -20,7 +20,7 @@ endif()
 # MI200 series; without it, the GPU of the build machine.
 enable_language(HIP)
 find_package(hip REQUIRED)
-set(CMAKE_HIP_STANDARD 17)
+set(CMAKE_HIP_STANDARD 20)
 set(CMAKE_HIP_STANDARD_REQUIRED ON)
 # hipCUB, rocPRIM and rocThrust are headers; their CMake targets would compile
 # every source that links them as HIP, the host code too

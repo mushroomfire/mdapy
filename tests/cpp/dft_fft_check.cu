@@ -5,7 +5,7 @@
 //
 // BoxFft against cuFFT, on its own (no Python): results and times.
 //
-//   nvcc -O3 -std=c++17 -arch=sm_86 -Isrc -o dft_fft_check \
+//   nvcc -O3 -std=c++20 -arch=sm_86 -Isrc -o dft_fft_check \
 //        src/dft/fft/box_fft.cu tests/cpp/dft_fft_check.cu -lcufft
 //   ./dft_fft_check check             every type on a set of sizes and batches
 //   ./dft_fft_check bench [repeats]   times on the shapes of the DFT

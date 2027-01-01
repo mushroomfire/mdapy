@@ -202,7 +202,7 @@ pip install .
 
 | Needed | Version | How to get it |
 |---|---|---|
-| A C++ compiler | C++17: GCC, Clang or MSVC | Debian, Ubuntu: `sudo apt install g++`; Fedora, RHEL: `sudo dnf install gcc-c++`; macOS: `xcode-select --install`; Windows: Visual Studio with "Desktop development with C++" |
+| A C++ compiler | C++20: GCC 11 or newer, Clang, or MSVC of Visual Studio 2022 | Debian, Ubuntu: `sudo apt install g++`; Fedora, RHEL: `sudo dnf install gcc-c++`; macOS: `xcode-select --install`; Windows: Visual Studio with "Desktop development with C++" |
 | CMake | 3.18 or newer | `pip install cmake`, or the package of your system |
 | scikit-build-core, nanobind | 0.10 or newer, 2.4 or newer | `pip` fetches them for the build |
 | NumPy, polars | 2.3.5 or newer, 2 or newer | `pip` installs them with MDAPY |

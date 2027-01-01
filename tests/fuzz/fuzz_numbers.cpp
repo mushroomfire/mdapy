@@ -5,7 +5,7 @@
 //
 // A libFuzzer target of the number kernels of text files, with clang:
 //
-//   clang++ -std=c++17 -O1 -g -fsanitize=fuzzer,address,undefined -ffp-contract=off
+//   clang++ -std=c++20 -O1 -g -fsanitize=fuzzer,address,undefined -ffp-contract=off
 //       -Isrc/cpp -o fuzz_numbers tests/fuzz/fuzz_numbers.cpp
 //       src/cpp/core/parallel.cpp src/cpp/io/text.cpp
 //   ./fuzz_numbers -max_total_time=600 corpus/

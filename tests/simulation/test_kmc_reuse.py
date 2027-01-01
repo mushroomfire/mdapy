@@ -21,8 +21,8 @@ from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.errors import InvalidParameter
 from mdapy.properties.transport import vineyard_rate
-from mdapy.simulation import _kmc_events, find_events, kinetic_monte_carlo
-from mdapy.simulation._kmc_matching import (
+from mdapy.simulation.monte_carlo import _kmc_events, find_events, kinetic_monte_carlo
+from mdapy.simulation.monte_carlo._kmc_matching import (
     Surroundings,
     covered,
     kinds,

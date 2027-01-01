@@ -135,6 +135,7 @@ hide:
 - **[透射电子显微术](electron-microscopy.md)** 计算高分辨像，以及包含多次散射的衍射花样。
 - **[扫描透射电子显微术](scanning-microscopy.md)** 计算聚焦探针扫描得到的 HAADF、ABF 和相位像，以及 4D-STEM 数据。
 - **[衍射衬度](diffraction-contrast.md)** 计算位错、位错环和层错的明场像、暗场像和弱束像，样品可以有数百万个原子。
+- **[原子探针层析](atom-probe.md)** 让针尖的原子逐个蒸发，计算它们在探测器上的击中点，并由模拟或实测的击中点重构样品。
 
 </div>
 
@@ -282,4 +283,4 @@ rdf = RadialDistributionFunction(cutoff=6.0).compute(system, neighbors=nl)
 - 体系缺少分析需要的列时，抛出 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)；
 - 取消计算时，抛出 [`Cancelled`](../reference/api/utilities.md#mdapy.errors.Cancelled)。
 
-<!-- translated from 723acd5893a2 -->
+<!-- translated from c491594f4ef3 -->

@@ -29,7 +29,7 @@ MDAPY 有自己的分子动力学（MD）引擎，它是为材料写的，适用
 
     **[弛豫、路径与速率](#relaxation-paths-and-rates)**
 
-    弛豫结构，寻找鞍点和势垒，跟踪很久才发生一次的事件。
+    弛豫结构，寻找路径、鞍点、势垒和速率。
 
 -   [![300、900 和 1500 K 下的半个铜团簇，按结构着色](../examples/images/cluster-melting-atoms.png)](#running-molecular-dynamics)
 
@@ -61,11 +61,11 @@ MDAPY 有自己的分子动力学（MD）引擎，它是为材料写的，适用
 
     让磁矩和原子一起运动，或者把轻原子当作量子粒子处理。
 
--   [![合金的化学有序度随温度的变化，升温与降温](images/swap-monte-carlo.png)](#sampling-equilibrium)
+-   [![合金的化学有序度随温度的变化，升温与降温](images/swap-monte-carlo.png)](#monte-carlo)
 
-    **[平衡态采样](#sampling-equilibrium)**
+    **[蒙特卡洛](#monte-carlo)**
 
-    找出合金的化学有序，或者对有多个状态的小体系采样。
+    找出合金的化学有序，在很长的时间里跟踪很少发生的事件，或者对有多个状态的小体系采样。
 
 </div>
 
@@ -110,7 +110,6 @@ MDAPY 有自己的分子动力学（MD）引擎，它是为材料写的，适用
 - **[最小能量路径](neb.md)** 用微动弹性带（NEB）方法寻找两个状态之间的路径和势垒。`neb` · *CPU · 力在 GPU 上*
 - **[从单个状态寻找鞍点](dimer.md)** 不知道末态时，用二聚体方法寻找鞍点。`dimer` · *CPU · 力在 GPU 上*
 - **[由过渡态理论计算速率](transition-rates.md)** 由势垒和原子的振动计算事件多久发生一次。`vineyard_rate`
-- **[动力学蒙特卡洛](kinetic-monte-carlo.md)** 找出从一个状态出发会发生哪些事件，再一个状态接一个状态地走下去，模拟很长的时间。`find_events`、`kinetic_monte_carlo` · *CPU · 力在 GPU 上*
 
 </div>
 
@@ -187,11 +186,13 @@ MDAPY 有自己的分子动力学（MD）引擎，它是为材料写的，适用
 
 </div>
 
-## 平衡态采样 { #sampling-equilibrium }
+## 蒙特卡洛 { #monte-carlo }
 
 <div class="features" markdown>
 
+- **[蒙特卡洛概览](monte-carlo.md)** 哪个函数回答哪类问题，哪种方法能给出时间。
 - **[蒙特卡洛交换原子](swap-monte-carlo.md)** 用蒙特卡洛（MC）交换原子，找出合金的化学有序，支持 EAM、NEP 和 MIRAP 势函数，可以单独做，也可以在 MD 中做。`swap_monte_carlo`、`SwapAtoms` · *CPU · GPU*
+- **[动力学蒙特卡洛](kinetic-monte-carlo.md)** 找出从一个状态出发会发生哪些事件，再一个状态接一个状态地走下去，模拟很长的时间。`find_events`、`kinetic_monte_carlo` · *CPU · 力在 GPU 上*
 - **[副本交换（并行回火）](parallel-tempering.md)** 小体系的各个状态之间有势垒时，同时在许多温度下模拟来采样。`ParallelTempering` · *CPU · GPU*
 
 </div>
@@ -259,4 +260,4 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 
 `md.thermo` 是一张 polars 表，每次记录占一行。`md.frames`、`md.iterate` 和 `md.system` 返回 `System` 对象，和从文件读入的结构一样，可以用于所有[分析](../analysis/index.md)和[画图](../analysis/visualization/rendering.md)。有三个例子演示了完整的研究：[铜团簇熔化](../examples/cluster-melting.md)、[钨和 MoNbTaVW 的辐照损伤](../examples/radiation-cascade.md)以及[铜的冲击与层裂](../examples/shock.md)。
 
-<!-- translated from ff81399258a5 -->
+<!-- translated from 2474b12e8924 -->

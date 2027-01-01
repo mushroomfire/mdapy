@@ -428,6 +428,11 @@ the top of the page finds any name.
 | two-beam condition | a tilt of the crystal at which only the transmitted beam and one reflection are strong; `DiffractionContrast.reflections` |
 | excitation error | the distance s of a reflection from the Ewald sphere along the zone axis in 1/Å, positive inside the sphere, 0 at the Bragg condition; `excitation_error` |
 | extinction distance | the thickness over which the electrons go from the transmitted beam to a reflection and back at the Bragg condition; `DiffractionContrast.extinction_distance` |
+| atom probe tomography, APT | the analysis of a needle whose atoms leave one by one in a high field: the hits of the ions on a detector give the elements and, by a reconstruction, the positions; `mdapy.analysis.atom_probe`. See [Atom probe tomography](../analysis/atom-probe.md) |
+| evaporation field | the field at which an atom leaves a surface as an ion (V/Å; 1 V/Å = 10 V/nm); `evaporation_fields` of `evaporate` |
+| shank | the conical part of a tip below its cap; `shank_angle` of `cut_tip`, and `shank` of `evaporate` for its length |
+| image compression factor, ξ | how far behind the center of the cap the point lies from which the hits on a detector are projected: 1 at the center, 2 at the opposite side of the sphere; `compression` of `reconstruct` |
+| field factor | the voltage of a tip divided by its radius and its field; `field_factor` of `reconstruct` |
 | weak-beam method | a dark-field image of a reflection with a large excitation error, in which only the strongly bent planes close to a dislocation are bright |
 | frozen phonons | the average of the intensities over arrangements of vibrating atoms, each standing still while an electron passes; `vibrations`, or frames of a simulation |
 
@@ -649,10 +654,10 @@ Boolean options are named positively, for example `include_self=True`.
 - **Conversion** to other packages lives in `mdapy.interop`, as `to_*` and
   `from_*` functions.
 - **Running a simulation** lives in `mdapy.simulation`: `MolecularDynamics`,
-  `minimize`, `neb`, `dimer`, `find_events`, `kinetic_monte_carlo`,
-  `swap_monte_carlo`, `ParallelTempering`, `temperature_ladder`,
-  `thermal_velocities`, `set_pka`, and the controls of a run in
-  `mdapy.simulation.controls`.
+  `minimize`, `neb`, `dimer`, `ParallelTempering`, `temperature_ladder`,
+  `thermal_velocities`, `set_pka`, the controls of a run in
+  `mdapy.simulation.controls`, and Monte Carlo in `mdapy.simulation.monte_carlo`:
+  `swap_monte_carlo`, `find_events`, `kinetic_monte_carlo`.
 - **Properties of materials** are functions in `mdapy.properties`, grouped by what
   they give, whatever the method: `defects`, `elastic`, `phonons`, `transport`,
   `thermodynamics`, `electronic` and `magnetism`, such as

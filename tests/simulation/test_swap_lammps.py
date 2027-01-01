@@ -15,7 +15,7 @@ import mdapy
 from mdapy.build import build_crystal, random_alloy
 from mdapy.calculators import EAM
 from mdapy.neighbor import NeighborList
-from mdapy.simulation import swap_monte_carlo
+from mdapy.simulation.monte_carlo import swap_monte_carlo
 
 from calculators.eam_files import write_setfl
 

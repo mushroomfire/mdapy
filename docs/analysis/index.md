@@ -172,6 +172,8 @@ all analyses are [used in the same way](#how-an-analysis-is-used).
   and phase images of a focused probe, and 4D-STEM data.
 - **[Diffraction contrast](diffraction-contrast.md)** Computes bright-field, dark-field and
   weak-beam images of dislocations, loops and faults in samples of millions of atoms.
+- **[Atom probe tomography](atom-probe.md)** Evaporates a tip atom by atom, computes the
+  hits on the detector, and reconstructs the volume from simulated or measured hits.
 
 </div>
 

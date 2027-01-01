@@ -29,7 +29,7 @@ from mdapy.core.system import System
 from mdapy.elements import SYMBOLS, atomic_masses
 from mdapy.errors import CalculationFailed, InvalidParameter, MissingProperty
 from mdapy.neighbor import NeighborList
-from mdapy.simulation._kmc import _count, _positive
+from mdapy.simulation.monte_carlo._kmc import _count, _positive
 
 # fewer effective samples of a direction than this, and it is not converged
 _FEW = 100

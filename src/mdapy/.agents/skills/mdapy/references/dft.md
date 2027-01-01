@@ -5,7 +5,7 @@ GPU part of MDAPY: `pip install "mdapy[cuda12]"` for NVIDIA, `"mdapy[rocm6]"` fo
 Without them it raises an error, and there is no slower way on the processor. Check first with
 `python -c "import mdapy; mdapy.show_versions()"`.
 
-It also needs pseudopotentials in UPF format, one file for each element, in the folder
+It also needs pseudopotentials in UPF format (local ones also in psp8), one file for each element, in the folder
 `$MDAPY_PSEUDO_DIR` or `pseudopotentials=`. MDAPY ships none: ask where they are, or say which
 table to download (`dft/first.md`). Never mix functionals between files.
 
@@ -45,7 +45,7 @@ write("label.xyz", result.attach(aluminium))  # one labelled frame of a training
   Several starts can end in several states: take the lowest, and look at the moments in
   `dft.last`.
 - **Isolated molecules, slabs, charged cells** interact with their images: `dft/slabs.md`,
-  `dft/charged-cells.md`.
+  `dft/charged-cells.md`. A box may be open along a vector with at least 10 Å of vacuum.
 - PBE overestimates lattice constants a little and underestimates band gaps by a third or more;
   that is the functional, not an error to fix. `functional="hse"` for gaps, at a high cost.
 
@@ -54,7 +54,8 @@ write("label.xyz", result.attach(aluminium))  # one labelled frame of a training
 A `DFT` is a calculator: `minimize`, `elastic_constants`, `phonons`, `neb` and
 `vacancy_formation_energy` take it as they take an EAM. Keep cells below a few hundred atoms.
 Bands and densities of states: `mdapy.properties.electronic.electronic_structure(cell, dft)`.
-A field that does not converge: `dft/scf.md`, not a looser `tolerance`. Every topic, from
+Orbital-free DFT, TDDFT, hot electrons, magnetism and analyses of the electrons:
+[electrons.md](electrons.md). A field that does not converge: `dft/scf.md`, not a looser `tolerance`. Every topic, from
 hybrids to magnetic anisotropy, is listed in `dft/index.md`.
 
 In `mdapy.properties.electronic`, in real time on the GPU as every `DFT`:

@@ -13,7 +13,7 @@ import numpy as np
 from mdapy.analysis import WarrenCowley
 from mdapy.build import build_crystal, random_alloy
 from mdapy.calculators import EAM
-from mdapy.simulation import swap_monte_carlo
+from mdapy.simulation.monte_carlo import swap_monte_carlo
 from mdapy.visualization import plot
 
 potential = EAM.zhou(["Cu", "Au"])
@@ -295,4 +295,4 @@ result = swap_monte_carlo(alloy, potential, temperature=700.0, swaps=20_000)
 !!! quote "请引用"
     [Metropolis 等 (1953)](../reference/references.md#metropolis1953)；在分子动力学中做交换时，还有 [Sadigh 等 (2012)](../reference/references.md#sadigh2012)。
 
-<!-- translated from 0648acb0fbc7 -->
+<!-- translated from 64566997cca0 -->

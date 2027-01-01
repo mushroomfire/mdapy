@@ -27,7 +27,15 @@ labelled = result.attach(crystal)  # forces as a column, energy and virial in in
   where its Python module is installed.
 - `device="cuda"` puts a potential, and the dynamics with it, on the GPU, NVIDIA or AMD, for large
   systems and machine-learned models.
-- Any calculator of ASE: `mdapy.interop.from_ase_calculator(calculator)`.
+- Any calculator of ASE: `mdapy.interop.from_ase_calculator(calculator)`. A model of PyTorch:
+  `Torch` (`simulation/potentials/torch.md`). Your own: subclass `Calculator`, whose result is
+  a `CalculatorResult`, and test it with `mdapy.calculators.testing.check_calculator`
+  (`simulation/potentials/writing.md`).
+- Pair potentials from numbers: `LennardJones`, `Morse`, `UhlenbeckFord`, `ZBL`
+  (`simulation/potentials/pair-potentials.md`). `Overlay([...])` adds calculators, as ZBL for
+  cascades or `D3` for dispersion, whose `functional` is that of the model
+  (`simulation/potentials/overlay.md`, `simulation/potentials/d3.md`). `Springs` ties atoms to
+  sites.
 
 ## Relaxation
 
@@ -109,3 +117,25 @@ stress = np.stack(pulled["stress"].to_numpy())[:, 0]  # xx in GPa, positive in t
 `neb(initial, final, potential)` takes two **relaxed** states with the same atoms in the same
 order, and gives `.barrier`. Make the final state from the initial one, moving the atom that
 jumps; do not build it separately. See `simulation/neb.md`.
+
+## More in molecular dynamics
+
+Monte Carlo swaps, parallel tempering and saddle points: [monte-carlo.md](monte-carlo.md).
+Controls go in `controls=[...]` of `md.run`, from `mdapy.simulation.controls`.
+
+| What | Function | Runs on | Page |
+|---|---|---|---|
+| quantum nuclei (path integrals) | `MolecularDynamics(..., beads=P)` | processor, processes; forces on GPU | `simulation/pimd.md` |
+| time step by the fastest atom | `AdaptiveTimestep` | processor, GPU, LAMMPS | `simulation/adaptive-timestep.md` |
+| radiation damage: first atom; friction of electrons | `mdapy.simulation.set_pka`; `ElectronicStopping` | processor, GPU, LAMMPS | `simulation/running.md`, `simulation/electronic-stopping.md` |
+| two-temperature model (laser, cascades) | `TwoTemperature` | processor, GPU; LAMMPS with limits | `simulation/two-temperature.md` |
+| growth of films, sputtering | `Deposit` | processor, GPU; not LAMMPS | `simulation/deposition.md` |
+| spins and lattice | `SpinHamiltonian` with `SpinLangevin` | processor, GPU; one process, not LAMMPS | `simulation/spin-lattice.md` |
+| switch between two potentials (free energy) | `Switch` | processor, GPU; not LAMMPS | `simulation/switching.md` |
+| shocks: piston; Hugoniostat; MSST | `Wall`; `ensemble="nphug"`; `ensemble="msst"` | processor, GPU, LAMMPS | `simulation/shock.md` |
+
+- Velocities of a temperature as a function: `mdapy.simulation.thermal_velocities`.
+- Results of `minimize`, `neb`, `dimer` are a `MinimizeResult`, `NEBResult`, `DimerResult`.
+- Resume a long run: `run(..., restart=, restart_every=)`, then `MolecularDynamics.load`
+  (`simulation/restart.md`). Large systems over MPI: `simulation/processes.md`.
+- With a `LAMMPS` calculator, several of these need `engine="mdapy"`; the page says so.

@@ -64,8 +64,9 @@ binding, its test and its page. For an analysis, `src/mdapy/analysis/_strain.py`
   cannot write good Chinese, say so in the pull request.
 - **Docstrings** (numpy style) give the meaning, exact type (`float64`, `int32`, `(N, 3)
   float64`), unit and default of inputs and outputs, no formulas and no method.
-- **The skill for users** names functions, parameters and pages; `tests/test_skill.py` fails
-  when one of them goes. Change the skill with the API.
+- **The skill for users** names every public function and class, with parameters and pages;
+  `tests/test_skill.py` fails when one is missing from it or no longer exists. Update the
+  skill in the same change as the feature or the API.
 - **Names and headers.** "MDAPY" in prose, `mdapy` in code. Each source file starts with the
   notice of the MPL-2.0 that the others have. Private names: `__x` for a class alone, `_x` for
   the package.

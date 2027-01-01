@@ -25,8 +25,8 @@ from mdapy.calculators._base import Calculator
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
-from mdapy.simulation._kmc_events import EventCatalog, _Compare, _Finder
 from mdapy.simulation._log import _Log, _machine
+from mdapy.simulation.monte_carlo._kmc_events import EventCatalog, _Compare, _Finder
 
 _STEP_COLUMNS = (
     ("step", "{:d}", 8),

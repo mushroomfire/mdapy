@@ -2381,6 +2381,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.simulation.controls.ForceBias" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ForceBias
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.simulation.controls.Deposit" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3684,6 +3695,17 @@
         
       </ul>
     </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.controls.ForceBias" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ForceBias
+      
+    </span>
+  </a>
   
 </li>
         
@@ -5924,7 +5946,9 @@ run began and the energy they added, with its <code>max_distance</code> also
 mean; the same of the changes of a named <code>ChangeElements</code>, with
 <code>&lt;name&gt;_n_&lt;element&gt;</code> (int64), the number of places with each of its
 elements, and <code>&lt;name&gt;_mu_&lt;element&gt;</code> (eV), the chemical potential that
-acts on each constrained one; with a <code>Deposit</code> atoms (int64), their number, and of a named
+acts on each constrained one; <code>&lt;name&gt;_energy</code> (eV) and
+<code>&lt;name&gt;_sampled_temperature</code> (K) of a named <code>ForceBias</code>, the energy its
+moves added since its run began and the temperature they sampled; with a <code>Deposit</code> atoms (int64), their number, and of a named
 one <code>&lt;name&gt;_arrived</code>, <code>&lt;name&gt;_left</code> (int64) and
 <code>&lt;name&gt;_energy</code> (eV), the atoms that arrived and those taken out
 since its run began and the energy both added; with magnetic moments
@@ -6800,12 +6824,12 @@ None, keeping none.</p>
             <td>
               <div class="doc-md-description">
                 <p>Hold, Move, AddForce, Langevin, Deform, AdaptiveTimestep,
-SwapAtoms or ChangeElements: what is done to groups of atoms, the
-box or the time step during the run: atoms held, moved at a
+SwapAtoms, ChangeElements or ForceBias: what is done to groups of
+atoms, the box or the time step during the run: atoms held, moved at a
 velocity, pushed, or kept at a temperature, the box deformed at
 constant rates, the time step set by the fastest atom, atoms of
 different elements that trade places, or atoms that change their
-element, by Monte Carlo. Held and moved atoms take no part in the
+element, by Monte Carlo, atoms moved by force-bias Monte Carlo. Held and moved atoms take no part in the
 thermostat, and the temperature counts the directions that move
 freely; moved atoms not with a barostat, nor held ones in LAMMPS,
 neither with a deformation, baths not with the thermostat of "nvt"
@@ -7250,12 +7274,12 @@ the start and the end. Default 100.</p>
             <td>
               <div class="doc-md-description">
                 <p>Hold, Move, AddForce, Langevin, Deform, AdaptiveTimestep,
-SwapAtoms or ChangeElements: what is done to groups of atoms, the
-box or the time step during the run: atoms held, moved at a
+SwapAtoms, ChangeElements or ForceBias: what is done to groups of
+atoms, the box or the time step during the run: atoms held, moved at a
 velocity, pushed, or kept at a temperature, the box deformed at
 constant rates, the time step set by the fastest atom, atoms of
 different elements that trade places, or atoms that change their
-element, by Monte Carlo. Held and moved atoms take no part in the
+element, by Monte Carlo, atoms moved by force-bias Monte Carlo. Held and moved atoms take no part in the
 thermostat, and the temperature counts the directions that move
 freely; moved atoms not with a barostat, nor held ones in LAMMPS,
 neither with a deformation, baths not with the thermostat of "nvt"
@@ -11833,6 +11857,199 @@ none.</p>
     </div>
 
 </div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.simulation.controls.ForceBias" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">ForceBias</span>
+
+
+<a href="#mdapy.simulation.controls.ForceBias" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ForceBias</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">every</span><span class="p">,</span> <span class="n">moves</span><span class="p">,</span> <span class="n">max_move</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Force-bias Monte Carlo during a run: every so many steps, moves in which
+every atom goes at random, drawn towards the force on it, all accepted, as
+<code>mdapy.simulation.monte_carlo.force_bias_monte_carlo</code> makes them. The
+velocities, the box and the time stay, and the dynamics goes on from the
+places the moves leave. For any potential in MDAPY's dynamics.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>every</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Steps between the moves, positive: they are made at the end of a
+step, first after <code>every</code> steps of the run.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>moves</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of moves each time, positive, each of every atom with one
+computation of the forces.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_move</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The longest move along an axis of the lightest atom in Å, positive,
+among the atoms at the start of the run and the elements that a
+<code>Deposit</code> or a <code>ChangeElements</code> may bring.
+That of an atom of mass m is shorter by the fourth root of the ratio
+of the masses.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperature</code>
+            </td>
+            <td>
+                  <code>float64 or (float64, float64)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Temperature of the moves in K, positive, or its values at the start
+and the end of the run. Default None, that of the thermostat of
+"nvt" or "npt" at the step; "nve" and "nph" need one.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mask</code>
+            </td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) bool, the atoms that move. Default all. Atoms held or moved by
+other controls stay in either case.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>seed</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Seed of the draws, positive; unpredictable when None. The runs of
+one MolecularDynamics with a seed draw one sequence of random
+numbers, each run going on where the last with that seed stopped.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>name</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>With a name, <code>thermo</code> records <code>&lt;name&gt;_energy</code>, the potential
+energy in eV that the moves added since the run began, and
+<code>&lt;name&gt;_sampled_temperature</code> in K, the temperature at which atoms
+of a solid near equilibrium feel the forces that the atoms felt after
+the last moves, null before the first. Default None, recording none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
 
 
 

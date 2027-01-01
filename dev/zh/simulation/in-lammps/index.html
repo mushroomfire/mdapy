@@ -1787,6 +1787,8 @@
       
         
       
+        
+      
     
     
     
@@ -2455,6 +2457,10 @@
 <td>没有。它需要 MDAPY 的 <code>EAM</code>、<code>NEP</code> 或 <code>MIRAP</code>。LAMMPS 有自己的 <code>fix atom/swap</code>，可以用 <code>md.command</code> 定义</td>
 </tr>
 <tr>
+<td><a href="../force-bias/#between-the-steps-of-molecular-dynamics"><code>ForceBias</code></a></td>
+<td>没有，请用 <code>engine="mdapy"</code>，或者用 <code>md.command</code> 定义 LAMMPS 自己的 <code>fix tfmc</code></td>
+</tr>
+<tr>
 <td><a href="../deposition/"><code>Deposit</code></a></td>
 <td>没有，请用 <code>engine="mdapy"</code></td>
 </tr>
@@ -2465,7 +2471,7 @@
 <ul>
 <li><a href="../pimd/">路径积分</a>（<code>beads</code>）和 <code>movable</code> 列；</li>
 <li><code>mass</code> 列中的质量与 LAMMPS 所用的不同，例如同位素的质量；</li>
-<li><a href="../switching/"><code>Switch</code></a> 和 <a href="../deposition/"><code>Deposit</code></a>；</li>
+<li><a href="../switching/"><code>Switch</code></a>、<a href="../force-bias/#between-the-steps-of-molecular-dynamics"><code>ForceBias</code></a> 和 <a href="../deposition/"><code>Deposit</code></a>；</li>
 <li><code>fix ttm</code> 做不到的 <a href="../two-temperature/"><code>TwoTemperature</code></a>，即以下任一情况：热容、热导率或耦合系数随温度变化，由电子接收 <a href="../electronic-stopping/"><code>ElectronicStopping</code></a> 的能量，与电子耦合的原子有几种质量，或者用在<a href="../two-temperature/#in-a-box-with-vacuum">带真空的盒子</a>中；</li>
 <li>任意取向的盒子中的<a href="../walls/">壁面</a>，以及只沿某些方向<a href="../controls/">固定</a>的原子；</li>
 <li>任意一侧的移动壁面；</li>
@@ -2554,7 +2560,7 @@
 </tbody>
 </table>
 <p>其他错误见<a href="../running/#errors">运行分子动力学</a>。</p>
-<!-- translated from 778dc7cffa98 -->
+<!-- translated from ceeaa4413cf2 -->
 
 
 

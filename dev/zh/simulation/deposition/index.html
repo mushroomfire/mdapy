@@ -1809,6 +1809,8 @@
       
         
       
+        
+      
     
     
     
@@ -2477,7 +2479,7 @@
 <p><em>最初三个新原子层的覆盖度随到达原子数的变化。第一层快要填满时，第二层才开始生长。</em></p>
 <h2 id="what-the-simulation-leaves-out">模拟没有包括什么<a class="headerlink" href="#what-the-simulation-leaves-out" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>真实的生长速率。</strong> 这里 90 ps 长出两层，相当于 4 m/s。实验中薄膜的生长速率是 0.1 到 10 nm/s，至少慢一亿倍。模拟中的原子落下后能找到一个位置，但来不及扩散，下一批原子就到了。<a href="#an-alloy-film">交换原子</a>可以弥补其中一部分：它会重新排布元素，但不能说明这需要多长时间。</li>
+<li><strong>真实的生长速率。</strong> 这里 90 ps 长出两层，相当于 4 m/s。实验中薄膜的生长速率是 0.1 到 10 nm/s，至少慢一亿倍。模拟中的原子落下后能找到一个位置，但来不及扩散，下一批原子就到了。<a href="#an-alloy-film">交换原子</a>可以弥补其中一部分：它会重新排布元素，但不能说明这需要多长时间。在前后两个原子到达之间用<a href="../force-bias/#between-the-steps-of-molecular-dynamics">力偏置蒙特卡洛</a>可以让位置弛豫，同样没有时间。</li>
 <li><strong>薄膜的真实温度。</strong> 每个原子把自己的动能和结合能带到表面，在铜中约为 3.5 eV，这些热量全都要往下流到热浴。所以在模拟的沉积速率下，薄膜顶部比热浴热。薄膜越厚，温差越大；导热差的材料，例如金属玻璃，温差也更大。想知道影响有多大，可以比较两种沉积速率。也可以把很长的沉积分成几段模拟，每段都给已经长出的原子加一个 <code>Langevin</code>。一段模拟的掩码，对应它开始时的原子，共 <code>len(md.system)</code> 个。</li>
 <li><strong>电荷。</strong> 离子当作中性原子处理。</li>
 </ul>
@@ -2743,7 +2745,7 @@
 <li><strong>盒子</strong>沿两个垂直于 z 的矢量必须是周期的，沿第三个矢量必须是开放的。</li>
 <li><strong>平面</strong>与薄膜最高原子的距离，应当始终大于势函数的截断半径。新原子出发时，与其他所有原子的距离都大于截断半径。如果抽到的位置离某个原子太近，MDAPY 会重新抽取。平面离粗糙的薄膜很近时，就只剩薄膜低谷上方的位置可用；连续抽 100 次都不成功，模拟就会停止，并抛出 <code>CalculationFailed</code>。薄膜中的原子如果升到平面以上，也同样会移除。</li>
 <li><strong>各层的安排。</strong> 最底层要固定，否则到达的原子的动量会把整块晶体往下推。热浴要放在撞击影响不到的深度，以免减慢受撞击的原子。<code>Deposit</code> 只能与 <code>ensemble="nve"</code> 一起使用，因为作用在所有原子上的恒温器或恒压器，也会减慢飞行中的原子。</li>
-<li><strong>新原子</strong>不属于这段模拟中的任何 <code>Hold</code>、<code>Move</code>、<code>AddForce</code> 或 <code>Langevin</code>。<code>ElectronicStopping</code> 对它们起作用，<code>SwapAtoms</code> 也可能交换它们，无论掩码是什么。</li>
+<li><strong>新原子</strong>不属于这段模拟中的任何 <code>Hold</code>、<code>Move</code>、<code>AddForce</code> 或 <code>Langevin</code>。<code>ElectronicStopping</code> 对它们起作用，<code>SwapAtoms</code> 也可能交换它们，<code>ForceBias</code> 也会移动它们，无论掩码是什么。</li>
 <li><strong>开销。</strong> 每次有原子到达，MDAPY 都要重建一次近邻列表，并多算一次力。无论一次到达多少个原子（<code>atoms</code>），这在 CPU 上都相当于两三步的时间，在 GPU 上相当于三到六步。</li>
 </ul>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
@@ -2785,7 +2787,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>&lt;name&gt;_energy</code> 可以用来检查时间步长。没有热浴时，<code>total_energy</code> 减去 <code>&lt;name&gt;_energy</code> 应当保持不变，只剩时间步长的误差。有热浴时，还要减去每个设了名称的 <code>Langevin</code> 的 <code>&lt;name&gt;_energy</code>；使用 <code>ElectronicStopping</code> 时，要加上 <code>electronic_loss</code>。</p>
+<p><code>&lt;name&gt;_energy</code> 可以用来检查时间步长。没有热浴时，<code>total_energy</code> 减去 <code>&lt;name&gt;_energy</code> 应当保持不变，只剩时间步长的误差。有热浴时，还要减去每个设了名称的 <code>Langevin</code> 和 <code>ForceBias</code> 的 <code>&lt;name&gt;_energy</code>；使用 <code>ElectronicStopping</code> 时，要加上 <code>electronic_loss</code>。</p>
 <p><code>md.departed</code> 是一个 <code>polars.DataFrame</code>，列出所有各段模拟中移除的原子：</p>
 <table>
 <thead>
@@ -2842,7 +2844,7 @@
 <li>一段模拟中有两个 <code>Deposit</code>，或者有一个，但同时用了下面任何一项：<code>Deform</code>、<code>Switch</code>、<code>TwoTemperature</code>、<code>SpinLangevin</code>、<a href="../../properties/thermal-conductivity/"><code>thermal_conductivity</code></a> 的热场、没有设 <code>max_distance</code> 的 <code>SwapAtoms</code>，或者 z 方向高侧的 <code>Wall</code>；</li>
 <li>多个进程各用一个 GPU，或者多个进程中使用 <code>SwapAtoms</code>。这两种情况请只用一个进程。</li>
 </ul>
-<!-- translated from 982e9dfd0d31 -->
+<!-- translated from 21083cbea76f -->
 
 
 

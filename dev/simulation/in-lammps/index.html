@@ -1785,6 +1785,8 @@
       
         
       
+        
+      
     
     
     
@@ -2458,6 +2460,10 @@ directly. <a href="../../examples/mpi/">LAMMPS on many processes with MPI</a> us
 <td>none. It needs an <code>EAM</code>, a <code>NEP</code> or a <code>MIRAP</code> of MDAPY. LAMMPS has its own <code>fix atom/swap</code>, which you can define with <code>md.command</code></td>
 </tr>
 <tr>
+<td><a href="../force-bias/#between-the-steps-of-molecular-dynamics"><code>ForceBias</code></a></td>
+<td>none. Use <code>engine="mdapy"</code>, or define LAMMPS's own <code>fix tfmc</code> with <code>md.command</code></td>
+</tr>
+<tr>
 <td><a href="../deposition/"><code>Deposit</code></a></td>
 <td>none. Use <code>engine="mdapy"</code></td>
 </tr>
@@ -2470,7 +2476,8 @@ energy and the virial at each step. This adds:</p>
 <ul>
 <li><a href="../pimd/">path integrals</a> (<code>beads</code>) and the <code>movable</code> column;</li>
 <li>a <code>mass</code> column with other masses than those that LAMMPS takes, for example of isotopes;</li>
-<li><a href="../switching/"><code>Switch</code></a> and <a href="../deposition/"><code>Deposit</code></a>;</li>
+<li><a href="../switching/"><code>Switch</code></a>, <a href="../force-bias/#between-the-steps-of-molecular-dynamics"><code>ForceBias</code></a>
+  and <a href="../deposition/"><code>Deposit</code></a>;</li>
 <li>a <a href="../two-temperature/"><code>TwoTemperature</code></a> that <code>fix ttm</code> cannot do: with a heat capacity, a
   conductivity or a coupling that depends on the temperature, together with an
   <a href="../electronic-stopping/"><code>ElectronicStopping</code></a> whose energy the electrons take, with

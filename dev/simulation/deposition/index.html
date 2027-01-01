@@ -1807,6 +1807,8 @@
       
         
       
+        
+      
     
     
     
@@ -2492,7 +2494,9 @@ layer begins when the first is nearly full.</em></p>
   films grow at 0.1 to 10 nm/s, at least a hundred million times more slowly. The simulated
   atoms find a place where they land, but have no time to diffuse before the next ones
   arrive. <a href="#an-alloy-film">Swaps of atoms</a> make up for a part of this: they rearrange the
-  elements, but do not tell how long that takes.</li>
+  elements, but do not tell how long that takes. <a href="../force-bias/#between-the-steps-of-molecular-dynamics">Force-bias Monte
+  Carlo</a> between two arrivals relaxes
+  the positions, also without a time.</li>
 <li><strong>The real temperature of the film.</strong> Each atom brings its kinetic energy and its binding
   energy to the surface, about 3.5 eV in copper, and all of this heat has to flow down to
   the bath. At the rates of a simulation the top of the film is therefore hotter than the
@@ -2823,8 +2827,8 @@ is passed to <code>run</code> or <code>iterate</code> as <code>controls</code>, 
   that it does not slow them. <code>Deposit</code> works only with <code>ensemble="nve"</code>: a thermostat or
   barostat of all the atoms would also slow the atoms in flight.</li>
 <li><strong>The new atoms</strong> do not belong to any <code>Hold</code>, <code>Move</code>, <code>AddForce</code> or <code>Langevin</code> of the
-  run. An <code>ElectronicStopping</code> acts on them, and a <code>SwapAtoms</code> may swap them, whatever its
-  mask.</li>
+  run. An <code>ElectronicStopping</code> acts on them, a <code>SwapAtoms</code> may swap them and a
+  <code>ForceBias</code> moves them, whatever the mask.</li>
 <li><strong>The cost.</strong> At each arrival MDAPY builds a neighbor list and computes the forces once
   more. This takes as long as two or three steps on the processor and three to six steps on
   the GPU, however many <code>atoms</code> arrive together.</li>
@@ -2873,8 +2877,8 @@ frame to frame, which trajectories in xyz, LAMMPS dump and MDAPY's own format ca
 </table>
 <p>You can use <code>&lt;name&gt;_energy</code> to check the time step. Without a bath, <code>total_energy</code> less
 <code>&lt;name&gt;_energy</code> stays constant, apart from the error of the time step. With baths, also
-subtract the <code>&lt;name&gt;_energy</code> of each named <code>Langevin</code>, and with an <code>ElectronicStopping</code> add
-<code>electronic_loss</code>.</p>
+subtract the <code>&lt;name&gt;_energy</code> of each named <code>Langevin</code> and <code>ForceBias</code>, and with an
+<code>ElectronicStopping</code> add <code>electronic_loss</code>.</p>
 <p><code>md.departed</code> is a <code>polars.DataFrame</code> that lists the atoms removed in all the runs:</p>
 <table>
 <thead>

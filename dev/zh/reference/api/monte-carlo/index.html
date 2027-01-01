@@ -1595,6 +1595,45 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#force-bias-monte-carlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Force-bias Monte Carlo
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Force-bias Monte Carlo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.monte_carlo.force_bias_monte_carlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        force_bias_monte_carlo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.monte_carlo.ForceBiasResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ForceBiasResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#kinetic-monte-carlo" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2181,6 +2220,45 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#force-bias-monte-carlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Force-bias Monte Carlo
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Force-bias Monte Carlo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.monte_carlo.force_bias_monte_carlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        force_bias_monte_carlo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.monte_carlo.ForceBiasResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ForceBiasResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#kinetic-monte-carlo" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2341,9 +2419,415 @@
 
 <h1 id="monte-carlo">Monte Carlo<a class="headerlink" href="#monte-carlo" title="Permanent link">&para;</a></h1>
 <p><code>from mdapy.simulation.monte_carlo import ...</code></p>
-<p>Parallel tempering and the controls <code>SwapAtoms</code> and <code>ChangeElements</code> of molecular dynamics are on
-the page of the <a href="../simulation/">simulations</a>.</p>
-<h2 id="kinetic-monte-carlo">Kinetic Monte Carlo<a class="headerlink" href="#kinetic-monte-carlo" title="Permanent link">&para;</a></h2>
+<p>Parallel tempering and the controls <code>SwapAtoms</code>, <code>ChangeElements</code> and <code>ForceBias</code> of molecular
+dynamics are on the page of the <a href="../simulation/">simulations</a>.</p>
+<h2 id="force-bias-monte-carlo">Force-bias Monte Carlo<a class="headerlink" href="#force-bias-monte-carlo" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.simulation.monte_carlo.force_bias_monte_carlo" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">force_bias_monte_carlo</span>
+
+
+<a href="#mdapy.simulation.monte_carlo.force_bias_monte_carlo" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">force_bias_monte_carlo</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">moves</span><span class="p">,</span> <span class="n">max_move</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">record_every</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Force-bias Monte Carlo of the places of the atoms: in each move every
+atom moves at random, drawn towards the force on it, in a box that stays.
+The moves lead to equilibrium at a temperature, but not along a path in
+time, and the longer they are, the higher the temperature they sample.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>system</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms, with a <code>mass</code> or an <code>element</code> column; a <code>movable</code>
+column, (N, 3) bool, keeps each atom still along the directions
+where it is False.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>calculator</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Calculator (mdapy.calculators._base.Calculator)" href="../calculators/#mdapy.calculators.Calculator">Calculator</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The potential, any that gives energies and forces, without magnetic
+moments.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperature</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Temperature in K, positive.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>moves</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of moves, each of every atom with one computation of the
+forces.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_move</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The longest move along an axis of the lightest atom of the system in
+Å, positive. That of an atom of mass m is shorter by the fourth root
+of the ratio of the masses.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mask</code>
+            </td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) bool, the atoms that move. Default all.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>record_every</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Records the energy every this many moves. Default 100.</p>
+              </div>
+            </td>
+            <td>
+                  <code>100</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>seed</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Seed of the draws, not negative: the same seed, the same moves, for
+any number of threads. Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>log</code>
+            </td>
+            <td>
+                  <code>(<span title="str">str</span>, PathLike or stream)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Writes each record to this file, which it overwrites, or to this
+stream. Default None, writing none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>progress</code>
+            </td>
+            <td>
+                  <code><span title="callable">callable</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Called as <code>progress(done, total)</code> with the moves, at each record.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cancel</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CancelToken (mdapy.core.threads.CancelToken)" href="../utilities/#mdapy.CancelToken">CancelToken</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Stops the run, which raises <code>mdapy.errors.Cancelled</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="ForceBiasResult
+
+
+  
+      dataclass
+   (mdapy.simulation.monte_carlo._force_bias.ForceBiasResult)" href="#mdapy.simulation.monte_carlo.ForceBiasResult">ForceBiasResult</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms at the end and the records.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For invalid options, a calculator without forces or with magnetic
+moments, or no atom that moves.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code>MissingProperty</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the system has neither masses nor elements.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code>CalculationFailed</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the energy or the forces are not finite.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Cancelled (mdapy.errors.Cancelled)" href="../utilities/#mdapy.errors.Cancelled">Cancelled</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If cancelled.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.simulation.monte_carlo.ForceBiasResult" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">ForceBiasResult</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.simulation.monte_carlo.ForceBiasResult" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ForceBiasResult</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">records</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The outcome of <code>force_bias_monte_carlo</code>.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.ForceBiasResult.system">system</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms after the last move, with <code>energy</code> in <code>info</code> and their
+periodic images in the column <code>image</code>; the velocities are those
+the system came with.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.ForceBiasResult.records">records</span></code></td>
+            <td>
+                  <code>DataFrame</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The start and then one row every <code>record_every</code> moves and at the
+last: <code>moves</code> (int64), <code>energy</code> (float64, eV) and
+<code>sampled_temperature</code> (float64, K), the temperature at which atoms
+of a solid near equilibrium feel the forces that these feel. The
+part above the temperature given is the error of the length of the
+moves. During a relaxation it tells nothing.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="kinetic-monte-carlo">Kinetic Monte Carlo<a class="headerlink" href="#kinetic-monte-carlo" title="Permanent link">&para;</a></h2>
 
 
 <div class="doc doc-object doc-function">

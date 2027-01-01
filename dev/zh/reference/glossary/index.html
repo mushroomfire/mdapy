@@ -2562,6 +2562,14 @@
 <td>改变元素时，<code>mask</code> 允许、且元素在 <code>chemical_potentials</code> 中的原子；原子分数按这些原子计算</td>
 </tr>
 <tr>
+<td>力偏置蒙特卡洛（force-bias Monte Carlo）</td>
+<td>所有原子同时移动随机的距离，移动偏向受力的方向，全部接受：在某个温度下达到平衡，没有时间；移动距离越长，实际的温度越高；<code>force_bias_monte_carlo</code>，在分子动力学中是 <code>ForceBias</code></td>
+</tr>
+<tr>
+<td>采样温度（sampled temperature）</td>
+<td>用于力偏置蒙特卡洛：在接近平衡的固体中，原子在这个温度下才会受到所算出的力；高出指定温度的部分是移动距离造成的误差；<code>sampled_temperature</code></td>
+</tr>
+<tr>
 <td>虚拟换元（virtual change）</td>
 <td>在一个构型中把某元素的一个原子试作另一元素：只计算能量变化，不作任何改变；<code>chemical_potential_difference</code></td>
 </tr>
@@ -4736,7 +4744,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 24cedec9d78c -->
+<!-- translated from 2c598bcd423c -->
 
 
 

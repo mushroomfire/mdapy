@@ -3645,6 +3645,12 @@
   2.5 Å above the surface, so the cutoff that is right for the energy is enough.</li>
 <li>New: <code>ElectronicStructure.local_dos</code> gives the <a href="../../dft/stm/#the-local-density-of-states">local density of
   states</a> between two energies, a <code>VolumetricField</code>.</li>
+<li>New: <a href="../../simulation/force-bias/">force-bias Monte Carlo</a>. <code>force_bias_monte_carlo</code> in
+  <code>mdapy.simulation.monte_carlo</code> brings atoms to equilibrium at a temperature by random moves that
+  are drawn towards the forces, with any potential without magnetic moments, and returns a
+  <code>ForceBiasResult</code>. The control <code>ForceBias</code> makes the moves between the steps of molecular dynamics,
+  for example between the atoms that arrive on a film, on the processor, on many processes and on
+  GPUs. Both record the temperature that the moves sample, which tells whether they are too long.</li>
 <li>New: <a href="../../dft/laser-pulses/">laser pulses</a>. <code>laser_excitation</code> in <code>mdapy.properties.electronic</code>
   computes the energy that a crystal absorbs from a femtosecond laser pulse, by time-dependent
   density-functional theory in real time on NVIDIA and AMD GPUs, with LDA, PBE or PBEsol, without
@@ -3902,6 +3908,11 @@
   for an atom that is not in the reference. It is a <code>MissingProperty</code> and an <code>InvalidParameter</code>.</li>
 <li><code>EAM</code>, <code>NEP</code>, <code>MIRAP</code> and <code>Torch</code> raise an error for a missing file that is both a
   <code>FileNotFoundError</code> and an <code>InvalidParameter</code>, as <code>Tersoff</code>, <code>StillingerWeber</code>, <code>ADP</code> and <code>MEAM</code> do.</li>
+<li>Fixed: <strong>results that change: molecular dynamics with <code>Springs</code> in a box that is not along the
+  axes.</strong> With <a href="../../simulation/switching/"><code>Springs</code></a> as the potential, alone or in an <code>Overlay</code>, the
+  sites stayed where they were while the dynamics turned the atoms and the box, so the energies and
+  the forces were wrong. An <code>Overlay</code> with <code>Springs</code> as the target of a <code>Switch</code> was wrong in the
+  same way. <code>Springs</code> alone as the target, which the free energies use, were right.</li>
 <li>New: <a href="../../analysis/xray-detector/">X-ray detector images</a>, on the processor and on NVIDIA and AMD
   GPUs. <code>DetectorDiffraction</code> in <code>mdapy.analysis.xray</code> computes the picture that a flat detector
   records of a sample in an X-ray beam: the spots of a crystal, the rings of a powder, the streaks of

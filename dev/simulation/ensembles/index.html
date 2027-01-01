@@ -1808,6 +1808,8 @@
       
         
       
+        
+      
     
     
     
@@ -2503,9 +2505,9 @@ with the same seed stopped. So <code>run(300)</code> followed by <code>run(700)<
 same as <code>run(1000)</code>, and a loop of short runs never repeats its noise. LAMMPS does the same
 for a fix that stays defined over the runs of a script.</p>
 <p>This holds for the <code>seed</code> of <code>run</code> and for the seeds of the controls <code>Langevin</code>,
-<code>TwoTemperature</code>, <code>SpinLangevin</code>, <code>SwapAtoms</code>, <code>ChangeElements</code> and <code>Deposit</code>. It holds wherever they
-run, on the processor, the GPU and <a href="../processes/">many processes</a>, and a <a href="../restart/">restart file</a>
-stores how far each seed has come. In detail:</p>
+<code>TwoTemperature</code>, <code>SpinLangevin</code>, <code>SwapAtoms</code>, <code>ChangeElements</code>, <code>ForceBias</code> and <code>Deposit</code>. It
+holds wherever they run, on the processor, the GPU and <a href="../processes/">many processes</a>, and a
+<a href="../restart/">restart file</a> stores how far each seed has come. In detail:</p>
 <ul>
 <li>Each kind of noise counts its own seeds, so the thermostat and a <code>SwapAtoms</code> can have the
   same seed without sharing numbers.</li>
@@ -2576,7 +2578,7 @@ flowchart TB
     F["&lt;b&gt;forces&lt;/b&gt;: the calculator, on a neighbor list with a 1 Å skin, rebuilt when atoms move too far&lt;br/&gt;then the Switch's mix · Indenter · ElectronicStopping · AddForce&lt;br/&gt;last Hold and Move remove the forces on their atoms"] --&gt; G
     G["&lt;b&gt;half kick&lt;/b&gt;"] --&gt; H
     H["&lt;b&gt;second half of the thermostats&lt;/b&gt;, in the reverse order&lt;br/&gt;then the electrons of a TwoTemperature conduct heat"] --&gt; I
-    I["&lt;b&gt;end of the step&lt;/b&gt;: SwapAtoms trades atoms and ChangeElements changes elements, then the forces again · Deform changes the box · AdaptiveTimestep sets the next step"] --&gt; R{"a record&lt;br/&gt;due?"}
+    I["&lt;b&gt;end of the step&lt;/b&gt;: SwapAtoms trades atoms, ChangeElements changes elements and ForceBias moves the atoms, then the forces again · Deform changes the box · AdaptiveTimestep sets the next step"] --&gt; R{"a record&lt;br/&gt;due?"}
     R -- "yes" --&gt; W["thermo · frame · log · restart"]
     R -- "no" --&gt; N(["the next step, from the top"])
     W --&gt; N</code></pre>

@@ -1793,6 +1793,8 @@
       
         
       
+        
+      
     
     
     
@@ -2476,6 +2478,18 @@
 <td><a href="../swap-monte-carlo/#swaps-in-molecular-dynamics"><code>SwapAtoms</code></a> 设了名称时，这段模拟开始以来尝试和接受的交换次数。它的 <code>&lt;name&gt;_energy</code> 是这些交换增加的势能</td>
 </tr>
 <tr>
+<td><code>&lt;name&gt;_energy</code></td>
+<td>float64</td>
+<td>eV</td>
+<td><a href="../force-bias/#between-the-steps-of-molecular-dynamics"><code>ForceBias</code></a> 设了名称时，这段模拟开始以来它的移动所增加的势能</td>
+</tr>
+<tr>
+<td><code>&lt;name&gt;_sampled_temperature</code></td>
+<td>float64</td>
+<td>K</td>
+<td><code>ForceBias</code> 设了名称时，最近一轮移动的<a href="../force-bias/#choosing-the-largest-move">采样温度</a>，第一轮之前为空值（null）</td>
+</tr>
+<tr>
 <td><code>&lt;name&gt;_sweeps</code></td>
 <td>float64</td>
 <td></td>
@@ -2578,7 +2592,7 @@
 <li>还在读取 <code>iterate</code> 的帧时，调用 <code>run</code>、<code>iterate</code>、<code>velocities</code> 或 <code>command</code> 会抛出 <code>InvalidParameter</code>。</li>
 </ul>
 <p><code>run</code> 的错误见<a href="../running/#errors">运行分子动力学</a>。</p>
-<!-- translated from af4c05685228 -->
+<!-- translated from d37ef27698e6 -->
 
 
 

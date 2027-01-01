@@ -1791,6 +1791,8 @@
       
         
       
+        
+      
     
     
     
@@ -2476,6 +2478,18 @@ in the rows of the other runs.</p>
 <td>int64</td>
 <td></td>
 <td>with a named <a href="../swap-monte-carlo/#swaps-in-molecular-dynamics"><code>SwapAtoms</code></a>, the numbers of swaps attempted and accepted since the run began. Its <code>&lt;name&gt;_energy</code> is the potential energy that the swaps added</td>
+</tr>
+<tr>
+<td><code>&lt;name&gt;_energy</code></td>
+<td>float64</td>
+<td>eV</td>
+<td>with a named <a href="../force-bias/#between-the-steps-of-molecular-dynamics"><code>ForceBias</code></a>, the potential energy that its moves added since the run began</td>
+</tr>
+<tr>
+<td><code>&lt;name&gt;_sampled_temperature</code></td>
+<td>float64</td>
+<td>K</td>
+<td>with a named <code>ForceBias</code>, the <a href="../force-bias/#choosing-the-largest-move">temperature sampled</a> by its last round of moves, null before the first</td>
 </tr>
 <tr>
 <td><code>&lt;name&gt;_sweeps</code></td>

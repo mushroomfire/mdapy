@@ -2562,6 +2562,14 @@ the top of the page finds any name.</p>
 <td>an atom that may change: one that <code>mask</code> allows, of an element in <code>chemical_potentials</code>; fractions are among these</td>
 </tr>
 <tr>
+<td>force-bias Monte Carlo</td>
+<td>every atom moves at once by a random distance drawn towards the force on it, and no move is rejected: equilibrium at a temperature, without time, at a temperature the higher the longer the moves; <code>force_bias_monte_carlo</code>, and <code>ForceBias</code> during molecular dynamics</td>
+</tr>
+<tr>
+<td>sampled temperature</td>
+<td>of force-bias Monte Carlo: the temperature at which atoms of a solid near equilibrium feel the forces that were found; the part above the temperature given is the error of the length of the moves; <code>sampled_temperature</code></td>
+</tr>
+<tr>
 <td>virtual change (of element)</td>
 <td>an atom of one element tried as another in a configuration: the change of the energy is computed and nothing is changed; <code>chemical_potential_difference</code></td>
 </tr>

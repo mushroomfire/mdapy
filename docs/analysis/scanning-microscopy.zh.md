@@ -125,7 +125,7 @@ with plot.style():
 
 ## 参数 { #parameters }
 
-`ScanningMicroscopy(lens, detectors, voltage=200.0, *, region=None, step=None, patterns=None, window=None, zone_axis=(0, 0, 1), k_max=None, slice_thickness=1.0, tilt=(0, 0), depths=None, vibrations=None, samples=1, seed=0, device="cpu", precision="mixed")`
+`ScanningMicroscopy(lens, detectors, voltage=200.0, *, region=None, step=None, patterns=None, window=None, zone_axis=(0, 0, 1), k_max=None, slice_thickness=1.0, tilt=(0, 0), depths=None, vibrations=None, samples=1, seed=0, bonding=None, device="cpu", precision="mixed")`
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
@@ -138,7 +138,7 @@ with plot.style():
 | `window` | float64 | None | Å | 一个探针看到的那部分样品的宽度。None 表示根据透镜和厚度选取 |
 | `k_max` | float64 | None | 1/Å | 垂直于电子束方向计算到的最大波矢，以 1/d 表示。None 表示取 5 1/Å，如果探测器最大角度的 1.2 倍更大，就取后者 |
 
-`rotation` 是从 x 到第一个分区中线的角度，单位为度。`zone_axis`、`slice_thickness`、`tilt`、`depths`、`vibrations`、`samples`、`seed`、`device` 和 `precision` 与 [`TransmissionMicroscopy`](electron-microscopy.md#parameters) 的相同。
+`rotation` 是从 x 到第一个分区中线的角度，单位为度。`zone_axis`、`slice_thickness`、`tilt`、`depths`、`vibrations`、`samples`、`seed`、`bonding`、`device` 和 `precision` 与 [`TransmissionMicroscopy`](electron-microscopy.md#parameters) 的相同。
 
 `compute(system, *, progress=None, cancel=None)` 接受一个体系或多帧，体系要有 `element` 列。`progress` 被调用时，参数是已完成的探针数和探针总数。
 
@@ -221,4 +221,4 @@ $$
 - [原子振动](atomic-vibrations.md)从模拟中计算均方位移。
 - [多晶](../structures/build/polycrystals.md)和[位错](../structures/build/dislocations.md)介绍如何构建样品。
 
-<!-- translated from 167f4abdbbb6 -->
+<!-- translated from 8405ce6ca4e5 -->

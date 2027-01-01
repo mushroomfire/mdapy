@@ -30,6 +30,13 @@ image = wave.image(Lens(defocus=400.0, spherical=1.0e7, aperture=25.0))
 pattern = wave.diffraction()
 ```
 
+These images take free atoms. For a few percent more in the first reflections of thin samples and
+light elements, pass `bonding=electronic_structure(cell, dft).bonding_potential()`: the change of the
+density by the bonds, as a `BondingPotential`, from a DFT calculation on a GPU. Its `structure_factors` show
+first whether it matters. The sample must be whole cells of that crystal across the beam, without
+vacancies or foreign atoms: take `replicate`, or `build_crystal` with the same `orientation`, not
+`specimen`. `analysis/electron-microscopy.md`, "Bonds".
+
 The units of the parameters of `Lens` are in its docstring; do not assume those of another program.
 The cost grows with the area times `k_max` squared and with the number of slices, and a
 scanning image repeats it at every probe position.

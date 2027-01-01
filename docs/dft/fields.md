@@ -75,6 +75,10 @@ of the Hartree potential over the cell is zero. With the [dipole
 correction](slabs.md#slabs-and-the-dipole-correction) of the calculator, it also contains
 the sawtooth.
 
+This is the potential of the pseudopotentials, not that of a real sample. For the images of an electron
+microscope, `bonding_potential` returns what the [bonds](../analysis/electron-microscopy.md#bonds)
+change in the potential of the atoms.
+
 **Kinetic energy density.** `kinetic_energy_density` is ½ Σ f |∇ψ|² of the bands, for both
 spins together. Its integral is their kinetic energy.
 

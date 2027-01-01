@@ -140,9 +140,83 @@ with plot.style():
 
 像和斑点只需要很少的构型，斑点之间的弱强度则需要更多。
 
+## 化学键 { #bonds }
+
+用自由原子的势计算，就没有考虑化学键对电子的影响。在晶体中，一部分电子移到键上，或者从一种元素转移到另一种元素，显微镜的快电子在小角度散射时能感受到这种变化。在 Cu、Al、Si、石墨烯和 h-BN 中，前几个反射因此改变 1% 到 9%，弱反射的变化大得多：MgO 的 (111) 反射增强 40%。定量分析薄样品和轻元素的像时，需要考虑化学键。HAADF 像用的是大角度的电子，几乎不变：样品厚约 50 Å 时，变化在 MgO 中至多是平均强度的 1.3%，在 Si 中至多是 0.5%。
+
+`bonding_potential` 从 [DFT 计算](../dft/electronic-structure.md)的密度得到这一变化。DFT 计算需要 GPU，之后的像在任何机器上都能计算。下面的例子比较一层六方氮化硼考虑和不考虑化学键时的像：
+
+<!-- skip-test -->
+```python
+from mdapy.analysis.microscopy import Lens, TransmissionMicroscopy
+from mdapy.build import build_crystal
+from mdapy.calculators import DFT
+from mdapy.properties.electronic import electronic_structure
+from mdapy.visualization import plot
+
+cell = build_crystal("graphene", 2.504, c=15.0, elements=("B", "N"))  # a sheet of h-BN
+dft = DFT(1300.0, kpoints=(12, 12, 1), smearing="fixed")
+bonding = electronic_structure(cell, dft).bonding_potential()
+atoms, crystal = bonding.structure_factors([(1, 0, 0), (1, 1, 0)])
+abs(atoms), abs(crystal)  # [1.242, 1.189] and [1.131, 1.204] Å
+
+across = [[1, 0, 0], [1, 2, 0], [0, 0, 1]]  # the crystal along x, y and the beam
+sheet = build_crystal(
+    "graphene", 2.504, c=15.0, elements=("B", "N"), orientation=across, repeat=(8, 5, 1)
+)
+lens = Lens(defocus=-50, spherical=-2e5, aperture=50, focal_spread=20)
+images = []
+for bonds in (None, bonding):
+    microscope = TransmissionMicroscopy(80, bonding=bonds, vibrations=0.01, samples=200)
+    images.append(microscope.compute(sheet).image(lens, blur=0.2))
+
+with plot.style():
+    fig, axes = plot.figure("double", 55, ncols=3)
+    for ax, image, title in zip(axes, images, ("free atoms", "with bonds")):
+        ax.imshow(
+            image.intensity, cmap="gray", origin="lower", extent=(0, 20.03, 0, 21.69),
+            vmin=0.96, vmax=1.05,
+        )  # fmt: skip
+        ax.set(xlim=(2, 12), ylim=(2, 12), xticks=[], yticks=[], title=title)
+        axes[2].plot(image.y, image.intensity[:, 0], label=title)
+    axes[2].set(xlim=(4, 10), ylim=(0.955, 1.07), xlabel="y (Å)", ylabel="intensity")
+    axes[2].legend(loc="upper center", ncols=2)
+    plot.save(fig, "images/electron-microscopy-bonds", formats=("png",))
+```
+
+![一层氮化硼考虑和不考虑化学键时的像](images/electron-microscopy-bonds.png)
+
+*一层 h-BN 在 80 kV 下用校正透镜得到的计算像。左：自由原子。中：考虑化学键。右：沿一条穿过 B 和 N 原子的直线的强度。考虑化学键后，氮原子（5.8 Å 处）变弱，硼原子（4.3 和 8.7 Å 处）略微变强。*
+
+`structure_factors` 返回晶胞对电子的结构因子，单位 Å，先是自由原子的，再是考虑化学键的。计算像之前，用它就能看出化学键对所用的反射是否重要。
+
+**样品。** 用 DFT 晶胞的晶体构建样品，可以用 `replicate`，也可以用 `build_crystal`。如果样品相对 DFT 晶胞转过一个角度，就把 `build_crystal` 所用的 `orientation` 也传给 `bonding_potential`。每个原子从它在 DFT 晶胞中的位点取得密度的变化，移动时也带着这一变化，随机位移和模拟的各帧都是如此。样品相对 DFT 晶胞的应变可以达到 3%，例如来自热膨胀。
+
+- 在垂直于电子束的方向，盒子必须包含完整的晶胞。对离子键来说，每个原子分到的那一份带有电荷，如果把晶胞切断，就会出现晶体中并不存在的电场。所以 `specimen` 切出的块只有边缘正好对上时才能使用，否则会报错。
+- 样品表面的原子取体相中的变化。
+- 样品含有空位或外来原子时会报错。这时请对含缺陷的晶胞做 DFT 计算，并用这个晶胞或它的重复作为样品。
+
+**密度包含什么。** 原子芯和原子核来自散射因子中的自由原子，赝势只提供价电子的变化。计算这一变化时，MDAPY 减去同一泛函下的自由原子；如果计算用的是 r2SCAN 或 HSE06，就减去 PBE 的自由原子。模守恒、超软和 PAW 赝势都可以使用。用超软和 PAW 赝势时，原子球内的密度保持平滑的形式。在 Si、BN、石墨烯、MgO 和 MgB<sub>2</sub> 中，这样略去的部分至多是结构因子的 0.25%，在结构因子很弱的反射上是 0.6%。与硅的全电子计算相比，每个原子的 X 射线结构因子在使用模守恒赝势时相差 0.002 个电子，使用另外两种时相差 0.008 个，而自由原子相差 0.080 个。一层 h-BN 的出射波与 abTEM 配合 GPAW 的结果相差不超过 0.3%（[检验方法](../dft/verification.md#images-of-electron-microscopes)）。
+
+**在另一台机器上计算。** `bonding.density` 是一个 [`VolumetricField`](../dft/fields.md)。在做 DFT 的机器上用 `write_cube` 保存，再在计算像的机器上重新建立对象：
+
+<!-- skip-test -->
+```python
+from mdapy.analysis.microscopy import BondingPotential
+from mdapy.properties.electronic import read_volumetric, write_cube
+
+write_cube("bonds.cube", bonding.system, bonding.density)
+cell, fields = read_volumetric("bonds.cube")
+bonding = BondingPotential(cell, fields["field"])
+```
+
+**计算量。** 所需时间取决于 DFT 晶胞中有多少个不同的原子。在 4 个核上计算 10 000 个硅原子的像，有 2 个不同的原子时，时间是不考虑化学键时的 1.1 倍；有 96 个时是 3.3 倍，即 3.3 s。在 NVIDIA V100 上，同一幅像不考虑化学键时需要 0.06 s，有 2 个时 0.11 s，有 96 个时 0.48 s。有 96 个不同的原子时，扫描像的时间在 4 个核上是 1.2 倍，在 V100 上是 2 倍。计算第一幅像之前，MDAPY 要把密度分给各个原子，100 个原子的晶胞需要 10 到 25 s，取决于处理器，只做一次。
+
+[`ConvergentBeamDiffraction`](#diffraction-with-multiple-scattering) 和 [`ScanningMicroscopy`](scanning-microscopy.md) 也接受 `bonding`。`DiffractionContrast` 和 `ElectronDiffraction` 只使用自由原子。
+
 ## 参数 { #parameters }
 
-`TransmissionMicroscopy(voltage=200.0, *, zone_axis=(0, 0, 1), k_max=5.0, slice_thickness=1.0, tilt=(0, 0), depths=None, vibrations=None, samples=1, seed=0, device="cpu", precision="mixed")`
+`TransmissionMicroscopy(voltage=200.0, *, zone_axis=(0, 0, 1), k_max=5.0, slice_thickness=1.0, tilt=(0, 0), depths=None, vibrations=None, samples=1, seed=0, bonding=None, device="cpu", precision="mixed")`
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
@@ -155,6 +229,7 @@ with plot.style():
 | `vibrations` | float64、dict 或 array_like | None | Å² | 随机位移的均方位移，见[热运动](#thermal-motion) |
 | `samples` | int32 | 1 | | 每一帧的随机构型数 |
 | `seed` | int64 | 0 | | 位移的随机数种子 |
+| `bonding` | BondingPotential | None | | 化学键引起的势的变化，见[化学键](#bonds)。None 表示自由原子 |
 | `device` | str | `"cpu"` | | `"cpu"` 或 `"cuda"`，后者在 [GPU](../simulation/gpu.md) 上计算 |
 | `precision` | str | `"mixed"` | | `"mixed"` 或 `"double"` |
 
@@ -206,13 +281,14 @@ with plot.style():
 - 某个深度超过盒子，或者 `k_max` 不小于 $1/\lambda$；
 - 会聚束的透镜没有光阑、带有展宽，或者允许 `k_max` 以外的波通过；
 - 透镜的展宽需要超过 20 000 幅相干像，减小光阑可以减少像的数目；
+- 样品与 `bonding` 的晶胞对不上：盒子不是完整的晶胞，有原子不在任何位点上，含有晶胞中没有的元素，或者有位点空着。DFT 晶胞带电或处于激发态时也会报错；
 - 参数超出范围，或者用了 `device="cuda"` 但没有 GPU。
 
 体系没有 `element` 列时，报 `MissingProperty`。
 
 ## 定义 { #definition }
 
-原子是相互独立的：样品的势等于各个中性原子的势之和，由 [Lobato 等 (2026)](../reference/references.md#lobato2026) 的相对论电子散射因子 $f_e$ 得到，适用于任意散射角。样品分成间距为 $\Delta$ 的平面。原子的势中变化平缓的部分，按原子到上下两个平面的距离由二者分担；原子核附近变化剧烈的部分则放在较近的平面上，否则原子散射到大角度的电子会偏少。势的波矢 $\mathbf k$ 取到 `k_max` 的 2.75 倍。一个平面使波的相位改变，改变量是相互作用常数 $\sigma$ 乘以平面的投影势：
+不使用 `bonding` 时，原子是相互独立的：样品的势等于各个中性原子的势之和，由 [Lobato 等 (2026)](../reference/references.md#lobato2026) 的相对论电子散射因子 $f_e$ 得到，适用于任意散射角。样品分成间距为 $\Delta$ 的平面。原子的势中变化平缓的部分，按原子到上下两个平面的距离由二者分担；原子核附近变化剧烈的部分则放在较近的平面上，否则原子散射到大角度的电子会偏少。势的波矢 $\mathbf k$ 取到 `k_max` 的 2.75 倍。一个平面使波的相位改变，改变量是相互作用常数 $\sigma$ 乘以平面的投影势：
 
 $$
 \psi \rightarrow e^{i\sigma v(\mathbf r)}\,\psi, \qquad
@@ -236,6 +312,16 @@ $$
 
 像是 $|\mathcal F^{-1}[e^{-i\chi}\psi]|^2$ 对焦点和照明角度的平均。对运动的原子求平均，用的是 [Loane、Xu 和 Silcox (1991)](../reference/references.md#loane1991) 的冻结声子方法。在样品中损失能量的电子，例如激发了等离激元的电子，没有包括在内。实验像如果没有做能量过滤，这些电子会加上一层平滑的背底。
 
+使用 `bonding` 时，在不超过 3 1/Å 的波矢上，原子 $j$ 的散射因子变为 $f_e(k) + \Delta f_j(\mathbf k)$，其中
+
+$$
+\Delta f_j(\mathbf k) = -\frac{1}{2\pi^2 a_0 k^2}\int \Delta n_j(\mathbf r)\,
+e^{-2\pi i\mathbf k\cdot\mathbf r}\,d^3r, \qquad
+\Delta n_j = \Delta n\,\frac{n_j}{\sum_i n_i},
+$$
+
+$a_0$ 是玻尔半径，$\Delta n$ 是晶体的密度减去自由原子的密度，$n_j$ 是自由原子 $j$ 的密度，[Hirshfeld (1977)](../reference/references.md#hirshfeld1977) 就按它把密度分给各个原子。这个因子是复数，并且与 $\mathbf k$ 的方向有关。
+
 厚晶体的结果与 Bloch 波比较过，薄晶体的结果与运动学理论比较过，也与 abTEM 比较过。使用同样的散射因子时，abTEM 的网格越细，它的出射波就越接近 MDAPY 的结果。
 
 !!! quote "请引用"
@@ -249,4 +335,4 @@ $$
 - [原子振动](atomic-vibrations.md)从模拟中计算均方位移。
 - [晶界](../structures/build/grain-boundaries.md)和[位错](../structures/build/dislocations.md)介绍如何构建样品。
 
-<!-- translated from d0d426a56bab -->
+<!-- translated from 2e9dbfafb0c4 -->

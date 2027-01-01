@@ -417,6 +417,7 @@
 | 晶带轴（zone axis） | 电子束穿过晶体的方向，沿它的晶面产生图中的斑点；以晶胞的 [uvw] 表示 |
 | 电子散射因子（scattering factor of electrons） | 原子在某波数处散射电子的强弱（Å），随 q 下降快于其 X 射线形状因子；`electron_form_factors` |
 | 多片层法（multislice method） | 快电子穿过样品的算法：每个平面按投影势改变波的相位，平面之间自由传播；`TransmissionMicroscopy` |
+| 键合势（bonding potential） | 化学键对晶体静电势的改变：DFT 的密度减去自由原子的密度，再分给各个原子；`BondingPotential` |
 | 出射波（exit wave） | 电子离开样品表面处的波，还没有经过透镜；`ExitWave` |
 | 高分辨透射电子显微术（HRTEM） | 出射波经物镜形成的干涉像，能看到原子柱；`ExitWave.image` |
 | 会聚束衍射（convergent beam diffraction, CBED） | 电子束聚焦在样品一点上的衍射花样，每个斑点展开成一个圆盘；`ConvergentBeamDiffraction` |
@@ -655,4 +656,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from fb7b0c1f64d7 -->
+<!-- translated from 48d50a31745f -->

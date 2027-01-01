@@ -28,6 +28,10 @@ The names of this page are in `mdapy.analysis.microscopy`.
 
 ::: mdapy.analysis.microscopy.ContrastWave
 
+## Bonds
+
+::: mdapy.analysis.microscopy.BondingPotential
+
 ## Lens and sample
 
 ::: mdapy.analysis.microscopy.Lens

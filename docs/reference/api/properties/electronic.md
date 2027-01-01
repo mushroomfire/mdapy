@@ -16,6 +16,10 @@
 
 ::: mdapy.properties.electronic.VolumetricField
 
+::: mdapy.properties.electronic.TunnelingScan
+
+::: mdapy.properties.electronic.TunnelingImage
+
 ::: mdapy.properties.electronic.ProjectedDOS
 
 ::: mdapy.properties.electronic.OrbitalPopulations

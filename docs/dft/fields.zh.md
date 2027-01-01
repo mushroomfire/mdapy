@@ -4,7 +4,7 @@
 
 自洽计算得到每个格点上的电子密度和势。本页说明怎样把这样的标量场画出来、求积分、在平面内求平均，以及怎样写入文件和从文件读取。
 
-`ElectronicStructure` 有五个方法返回标量场，都是 `VolumetricField`：
+`ElectronicStructure` 有六个方法返回标量场，都是 `VolumetricField`：
 
 | 方法 | 标量场 |
 |---|---|
@@ -13,6 +13,7 @@
 | `electrostatic_potential()` | 电子的静电势能 |
 | `kinetic_energy_density()` | 能带的动能密度 |
 | `elf()` | 电子局域化函数 |
+| `local_dos(low, high)` | 两个能量之间的态的密度（[详见](stm.md#the-local-density-of-states)） |
 
 [`electronic_structure(system, dft)`](electronic-structure.md) 做一次自洽计算，返回 `ElectronicStructure`，下文称为 `structure`。下面的例子画出硅的电子密度和铁的磁化密度：
 
@@ -209,4 +210,4 @@ $$
 
 最后一项描述 $\mathbf m$ 的转动，在 $\mathbf m$ 方向不变的地方为零。那里的 ELF 等于沿这个方向的共线自旋的 ELF，所有自旋一起转动也不会改变它。$\tau_W$ 不会超过 $\tau$。只有一个旋量轨道时，$\tau - \tau_W$ 就是它的电流的能量。
 
-<!-- translated from 5bb640d0d76b -->
+<!-- translated from a7ea2cfc29dc -->

@@ -141,6 +141,7 @@ are fixed.
 | `electrostatic_potential()` | `VolumetricField` | the electrostatic potential energy of an electron, eV ([page](fields.md)) |
 | `kinetic_energy_density()` | `VolumetricField` | the kinetic energy density of the bands, ½ Σ f \|∇ψ\|², eV/Å³ ([page](fields.md)) |
 | `elf()` | `VolumetricField` | the electron localization function, from 0 to 1 ([page](fields.md)) |
+| `local_dos(low, high, *, mesh=None, sigma=None)` | `VolumetricField` | the local density of states: the density of the states between two energies, e/Å³ ([page](stm.md#the-local-density-of-states)) |
 | `projected_dos(mesh=None, *, energies=None, sigma=None, bands=None)` | `ProjectedDOS` | the density of states divided among the pseudo-orbitals of the atoms ([page](projections.md)) |
 | `populations()` | `OrbitalPopulations` | the number of electrons in each pseudo-orbital of the atoms, and with spin the moments ([page](projections.md)) |
 | `cohp(cutoff, mesh=None, *, energies=None, sigma=None, bands=None)` | `CrystalOrbitalPopulations` | the COHP and COOP of the pairs of atoms closer than `cutoff` Å, with their integrals ([page](bonding.md)) |
@@ -149,6 +150,7 @@ are fixed.
 | `unfold(primitive, path, *, points=51, bands=None)` | `UnfoldedBandStructure` | the bands of a supercell unfolded onto a path of a primitive cell ([page](unfolding.md)) |
 | `bader()` | `BaderResult` | the Bader charge and volume of each atom, and with spin the moment ([page](charges.md#bader-charges-of-a-ground-state)) |
 | `work_function(axis=None)` | (2,) float64 | for a slab, the work functions of the upper and lower surfaces, eV ([page](slabs.md#work-functions)) |
+| `stm(bias, *, side="upper", mesh=None, sigma=None, axis=None)` | [`TunnelingScan`](stm.md#results) | for a slab, the images of a scanning tunneling microscope ([page](stm.md)) |
 | `dielectric(mesh=None)` | `DielectricResponse` | for an insulator, the high-frequency dielectric tensor and the Born effective charges ([page](dielectric.md)) |
 | `dielectric_function(energies=None, *, mesh=None, bands=None, sigma=None, damping=None, scissors=0.0)` | [`DielectricFunction`](dielectric-function.md#results) | the dielectric tensor at the frequencies of light, from the transitions between the bands and the free carriers |
 | `phonons(supercell, *, mesh=None, symmetry=None)` | [`Phonons`](../properties/phonons.md#results) | harmonic phonons by density-functional perturbation theory, on the wave vectors of a supercell ([page](dfpt.md)) |
@@ -183,6 +185,7 @@ if the self-consistent field does not converge. Its methods raise:
 | `phonons` | a supercell or mesh that is not one or three positive integers; a box that is not periodic in every direction; an atom without a mass; a metal with `smearing="fixed"`; settings that the [response](dfpt.md) does not support yet; a charged cell or a fixed total moment | the self-consistent field cannot be converged further, as the response needs; a band or the response does not converge |
 
 The other methods have their errors on their own pages: [`cohp`](bonding.md#errors),
+[`stm` and `local_dos`](stm.md#errors),
 [`hyperfine`](hyperfine.md#errors),
 [`zero_field_splitting`](zero-field-splitting.md#errors),
 [`dielectric_function`](dielectric-function.md#errors),
@@ -200,7 +203,7 @@ particular support only some of the methods:
   This rules out `energies`, `band_structure`, `dos` and every other method that needs
   bands. The fields on the grid, `bader`, `hyperfine` and `work_function` still work.
 - **[HSE06](functionals.md#hse06-bands).** `mesh_error`, `magnetic_anisotropy`,
-  `dielectric`, `dielectric_function`, `phonons`, `hessian` and `electron_phonon` never
-  work. No method that computes bands works if the self-consistent field ran on more
+  `dielectric`, `dielectric_function`, `phonons`, `hessian`, `electron_phonon` and `stm`
+  never work. No method that computes bands works if the self-consistent field ran on more
   processes than there are k-points times spins, so that several processes shared the
   bands of one k-point.

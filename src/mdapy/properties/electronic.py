@@ -12,7 +12,8 @@ overlap populations of pairs of atoms, the coupling of the electrons to the
 phonons, the zero-field splitting of a high spin, the hyperfine tensors of
 the nuclei, the electrons at a temperature of their own for the
 two-temperature model, the electronic stopping power of a fast atom, the
-energy absorbed from a laser pulse, the spectrum of a kick, and files
+energy absorbed from a laser pulse, the spectrum of a kick, images of the
+scanning tunneling microscope, and files
 of the bands, the densities of states and the fields, cube files and those of
 VASP among them.
 
@@ -50,6 +51,7 @@ from mdapy.properties._laser import (
     laser_excitation,
 )
 from mdapy.properties._stopping import StoppingPower, electronic_stopping
+from mdapy.properties._tunneling import TunnelingImage, TunnelingScan
 from mdapy.properties._volumetric_files import read_volumetric, write_cube
 
 __all__ = [
@@ -72,6 +74,8 @@ __all__ = [
     "OrbitalPopulations",
     "ProjectedDOS",
     "StoppingPower",
+    "TunnelingImage",
+    "TunnelingScan",
     "UnfoldedBandStructure",
     "VolumetricField",
     "ZeroFieldSplitting",

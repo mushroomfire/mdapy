@@ -244,7 +244,7 @@ share = walk.occupation / walk.times[-1]
 
 ## 方法 { #the-method }
 
-**搜索。** 每次搜索随机选一个中心，把 `radius` 以内的每个原子都推动一下，位移服从高斯分布，大小由 `magnitude` 决定。[二聚体](dimer.md)沿这个推动的方向出发，爬到一个鞍点。从鞍点开始，MDAPY 沿不稳定方向向两侧各移动 0.2 Å，再做能量最小化。得到的两个极小点中，必须有一个是出发的状态，另一个必须与它不同，也就是产物。否则，这次搜索记为“not connected”。如果鞍点与某个已知的鞍点在 `distance` 和 `barrier_difference` 的范围内一致，它们就是同一个事件，这个事件的 `count` 加一。
+**搜索。** 每次搜索随机选一个中心，把 `radius` 以内的每个原子都推动一下，位移服从高斯分布，大小由 `magnitude` 决定。[二聚体](dimer.md)沿这个推动的方向出发，爬到一个鞍点。从鞍点开始，MDAPY 沿不稳定方向向两侧各移动 0.2 Å，再做能量最小化。得到的两个极小点中，必须有一个是出发的状态，另一个必须与它不同，也就是产物。否则，这次搜索记为“not connected”。如果鞍点与某个已知的鞍点在 `distance` 和 `barrier_difference` 的范围内一致，它们就是同一个事件，这个事件的 `count` 加一。能量很平坦时，两次搜索通向同一个鞍点，停下来的位置却可能相距较远。因此，如果两个事件的产物相同、势垒也几乎相同，MDAPY 会让两个鞍点继续收敛。两者重合，就是同一个事件；两者始终分开，就是通向同一产物的两条路径，两者的速率都计入。
 
 **窗口。** 只有势垒比最低势垒高出不超过 `window` kT 的事件才算相关。高出 20 kT 的事件，平均五亿步才会抽到一次。
 
@@ -305,4 +305,4 @@ share = walk.occupation / walk.times[-1]
 !!! quote "请引用"
     [Henkelman 和 Jónsson (2001)](../reference/references.md#henkelman2001)；二聚体引用 [Henkelman 和 Jónsson (1999)](../reference/references.md#henkelman1999)，置信度引用 [Chill 等 (2014)](../reference/references.md#chill2014)，重复使用事件引用 [Xu 和 Henkelman (2008)](../reference/references.md#xu2008)，使用 `basins` 时引用 [Athènes 和 Bulatov (2014)](../reference/references.md#athenes2014)。
 
-<!-- translated from f892a1e00952 -->
+<!-- translated from e745d64f1181 -->

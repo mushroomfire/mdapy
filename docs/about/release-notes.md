@@ -57,6 +57,9 @@
   and the event that leads out are drawn from their exact distribution. The result has `left`, the
   state that the event of each step left, `jumps`, the events a step stands for, and `occupation`, the
   time spent in each state.
+- Fixed: `find_events` and `kinetic_monte_carlo` could list an event twice, and so double its rate, when
+  its saddle point is flat: two searches ended more than `distance` apart on the way to it. Two saddle points
+  that lead to the same state are still two events.
 - New: the images of electron microscopes can include the [bonds of the
   crystal](../analysis/electron-microscopy.md#bonds). `bonding_potential` of an `ElectronicStructure`
   returns what the bonds change in the electrostatic potential, from the density of a DFT calculation,

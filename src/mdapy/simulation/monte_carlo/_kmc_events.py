@@ -203,6 +203,9 @@ class _Event:
     mode: np.ndarray
     product: System
     prefactor: float = math.nan
+    # where its saddle point went when it was converged further, to tell it
+    # from another
+    closer: System | None = None
 
 
 class _Events:
@@ -216,24 +219,33 @@ class _Events:
         self.__same = (options["barrier_difference"], options["distance"])
         self.__window = options["window"] * BOLTZMANN * options["temperature"]
 
-    def add(self, event: _Event) -> tuple[int, bool]:
-        """The row of the event, and whether it is new."""
-        row = self.row(event)
-        if row is not None:
-            return row, False
-        self.events.append(event)
-        return len(self.events) - 1, True
-
     def row(self, event: _Event) -> int | None:
         """The row of the event, None where it is not here."""
-        barrier, distance = self.__same
-        for row, known in enumerate(self.events):
-            if (
-                abs(known.barrier - event.barrier) < barrier
-                and self._compare(known.saddle, event.saddle) < distance
+        for row in self.__near(event):
+            known = self.events[row]
+            if any(
+                self._compare(saddle, event.saddle) < self.__same[1]
+                for saddle in (known.saddle, known.closer)
+                if saddle is not None
             ):
                 return row
         return None
+
+    def doubtful(self, event: _Event) -> list[int]:
+        """The rows of the events that may be this one, though their saddle
+        points are apart: those of the same barrier and product."""
+        return [
+            row
+            for row in self.__near(event)
+            if self._compare(self.events[row].product, event.product) < self.__same[1]
+        ]
+
+    def __near(self, event: _Event) -> list[int]:
+        return [
+            row
+            for row, known in enumerate(self.events)
+            if abs(known.barrier - event.barrier) < self.__same[0]
+        ]
 
     def relevant(self) -> np.ndarray:
         """(E,) bool, whether each barrier is within the window."""
@@ -417,12 +429,19 @@ class _Finder:
         )
         return m.system, m.converged, m.steps + 1
 
-    def __climbed(self, start: System, places: np.ndarray, mode: np.ndarray, stop: Any):
+    def __climbed(
+        self,
+        start: System,
+        places: np.ndarray,
+        mode: np.ndarray,
+        stop: Any,
+        tighter: float = 1.0,
+    ):
         return dimer(
             start.with_columns(positions=places),
             self.__calculator,
             mode=mode,
-            max_force=self.__options["max_force"],
+            max_force=tighter * self.__options["max_force"],
             max_steps=self.__options["max_steps"],
             max_step=self.__options["max_step"],
             callback=stop,
@@ -465,6 +484,39 @@ class _Finder:
         reverse = saddle.energy - float(product.info["energy"])
         event = _Event(barrier, reverse, saddle.system, saddle.mode, product)
         return "event", barrier, event, made
+
+    def __add(self, events: _Events, event: _Event) -> tuple[int, bool, int]:
+        """The row of an event, appended where it is new, whether it is, and
+        the computations. Where the energy is flat, two searches end far apart
+        on the way to one saddle point, within the same largest force. So an
+        event with the barrier and the product of one that is known is
+        converged further together with it, ten times each round: the two are
+        one when they meet, and two when they no longer approach."""
+        row, made = events.row(event), 0
+        if row is not None:
+            return row, False, made
+        for row in events.doubtful(event):
+            pair = [events.events[row], event]
+            places = [e.closer or e.saddle for e in pair]
+            modes = [e.mode for e in pair]
+            gap, tighter = events._compare(*places), 1.0
+            while True:
+                tighter *= 0.1
+                for k in range(2):
+                    saddle = self.__climbed(
+                        places[k], places[k]["positions"], modes[k], None, tighter
+                    )
+                    places[k], modes[k] = saddle.system, saddle.mode
+                    made += saddle.computations
+                before, gap = gap, events._compare(*places)
+                if gap < self.__options["distance"] or gap > 0.5 * before:
+                    break
+            events.events[row] = replace(pair[0], closer=places[0])
+            event = replace(event, closer=places[1])
+            if gap < self.__options["distance"]:
+                return row, False, made
+        events.events.append(event)
+        return len(events.events) - 1, True, made
 
     def __random(
         self,
@@ -634,7 +686,8 @@ class _Finder:
                     made += computations
                     row = -1
                     if event is not None:
-                        row, first = events.add(event)
+                        row, first, more = self.__add(events, event)
+                        made += more
                         events.hits.setdefault(atom, Counter())[row] += 1
                         name = "new event" if first else "known event"
                     outcomes[name] += 1
@@ -759,7 +812,8 @@ class _Finder:
                     further[group] += 1
                     made += computations
                     if event is not None:
-                        row, first = events.add(event)
+                        row, first, more = self.__add(events, event)
+                        made += more
                         events.hits.setdefault(atom, Counter())[row] += 1
                         name = "new event" if first else "known event"
                     outcomes[name] += 1
@@ -1210,7 +1264,15 @@ class _Finder:
             )
             for (event, computations), k in zip(converged, todo):
                 made += computations
-                place[k] = events.add(event)[0] if event is not None else None
+                if event is None:
+                    place[k] = None
+                    continue
+                row, first, more = self.__add(events, event)
+                made += more
+                if first or up_to is None:
+                    place[k] = row
+                else:  # here before, and with it the searches that found it
+                    here_before.add(k)
         for t, of in zip(taken, rows):
             for atom in np.flatnonzero(t.centers):
                 hits = self.states[t.state].hits.get(int(t.partner[atom]))

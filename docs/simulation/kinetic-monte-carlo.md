@@ -312,7 +312,11 @@ starts along this push and climbs to a saddle point. From there, MDAPY moves 0.2
 side along the unstable direction and minimizes the energy. One of the two minima must be
 the state you started from. The other one, the product, must be different. Otherwise the
 search counts as "not connected". If the saddle point agrees with a known one within
-`distance` and `barrier_difference`, it is the same event, and its `count` increases.
+`distance` and `barrier_difference`, it is the same event, and its `count` increases. Where
+the energy is flat, two searches can end farther apart on the way to one saddle point. When
+two events have the same product and nearly the same barrier, MDAPY therefore converges both
+saddle points further. If they meet, they are one event. If they stay apart, they are two
+ways to the same product, and the rates of both count.
 
 **The window.** Only events within `window` kT of the lowest barrier are relevant. An event
 20 kT higher would be drawn once in 500 million steps.

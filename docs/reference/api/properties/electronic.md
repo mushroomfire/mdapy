@@ -36,6 +36,8 @@
 
 ::: mdapy.properties.electronic.DielectricFunction
 
+::: mdapy.properties.electronic.RPAEnergy
+
 ::: mdapy.properties.electronic.BaderResult
 
 ::: mdapy.properties.electronic.UnfoldedBandStructure

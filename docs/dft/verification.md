@@ -25,6 +25,7 @@ functional, where what remains is the error of the pseudopotentials.
 | electrons in a laser pulse; the spectrum after a kick | work and energy; the sum over the bands; ABACUS with the same pulse | 1e-5 hartree of the energy and 5e-5 of the current of ABACUS, falling with the step | [Laser pulses](#laser-pulses) |
 | exchange interactions, stiffness and Curie temperatures from flat spirals | classical Heisenberg models of known J, in the tests; bcc iron against the k-points and published values | J of the models 1e-12 meV; iron: J and T<sub>C</sub> converged to 2 % with 16³ k-points, the stiffness from 24³ on, where it agrees with a published plane-wave value and lies a fifth to a third below those of the atomic sphere approximation | [Exchange interactions](#exchange-interactions) |
 | the density of the states between two energies, and STM images | `pp.x` on the same input; the energies of the bands; plane waves of a much higher cutoff | 1e-7 to 1e-5 of the largest value of `pp.x`; from 3 to 6 Å above flat surfaces the average within 4 % of the high cutoff | [STM images](#stm-images) |
+| exact exchange and RPA correlation | formulas in NumPy, the electron gas, ABINIT with the same pseudopotential | response and energies 1e-12 of NumPy, its long waves 1e-8; silicon: exchange 1e-6 hartree from ABINIT, correlation without the long waves at **q** = 0 8e-6 | [Exact exchange and RPA energies](#exact-exchange-and-rpa-energies) |
 | charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06 | `pw.x` with `tot_charge` on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq | energy 1e-7 hartree, all of it the Ewald sum of `pw.x`, forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value | [Charged cells](#charged-cells) |
 | excited states with given occupations: energy, forces, stress, levels; norm-conserving, ultrasoft, PAW, HSE06, r2SCAN, DFT+U | differences of the energy; dE/df against the eigenvalues; the state of a fixed moment; `pw.x` with `occupations = 'from_input'` | dE/df 1e-7 hartree, forces 3e-7 hartree/bohr (norm-conserving); `pw.x` within 2e-6 hartree, forces 1e-5 hartree/bohr | [Excited states](#excited-states) |
 | zero-field splitting: the tensor of Gaussian orbitals; O₂, CH₂ | integrals in closed form, point dipoles, exact spin algebra; PyZFS on the same orbitals; published and measured values | 1e-6 of the closed forms, 4e-8 of PyZFS with its sum over the images | [Zero-field splitting](#zero-field-splitting) |
@@ -2069,6 +2070,73 @@ is halved. The currents agree to 5e-5 of their largest value at the shorter step
 moving atoms of 1 u was compared in two steps: MDAPY with a NumPy program of the same
 equations, and that program with ABACUS. The largest differences of the energy are 8e-6 and
 1.0e-5 hartree of 0.165 gained, with steps of 4.5 as.
+
+## Exact exchange and RPA energies
+
+[`rpa`](rpa.md) is compared with formulas written out in NumPy, with the electron gas and with
+ABINIT 10.0.3. The largest differences that the tests find are:
+
+| Quantity | Compared with | Difference |
+|---|---|---|
+| response at **q** ≠ 0, its determinant and trace, exchange; one and two spins, partly filled bands | NumPy, for random potentials in a skewed cell | 1e-11 relative |
+| long waves of the response at **q** = 0 | NumPy, with the velocities from differences of the Hamiltonian | 1.4e-8 relative |
+| strength of the free electrons from the sum rule | NumPy, second differences of the Hamiltonian | 1.3e-3 relative |
+| exchange and correlation of electrons without a potential, on a mesh of wave vectors | NumPy, from plane waves | 2e-12 relative |
+| the formulas in NumPy themselves: correlation of the uniform electron gas, r<sub>s</sub> = 1, 2 and 5 | Perdew and Wang's fit of RPA | 6e-5, 4e-6 and 2e-5 hartree per electron |
+| all bands of silicon | the iterative eigensolver | 2e-11 eV |
+| dielectric tensor of silicon at imaginary frequencies, without local fields | the Kramers-Kronig integral of [`dielectric_function`](dielectric-function.md) | 3e-4 relative |
+| silicon with and without its symmetry | each other | 4e-7 eV |
+| silicon without spin and with two equal spins, self-consistent to 1e-10 | each other | 5e-7 eV |
+
+**ABINIT** computed silicon with the same pseudopotential, a lattice constant of 10.26 bohr, a
+cutoff of 10 hartree, 200 bands and the same plane waves of the response up to 5 hartree. All
+energies are in hartree per cell:
+
+| | 2 × 2 × 2: MDAPY | ABINIT | 4 × 4 × 4: MDAPY | ABINIT |
+|---|---:|---:|---:|---:|
+| exact exchange | −2.188975 | −2.188975 | −2.133911 | −2.133910 |
+| correlation, **q** ≠ 0 | −0.367710 | −0.367702 | −0.420921 | −0.420920 |
+| correlation, **q** = 0 without its long waves | −0.039326 | −0.039326 | −0.004807 | −0.004807 |
+| long waves at **q** = 0 | −0.157176 | not included | −0.007679 | not included |
+
+The last row is the remaining difference between the two programs. At **q** = 0 the
+Coulomb interaction diverges, and MDAPY adds the contribution of the dielectric tensor there, which
+ABINIT leaves out of this energy. It vanishes with the mesh, so both have the same limit: with a cutoff
+of 4 hartree the correlation energy is −0.5460, −0.4232, −0.4221 and −0.4225 with it on 2, 4, 6
+and 8 wave vectors along each direction, and −0.3952, −0.4155, −0.4206 and −0.4219 without.
+Two settings matter for such a comparison. The printed exchange energy of ABINIT is right only
+with `ixc_sigma 40`; otherwise it is 999 times too large. ABINIT also chooses the plane waves of the
+response by |**G**|, and MDAPY by |**q** + **G**|, so for the table MDAPY was given the plane waves of
+ABINIT.
+
+**Aluminum** was compared at three lattice constants, with 18 hartree, Fermi-Dirac smearing of
+0.005 hartree and the occupations of PBE in both programs. The exchange here is the one with the product
+of the occupations, which ABINIT computes, not the smaller of the two that `rpa` uses:
+
+| | 7.45 bohr: MDAPY | ABINIT | 7.63 bohr: MDAPY | ABINIT | 7.81 bohr: MDAPY | ABINIT |
+|---|---:|---:|---:|---:|---:|---:|
+| exact exchange, 6 × 6 × 6 | −0.690208 | −0.690208 | −0.673145 | −0.673038 | −0.657122 | −0.657079 |
+| correlation, **q** ≠ 0, 4 × 4 × 4 | −0.172668 | −0.172666 | −0.171391 | −0.171260 | −0.170204 | −0.170124 |
+
+The differences of up to 1.3e-4 hartree come from small terms that are missing in the numbers of ABINIT.
+When MDAPY leaves out the occupations below 0.005 in the exchange, the two agree to 5e-6 hartree, and
+when it leaves out the pairs of bands whose occupations differ by less than 0.01 in the correlation, to
+3e-7 hartree.
+
+**The long waves of a metal** can be treated in three ways: with the strength of the free electrons
+from the sum rule, as `rpa` does, with their strength from the Fermi surface, or not at all. For
+aluminum with 500 eV, the cubic lattice constant in Å is, before the extrapolation to no smearing:
+
+| mesh | smearing | sum rule | Fermi surface | left out |
+|---|---:|---:|---:|---:|
+| 6 × 6 × 6 | 0.15 eV | 4.0030 | 4.0037 | 4.0007 |
+| 8 × 8 × 8 | 0.15 eV | 4.0027 | 4.0027 | 4.0018 |
+| 10 × 10 × 10 | 0.1 eV | 4.0031 | 4.0036 | 4.0027 |
+
+Leaving the long waves out changes the energy by 35, 15 and 7.5 meV on the three meshes. An
+`encut` of 800 eV moves the lattice constant by less than 0.0001 Å. The published lattice constant is
+4.037 Å ([Harl, Schimka and Kresse 2010](../reference/references.md#harl2010)), and the cause of
+the difference is not known.
 
 ## STM images
 

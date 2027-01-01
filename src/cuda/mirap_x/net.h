@@ -19,7 +19,7 @@
 
 namespace mdapy::cuda {
 
-// The atoms and their packed pairs, as Run of cuda/mirap.cu: entry k of atom i
+// The atoms and their packed pairs, as Run of cuda/mirap_detail.cuh: entry k of atom i
 // at k * n + i. The first atoms of the n have energies, the others are ghosts.
 template <class Real>
 struct EquivariantPairs {

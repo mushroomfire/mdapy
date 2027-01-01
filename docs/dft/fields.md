@@ -6,7 +6,7 @@ A self-consistent calculation gives the density of the electrons and their poten
 every point of a grid. This page shows how to draw such a field, integrate it, average it
 over planes, and write it to a file or read it from one.
 
-Five methods of an `ElectronicStructure` return such fields, each as a `VolumetricField`:
+Six methods of an `ElectronicStructure` return such fields, each as a `VolumetricField`:
 
 | Method | Field |
 |---|---|
@@ -15,6 +15,7 @@ Five methods of an `ElectronicStructure` return such fields, each as a `Volumetr
 | `electrostatic_potential()` | the electrostatic potential energy of an electron |
 | `kinetic_energy_density()` | the kinetic energy density of the bands |
 | `elf()` | the electron localization function |
+| `local_dos(low, high)` | the density of the states between two energies ([page](stm.md#the-local-density-of-states)) |
 
 [`electronic_structure(system, dft)`](electronic-structure.md) runs the self-consistent
 calculation once and returns the `ElectronicStructure`, called `structure` below. The

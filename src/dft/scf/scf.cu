@@ -2438,12 +2438,35 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             if (iteration == 1) take_references(references);
         }
         // one Fermi level, or with a fixed total moment one of each spin
-        const Occupation occ =
+        Occupation occ =
             excited ? occupy_followed(eigenvalues, nb, options.electrons, options.total_magnetization, followed)
             : options.fixed_magnetization
                 ? occupy_fixed_moment(eigenvalues, weights, nb, options.electrons, options.total_magnetization,
                                       options.smearing, options.sigma)
                 : occupy(eigenvalues, weights, nb, options.electrons, f_max, options.smearing, options.sigma);
+        if (options.window) {  // the states of a window in place of the electrons
+            const std::size_t counted = options.first_held > 0
+                                            ? std::min(bands, static_cast<std::size_t>(options.first_held))
+                                            : bands;
+            const auto step_at = [&](double from) {  // the part of the states below an edge, from hartree above it
+                if (options.window_width > 0.0)
+                    return smeared_occupation(Smearing::Gaussian, from / options.window_width);
+                return from <= 0.0 ? 1.0 : 0.0;
+            };
+            for (std::size_t i = 0; i < occ.f.size(); ++i)
+                occ.f[i] = i % bands < counted ? std::abs(step_at(eigenvalues[i] - options.window_high) -
+                                                          step_at(eigenvalues[i] - options.window_low))
+                                               : 0.0;
+            DeviceArray<double> of_bands;
+            copy_device(of_bands, hxc, parts * points);
+            result.potential.resize(parts * points);
+            for (std::size_t s = 0; s < spins; ++s) {  // V_loc is in V alone of spinors
+                add_kernel<<<blocks(points), kThreads>>>(points, local.data(), hxc.data() + s * points,
+                                                         of_bands.data() + s * points);
+                check_cuda(cudaGetLastError(), "the effective potential");
+            }
+            of_bands.download(result.potential.data(), result.potential.size());
+        }
         // the output density and the energy
         rho_out.zero();
         if (two_grids) rho_s.zero();

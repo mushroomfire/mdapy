@@ -25,7 +25,13 @@ from mdapy.core.mesh import TriangleMesh
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
-from mdapy.properties import _bonding, _dynamical, _electron_phonon, _paths
+from mdapy.properties import (
+    _bonding,
+    _dynamical,
+    _electron_phonon,
+    _paths,
+    _tunneling,
+)
 from mdapy.properties._bonding import CrystalOrbitalPopulations
 from mdapy.properties._electron_phonon import ElectronPhononCoupling
 from mdapy.properties._hot_electrons import (
@@ -57,6 +63,7 @@ from mdapy.properties._phonons import (
     _without_moments,
     primitive_cell,
 )
+from mdapy.properties._tunneling import TunnelingScan
 from mdapy.properties._zero_field import ZeroFieldSplitting, _occupied, _spin_spin
 from mdapy.transform._periodic import replicate
 
@@ -2276,6 +2283,299 @@ class ElectronicStructure:
         chi = (total_tau - weizsaecker + 5e-6) / np.where(positive, uniform, 1.0)
         return self.__field(np.where(positive, 1.0 / (1.0 + chi**2), 0.0), "")
 
+    def __window(
+        self,
+        edges: tuple[float, float, float],
+        counts: np.ndarray,
+        keeping: Any = None,
+        **passes: Any,
+    ) -> tuple[Any, np.ndarray, np.ndarray, np.ndarray]:
+        """The states of a window of energies (low, high, width) in eV from
+        the Fermi level, on a mesh of wave vectors: the operations that reduce
+        it, those of the field or the part that keeping (a function of them)
+        picks, the irreducible wave vectors and their weights, and their
+        energies (S, K, B) in eV from the Fermi level. passes, on_pass,
+        on_result and shared of ``_bands``, are functions of the weights and
+        of the number of bands; the arrays of shared start from zero with
+        each number of bands."""
+        from mdapy.calculators._dft import symmetry as symmetries
+        from mdapy.calculators._dft.calculator import HARTREE
+
+        fixed = self.__fixed
+        group = symmetries.identity(len(fixed["kinds"]))
+        if fixed["symmetric"]:
+            group = self.__operations()
+        if keeping is not None:
+            group = symmetries.part(group, keeping(group))
+        group = symmetries.on_mesh(group, counts, np.zeros(3))
+        k, weights = symmetries.irreducible(
+            _mesh(counts), group.k_rotations(), self.__reversal
+        )
+        low, high, width = edges
+        reach = max(low, high) + _tunneling._REACH * width
+        level = self.fermi
+        window = ((low + level) / HARTREE, (high + level) / HARTREE, width / HARTREE)
+        shared = passes.pop("shared")
+        count = self.bands
+        for _ in range(_BAND_TRIES):
+            for array in shared:
+                array[...] = 0.0
+            e = self.__calculator._bands(
+                fixed, k, count, symmetry=group, weights=weights, shared=shared,
+                extra={"window": window},
+                **{name: made(weights, count) for name, made in passes.items()},
+            ) - self.fermi  # fmt: skip
+            top = float(e[..., -1].min())
+            if top > reach:
+                return group, k, weights, e
+            used, count = count, self.__more_bands(count, top, reach)
+        raise CalculationFailed(
+            f"{used} bands reach {top:.4g} eV above the Fermi level, not the end of the "
+            f"window at {reach:.4g} eV"
+        )
+
+    def __width(self, sigma: float | None) -> float:
+        """The width in eV of the edges of a window: by default that of the
+        smearing of the field."""
+        if sigma is None:
+            fixed = self.__calculator.smearing == "fixed"
+            return 0.0 if fixed else float(self.__calculator.sigma)
+        if not 0.0 <= float(sigma) < math.inf:
+            raise InvalidParameter(f"sigma must be 0 or more, not {sigma!r}")
+        return float(sigma)
+
+    def local_dos(
+        self,
+        low: float,
+        high: float,
+        *,
+        mesh: int | ArrayLike | None = None,
+        sigma: float | None = None,
+    ) -> VolumetricField:
+        """The local density of states between two energies: the density of
+        the electrons that would fill the states there, and no others.
+
+        Parameters
+        ----------
+        low, high : float64
+            The energies in eV relative to ``fermi``.
+        mesh : int32 or array_like, optional
+            Number of wave vectors along each reciprocal lattice vector, of a
+            mesh through Γ. Default the fewest that leave at most 0.15 1/Å
+            between neighbours along each.
+        sigma : float64, optional
+            Width in eV of the edges of the window, steps of Gaussian smearing;
+            0 for sharp ones. Default that of the smearing of the calculator,
+            0 with fixed occupations.
+
+        Returns
+        -------
+        VolumetricField
+            e/Å³ on the grid of the density, both spins, with the augmentation
+            charges of ultrasoft and PAW pseudopotentials; its integral is the
+            number of states of the cell in the window.
+
+        Raises
+        ------
+        InvalidParameter
+            For energies that are not finite or not in order, a sigma that is
+            negative, a mesh that is not one or three positive integers, or
+            with constrained moments.
+        CalculationFailed
+            If a band does not converge, or the bands do not reach high.
+        """
+        from mdapy.calculators._dft.calculator import BOHR
+
+        if not -math.inf < float(low) < float(high) < math.inf:
+            raise InvalidParameter(f"low must be below high, not {low!r} and {high!r}")
+        edges = _tunneling._edges(float(low), float(high), self.__width(sigma))
+        total = np.zeros(np.shape(self.__fixed["density"]))
+
+        def on_result(weights, _):
+            def add(first: int, r: dict[str, Any]) -> None:
+                part = weights[first : first + len(r["kpoints"])].sum()
+                total[...] += part * np.asarray(r["density"])
+
+            return add
+
+        self.__window(edges, self.__counts(mesh), on_result=on_result, shared=(total,))
+        return self.__field(self.__total(total) / BOHR**3, "e/Å^3")
+
+    def stm(
+        self,
+        bias: float,
+        *,
+        side: str = "upper",
+        mesh: int | ArrayLike | None = None,
+        sigma: float | None = None,
+        axis: int | str | None = None,
+    ) -> TunnelingScan:
+        """What a scanning tunneling microscope sees of a slab, in the
+        approximation of Tersoff and Hamann: the density of the states between
+        the Fermi level and the bias in the vacuum above a surface.
+
+        Parameters
+        ----------
+        bias : float64
+            The voltage of the sample in V: positive for the empty states up
+            to this energy above the Fermi level, negative for the filled ones.
+        side : str, optional
+            The surface: ``"upper"``, which faces the vacuum along the box vector
+            across it, or ``"lower"``. Default ``"upper"``.
+        mesh : int32 or array_like, optional
+            Number of wave vectors along each reciprocal lattice vector, of a
+            mesh through Γ; one integer is that of both along the surface.
+            Default the fewest that leave at most 0.15 1/Å between neighbours
+            along the surface, and one across it.
+        sigma : float64, optional
+            Width in eV of the two edges of the window, as for ``local_dos``.
+        axis : int32 or str, optional
+            The box vector across the vacuum, as for ``work_function``.
+
+        Returns
+        -------
+        TunnelingScan
+            The density above the surface, from 1.5 Å (or the radius of the
+            largest core) to 10 Å above its topmost atom, which
+            gives images at constant height and at constant current.
+
+        Raises
+        ------
+        InvalidParameter
+            For a bias of zero, one that reaches the vacuum level or holds no
+            state, another side, a sigma that is negative, a mesh that is not
+            one or three positive integers, an axis that ``work_function``
+            refuses, less vacuum than 5 Å, or with a charge, a fixed total
+            moment, an excited state, constrained moments or HSE06.
+        CalculationFailed
+            If a band does not converge, or the bands do not reach the bias.
+        """
+        from mdapy.build._defects import _axis
+        from mdapy.calculators._dft import dipole as dipoles
+        from mdapy.calculators._dft import scf
+        from mdapy.calculators._dft.calculator import BOHR, HARTREE
+
+        fixed = self.__fixed
+        if not (math.isfinite(bias) and bias != 0.0):
+            raise InvalidParameter(f"bias must be a voltage other than 0, not {bias!r}")
+        if side not in ("upper", "lower"):
+            raise InvalidParameter(f'side must be "upper" or "lower", not {side!r}')
+        functional = self.__calculator.functional or scf.functional_of(fixed["pseudos"])
+        refused = {
+            "total_magnetization, whose spins have a Fermi level each":
+                fixed["total_magnetization"] is not None,
+            "excitation": fixed["excited"],
+            'functional="hse", whose exchange of the bands is no potential in the vacuum':
+                functional == "hse",
+        }  # fmt: skip
+        for name, given in refused.items():
+            if given:
+                raise InvalidParameter(f"stm does not take {name}")
+        if fixed["dipole"] is not None:
+            along = int(fixed["dipole"][0])
+        else:
+            along = 2 if axis is None else _axis(axis)
+        cell = np.asarray(fixed["cell"], dtype=float)
+        fractions = np.asarray(fixed["positions"], dtype=float)
+        start, jump, gap = dipoles.region(cell, fractions, along)
+        end = 0.5 * gap
+        if fixed["dipole"] is not None:
+            end -= 0.5 * jump * dipoles.plane_distance(cell, along)
+        if gap * BOHR < _tunneling._LEAST_VACUUM:
+            raise InvalidParameter(f"{gap * BOHR:.1f} Å of vacuum hold no tip")
+        if gap * BOHR < _tunneling._VACUUM:
+            warnings.warn(
+                f"the other surface is {gap * BOHR:.1f} Å away: leave "
+                f"{_tunneling._VACUUM:g} Å or more",
+                UserWarning,
+                stacklevel=2,
+            )
+        phi = float(self.work_function(axis)[0 if side == "upper" else 1])
+        width = self.__width(sigma)
+        if bias >= phi:
+            raise InvalidParameter(
+                f"a bias of {bias:g} V reaches the vacuum level, {phi:.2f} eV above the "
+                "Fermi level: its states do not decay"
+            )
+        surface = _tunneling._side(
+            cell, fractions, along, side, (self.fermi + phi) / HARTREE
+        )
+        if mesh is None or np.ndim(mesh) == 0:
+            counts = self.__counts(mesh)
+            counts[along] = 1
+        else:
+            counts = self.__counts(mesh)
+        heights = _tunneling._heights(
+            BOHR * max(fixed["pseudos"][k].core_radius for k in fixed["kinds"])
+        )
+        edges = _tunneling._edges(min(bias, 0.0), max(bias, 0.0), width)
+        widest = np.ceil(
+            math.sqrt(2 * self.__calculator.encut / HARTREE)
+            * np.linalg.norm(cell[list(surface.along)], axis=1) / (2 * math.pi)
+        ) + 1  # fmt: skip
+        vectors = cell[list(surface.along)] * BOHR
+        shape = _tunneling._points(vectors, widest)
+        sets = 4 if self.spinors else self.spins
+        density = np.zeros((sets, len(heights), *shape))
+        means, states = np.zeros(2), np.zeros(1)
+        vacuum = _tunneling._Vacuum(surface, heights, shape, means)
+        kept: dict[str, Any] = {}
+
+        def on_pass(*_):
+            return lambda first, state: kept.update(state=state)
+
+        def on_result(weights, count):
+            def add(first: int, r: dict[str, Any]) -> None:
+                k = np.asarray(r["kpoints"])
+                e = np.asarray(r["eigenvalues"]).reshape(self.spins, len(k), -1)
+                e = e[..., :count]
+                if (
+                    e[..., -1].min() * HARTREE - self.fermi
+                    <= edges[1] + _tunneling._REACH * width
+                ):
+                    return  # too few bands: this pass is made again
+                planes = np.asarray(r["potential"]).reshape(-1, *fixed["grid"])
+                planes = planes.mean(axis=tuple(1 + a for a in surface.along))
+                fields, turn = _tunneling._fields(surface, planes, end)
+                for s in range(self.spins):
+                    for j in range(len(k)):
+                        f = _tunneling._weights(e[s, j] * HARTREE - self.fermi, edges)
+                        f *= self.__occupancy * weights[first + j]
+                        held = f > 1e-12
+                        states[0] += f.sum()
+                        if not held.any():
+                            continue
+                        miller, bands = kept["state"].bands(s, j)
+                        vacuum.add(
+                            np.asarray(bands)[:count][held], np.asarray(miller), k[j],
+                            e[s, j][held], f[held], fields[s], turn,
+                            density if self.spinors else density[s : s + 1],
+                        )  # fmt: skip
+
+            return add
+
+        group, *_ = self.__window(
+            edges, counts,
+            lambda all_: _tunneling._keeping(all_, along, surface.normal),
+            on_pass=on_pass, on_result=on_result, shared=(density, means, states),
+        )  # fmt: skip
+        if states[0] < 1e-8:
+            raise InvalidParameter(
+                f"no state between the Fermi level and {bias:g} eV: take a larger bias"
+            )
+        _tunneling._check(means)
+        if self.spins == 2:
+            density = np.stack([density[0] + density[1], density[0] - density[1]])
+        elif self.spinors and not self.__magnetized:
+            density = density[:1].copy()
+        _tunneling._symmetric(density, group, surface.along)
+        np.maximum(density[0], 0.0, out=density[0])
+        return TunnelingScan(
+            density=density / BOHR**3, heights=heights, vectors=vectors,
+            bias=float(bias), side=side, sigma=width, mesh=counts.astype(np.int32),
+            work_function=phi,
+        )  # fmt: skip
+
     def electrostatic_potential(self) -> VolumetricField:
         """The electrostatic potential energy of an electron in the
         self-consistent field: the Hartree potential of the valence electrons
@@ -2559,6 +2859,16 @@ class ElectronicStructure:
             grid = np.asarray(energies, dtype=float).reshape(-1)
         return self.__dos(counts, e, where, grid, sigma)
 
+    def __counts(
+        self, mesh: int | ArrayLike | None, spacing: float = _SPACING
+    ) -> np.ndarray:
+        """(3,) the counts of a mesh, by default the fewest with at most spacing
+        1/Å between neighbours."""
+        if mesh is not None:
+            return _repeat(mesh, "mesh")
+        lengths = np.linalg.norm(self.__fixed["reciprocal"], axis=1)
+        return np.maximum(1, np.ceil(lengths / spacing - 1e-9)).astype(int)
+
     def __on_mesh(
         self, mesh: int | ArrayLike | None, bands: int | None, spacing: float = _SPACING
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -2568,11 +2878,7 @@ class ElectronicStructure:
         from mdapy.calculators._dft import symmetry as symmetries
 
         fixed = self.__fixed
-        if mesh is None:
-            lengths = np.linalg.norm(fixed["reciprocal"], axis=1)
-            counts = np.maximum(1, np.ceil(lengths / spacing - 1e-9)).astype(int)
-        else:
-            counts = _repeat(mesh, "mesh")
+        counts = self.__counts(mesh, spacing)
         k = _mesh(counts)
         # the wave vectors that the operations of the field, or -1, relate
         # have the same energies: those of one of each star are solved

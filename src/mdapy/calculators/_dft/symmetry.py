@@ -98,7 +98,7 @@ def fft_factors(symmetry: Symmetry) -> tuple[int, int, int]:
     return tuple(factors)
 
 
-def _part(symmetry: Symmetry, keep) -> Symmetry:
+def part(symmetry: Symmetry, keep) -> Symmetry:
     """The operations of the indices or the mask keep."""
     return Symmetry(
         symmetry.rotations[keep], symmetry.translations[keep], symmetry.cartesian[keep],
@@ -113,7 +113,7 @@ def keeping(symmetry: Symmetry, vectors) -> Symmetry:
     vectors = np.asarray(vectors, dtype=float).reshape(-1, 3)
     size = np.abs(vectors).max(initial=0.0)
     turned = np.einsum("kij,mj->kmi", symmetry.cartesian, vectors)
-    return _part(
+    return part(
         symmetry, np.abs(turned - vectors).max(axis=(1, 2), initial=0.0) <= 1e-5 * size
     )
 
@@ -138,7 +138,7 @@ def on_mesh(symmetry: Symmetry, counts, offset) -> Symmetry:
     """The operations that take the mesh of k-points of three counts and an
     offset in steps, as monkhorst_pack makes it, to itself; they are a
     group."""
-    return _part(symmetry, _onto_itself(symmetry, counts, offset))
+    return part(symmetry, _onto_itself(symmetry, counts, offset))
 
 
 def half_step(symmetry: Symmetry, counts) -> tuple[float, float, float]:

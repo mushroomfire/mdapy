@@ -253,6 +253,11 @@
   for an atom that is not in the reference. It is a `MissingProperty` and an `InvalidParameter`.
 - `EAM`, `NEP`, `MIRAP` and `Torch` raise an error for a missing file that is both a
   `FileNotFoundError` and an `InvalidParameter`, as `Tersoff`, `StillingerWeber`, `ADP` and `MEAM` do.
+- Fixed: **results that change: molecular dynamics with `Springs` in a box that is not along the
+  axes.** With [`Springs`](../simulation/switching.md) as the potential, alone or in an `Overlay`, the
+  sites stayed where they were while the dynamics turned the atoms and the box, so the energies and
+  the forces were wrong. An `Overlay` with `Springs` as the target of a `Switch` was wrong in the
+  same way. `Springs` alone as the target, which the free energies use, were right.
 
 ## 2.4.0rc2
 

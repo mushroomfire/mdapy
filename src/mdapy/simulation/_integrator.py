@@ -33,6 +33,7 @@ from mdapy.calculators._base import (
     WITHOUT_VIRIAL,
     Calculator,
 )
+from mdapy.calculators._overlay import Overlay
 from mdapy.calculators._springs import Springs
 from mdapy.core.box import Box, _det
 from mdapy.core.system import System
@@ -249,6 +250,22 @@ def _msst_velocities(
         exact = e * (c + d * v - c / e) / d
     small = v + (c + d * v) * half + 0.5 * (d * d * v + c * d) * half * half
     return np.where(np.abs(half * d) > 1.0e-06, exact, small)
+
+
+def _in_frame(calculator: Any, rotation: np.ndarray) -> Any:
+    """The calculator of atoms whose places are those of the system times rotation:
+    the sites of Springs turned with them, also in an Overlay; any other
+    calculator, which the axes do not matter to, and None as they are."""
+    if isinstance(calculator, Springs):
+        if np.array_equal(rotation, np.eye(3)):
+            return calculator
+        sites = np.einsum("ij,jk->ik", calculator.sites, rotation)
+        return Springs(sites, calculator.constants)
+    if isinstance(calculator, Overlay):
+        parts = [_in_frame(part, rotation) for part in calculator.calculators]
+        if any(a is not b for a, b in zip(parts, calculator.calculators)):
+            return Overlay(parts)
+    return calculator
 
 
 def _minimum_image(d: np.ndarray, h: np.ndarray, pbc: Any) -> np.ndarray:
@@ -1135,7 +1152,6 @@ class _Native:
         # their order, and how many rows there have been
         self.__rows = np.arange(n, dtype=np.int64)
         self.__ever = n
-        self.__calculator = calculator
         self.__masses = masses
         self.__table = table.drop([c for c in _MOVING if c in table.columns])
         self.__info = {
@@ -1147,6 +1163,7 @@ class _Native:
         lammps_box = box.to_lammps()
         self.__swapped = _det(box.matrix) < 0
         self.__rotation = lammps_box.rotation
+        self.__calculator = calculator = _in_frame(calculator, self.__rotation)
         self.__pbc = box.pbc
         lengths = lammps_box.hi - lammps_box.lo
         xy, xz, yz = (float(t) for t in lammps_box.tilt)
@@ -1951,12 +1968,7 @@ class _Native:
                 f"a barostat needs the virial, which {type(target).__name__} does "
                 "not compute"
             )
-        if isinstance(target, Springs) and not np.array_equal(
-            self.__rotation, np.eye(3)
-        ):
-            # the sites in the frame of the dynamics, as the atoms
-            target = Springs(self.__to_frame(target.sites), target.constants)
-        self.__atoms.set_switch(target)
+        self.__atoms.set_switch(_in_frame(target, self.__rotation))
         self.__atoms.weight = switch.weight(0.0)
         self.__switch = switch
 

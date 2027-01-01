@@ -293,7 +293,8 @@ bonding = BondingPotential(cell, fields["field"])
 000 silicon atoms with 2 different atoms takes 1.1 times as long as without bonds, and with 96 of
 them 3.3 times, 3.3 s. On an NVIDIA V100 the same image takes 0.06 s without bonds, 0.11 s with 2
 and 0.48 s with 96. A scanning image takes 1.2 times as long with 96 on the 4 cores, and twice as
-long on the V100. Before the first image, MDAPY divides the density among the atoms. This takes 10
+long on the V100. The factor is largest for one sheet of a DFT cell with 100 different atoms, where the
+image of 0.014 s takes 0.21 s on the V100. Before the first image, MDAPY divides the density among the atoms. This takes 10
 to 25 s for a cell of 100 atoms, depending on the processor, and is done once.
 
 [`ConvergentBeamDiffraction`](#diffraction-with-multiple-scattering) and

@@ -210,7 +210,7 @@ cell, fields = read_volumetric("bonds.cube")
 bonding = BondingPotential(cell, fields["field"])
 ```
 
-**计算量。** 所需时间取决于 DFT 晶胞中有多少个不同的原子。在 4 个核上计算 10 000 个硅原子的像，有 2 个不同的原子时，时间是不考虑化学键时的 1.1 倍；有 96 个时是 3.3 倍，即 3.3 s。在 NVIDIA V100 上，同一幅像不考虑化学键时需要 0.06 s，有 2 个时 0.11 s，有 96 个时 0.48 s。有 96 个不同的原子时，扫描像的时间在 4 个核上是 1.2 倍，在 V100 上是 2 倍。计算第一幅像之前，MDAPY 要把密度分给各个原子，100 个原子的晶胞需要 10 到 25 s，取决于处理器，只做一次。
+**计算量。** 所需时间取决于 DFT 晶胞中有多少个不同的原子。在 4 个核上计算 10 000 个硅原子的像，有 2 个不同的原子时，时间是不考虑化学键时的 1.1 倍；有 96 个时是 3.3 倍，即 3.3 s。在 NVIDIA V100 上，同一幅像不考虑化学键时需要 0.06 s，有 2 个时 0.11 s，有 96 个时 0.48 s。有 96 个不同的原子时，扫描像的时间在 4 个核上是 1.2 倍，在 V100 上是 2 倍。倍数最大的情形是单层薄片配上有 100 个不同原子的 DFT 晶胞：V100 上的时间从 0.014 s 增加到 0.21 s。计算第一幅像之前，MDAPY 要把密度分给各个原子，100 个原子的晶胞需要 10 到 25 s，取决于处理器，只做一次。
 
 [`ConvergentBeamDiffraction`](#diffraction-with-multiple-scattering) 和 [`ScanningMicroscopy`](scanning-microscopy.md) 也接受 `bonding`。`DiffractionContrast` 和 `ElectronDiffraction` 只使用自由原子。
 
@@ -335,4 +335,4 @@ $a_0$ 是玻尔半径，$\Delta n$ 是晶体的密度减去自由原子的密度
 - [原子振动](atomic-vibrations.md)从模拟中计算均方位移。
 - [晶界](../structures/build/grain-boundaries.md)和[位错](../structures/build/dislocations.md)介绍如何构建样品。
 
-<!-- translated from 2e9dbfafb0c4 -->
+<!-- translated from e438372f3d29 -->

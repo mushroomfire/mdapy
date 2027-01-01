@@ -298,6 +298,7 @@ _THERMOSTAT_STREAM = 0
 _BATH_STREAM = 1
 _SWAP_STREAM = 7  # of a SwapAtoms: kStream of monte_carlo/draw.h
 _ELECTRON_STREAM = 4  # of a TwoTemperature (2 and 3 are those of PIMD)
+_FORCE_BIAS_STREAM = 12  # of force-bias Monte Carlo: kForceBiasStream there
 _DEPOSIT_STREAM = 8  # of a Deposit (5 and 6 are those of magnetic moments)
 # the places drawn for an atom that arrives before the film counts as grown to
 # the plane
@@ -407,6 +408,9 @@ class _HostAtoms:
         self.watched: tuple = ()
         self.sums: list = []
         self.__baths: list = []
+        # the largest moves of force-bias Monte Carlo and the axes they are along
+        self.__reach: np.ndarray | None = None
+        self.__axes = np.eye(3)
         # the electronic stopping of a run, as set_stopping takes it, and the
         # energy the atoms lose to it in a unit of time at the last computation
         self.stopping: Any = None
@@ -634,6 +638,29 @@ class _HostAtoms:
         and velocity."""
         self._masses = self._masses[origin]
         self._v = self._v[origin]
+
+    def set_force_bias(self, reach: np.ndarray | None, rotation: np.ndarray) -> None:
+        """The largest moves of force-bias Monte Carlo in Å, of every row there has
+        been, along the axes of the system, 0 where an atom does not move;
+        the vectors of the system are those of the frame times rotation
+        transposed. None for no moves."""
+        self.__reach, self.__axes = reach, np.ascontiguousarray(rotation, dtype=float)
+
+    def force_bias(self, kt: float, seed: int, draw: int) -> None:
+        """One move of every atom, drawn towards the force of the last computation."""
+        if not _fused(self._x):
+            self._x = np.array(self._x, dtype=float, order="C")
+        _native.force_bias(
+            self._x, self._forces, self.__reach[self._rows], self._ids, self.__axes,
+            kt, seed, draw,
+        )  # fmt: skip
+
+    def force_bias_squares(self) -> float:
+        """The sum over the atoms and the axes of the square of the force times
+        the largest move, in eV²."""
+        pulled = np.einsum("ij,kj->ik", self._forces, self.__axes)
+        pulled *= self.__reach[self._rows]
+        return float(self._total(np.einsum("ij,ij->", pulled, pulled)))
 
     def spin_terms(self, model: Any, table: pl.DataFrame, box: Box) -> Any:
         """The terms of the magnetic moments of a SpinHamiltonian at the
@@ -1184,6 +1211,13 @@ class _Native:
         self.__swap_counts: tuple[int, int, float, float] = (0, 0, 0.0, 0.0)
         self.__swap_seed = self.__swap_drawn = 0
         self.__swap_mask: np.ndarray | None = None  # of the atoms there are now
+        # the force-bias Monte Carlo: the largest move of the lightest atom (Å) and
+        # the mass of that atom, the atoms there are now that move (None all), the
+        # directions in which they do, and the moves drawn of its seed
+        self.__bias: tuple[float, float] | None = None
+        self.__bias_mask: np.ndarray | None = None
+        self.__bias_count = 0
+        self.__bias_seed = self.__bias_drawn = 0
         # the Deposit of the run, its plane (normal, offset) and the two sides
         # it repeats along, in the frame, its box in the axes of the system, the
         # events drawn of its seed, the atoms arrived and left and the energy
@@ -2027,6 +2061,62 @@ class _Native:
         if control.max_distance is not None:
             record[f"{control.name}_sweeps"] = sweeps
         return record
+
+    # -- force-bias Monte Carlo -----------------------------------------------------
+
+    def set_force_bias(
+        self, max_move: float, mask: np.ndarray | None, seed: int, drawn: int = 0
+    ) -> None:
+        """Force-bias Monte Carlo of the atoms of a mask, None for all, that
+        goes on after the moves drawn of a seed."""
+        if self.__spins is not None:
+            raise InvalidParameter(
+                "force-bias Monte Carlo of atoms with magnetic moments is not supported"
+            )
+        self.__bias = (float(max_move), float(self.__masses.min(initial=math.inf)))
+        self.__bias_mask = mask
+        self.__bias_seed, self.__bias_drawn = seed, drawn
+        self.__reach_out()
+        if not self.__bias_count:
+            raise InvalidParameter("force-bias Monte Carlo needs atoms that move")
+
+    def __reach_out(self) -> None:
+        """The largest move of each atom there is now: that of the lightest times
+        the fourth root of the ratio of their masses."""
+        most, lightest = self.__bias
+        reach = np.repeat(most * (lightest / self.__masses[:, None]) ** 0.25, 3, axis=1)
+        if self.__bias_mask is not None:
+            reach[~self.__bias_mask] = 0.0
+        if self.__free is not None:
+            reach[~self.__free[self.__rows]] = 0.0
+        self.__bias_count = int(np.count_nonzero(reach))
+        self.__atoms.set_force_bias(self.__spread(reach, 0.0), self.__rotation)
+
+    def force_bias(
+        self, moves: int, temperature: float, before: Callable[[], None] | None = None
+    ) -> tuple[float, float]:
+        """Moves of force-bias Monte Carlo, each of every atom, with the forces
+        and the energy of the places at the end; before: called before each. The
+        energy in eV and the temperature sampled in K."""
+        kt = _KB * temperature
+        if not self.__computed:
+            self.__compute()
+        for k in range(moves):
+            if before is not None:
+                before()
+            self.__atoms.force_bias(kt, self.__bias_seed, self.__bias_drawn)
+            self.__bias_drawn += 1
+            self.__compute(k == moves - 1)
+        return self.__energy, self.__sampled_temperature(temperature)
+
+    def __sampled_temperature(self, temperature: float) -> float:
+        """The temperature at which atoms near equilibrium feel the forces they
+        do: T (1 + e), where S = <(F D / kT)²> / 15 = e (1 + e). Long moves leave
+        the energy of a harmonic crystal too high by e, (D / σ)² / 15 for an
+        atom that vibrates by σ, and <F²> is k T (1 + e) times its stiffness."""
+        kt = _KB * temperature
+        s = self.__atoms.force_bias_squares() / (self.__bias_count * 15.0 * kt * kt)
+        return 0.5 * temperature * (1.0 + math.sqrt(1.0 + 4.0 * s))
 
     # -- atoms that arrive and leave ---------------------------------------------
 

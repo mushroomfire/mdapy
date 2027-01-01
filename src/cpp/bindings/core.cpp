@@ -22,6 +22,7 @@
 #include "core/parallel.h"
 #include "core/philox.h"
 #include "core/wrap.h"
+#include "monte_carlo/force_bias.h"
 
 namespace mdapy::bindings {
 namespace {
@@ -116,6 +117,31 @@ void kick_drift(Triples velocities, Positions forces, Masses masses, double c, T
     });
 }
 
+// One move of force-bias Monte Carlo of every atom: positions += those drawn, from
+// the forces on the atoms, both in the frame of the dynamics.
+void force_bias(Triples positions, Positions forces, Positions reach, Indices indices,
+                Matrix rotation, double kt, std::uint64_t seed, std::uint64_t draw) {
+    const auto n = static_cast<std::int64_t>(positions.shape(0));
+    if (forces.shape(0) != positions.shape(0) || reach.shape(0) != positions.shape(0) ||
+        indices.shape(0) != positions.shape(0)) {
+        throw std::invalid_argument("the arrays of the atoms differ in length");
+    }
+    double* x = positions.data();
+    const double* f = forces.data();
+    const double* most = reach.data();
+    const std::int64_t* index = indices.data();
+    const double* r = rotation.data();
+    nb::gil_scoped_release release;
+    parallel_for(n, 0, [&](std::int64_t begin, std::int64_t end) {
+        for (std::int64_t i = begin; i < end; ++i) {
+            double d[3];
+            monte_carlo::force_bias_move(seed, static_cast<std::uint64_t>(index[i]), draw, kt,
+                                         most + 3 * i, r, f + 3 * i, d);
+            for (int k = 0; k < 3; ++k) x[3 * i + k] += d[k];
+        }
+    });
+}
+
 // The largest over the atoms of the square of how far each moved from built,
 // as NumPy sums the squares of an atom and takes the largest; with a map, a
 // (3, 3) matrix m and origins lo and lo0, from where a box that changed took
@@ -199,6 +225,10 @@ void bind_core(nb::module_& m) {
           nb::arg("added"));
     m.def("philox", &philox_block, nb::arg("c0"), nb::arg("c1"), nb::arg("c2"), nb::arg("c3"),
           nb::arg("k0"), nb::arg("k1"));
+    // positions take no array that would be converted: the moves would go to the copy
+    m.def("force_bias", &force_bias, nb::arg("positions").noconvert(), nb::arg("forces"),
+          nb::arg("reach"), nb::arg("indices"), nb::arg("rotation"), nb::arg("kt"),
+          nb::arg("seed"), nb::arg("draw"));
     m.def("normals", &normal_noise, nb::arg("indices"), nb::arg("seed"), nb::arg("stream"),
           nb::arg("draw"));
     m.def("get_num_threads", &get_num_threads);

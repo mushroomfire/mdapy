@@ -7,7 +7,8 @@
 // model's tables, the radial functions, harmonics and ZBL term of a pair, the
 // readout of an atom and of a team of atoms, the loads and stores of the
 // fitting net, and on the host the copy of a model to the device. No kernels.
-// All of internal linkage: each file has its own.
+// All but the two types of mirap_detail of internal linkage: each file has its
+// own.
 
 #pragma once
 
@@ -29,46 +30,12 @@
 
 namespace mdapy::cuda {
 
-namespace {
+// The types of the tables, which the translation units of MIRAP pass between
+// them (cuda/mirap_detail.cuh).
+namespace mirap_detail {
 
 using calculators::kMirapMaxL;
 using calculators::kMirapMaxLayers;
-using calculators::MirapModel;
-using calculators::MirapProgram;
-
-constexpr double kPi = 3.14159265358979323846;
-// The radial functions of the local descriptor and of the message layers on
-// the device, at most.
-constexpr int kMaxBasis = 16;
-
-// sqrt((2 - delta_m0) (l - m)! / (l + m)!) of the harmonics, at l (l + 1) / 2
-// + m, l <= 6.
-__constant__ double kNormsDouble[28] = {
-    1.0, 1.0, 1.0, 1.0,
-    0.5773502691896257, 0.28867513459481287, 1.0, 0.408248290463863,
-    0.12909944487358055, 0.05270462766947299, 1.0, 0.31622776601683794,
-    0.07453559924999299, 0.019920476822239894, 0.0070429521227376385, 1.0,
-    0.2581988897471611, 0.048795003647426664, 0.009960238411119947, 0.002347650707579213,
-    0.0007423923386456233, 1.0, 0.21821789023599236, 0.03450327796711771,
-    0.005750546327852952, 0.00104990131391452, 0.00022383971222927231, 6.461695905544936e-05};
-__constant__ float kNormsSingle[28] = {
-    1.0f, 1.0f, 1.0f, 1.0f,
-    0.5773502588272095f, 0.28867512941360474f, 1.0f, 0.40824830532073975f,
-    0.12909944355487823f, 0.05270462855696678f, 1.0f, 0.3162277638912201f,
-    0.07453560084104538f, 0.019920477643609047f, 0.007042952347546816f, 1.0f,
-    0.25819888710975647f, 0.048795003443956375f, 0.009960238821804523f, 0.0023476507049053907f,
-    0.0007423923234455287f, 1.0f, 0.2182178944349289f, 0.0345032773911953f,
-    0.005750546231865883f, 0.001049901358783245f, 0.0002238397137261927f, 6.46169573883526e-05f};
-static_assert(kMirapMaxL <= 6, "the norms of the harmonics go to l = 6");
-
-template <class Real>
-__device__ inline Real harmonic_norm(int k) {
-    if constexpr (std::is_same_v<Real, float>) {
-        return kNormsSingle[k];
-    } else {
-        return kNormsDouble[k];
-    }
-}
 
 // A readout on the device, as MirapProgram.
 template <class Real>
@@ -120,6 +87,52 @@ struct Tables {
     bool uniform;  // the cutoffs of every pair the same: cut
     Real cut[4];   // the radial cutoff, its inverse, the angular cutoff, its inverse
 };
+
+}  // namespace mirap_detail
+
+namespace {
+
+using calculators::kMirapMaxL;
+using calculators::kMirapMaxLayers;
+using calculators::MirapModel;
+using calculators::MirapProgram;
+
+constexpr double kPi = 3.14159265358979323846;
+// The radial functions of the local descriptor and of the message layers on
+// the device, at most.
+constexpr int kMaxBasis = 16;
+
+// sqrt((2 - delta_m0) (l - m)! / (l + m)!) of the harmonics, at l (l + 1) / 2
+// + m, l <= 6.
+__constant__ double kNormsDouble[28] = {
+    1.0, 1.0, 1.0, 1.0,
+    0.5773502691896257, 0.28867513459481287, 1.0, 0.408248290463863,
+    0.12909944487358055, 0.05270462766947299, 1.0, 0.31622776601683794,
+    0.07453559924999299, 0.019920476822239894, 0.0070429521227376385, 1.0,
+    0.2581988897471611, 0.048795003647426664, 0.009960238411119947, 0.002347650707579213,
+    0.0007423923386456233, 1.0, 0.21821789023599236, 0.03450327796711771,
+    0.005750546327852952, 0.00104990131391452, 0.00022383971222927231, 6.461695905544936e-05};
+__constant__ float kNormsSingle[28] = {
+    1.0f, 1.0f, 1.0f, 1.0f,
+    0.5773502588272095f, 0.28867512941360474f, 1.0f, 0.40824830532073975f,
+    0.12909944355487823f, 0.05270462855696678f, 1.0f, 0.3162277638912201f,
+    0.07453560084104538f, 0.019920477643609047f, 0.007042952347546816f, 1.0f,
+    0.25819888710975647f, 0.048795003443956375f, 0.009960238821804523f, 0.0023476507049053907f,
+    0.0007423923234455287f, 1.0f, 0.2182178944349289f, 0.0345032773911953f,
+    0.005750546231865883f, 0.001049901358783245f, 0.0002238397137261927f, 6.46169573883526e-05f};
+static_assert(kMirapMaxL <= 6, "the norms of the harmonics go to l = 6");
+
+template <class Real>
+__device__ inline Real harmonic_norm(int k) {
+    if constexpr (std::is_same_v<Real, float>) {
+        return kNormsSingle[k];
+    } else {
+        return kNormsDouble[k];
+    }
+}
+
+using mirap_detail::Program;
+using mirap_detail::Tables;
 
 // The row of an atom in a buffer of (rows, n), the atoms fastest: entry k at
 // k * n.

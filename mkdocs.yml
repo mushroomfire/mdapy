@@ -247,6 +247,7 @@ plugins:
             Electron-phonon coupling: 电声耦合
             Surfaces and defects: 表面与缺陷
             Slabs, dipoles and work functions: 平板模型、偶极与功函数
+            STM images: STM 图像
             Charged cells: 带电晶胞
             Excited states of defects: 缺陷的激发态
             Zero-field splitting: 零场分裂
@@ -786,6 +787,7 @@ nav:
           - Electron-phonon coupling: dft/electron-phonon.md
       - Surfaces and defects:
           - Slabs, dipoles and work functions: dft/slabs.md
+          - STM images: dft/stm.md
           - Charged cells: dft/charged-cells.md
           - Excited states of defects: dft/excited-states.md
           - Zero-field splitting: dft/zero-field-splitting.md

@@ -1588,6 +1588,12 @@ for spin systems, *Phys. Rev. E* **61**, 3579 (2000).
 Tensors and Matrices* (Oxford University Press, Oxford, 1985).
 { #nye1985 }
 
+**Okada et al. (2001).** H. Okada, Y. Fujimoto, K. Endo, K. Hirose and Y. Mori, Detailed
+analysis of scanning tunneling microscopy images of the Si(001) reconstructed surface with
+buckled dimers, *Phys. Rev. B* **63**, 195324 (2001).
+[doi:10.1103/PhysRevB.63.195324](https://doi.org/10.1103/PhysRevB.63.195324)
+{ #okada2001 }
+
 **Omelyan, Mryglod and Folk (2001).** I. P. Omelyan, I. M. Mryglod and R. Folk,
 Algorithm for molecular dynamics simulations of spin liquids,
 *Phys. Rev. Lett.* **86**, 898 (2001).
@@ -2055,6 +2061,16 @@ potentials for multicomponent systems, *Phys. Rev. B* **39**, 5566 (1989).
 [doi:10.1103/PhysRevB.39.5566](https://doi.org/10.1103/PhysRevB.39.5566)
 { #tersoff1989 }
 
+**Tersoff and Hamann (1983).** J. Tersoff and D. R. Hamann, Theory and application for the
+scanning tunneling microscope, *Phys. Rev. Lett.* **50**, 1998 (1983).
+[doi:10.1103/PhysRevLett.50.1998](https://doi.org/10.1103/PhysRevLett.50.1998)
+{ #tersoffhamann1983 }
+
+**Tersoff and Hamann (1985).** J. Tersoff and D. R. Hamann, Theory of the scanning
+tunneling microscope, *Phys. Rev. B* **31**, 805 (1985).
+[doi:10.1103/PhysRevB.31.805](https://doi.org/10.1103/PhysRevB.31.805)
+{ #tersoffhamann1985 }
+
 **Theurich and Hill (2001).** G. Theurich and N. A. Hill, Self-consistent treatment of
 spin-orbit coupling in solids using relativistic fully separable ab initio
 pseudopotentials, *Phys. Rev. B* **64**, 073106 (2001).
@@ -2119,6 +2135,18 @@ software library for crystal symmetry search, *Sci. Technol. Adv. Mater.:
 Methods* **4**, 2384822 (2024).
 [doi:10.1080/27660400.2024.2384822](https://doi.org/10.1080/27660400.2024.2384822)
 { #togo2024 }
+
+**Tománek et al. (1987).** D. Tománek, S. G. Louie, H. J. Mamin, D. W. Abraham, R. E.
+Thomson, E. Ganz and J. Clarke, Theory and observation of highly asymmetric atomic
+structure in scanning-tunneling-microscopy images of graphite, *Phys. Rev. B* **35**, 7790
+(1987). [doi:10.1103/PhysRevB.35.7790](https://doi.org/10.1103/PhysRevB.35.7790)
+{ #tomanek1987 }
+
+**Tománek and Louie (1988).** D. Tománek and S. G. Louie, First-principles calculation of
+highly asymmetric structure in scanning-tunneling-microscopy images of graphite, *Phys.
+Rev. B* **37**, 8327 (1988).
+[doi:10.1103/PhysRevB.37.8327](https://doi.org/10.1103/PhysRevB.37.8327)
+{ #tomanek1988 }
 
 **Tuckerman et al. (2006).** M. E. Tuckerman, J. Alejandre, R. López-Rendón,
 A. L. Jochim and G. J. Martyna, A Liouville-operator derived measure-preserving
@@ -2276,6 +2304,12 @@ total-energy calculations, *Phys. Rev. B* **50**, 4954 (1994).
 [doi:10.1103/PhysRevB.50.4954](https://doi.org/10.1103/PhysRevB.50.4954)
 { #white1994 }
 
+**Wintterlin et al. (1989).** J. Wintterlin, J. Wiechers, H. Brune, T. Gritsch, H. Höfer
+and R. J. Behm, Atomic-resolution imaging of close-packed metal surfaces by scanning
+tunneling microscopy, *Phys. Rev. Lett.* **62**, 59 (1989).
+[doi:10.1103/PhysRevLett.62.59](https://doi.org/10.1103/PhysRevLett.62.59)
+{ #wintterlin1989 }
+
 **Wittmann et al. (2024).** L. Wittmann, I. Gordiy, M. Friede, B. Helmich-Paris,
 S. Grimme, A. Hansen and M. Bursch, Extension of the D3 and D4 London dispersion
 corrections to the full actinides series, *Phys. Chem. Chem. Phys.* **26**, 21379
@@ -2293,6 +2327,12 @@ Prediction of dislocation cores in aluminum from density functional theory, *Phy
 **100**, 045507 (2008).
 [doi:10.1103/PhysRevLett.100.045507](https://doi.org/10.1103/PhysRevLett.100.045507)
 { #woodward2008 }
+
+**Wortmann et al. (2001).** D. Wortmann, S. Heinze, P. Kurz, G. Bihlmayer and S. Blügel,
+Resolving complex atomic-scale spin structures by spin-polarized scanning tunneling
+microscopy, *Phys. Rev. Lett.* **86**, 4132 (2001).
+[doi:10.1103/PhysRevLett.86.4132](https://doi.org/10.1103/PhysRevLett.86.4132)
+{ #wortmann2001 }
 
 **Wu and Shao (2023).** Y.-C. Wu and J.-L. Shao, mdapy: A flexible and
 efficient analysis software for molecular dynamics simulations, *Comput.

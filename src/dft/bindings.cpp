@@ -1574,7 +1574,7 @@ NB_MODULE(_dft, m) {
            nb::object phonon, bool bands_on_host, nb::object spiral, bool spiral_centred, bool spiral_flat,
            nb::object spin_couplings,
            nb::object total_magnetization, nb::object followed, bool follow, nb::object core_tau,
-           nb::object core_tau_slopes, nb::object held_exchange, bool velocities) {
+           nb::object core_tau_slopes, nb::object held_exchange, bool velocities, nb::object window) {
             mdapy::dft::ScfInput in;
             // of a hybrid on irreducible k-points: the whole mesh
             const auto read_mesh = [](nb::object given, mdapy::dft::ScfInput::ExchangeMesh& whole) {
@@ -1841,6 +1841,13 @@ NB_MODULE(_dft, m) {
                 }
             opt.dielectric_tolerance = dielectric_tolerance;
             opt.velocities = velocities;
+            if (!window.is_none()) {  // (low, high, width), hartree
+                const auto edges = nb::cast<std::array<double, 3>>(window);
+                opt.window = true;
+                opt.window_low = edges[0];
+                opt.window_high = edges[1];
+                opt.window_width = edges[2];
+            }
             if (!phonon.is_none()) {
                 // (q (3,), the form factors of V_loc at |q+G| (species, n), those
                 // of the core charge or None, the tolerance, the batch, the share
@@ -2029,6 +2036,10 @@ NB_MODULE(_dft, m) {
                 out["exchange_builds"] = r.exchange_builds;
                 out["exchange_shares"] = array_of(r.exchange_shares, {r.exchange_shares.size()});
             }
+            if (!r.potential.empty())  // with window, that of the bands, shaped as the density
+                out["potential"] = array_of(r.potential, {ns_, static_cast<std::size_t>(grid[0]),
+                                                          static_cast<std::size_t>(grid[1]),
+                                                          static_cast<std::size_t>(grid[2])});
             if (!r.kinetic_density.empty())
                 out["kinetic_density"] = array_of(r.kinetic_density,
                                                   {r.kinetic_density.size() / (static_cast<std::size_t>(grid[0]) *
@@ -2146,7 +2157,7 @@ NB_MODULE(_dft, m) {
         nb::arg("total_magnetization").none() = nb::none(), nb::arg("followed").none() = nb::none(),
         nb::arg("follow") = true, nb::arg("core_tau").none() = nb::none(),
         nb::arg("core_tau_slopes").none() = nb::none(), nb::arg("held_exchange").none() = nb::none(),
-        nb::arg("velocities") = false);
+        nb::arg("velocities") = false, nb::arg("window").none() = nb::none());
 
     // the one-center terms of PAW, for the tests: the data of each species
     // (paw.onecenter or None), the species and projector functions of each

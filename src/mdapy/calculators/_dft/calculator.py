@@ -3904,6 +3904,8 @@ class DFT(Calculator):
         on_result: Any = None,
         shared: tuple[np.ndarray, ...] = (),
         extra: dict[str, Any] | None = None,
+        symmetry: Any = False,
+        weights: np.ndarray | None = None,
     ) -> np.ndarray:
         """The eigenvalues at any k-points in the potential of a
         self-consistent density, every band converged, in double precision.
@@ -3933,6 +3935,13 @@ class DFT(Calculator):
             what ``scf.run`` gave. Default none.
         extra : dict, optional
             Further arguments of ``scf.run``. Default none.
+        symmetry : Symmetry, optional
+            The operations that make the densities of each pass symmetric, of
+            irreducible k-points. Default none.
+        weights : numpy.ndarray, optional
+            (K,) float64 weights of the k-points in the densities of each pass,
+            which are those of its k-points alone with weights adding up to
+            one. Default equal ones.
         shared : tuple of numpy.ndarray, optional
             Arrays that ``on_pass`` or ``on_result`` fills at the k-points of this process and
             leaves zero at the others: with several processes, summed over
@@ -3991,12 +4000,14 @@ class DFT(Calculator):
                     cutoff,
                     density_cutoff=None if self.ecutrho is None else self.ecutrho / HARTREE,
                     kpoints=kpoints[first:last],
+                    weights=None if weights is None
+                    else weights[first:last] / weights[first:last].sum(),
                     smearing=self.smearing, sigma=self.sigma / HARTREE, bands=solved,
                     grid=ground["grid"], smooth_grid=ground["smooth_grid"],
                     max_iterations=1, davidson_iterations=300, seed=self.seed,
                     functional=self.functional, magmoms=ground["moments"],
                     spin_orbit=ground["spin_orbit"], stress=False,
-                    symmetry=False, gamma=False, start_density=ground["density"],
+                    symmetry=symmetry, gamma=False, start_density=ground["density"],
                     start_becsum=ground["becsum"], first_tolerance=_BAND_TOLERANCE,
                     start_tau=ground["kinetic_density"] if self.functional == "r2scan" else None,
                     first_held=count, state=state, dipole=ground["dipole"],

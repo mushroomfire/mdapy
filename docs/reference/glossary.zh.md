@@ -170,6 +170,9 @@
 | 面平均（planar average） | `VolumetricField` 中：在两个盒矢量张成的每个网格面上的平均值，沿第三个方向排列：平板上势或密度的剖面 |
 | 偶极修正（dipole correction） | `DFT(dipole_correction=...)`，用于沿某晶胞矢量带真空层的平板或分子：沿该方向的锯齿形势抵消真空中周期镜像偶极的场，其跳变位于真空层中央，与 Quantum ESPRESSO 的 `dipfield` 相同；其能量、力和应力被计入，`last["dipole"]` 保存跨真空层的偶极矩 |
 | 功函数（work function） | 表面的功函数，从费米能级到真空能级（电子在真空中的静电势能）的能量：`ElectronicStructure.work_function()`，对平板给出上下两个表面 |
+| STM 图像（STM image） | 扫描隧道显微镜（STM）看到的表面，采用 Tersoff-Hamann 近似：从费米能级到样品偏压之间的态在针尖处的密度；恒高图像就是这个密度，恒流图像是密度取同一个值的高度。`ElectronicStructure.stm()` 返回 `TunnelingScan`，由它得到 `TunnelingImage`。见 [STM 图像](../dft/stm.md) |
+| 样品偏压（bias） | STM 图像中样品的电压，单位 V：为正时显示空态，为负时显示占据态 |
+| 局域态密度（local density of states） | 两个能量之间的态的密度，单位 e/Å³，积分等于这些态的数目：`ElectronicStructure.local_dos()` |
 | 带电晶胞（charged cell） | `DFT(charge=q)`：周期晶胞中原子的价电子减去 q 个元电荷，用于处于某电荷态的缺陷或离子；其能量是离子、电子和补偿背景的能量，不做晶胞尺寸修正。见[带电晶胞](../dft/charged-cells.md) |
 | delta-SCF、激发态（delta-SCF, excited state） | `DFT(excitation=...)`：把一个电子从一个轨道移到另一个轨道的自洽场，两轨道按自旋和在基态中的序号指定并用重叠追踪；相同原子位置下它与基态的能量差是垂直激发能，两个极小值之差是零声子线（不含零点能）。见[缺陷的激发态](../dft/excited-states.md) |
 | 补偿背景（compensating background） | 与带电晶胞电荷相反的均匀电荷，充满晶胞使其电中性，没有它带净电荷的周期晶胞没有有限能量；它通过 Hartree 和 Ewald 能量中略去的 G = 0 项进入，其密度随晶胞应变的体积变化 |
@@ -657,4 +660,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 7fde7cba43b2 -->
+<!-- translated from 2c598bcd423c -->

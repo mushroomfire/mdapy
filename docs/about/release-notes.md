@@ -9,6 +9,13 @@
   returns the chemical potential there as a `SemiGrandMonteCarloResult`. The control
   `ChangeElements` makes the same changes during molecular dynamics. Both run on the processor and
   on the GPU.
+- New: [STM images](../dft/stm.md). `ElectronicStructure.stm` computes what a scanning tunneling
+  microscope sees of a surface at a voltage, in the approximation of Tersoff and Hamann. Its
+  `TunnelingScan` gives images at constant height and at constant current as a `TunnelingImage`,
+  also for a magnetic tip, and `plot.stm` draws them. Each state is continued into the vacuum from
+  2.5 Å above the surface, so the cutoff that is right for the energy is enough.
+- New: `ElectronicStructure.local_dos` gives the [local density of
+  states](../dft/stm.md#the-local-density-of-states) between two energies, a `VolumetricField`.
 - New: [force-bias Monte Carlo](../simulation/force-bias.md). `force_bias_monte_carlo` in
   `mdapy.simulation.monte_carlo` brings atoms to equilibrium at a temperature by random moves that
   are drawn towards the forces, with any potential without magnetic moments, and returns a
@@ -226,6 +233,9 @@
 - Fixed: `Phonons.band_structure` with `connected=True` could jump from one branch to another
   after a line of the path along which branches have the same frequency, for example from Γ to R in
   the L1₂ structure. The frequencies themselves were right.
+- Fixed: `chemical_potential_difference` with an `EAM` file that lists a name that is no element
+  before others took the tables of a wrong element, and its results were wrong. Files that list only
+  elements, as nearly all do, were not affected.
 - Faster: [`thermal_conductivity`](../properties/thermal-conductivity.md) takes 20 to 400 times less
   time on the processor. MDAPY now computes only the scatterings that the symmetry of the crystal
   does not relate to each other, and skips those that cannot conserve the energy. On an Apple M5,

@@ -109,7 +109,7 @@ def checksum(gen, p, message):
     """The generator's checksum of the program's indices, continued over the
     weights of its terms (quad, cub, inter, as float bits): the generated
     code holds them as literals, so a model matches only with the same
-    weights (mirap.cu, readout_checksum)."""
+    weights (mirap_class.cuh, readout_checksum)."""
     h = gen.message_checksum(p, p.km) if message else p.checksum()
     weights = [t[3] for t in p.quad] + [t[4] for t in p.cub] + [t[3] for t in p.inter]
     for w in weights:

@@ -785,6 +785,53 @@ def van_hove(
     return ax
 
 
+def stm(
+    image: Any,
+    *,
+    ax: Any = None,
+    repeat: tuple[int, int] = (3, 3),
+    colormap: str = "gray",
+) -> Any:
+    """An image of the scanning tunneling microscope, a
+    ``mdapy.properties.electronic.TunnelingImage``, as seen from the end of the
+    box vector across the vacuum, a to the right: bright where the density is
+    high or the tip is far out.
+
+    Parameters
+    ----------
+    image : TunnelingImage
+        The image of one cell of the surface.
+    ax : matplotlib.axes.Axes, optional
+        The axes.
+    repeat : tuple of int32, optional
+        How many cells to draw along a and b. Default (3, 3).
+    colormap : str, optional
+        A colormap of Matplotlib. Default ``"gray"``.
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes, in Å.
+    """
+    ax = _axes(ax)
+    a, b = np.asarray(image.vectors, dtype=float)
+    right = a / np.linalg.norm(a)
+    up = np.linalg.norm(b - (b @ right) * right)
+    n1, n2 = image.values.shape
+    i = np.arange(repeat[0] * n1 + 1)
+    j = np.arange(repeat[1] * n2 + 1)
+    values = image.values[np.ix_(i % n1, j % n2)]
+    u, v = np.meshgrid(i / n1, j / n2, indexing="ij")
+    ax.pcolormesh(
+        u * np.linalg.norm(a) + v * (b @ right), v * up, np.ma.masked_invalid(values),
+        shading="gouraud", cmap=colormap, rasterized=True,
+    )  # fmt: skip
+    ax.set_aspect("equal")
+    ax.set_xlabel("x (Å)")
+    ax.set_ylabel("y (Å)")
+    return ax
+
+
 def stacking_fault(result: Any, *, ax: Any = None, **options: Any) -> Any:
     """The generalized stacking fault energy of a
     ``mdapy.properties.defects.StackingFaultResult``, in mJ/m²: a point for each

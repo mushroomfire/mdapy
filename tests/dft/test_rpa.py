@@ -499,7 +499,9 @@ def test_silicon_with_and_without_its_symmetry():
 
 
 def test_silicon_of_two_equal_spins():
-    given = {"smearing": "fermi-dirac", "sigma": 0.02}
+    # the two fields part by what is left to converge: 1.4e-5 eV in the exchange
+    # at the default tolerance, 4e-9 at 1e-12
+    given = {"smearing": "fermi-dirac", "sigma": 0.02, "tolerance": 1e-10}
     one = _silicon(**given).rpa(frequencies=6, exchange_mesh=2)
     two = _silicon(magmoms={"Si": 0.0}, **given).rpa(frequencies=6, exchange_mesh=2)
     assert two.exchange == pytest.approx(one.exchange, abs=1e-5)

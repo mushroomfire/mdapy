@@ -90,7 +90,7 @@ RPA 不给出原子受力和应力。请用自洽计算的泛函弛豫原子，�
 | `dielectric` | (F, 3, 3) float64 | 各频率下由能带间跃迁得到的介电张量，包含局域场 |
 | `plasma_frequency` | (3, 3) float64 | 自由电子等离子体频率的平方，eV²；绝缘体为零 |
 | `mesh`、`exchange_mesh` | (3,) int32 | 使用的网格 |
-| `bands` | int | 能带数，等于平面波数 |
+| `bands` | int32 | 能带数，等于平面波数 |
 
 `energy - correlation` 是仅用精确交换时的能量。
 
@@ -164,4 +164,4 @@ $$
 
 **频率**为 $\omega = s\,x/(1 - x)$ 中 $x$ 的 Gauss-Legendre 点。对绝缘体，$s$ 取使带隙与最大能带能量差之间的跃迁误差最小的值。
 
-<!-- translated from 73cad5126387 -->
+<!-- translated from ec444250b903 -->

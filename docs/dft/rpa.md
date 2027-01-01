@@ -122,7 +122,7 @@ lattice constant of aluminum changes by 0.003 Å with it and by 0.010 Å without
 | `dielectric` | (F, 3, 3) float64 | the dielectric tensor at each of them from the transitions between bands, with local fields |
 | `plasma_frequency` | (3, 3) float64 | the squared plasma frequency of the free electrons, eV²; zero for an insulator |
 | `mesh`, `exchange_mesh` | (3,) int32 | the meshes used |
-| `bands` | int | the number of bands, as many as plane waves |
+| `bands` | int32 | the number of bands, as many as plane waves |
 
 `energy - correlation` is the energy with exact exchange alone.
 

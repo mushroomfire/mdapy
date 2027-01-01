@@ -105,13 +105,19 @@ def test_progress_and_cancel(method):
         run.compute(system, progress=lambda *_: token.cancel(), cancel=token)
 
 
-def test_too_little_memory(monkeypatch):
-    def full(*arguments):
-        raise MemoryError("the GPU has too little memory")
-
-    monkeypatch.setattr(cuda, "detector_direct", full)
+@pytest.mark.parametrize("method", ["direct", "transform"])
+def test_too_little_memory(method):
+    system = crystal((8, 8, 8))
     run = DetectorDiffraction(
-        BEAM, DETECTOR, method="direct", device="cuda", precision="double"
+        BEAM, DETECTOR, method=method, device="cuda", precision="double"
     )
-    with pytest.raises(MemoryError, match='precision="mixed"'):
-        run.compute(crystal((2, 2, 2)))
+    want = run.compute(system).intensity
+    held = cuda.device_memory()["held"]
+    cuda._refuse_beyond(held + 50000)
+    try:
+        with pytest.raises(MemoryError, match='2048 atoms.*precision="mixed"'):
+            run.compute(system)
+    finally:
+        cuda._refuse_beyond(0)
+    assert cuda.device_memory()["held"] == held
+    np.testing.assert_array_equal(run.compute(system).intensity, want)

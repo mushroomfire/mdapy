@@ -1750,6 +1750,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#measured-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Measured files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-start-of-an-ion" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2535,6 +2546,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#measured-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Measured files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-start-of-an-ion" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2640,9 +2662,11 @@ half of them are lost, and phases that lose their atoms at different fields magn
 <p><code>mdapy.analysis.atom_probe</code> follows this chain for a structure that you know, for example from a
 simulation. <code>cut_tip</code> cuts a tip out of a crystal or an alloy, <code>evaporate</code> lets its atoms leave one
 after the other and computes where they hit the detector, and <code>reconstruct</code> builds the volume back. You
-can then see how far the reconstruction is from the truth. <code>reconstruct</code> also accepts measured hits.
+can then see how far the reconstruction is from the truth. <code>reconstruct</code> also accepts measured hits, and
+MDAPY reads <a href="#measured-files">the files of atom probes</a>.
 If only the losses and the limited resolution matter, <code>degrade</code> applies them to a structure directly.
-Everything runs on the processor.</p>
+<code>evaporate</code> runs on the processor and on <a href="../../simulation/gpu/">NVIDIA and AMD GPUs</a>, the rest on the
+processor.</p>
 <p>The first example evaporates 12,000 atoms from an aluminum tip that points along [012]:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">atom_probe</span>
@@ -2754,8 +2778,56 @@ places of the atoms with a mean error of 1.5 Å across the axis and 0.8 Å in de
 used up. In fcc aluminum, a tip with a radius of 60 Å loses about 700 atoms for each Å of depth.</p>
 <p>Below its atoms the tip continues as a cone without atoms, the shank, which carries charges too. Its
 <code>shank</code> length is given in radii.</p>
-<p>The time per ion is proportional to the number of charged atoms, and so to the surface of the tip. In the
-first example about 5,000 atoms carry charges, and an ion takes 0.8 ms on four cores of an Apple M5.</p>
+<p>The time per ion grows with the number of charged atoms, and so with the surface of the tip. In the first
+example about 5,000 atoms carry charges, and an ion takes 0.8 ms on four cores of an Apple M5.</p>
+<p><code>device="cuda"</code> runs <code>evaporate</code> on a GPU. An ion then takes between 0.5 and 1 ms on a Tesla V100,
+almost independent of the size:</p>
+<table>
+<thead>
+<tr>
+<th>Radius</th>
+<th>Charges</th>
+<th>Tesla V100</th>
+<th>4 cores</th>
+<th>38 cores</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>30 Å</td>
+<td>2,800</td>
+<td>0.5 ms</td>
+<td>1.9 ms</td>
+<td>1.0 ms</td>
+</tr>
+<tr>
+<td>60 Å</td>
+<td>7,200</td>
+<td>0.5 ms</td>
+<td>4.7 ms</td>
+<td>1.7 ms</td>
+</tr>
+<tr>
+<td>150 Å</td>
+<td>31,000</td>
+<td>0.7 ms</td>
+<td>21 ms</td>
+<td>4.4 ms</td>
+</tr>
+<tr>
+<td>300 Å</td>
+<td>107,000</td>
+<td>1.0 ms</td>
+<td>77 ms</td>
+<td>13 ms</td>
+</tr>
+</tbody>
+</table>
+<p><em>Time per ion for aluminum tips that are 60 Å longer than their radius. The processor is that of the same
+node, two Intel Xeon E5-2698 v4 with 40 cores.</em></p>
+<p>Below about 4,000 charges, four cores of the Apple M5 are faster than this GPU. The GPU computes in double
+precision, so consumer GPUs, which are slow in it, gain less. The ions are those of the processor, in the
+same order, until rounding decides between two equal sites of a crystal.</p>
 <h2 id="compression-and-radius">Compression and radius<a class="headerlink" href="#compression-and-radius" title="Permanent link">&para;</a></h2>
 <p><code>reconstruct</code> needs the image compression factor <span class="arithmatex">\(\xi\)</span> and the radius of the tip. For measured hits, find
 them in this order:</p>
@@ -2776,7 +2848,8 @@ them in this order:</p>
 <p>The radius can be given in three ways: one number for a short run, <code>radius</code> with <code>shank_angle</code> for a tip
 that becomes blunter with depth, or <code>field_factor</code> with <code>evaporation_field</code> to follow the voltage. In a
 simulation the voltage jumps from ion to ion, so use one of the first two there.</p>
-<p>Hits from an experiment go into <code>DetectorHits</code>, in the order in which they were recorded:</p>
+<p>Hits from an experiment go into <code>DetectorHits</code>, in the order in which they were recorded.
+<a href="#measured-files">Measured files</a> shows how to read them from a file:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1000</span><span class="p">))</span>  <span class="c1"># mm, here only as an example</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">measured</span> <span class="o">=</span> <span class="n">atom_probe</span><span class="o">.</span><span class="n">DetectorHits</span><span class="p">(</span>
@@ -2792,6 +2865,72 @@ simulation the voltage jumps from ion to ion, so use one of the first two there.
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="p">)</span>
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="n">sample</span>  <span class="c1"># System: 1000 atoms (Al1000)</span>
 </code></pre></div>
+<h2 id="measured-files">Measured files<a class="headerlink" href="#measured-files" title="Permanent link">&para;</a></h2>
+<p>Atom probes hand over their data in <a href="../../reference/formats/pos/">POS and ePOS files</a>, which
+<code>mdapy.io.read</code> reads. A POS file contains the reconstructed positions and the mass-to-charge ratio of
+each ion, but not the elements. These follow from a file of ranges, which says which part of the mass
+spectrum belongs to which ion. <code>read_ranges</code> reads such files in the formats RRNG and RNG, and
+<code>Ranges.atoms</code> gives each ion its element:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.elements</span><span class="w"> </span><span class="kn">import</span> <span class="n">atomic_masses</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># a file such as an instrument writes, made from the reconstruction above</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">probe</span> <span class="o">=</span> <span class="n">samples</span><span class="p">[</span><span class="s2">"2.4 V/Å"</span><span class="p">]</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">charge</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">probe</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Sc"</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">late</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">probe</span><span class="p">))</span>  <span class="c1"># ions that leave late seem heavier</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">mass</span> <span class="o">=</span> <span class="n">atomic_masses</span><span class="p">(</span><span class="n">probe</span><span class="p">[</span><span class="s2">"element"</span><span class="p">])</span> <span class="o">/</span> <span class="n">charge</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">write</span><span class="p">(</span><span class="s2">"alloy.pos"</span><span class="p">,</span> <span class="n">probe</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">mass_to_charge</span><span class="o">=</span><span class="n">mass</span> <span class="o">+</span> <span class="n">late</span><span class="p">))</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"alloy.rrng"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"""</span><span class="se">\</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="s2">[Ions]</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="s2">Number=2</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="s2">Ion1=Al</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="s2">Ion2=Sc</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="s2">[Ranges]</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="s2">Number=2</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="s2">Range1=22.4 22.7 Vol:0.02500 Sc:1 Color:D32B48</span>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="s2">Range2=26.9 27.2 Vol:0.01661 Al:1 Color:7BB4F5</span>
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="s2">"""</span><span class="p">)</span>
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>
+<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="n">ions</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"alloy.pos"</span><span class="p">)</span>  <span class="c1"># positions and mass_to_charge</span>
+<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="n">ranges</span> <span class="o">=</span> <span class="n">atom_probe</span><span class="o">.</span><span class="n">read_ranges</span><span class="p">(</span><span class="s2">"alloy.rrng"</span><span class="p">)</span>
+<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="n">atoms</span> <span class="o">=</span> <span class="n">ranges</span><span class="o">.</span><span class="n">atoms</span><span class="p">(</span><span class="n">ions</span><span class="p">)</span>  <span class="c1"># with the columns element and ion</span>
+<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>
+<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">,</span> <span class="mi">55</span><span class="p">)</span>
+<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">ions</span><span class="p">[</span><span class="s2">"mass_to_charge"</span><span class="p">],</span> <span class="n">bins</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">22</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.3"</span><span class="p">)</span>
+<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>    <span class="k">for</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
+<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>        <span class="n">ranges</span><span class="o">.</span><span class="n">low</span><span class="p">,</span> <span class="n">ranges</span><span class="o">.</span><span class="n">high</span><span class="p">,</span> <span class="n">ranges</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">ranges</span><span class="o">.</span><span class="n">color</span>
+<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>    <span class="p">):</span>
+<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">axvspan</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="sa">f</span><span class="s2">"#</span><span class="si">{</span><span class="n">color</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"mass / charge (Da)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"ions"</span><span class="p">,</span> <span class="n">yscale</span><span class="o">=</span><span class="s2">"log"</span><span class="p">)</span>
+<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/atom-probe-spectrum"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+</code></pre></div>
+<p><img alt="The mass spectrum with its ranges" src="../images/atom-probe-spectrum.png" /></p>
+<p><em>The mass spectrum of the file. The colored parts are the two ranges. Scandium appears at half its mass
+because its ions have two charges here. The ions in the tails of the peaks lie outside the ranges and stay
+without an element.</em></p>
+<p><code>atoms</code> contains only the ions inside a range. A molecular ion, such as AlO, becomes one atom of
+aluminum and one of oxygen at the same place, so the composition is right, but the distance between
+these two is zero. The column <code>ion</code> tells which atoms belong together. Look at the spectrum before you
+trust a file of ranges, because the ranges were chosen by hand, and different people choose them
+differently.</p>
+<p>An ePOS file also contains the hits on the detector and the voltages. With them you can repeat the
+reconstruction with your own settings:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">atoms</span> <span class="o">=</span> <span class="n">ranges</span><span class="o">.</span><span class="n">atoms</span><span class="p">(</span><span class="n">read</span><span class="p">(</span><span class="s2">"measured.epos"</span><span class="p">))</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">measured</span> <span class="o">=</span> <span class="n">atom_probe</span><span class="o">.</span><span class="n">DetectorHits</span><span class="p">(</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">atoms</span><span class="p">[</span><span class="s2">"detector_x"</span><span class="p">],</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">atoms</span><span class="p">[</span><span class="s2">"detector_y"</span><span class="p">],</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">flight_length</span><span class="o">=</span><span class="mi">90</span><span class="p">,</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">element</span><span class="o">=</span><span class="n">atoms</span><span class="p">[</span><span class="s2">"element"</span><span class="p">],</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="n">voltage</span><span class="o">=</span><span class="n">atoms</span><span class="p">[</span><span class="s2">"voltage"</span><span class="p">]</span> <span class="o">+</span> <span class="n">atoms</span><span class="p">[</span><span class="s2">"pulse_voltage"</span><span class="p">],</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="p">)</span>
+</code></pre></div>
+<p>With voltage pulses, the ion leaves at the sum of the two voltages. With laser pulses,
+<code>pulse_voltage</code> is zero. The file does not contain the flight length. Take it from the description of
+your instrument.</p>
 <h2 id="the-start-of-an-ion">The start of an ion<a class="headerlink" href="#the-start-of-an-ion" title="Permanent link">&para;</a></h2>
 <p>By default an ion starts at rest from the place of its atom. Then its path depends only on the shape of the
 tip, and not on the voltage, its charge or its mass. The empty lines between the poles are then sharper than
@@ -2805,13 +2944,13 @@ blur them, both with a random energy along the surface:</p>
 </ul>
 <p>These energies belong to 1 kV. The angle depends on the energy divided by the charge and the voltage, so
 give <code>voltage=1.0</code> with them:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">blurred</span> <span class="o">=</span> <span class="n">atom_probe</span><span class="o">.</span><span class="n">evaporate</span><span class="p">(</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">tip</span><span class="p">,</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="mf">1.9</span><span class="p">,</span> <span class="s2">"Sc"</span><span class="p">:</span> <span class="mf">1.9</span><span class="p">},</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="mi">500</span><span class="p">,</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">emission</span><span class="o">=</span><span class="n">atom_probe</span><span class="o">.</span><span class="n">Lateral</span><span class="p">(</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.095</span><span class="p">),</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">voltage</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">blurred</span> <span class="o">=</span> <span class="n">atom_probe</span><span class="o">.</span><span class="n">evaporate</span><span class="p">(</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="n">tip</span><span class="p">,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="mf">1.9</span><span class="p">,</span> <span class="s2">"Sc"</span><span class="p">:</span> <span class="mf">1.9</span><span class="p">},</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="mi">500</span><span class="p">,</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">emission</span><span class="o">=</span><span class="n">atom_probe</span><span class="o">.</span><span class="n">Lateral</span><span class="p">(</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.095</span><span class="p">),</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="n">voltage</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="p">)</span>
 </code></pre></div>
 <p>At a finite <code>temperature</code>, the atom with the largest field does not always leave first. The atoms then
 leave in a random order according to their rates.</p>
@@ -2820,19 +2959,19 @@ leave in a random order according to their rates.</p>
 structure without a tip. This is enough to find out how much of an order or of a cluster would be
 left in a measurement. <a href="../../reference/references/#he2024">He et al. (2024)</a> use this model for the
 short-range order of alloys, with 57 % of the ions, 2.5 Å across the axis and 1 Å in depth:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">WarrenCowley</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"l1_2"</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"Al"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">),</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">element</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">alloy</span><span class="p">[</span><span class="s2">"element"</span><span class="p">])</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">some</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">alloy</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">0.6</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">element</span><span class="p">[</span><span class="n">some</span><span class="p">]</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">element</span><span class="p">[</span><span class="n">some</span><span class="p">])</span>  <span class="c1"># part of the order is lost</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">alloy</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">element</span><span class="o">=</span><span class="n">element</span><span class="p">)</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">order</span> <span class="o">=</span> <span class="n">WarrenCowley</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">3.05</span><span class="p">)</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">order</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">)[</span><span class="s2">"Al"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">]</span>  <span class="c1"># -0.052</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="k">for</span> <span class="n">lateral</span><span class="p">,</span> <span class="n">depth</span> <span class="ow">in</span> <span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)):</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="n">seen</span> <span class="o">=</span> <span class="n">atom_probe</span><span class="o">.</span><span class="n">degrade</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="n">efficiency</span><span class="o">=</span><span class="mf">0.57</span><span class="p">,</span> <span class="n">lateral</span><span class="o">=</span><span class="n">lateral</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="n">depth</span><span class="p">)</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="n">order</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">seen</span><span class="p">)[</span><span class="s2">"Al"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">]</span>  <span class="c1"># -0.051, then -0.013, then -0.004</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">WarrenCowley</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"l1_2"</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"Al"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">),</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">element</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">alloy</span><span class="p">[</span><span class="s2">"element"</span><span class="p">])</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">some</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">alloy</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">0.6</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">element</span><span class="p">[</span><span class="n">some</span><span class="p">]</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">element</span><span class="p">[</span><span class="n">some</span><span class="p">])</span>  <span class="c1"># part of the order is lost</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">alloy</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">element</span><span class="o">=</span><span class="n">element</span><span class="p">)</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">order</span> <span class="o">=</span> <span class="n">WarrenCowley</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">3.05</span><span class="p">)</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="n">order</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">)[</span><span class="s2">"Al"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">]</span>  <span class="c1"># -0.052</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="k">for</span> <span class="n">lateral</span><span class="p">,</span> <span class="n">depth</span> <span class="ow">in</span> <span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)):</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    <span class="n">seen</span> <span class="o">=</span> <span class="n">atom_probe</span><span class="o">.</span><span class="n">degrade</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="n">efficiency</span><span class="o">=</span><span class="mf">0.57</span><span class="p">,</span> <span class="n">lateral</span><span class="o">=</span><span class="n">lateral</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="n">depth</span><span class="p">)</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>    <span class="n">order</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">seen</span><span class="p">)[</span><span class="s2">"Al"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">]</span>  <span class="c1"># -0.051, then -0.013, then -0.004</span>
 </code></pre></div>
 <p>The loss alone does not change the parameter as long as the neighbors are counted within a distance. If
 you count a fixed number of nearest neighbors instead, some of them come from the second shell when atoms
@@ -2895,7 +3034,7 @@ depends on the order itself, so calibrate with a model that is ordered like your
 </tr>
 </tbody>
 </table>
-<p><code>evaporate(tip, evaporation_fields, count, *, charge_states=1, emission=None, voltage=None, temperature=0.0, barrier=1.0, shank=60.0, shank_angle=None, half_angle=45.0, flight_length=100.0, fixed=None, cutoff=None, coordination=None, seed=0, progress=None, cancel=None)</code></p>
+<p><code>evaporate(tip, evaporation_fields, count, *, charge_states=1, emission=None, voltage=None, temperature=0.0, barrier=1.0, shank=60.0, shank_angle=None, half_angle=45.0, flight_length=100.0, fixed=None, cutoff=None, coordination=None, seed=0, device="cpu", progress=None, cancel=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -3018,6 +3157,13 @@ depends on the order itself, so calibrate with a model that is ordered like your
 <td>0</td>
 <td></td>
 <td>the seed of the random numbers</td>
+</tr>
+<tr>
+<td><code>device</code></td>
+<td>str</td>
+<td><code>"cpu"</code></td>
+<td></td>
+<td><code>"cuda"</code> for a GPU of NVIDIA or AMD</td>
 </tr>
 <tr>
 <td><code>progress</code>, <code>cancel</code></td>
@@ -3156,6 +3302,56 @@ of a Cu-Zr glass. For other structures, choose a <code>cutoff</code> between two
 </tr>
 </tbody>
 </table>
+<p><code>read_ranges(path)</code> and <code>write_ranges(path, ranges)</code> take the format from the extension, <code>.rrng</code> or
+<code>.rng</code>. You can also make the ranges yourself: <code>Ranges(low, high, composition, name=None, volume=None, color=None)</code></p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Unit</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>low</code>, <code>high</code></td>
+<td>(K,) float64</td>
+<td></td>
+<td>Da</td>
+<td>the limits of each range. <code>low</code> belongs to it, <code>high</code> does not</td>
+</tr>
+<tr>
+<td><code>composition</code></td>
+<td>K dicts</td>
+<td></td>
+<td></td>
+<td>the atoms of an ion, such as <code>{"Al": 1, "O": 1}</code>. Empty for noise</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>K str</td>
+<td>None</td>
+<td></td>
+<td>the names. None takes the formulas</td>
+</tr>
+<tr>
+<td><code>volume</code></td>
+<td>(K,) float64</td>
+<td>None</td>
+<td>Å³</td>
+<td>the volume of an ion, 0 where it is not known. None is 0 for all</td>
+</tr>
+<tr>
+<td><code>color</code></td>
+<td>K str</td>
+<td>None</td>
+<td></td>
+<td>six hexadecimal digits, or None</td>
+</tr>
+</tbody>
+</table>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p><code>evaporate</code> returns a <code>DetectorHits</code>, with one entry for each ion in the order in which they left.
 <code>hits[mask]</code> selects ions. <code>hits.map(bins=200, width=None)</code> counts the detected ions in squares and
@@ -3229,6 +3425,9 @@ returns the counts, with x along the first axis, and the edges in mm.</p>
 <p><code>cut_tip</code>, <code>reconstruct</code> and <code>degrade</code> return a <code>System</code>. In a tip and in a reconstruction, the apex is at
 the origin and the sample lies below it. A reconstruction has the columns <code>element</code>, <code>voltage</code> and <code>atom</code>
 if the hits have them. A degraded system has the column <code>atom</code>, the index in the original one.</p>
+<p>A <code>Ranges</code> has the attributes <code>low</code>, <code>high</code>, <code>composition</code>, <code>name</code>, <code>volume</code> and <code>color</code>.
+<code>ranges.atoms(ions)</code> returns a <code>System</code> with the columns of the ions, <code>element</code>, and <code>ion</code>, the index of
+the ion. <code>ranges.find(mass_to_charge)</code> returns the index of the range of each value, and -1 outside.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>InvalidParameter</code> is raised</p>
 <ul>
@@ -3239,11 +3438,15 @@ if the hits have them. A degraded system has the column <code>atom</code>, the i
 <li>when a tip that does not come from <code>cut_tip</code> has a <code>shank</code> but no <code>shank_angle</code>;</li>
 <li>when <code>reconstruct</code> gets no radius or more than one, when ions lie outside <code>half_angle</code>, or when the
   edge of the detector lies beyond the side of the cap;</li>
+<li>when ranges are empty or overlap, or a composition contains something that is not an element;</li>
 <li>when a number is out of range.</li>
 </ul>
-<p><code>CalculationFailed</code> is raised when the charges do not converge, which happens if atoms almost coincide.
-<code>evaporate</code> warns when the tip is used up and when ions fall back onto it. Such ions count as not
-detected.</p>
+<p><code>FileFormatError</code> is raised for a file of ranges that does not follow its format, with the line, and
+<code>UnsupportedFormat</code> when its name ends in neither <code>.rrng</code> nor <code>.rng</code>. The errors of POS and ePOS files
+are on <a href="../../reference/formats/pos/#errors">their page</a>.</p>
+<p><code>CalculationFailed</code> is raised when the charges do not converge, which happens if atoms almost coincide,
+and <code>MemoryError</code> when they do not fit into the memory of the GPU. <code>evaporate</code> warns when the tip is
+used up and when ions fall back onto it. Such ions count as not detected.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p><strong>Charges.</strong> The surface atoms and the elements of the shank carry charges <span class="arithmatex">\(q_i\)</span> that bring all of them to
 the voltage <span class="arithmatex">\(V\)</span> of the tip:</p>
@@ -3292,6 +3495,7 @@ against Coulomb orbits in closed form, and the order at a temperature against th
 </div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="../../reference/formats/pos/">POS and ePOS</a> describes the files of atom probes.</li>
 <li><a href="../warren-cowley/">Warren–Cowley parameters</a> measure the chemical short-range order.</li>
 <li><a href="../spatial-binning/">Spatial binning</a> computes composition profiles.</li>
 <li><a href="../scanning-microscopy/">Scanning transmission electron microscopy</a> shows the columns of atoms in the

@@ -2267,6 +2267,22 @@ files</a> lists the times for gzip.</p>
 <td><a href="../../reference/formats/pdb/">PDB</a></td>
 </tr>
 <tr>
+<td><code>pos</code></td>
+<td><code>.pos</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>one</td>
+<td><a href="../../reference/formats/pos/">POS and ePOS</a></td>
+</tr>
+<tr>
+<td><code>epos</code></td>
+<td><code>.epos</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>one</td>
+<td><a href="../../reference/formats/pos/">POS and ePOS</a></td>
+</tr>
+<tr>
 <td><code>poscar</code></td>
 <td><code>.vasp</code>, <code>.poscar</code>, names <code>POSCAR*</code>, <code>CONTCAR*</code></td>
 <td>yes</td>
@@ -2303,7 +2319,7 @@ as a polars DataFrame.</p>
   An example is a velocity in Å/fs in a file and in Å/ps in MDAPY.</li>
 </ul>
 <p>Numbers that a file stores as they are in the system therefore read back exactly the same.
-Two formats store some of them in another form:</p>
+These formats store some of them in another form:</p>
 <ul>
 <li>A <a href="../../reference/formats/poscar/">POSCAR</a> contains fractional coordinates by default, so
   the positions can change in their last digits. It also has no origin of the box. If the
@@ -2311,6 +2327,8 @@ Two formats store some of them in another form:</p>
 <li>A <a href="../../reference/formats/lammps-dump/">LAMMPS dump</a> contains the outer bounds of a tilted
   box. The box vectors and the origin are calculated from them and can change in their last
   digits.</li>
+<li><a href="../../reference/formats/pos/">POS and ePOS</a> files contain single-precision numbers, which have about
+  7 digits.</li>
 </ul>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <table>

@@ -1752,6 +1752,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#measured-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实测文件
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-start-of-an-ion" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2537,6 +2548,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#measured-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实测文件
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-start-of-an-ion" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2635,7 +2657,7 @@
 
 <h1 id="_1">原子探针层析<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <p>原子探针把针尖形状的样品逐个原子地拆开。给针尖加上高电压，尖端的电场就强到能让单个原子以离子形式离开表面。探测器记录每个离子落在哪里，再由重构把这些击中点还原成原子的位置。这样能得到数百万个原子的体积内的元素分布，但图像有畸变：离子并不沿直线飞行，大约一半离子会丢失，而且蒸发场不同的相会互相放大或缩小。</p>
-<p><code>mdapy.analysis.atom_probe</code> 对一个已知的结构（例如模拟得到的结构）走完这一整套流程。<code>cut_tip</code> 从晶体或合金中切出针尖，<code>evaporate</code> 让原子一个接一个离开，并计算它们落在探测器的什么位置，<code>reconstruct</code> 再把体积重构出来。这样就能看出重构结果与真实结构差多少。<code>reconstruct</code> 也接受实测的击中点。如果只关心离子丢失和有限的分辨率，可以用 <code>degrade</code> 把这两种影响直接加到结构上。这些计算都在 CPU 上运行。</p>
+<p><code>mdapy.analysis.atom_probe</code> 对一个已知的结构（例如模拟得到的结构）走完这一整套流程。<code>cut_tip</code> 从晶体或合金中切出针尖，<code>evaporate</code> 让原子一个接一个离开，并计算它们落在探测器的什么位置，<code>reconstruct</code> 再把体积重构出来。这样就能看出重构结果与真实结构差多少。<code>reconstruct</code> 也接受实测的击中点，MDAPY 还能读取<a href="#measured-files">原子探针的文件</a>。如果只关心离子丢失和有限的分辨率，可以用 <code>degrade</code> 把这两种影响直接加到结构上。<code>evaporate</code> 可以在 CPU 上运行，也可以在 <a href="../../simulation/gpu/">NVIDIA 和 AMD 的 GPU</a> 上运行，其余的计算都在 CPU 上运行。</p>
 <p>第一个例子从沿 [012] 方向的铝针尖上蒸发 12,000 个原子：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">atom_probe</span>
@@ -2724,7 +2746,51 @@
 <h2 id="how-large-a-tip">针尖要多大<a class="headerlink" href="#how-large-a-tip" title="Permanent link">&para;</a></h2>
 <p>针尖必须比蒸发掉的部分长。半球随着蒸发向下移动，所以要蒸发到深度 <span class="arithmatex">\(h\)</span>，<code>length</code> 大约需要 <code>radius</code> + <span class="arithmatex">\(h\)</span> + 20 Å。如果针尖太短，<code>evaporate</code> 会警告针尖已经用完。半径 60 Å 的 fcc 铝针尖，每蒸发 1 Å 深度约失去 700 个原子。</p>
 <p>原子以下，针尖由一段没有原子的圆锥延续，这就是针身，它同样带电荷。针身的长度 <code>shank</code> 以半径为单位。</p>
-<p>每个离子的计算时间与带电荷的原子数成正比，也就是与针尖的表面积成正比。第一个例子中约有 5,000 个原子带电荷，在 Apple M5 的四个核上，每个离子需要 0.8 ms。</p>
+<p>带电荷的原子越多，也就是针尖的表面积越大，每个离子的计算时间就越长。第一个例子中约有 5,000 个原子带电荷，在 Apple M5 的四个核上，每个离子需要 0.8 ms。</p>
+<p><code>device="cuda"</code> 让 <code>evaporate</code> 在 GPU 上运行。在 Tesla V100 上，每个离子需要 0.5 到 1 ms，几乎与针尖的大小无关：</p>
+<table>
+<thead>
+<tr>
+<th>半径</th>
+<th>电荷数</th>
+<th>Tesla V100</th>
+<th>4 核</th>
+<th>38 核</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>30 Å</td>
+<td>2,800</td>
+<td>0.5 ms</td>
+<td>1.9 ms</td>
+<td>1.0 ms</td>
+</tr>
+<tr>
+<td>60 Å</td>
+<td>7,200</td>
+<td>0.5 ms</td>
+<td>4.7 ms</td>
+<td>1.7 ms</td>
+</tr>
+<tr>
+<td>150 Å</td>
+<td>31,000</td>
+<td>0.7 ms</td>
+<td>21 ms</td>
+<td>4.4 ms</td>
+</tr>
+<tr>
+<td>300 Å</td>
+<td>107,000</td>
+<td>1.0 ms</td>
+<td>77 ms</td>
+<td>13 ms</td>
+</tr>
+</tbody>
+</table>
+<p><em>铝针尖上每个离子的计算时间，针尖比半径长 60 Å。CPU 属于同一个节点，是两颗 Intel Xeon E5-2698 v4，共 40 核。</em></p>
+<p>电荷少于大约 4,000 个时，Apple M5 的四个核比这块 GPU 更快。GPU 用双精度计算，而消费级 GPU 的双精度很慢，所以加速较小。得到的离子和次序都与 CPU 相同，直到舍入误差在晶体的两个等价位置之间作出选择为止。</p>
 <h2 id="compression-and-radius">压缩因子和半径<a class="headerlink" href="#compression-and-radius" title="Permanent link">&para;</a></h2>
 <p><code>reconstruct</code> 需要图像压缩因子 <span class="arithmatex">\(\xi\)</span> 和针尖的半径。对实测的击中点，按下面的顺序求出它们：</p>
 <ol>
@@ -2739,7 +2805,7 @@
 </li>
 </ol>
 <p>半径有三种给法：测量较短时用一个数；针尖随深度变钝时，用 <code>radius</code> 加 <code>shank_angle</code>；要让半径跟随电压变化时，用 <code>field_factor</code> 加 <code>evaporation_field</code>。模拟中的电压在离子之间会跳动，所以模拟结果要用前两种。</p>
-<p>实验测得的击中点按记录的顺序放进 <code>DetectorHits</code>：</p>
+<p>实验测得的击中点按记录的顺序放进 <code>DetectorHits</code>。如何从文件读取，见<a href="#measured-files">实测文件</a>：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1000</span><span class="p">))</span>  <span class="c1"># mm，这里只作示例</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">measured</span> <span class="o">=</span> <span class="n">atom_probe</span><span class="o">.</span><span class="n">DetectorHits</span><span class="p">(</span>
@@ -2755,6 +2821,59 @@
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="p">)</span>
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="n">sample</span>  <span class="c1"># System: 1000 atoms (Al1000)</span>
 </code></pre></div>
+<h2 id="measured-files">实测文件<a class="headerlink" href="#measured-files" title="Permanent link">&para;</a></h2>
+<p>原子探针的数据以 <a href="../../reference/formats/pos/">POS 和 ePOS 文件</a>的形式给出，用 <code>mdapy.io.read</code> 读取。POS 文件包含每个离子重构后的位置和质荷比，但没有元素。元素要靠范围文件（range file）来确定，它说明质谱的哪一段属于哪种离子。<code>read_ranges</code> 读取 RRNG 和 RNG 两种格式的范围文件，<code>Ranges.atoms</code> 再为每个离子给出元素：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.elements</span><span class="w"> </span><span class="kn">import</span> <span class="n">atomic_masses</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># 与仪器写出的文件相同，这里由上面的重构结果生成</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">probe</span> <span class="o">=</span> <span class="n">samples</span><span class="p">[</span><span class="s2">"2.4 V/Å"</span><span class="p">]</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">charge</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">probe</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Sc"</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">late</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">probe</span><span class="p">))</span>  <span class="c1"># 离开得晚的离子看上去更重</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">mass</span> <span class="o">=</span> <span class="n">atomic_masses</span><span class="p">(</span><span class="n">probe</span><span class="p">[</span><span class="s2">"element"</span><span class="p">])</span> <span class="o">/</span> <span class="n">charge</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">write</span><span class="p">(</span><span class="s2">"alloy.pos"</span><span class="p">,</span> <span class="n">probe</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">mass_to_charge</span><span class="o">=</span><span class="n">mass</span> <span class="o">+</span> <span class="n">late</span><span class="p">))</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"alloy.rrng"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"""</span><span class="se">\</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="s2">[Ions]</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="s2">Number=2</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="s2">Ion1=Al</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="s2">Ion2=Sc</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="s2">[Ranges]</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="s2">Number=2</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="s2">Range1=22.4 22.7 Vol:0.02500 Sc:1 Color:D32B48</span>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="s2">Range2=26.9 27.2 Vol:0.01661 Al:1 Color:7BB4F5</span>
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="s2">"""</span><span class="p">)</span>
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>
+<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="n">ions</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"alloy.pos"</span><span class="p">)</span>  <span class="c1"># 位置和 mass_to_charge</span>
+<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="n">ranges</span> <span class="o">=</span> <span class="n">atom_probe</span><span class="o">.</span><span class="n">read_ranges</span><span class="p">(</span><span class="s2">"alloy.rrng"</span><span class="p">)</span>
+<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="n">atoms</span> <span class="o">=</span> <span class="n">ranges</span><span class="o">.</span><span class="n">atoms</span><span class="p">(</span><span class="n">ions</span><span class="p">)</span>  <span class="c1"># 带有 element 和 ion 列</span>
+<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>
+<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">,</span> <span class="mi">55</span><span class="p">)</span>
+<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">ions</span><span class="p">[</span><span class="s2">"mass_to_charge"</span><span class="p">],</span> <span class="n">bins</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">22</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.3"</span><span class="p">)</span>
+<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>    <span class="k">for</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
+<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>        <span class="n">ranges</span><span class="o">.</span><span class="n">low</span><span class="p">,</span> <span class="n">ranges</span><span class="o">.</span><span class="n">high</span><span class="p">,</span> <span class="n">ranges</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">ranges</span><span class="o">.</span><span class="n">color</span>
+<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>    <span class="p">):</span>
+<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">axvspan</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="sa">f</span><span class="s2">"#</span><span class="si">{</span><span class="n">color</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"mass / charge (Da)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"ions"</span><span class="p">,</span> <span class="n">yscale</span><span class="o">=</span><span class="s2">"log"</span><span class="p">)</span>
+<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/atom-probe-spectrum"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+</code></pre></div>
+<p><img alt="质谱和其中的范围" src="../../../analysis/images/atom-probe-spectrum.png" /></p>
+<p><em>文件的质谱，有颜色的部分是两个范围。这里钪离子带两个电荷，所以出现在其质量一半的位置。两个峰尾部的离子落在范围之外，没有元素。</em></p>
+<p><code>atoms</code> 只包含落在范围内的离子。AlO 这样的分子离子会变成同一位置上的一个铝原子和一个氧原子，所以成分是对的，但这两个原子之间的距离为零。<code>ion</code> 列说明哪些原子属于同一个离子。使用范围文件之前，请先看一看质谱，因为范围是手工选定的，不同的人选得不一样。</p>
+<p>ePOS 文件还包含探测器上的击中点和电压，可以用自己的参数重新做一次重构：</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">atoms</span> <span class="o">=</span> <span class="n">ranges</span><span class="o">.</span><span class="n">atoms</span><span class="p">(</span><span class="n">read</span><span class="p">(</span><span class="s2">"measured.epos"</span><span class="p">))</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">measured</span> <span class="o">=</span> <span class="n">atom_probe</span><span class="o">.</span><span class="n">DetectorHits</span><span class="p">(</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">atoms</span><span class="p">[</span><span class="s2">"detector_x"</span><span class="p">],</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">atoms</span><span class="p">[</span><span class="s2">"detector_y"</span><span class="p">],</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">flight_length</span><span class="o">=</span><span class="mi">90</span><span class="p">,</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">element</span><span class="o">=</span><span class="n">atoms</span><span class="p">[</span><span class="s2">"element"</span><span class="p">],</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="n">voltage</span><span class="o">=</span><span class="n">atoms</span><span class="p">[</span><span class="s2">"voltage"</span><span class="p">]</span> <span class="o">+</span> <span class="n">atoms</span><span class="p">[</span><span class="s2">"pulse_voltage"</span><span class="p">],</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="p">)</span>
+</code></pre></div>
+<p>使用电压脉冲时，离子在两个电压之和下离开。使用激光脉冲时，<code>pulse_voltage</code> 为零。文件中没有飞行距离，请查阅仪器的说明。</p>
 <h2 id="the-start-of-an-ion">离子如何出发<a class="headerlink" href="#the-start-of-an-ion" title="Permanent link">&para;</a></h2>
 <p>默认情况下，离子从原子所在的位置由静止出发。这时它的路径只取决于针尖的形状，与电压、离子的电荷和质量都无关。这样得到的极点之间的空白线比实测图上的更清晰。<a href="../../reference/references/#shaikh2026">Shaikh 等 (2026)</a> 描述了两种使它们变模糊的效应，两者都带有沿表面的随机能量：</p>
 <ul>
@@ -2762,30 +2881,30 @@
 <li><code>RollUp(mean, spread)</code> 先把原子移到电荷最大的近邻上方，离子从那里出发，并继续沿同一方向运动。对镍，他们得到的两个数都是 0.155 eV。</li>
 </ul>
 <p>这些能量对应 1 kV 的电压。偏转的角度取决于能量除以电荷和电压，所以要同时给出 <code>voltage=1.0</code>：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">blurred</span> <span class="o">=</span> <span class="n">atom_probe</span><span class="o">.</span><span class="n">evaporate</span><span class="p">(</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">tip</span><span class="p">,</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="mf">1.9</span><span class="p">,</span> <span class="s2">"Sc"</span><span class="p">:</span> <span class="mf">1.9</span><span class="p">},</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="mi">500</span><span class="p">,</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">emission</span><span class="o">=</span><span class="n">atom_probe</span><span class="o">.</span><span class="n">Lateral</span><span class="p">(</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.095</span><span class="p">),</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">voltage</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">blurred</span> <span class="o">=</span> <span class="n">atom_probe</span><span class="o">.</span><span class="n">evaporate</span><span class="p">(</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="n">tip</span><span class="p">,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="mf">1.9</span><span class="p">,</span> <span class="s2">"Sc"</span><span class="p">:</span> <span class="mf">1.9</span><span class="p">},</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="mi">500</span><span class="p">,</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">emission</span><span class="o">=</span><span class="n">atom_probe</span><span class="o">.</span><span class="n">Lateral</span><span class="p">(</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.095</span><span class="p">),</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="n">voltage</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="p">)</span>
 </code></pre></div>
 <p><code>temperature</code> 大于 0 时，电场最大的原子不一定最先离开，原子按各自的速率以随机次序离开。</p>
 <h2 id="loss-and-noise">丢失和噪声<a class="headerlink" href="#loss-and-noise" title="Permanent link">&para;</a></h2>
 <p>探测器只记录大约一半的离子，位置也有误差。<code>degrade</code> 不需要针尖，直接把这两种影响加到结构上。想知道有序或团簇在测量中还能剩下多少，这样就够了。<a href="../../reference/references/#he2024">He 等 (2024)</a> 用这个模型研究合金的短程有序，保留 57 % 的离子，垂直于轴的误差为 2.5 Å，深度误差为 1 Å：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">WarrenCowley</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"l1_2"</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"Al"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">),</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">element</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">alloy</span><span class="p">[</span><span class="s2">"element"</span><span class="p">])</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">some</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">alloy</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">0.6</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">element</span><span class="p">[</span><span class="n">some</span><span class="p">]</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">element</span><span class="p">[</span><span class="n">some</span><span class="p">])</span>  <span class="c1"># 失去一部分有序</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">alloy</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">element</span><span class="o">=</span><span class="n">element</span><span class="p">)</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">order</span> <span class="o">=</span> <span class="n">WarrenCowley</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">3.05</span><span class="p">)</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">order</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">)[</span><span class="s2">"Al"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">]</span>  <span class="c1"># -0.052</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="k">for</span> <span class="n">lateral</span><span class="p">,</span> <span class="n">depth</span> <span class="ow">in</span> <span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)):</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="n">seen</span> <span class="o">=</span> <span class="n">atom_probe</span><span class="o">.</span><span class="n">degrade</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="n">efficiency</span><span class="o">=</span><span class="mf">0.57</span><span class="p">,</span> <span class="n">lateral</span><span class="o">=</span><span class="n">lateral</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="n">depth</span><span class="p">)</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="n">order</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">seen</span><span class="p">)[</span><span class="s2">"Al"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">]</span>  <span class="c1"># 依次为 -0.051、-0.013、-0.004</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">WarrenCowley</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"l1_2"</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"Al"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">),</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">element</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">alloy</span><span class="p">[</span><span class="s2">"element"</span><span class="p">])</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">some</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">alloy</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">0.6</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">element</span><span class="p">[</span><span class="n">some</span><span class="p">]</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">element</span><span class="p">[</span><span class="n">some</span><span class="p">])</span>  <span class="c1"># 失去一部分有序</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">alloy</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">element</span><span class="o">=</span><span class="n">element</span><span class="p">)</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">order</span> <span class="o">=</span> <span class="n">WarrenCowley</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">3.05</span><span class="p">)</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="n">order</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">)[</span><span class="s2">"Al"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">]</span>  <span class="c1"># -0.052</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="k">for</span> <span class="n">lateral</span><span class="p">,</span> <span class="n">depth</span> <span class="ow">in</span> <span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)):</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    <span class="n">seen</span> <span class="o">=</span> <span class="n">atom_probe</span><span class="o">.</span><span class="n">degrade</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="n">efficiency</span><span class="o">=</span><span class="mf">0.57</span><span class="p">,</span> <span class="n">lateral</span><span class="o">=</span><span class="n">lateral</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="n">depth</span><span class="p">)</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>    <span class="n">order</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">seen</span><span class="p">)[</span><span class="s2">"Al"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">]</span>  <span class="c1"># 依次为 -0.051、-0.013、-0.004</span>
 </code></pre></div>
 <p>只要按距离统计近邻，单是丢失离子不会改变这个参数。如果改为统计固定个数的最近邻，缺少原子时就会有一部分来自第二近邻壳层，有序看上去就更弱。噪声会掩盖大部分有序。掩盖多少取决于有序本身，所以要用与样品有序情况相同的模型来校准。</p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
@@ -2845,7 +2964,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>evaporate(tip, evaporation_fields, count, *, charge_states=1, emission=None, voltage=None, temperature=0.0, barrier=1.0, shank=60.0, shank_angle=None, half_angle=45.0, flight_length=100.0, fixed=None, cutoff=None, coordination=None, seed=0, progress=None, cancel=None)</code></p>
+<p><code>evaporate(tip, evaporation_fields, count, *, charge_states=1, emission=None, voltage=None, temperature=0.0, barrier=1.0, shank=60.0, shank_angle=None, half_angle=45.0, flight_length=100.0, fixed=None, cutoff=None, coordination=None, seed=0, device="cpu", progress=None, cancel=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -2968,6 +3087,13 @@
 <td>0</td>
 <td></td>
 <td>随机数的种子</td>
+</tr>
+<tr>
+<td><code>device</code></td>
+<td>str</td>
+<td><code>"cpu"</code></td>
+<td></td>
+<td><code>"cuda"</code> 使用 NVIDIA 或 AMD 的 GPU</td>
 </tr>
 <tr>
 <td><code>progress</code>、<code>cancel</code></td>
@@ -3105,6 +3231,55 @@
 </tr>
 </tbody>
 </table>
+<p><code>read_ranges(path)</code> 和 <code>write_ranges(path, ranges)</code> 由扩展名 <code>.rrng</code> 或 <code>.rng</code> 确定格式。也可以自己构造范围：<code>Ranges(low, high, composition, name=None, volume=None, color=None)</code></p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>low</code>、<code>high</code></td>
+<td>(K,) float64</td>
+<td></td>
+<td>Da</td>
+<td>每个范围的上下限。包括 <code>low</code>，不包括 <code>high</code></td>
+</tr>
+<tr>
+<td><code>composition</code></td>
+<td>K 个字典</td>
+<td></td>
+<td></td>
+<td>离子中的原子，例如 <code>{"Al": 1, "O": 1}</code>。噪声为空字典</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>K 个 str</td>
+<td>None</td>
+<td></td>
+<td>名称。None 时用化学式</td>
+</tr>
+<tr>
+<td><code>volume</code></td>
+<td>(K,) float64</td>
+<td>None</td>
+<td>Å³</td>
+<td>离子的体积，未知时为 0。None 时全部为 0</td>
+</tr>
+<tr>
+<td><code>color</code></td>
+<td>K 个 str</td>
+<td>None</td>
+<td></td>
+<td>六位十六进制数，或 None</td>
+</tr>
+</tbody>
+</table>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p><code>evaporate</code> 返回 <code>DetectorHits</code>，每个离子一项，按离开的先后排列。<code>hits[mask]</code> 选出一部分离子。<code>hits.map(bins=200, width=None)</code> 统计每个方格内探测到的离子数，返回计数（第一维沿 x）和以 mm 为单位的方格边界。</p>
 <table>
@@ -3174,6 +3349,7 @@
 </tbody>
 </table>
 <p><code>cut_tip</code>、<code>reconstruct</code> 和 <code>degrade</code> 返回 <code>System</code>。在针尖和重构结果中，尖端位于原点，样品在它下方。如果击中点带有 <code>element</code>、<code>voltage</code> 和 <code>atom</code>，重构结果也有这几列。最后一个函数的结果有 <code>atom</code> 列，即原体系中的索引。</p>
+<p><code>Ranges</code> 有 <code>low</code>、<code>high</code>、<code>composition</code>、<code>name</code>、<code>volume</code> 和 <code>color</code> 这几个属性。<code>ranges.atoms(ions)</code> 返回 <code>System</code>，带有离子原有的各列、<code>element</code> 列和 <code>ion</code> 列（离子的索引）。<code>ranges.find(mass_to_charge)</code> 返回每个数值所在范围的索引，不在任何范围内时为 -1。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>以下情况抛出 <code>InvalidParameter</code>：</p>
 <ul>
@@ -3182,9 +3358,11 @@
 <li>没有可以离开的原子，或没有近邻数少于 <code>coordination</code> 的原子；</li>
 <li>针尖不是由 <code>cut_tip</code> 得到的，设了 <code>shank</code> 却没有给 <code>shank_angle</code>；</li>
 <li><code>reconstruct</code> 没有得到半径，或得到不止一个；有离子在 <code>half_angle</code> 以外；或探测器的边缘超出了球冠的侧面；</li>
+<li>范围为空或互相重叠，或组成中有不是元素的内容；</li>
 <li>某个数超出允许的范围。</li>
 </ul>
-<p>电荷不收敛时抛出 <code>CalculationFailed</code>，有原子几乎重合时会出现这种情况。针尖用完，或有离子落回针尖时，<code>evaporate</code> 发出警告。落回针尖的离子算作没有探测到。</p>
+<p>范围文件不符合格式时抛出 <code>FileFormatError</code>，并指出是哪一行；文件名既不以 <code>.rrng</code> 也不以 <code>.rng</code> 结尾时抛出 <code>UnsupportedFormat</code>。POS 和 ePOS 文件的错误见<a href="../../reference/formats/pos/#errors">它们的页面</a>。</p>
+<p>电荷不收敛时抛出 <code>CalculationFailed</code>，有原子几乎重合时会出现这种情况；GPU 的显存放不下这些电荷时抛出 <code>MemoryError</code>。针尖用完，或有离子落回针尖时，<code>evaporate</code> 发出警告。落回针尖的离子算作没有探测到。</p>
 <h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p><strong>电荷。</strong> 表面原子和针身的各个面元带电荷 <span class="arithmatex">\(q_i\)</span>，使它们都处于针尖的电压 <span class="arithmatex">\(V\)</span>：</p>
 <div class="arithmatex">\[
@@ -3211,11 +3389,12 @@ S = \pi R^2\sin^2\theta_{\mathrm D},\quad S_{\mathrm{cap}} = 2\pi R^2(1-\cos\the
 </div>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="../../reference/formats/pos/">POS 和 ePOS</a> 介绍原子探针的文件。</li>
 <li><a href="../warren-cowley/">Warren–Cowley 参数</a>衡量化学短程有序。</li>
 <li><a href="../spatial-binning/">空间分箱</a>计算成分分布。</li>
 <li><a href="../scanning-microscopy/">扫描透射电子显微术</a>显示同一结构中的原子列。</li>
 </ul>
-<!-- translated from 1279c5392787 -->
+<!-- translated from d283ad0da41d -->
 
 
 

@@ -2256,6 +2256,22 @@
 <td><a href="../../reference/formats/pdb/">PDB</a></td>
 </tr>
 <tr>
+<td><code>pos</code></td>
+<td><code>.pos</code></td>
+<td>是</td>
+<td>是</td>
+<td>单帧</td>
+<td><a href="../../reference/formats/pos/">POS 和 ePOS</a></td>
+</tr>
+<tr>
+<td><code>epos</code></td>
+<td><code>.epos</code></td>
+<td>是</td>
+<td>是</td>
+<td>单帧</td>
+<td><a href="../../reference/formats/pos/">POS 和 ePOS</a></td>
+</tr>
+<tr>
 <td><code>poscar</code></td>
 <td><code>.vasp</code>、<code>.poscar</code>、文件名 <code>POSCAR*</code>、<code>CONTCAR*</code></td>
 <td>是</td>
@@ -2282,10 +2298,11 @@
 <li><strong>写入</strong>时，用的是能读回同一个双精度数的最短文本。</li>
 <li><strong>按 10 的幂换算单位</strong>时，不产生舍入误差，两个方向都是精确的。例如，速度在文件里以 Å/fs 为单位，在 MDAPY 里以 Å/ps 为单位。</li>
 </ul>
-<p>因此，只要文件里存的就是体系中的数值，读回来就和原来完全相同。有两种格式会把其中一部分数值换一种形式保存：</p>
+<p>因此，只要文件里存的就是体系中的数值，读回来就和原来完全相同。下面几种格式会把其中一部分数值换一种形式保存：</p>
 <ul>
 <li><a href="../../reference/formats/poscar/">POSCAR</a> 默认保存分数坐标，所以原子位置的最后几位可能改变。它也不记录盒子的原点。如果原点不为零，这个原点就会丢失，原子位置随盒子一起平移。</li>
 <li><a href="../../reference/formats/lammps-dump/">LAMMPS dump</a> 保存的是倾斜盒子的外边界，盒子矢量和原点要由它算出，最后几位可能改变。</li>
+<li><a href="../../reference/formats/pos/">POS 和 ePOS</a> 文件保存单精度数，约有 7 位有效数字。</li>
 </ul>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <table>
@@ -2314,7 +2331,7 @@
 </tr>
 </tbody>
 </table>
-<!-- translated from ef23e2d94e17 -->
+<!-- translated from ce4ae2a1c131 -->
 
 
 

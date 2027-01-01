@@ -97,7 +97,8 @@ class EventCatalog(Result):
     temperature : float64
         Temperature in K of the rates and of the window.
     events : polars.DataFrame
-        One row per event found, by rising barrier: ``barrier`` and
+        One row per event found, by rising barrier, after them those that a
+        walk with ``basins`` found later: ``barrier`` and
         ``reverse_barrier`` (float64, eV, from the state and from the product
         to the saddle point), ``prefactor`` (float64, THz), ``rate``
         (float64, 1/ps), ``count`` (int32, searches that found it, those of
@@ -144,6 +145,15 @@ class EventCatalog(Result):
     outcomes: dict[str, int]
     computations: int
     reused: int = 0
+
+
+def _counting(barriers: np.ndarray, inside: np.ndarray, window: float) -> np.ndarray:
+    """(E,) bool the events of a state of a basin that count, inside those
+    that stay in it: up to the window above the lowest that leaves, above the
+    lowest of all where none does."""
+    leaving = barriers[~inside]
+    lowest = (leaving if len(leaving) else barriers).min(initial=math.inf)
+    return barriers <= lowest + window
 
 
 def _confidence(events: int, hits: int) -> float:
@@ -202,21 +212,28 @@ class _Events:
     def __init__(self, start: System, compare: _Compare, options: dict[str, Any]):
         self.events: list[_Event] = []
         self.hits: dict[int, Counter] = {}
-        self.__compare = compare
+        self._compare = compare
         self.__same = (options["barrier_difference"], options["distance"])
         self.__window = options["window"] * BOLTZMANN * options["temperature"]
 
     def add(self, event: _Event) -> tuple[int, bool]:
         """The row of the event, and whether it is new."""
+        row = self.row(event)
+        if row is not None:
+            return row, False
+        self.events.append(event)
+        return len(self.events) - 1, True
+
+    def row(self, event: _Event) -> int | None:
+        """The row of the event, None where it is not here."""
         barrier, distance = self.__same
         for row, known in enumerate(self.events):
             if (
                 abs(known.barrier - event.barrier) < barrier
-                and self.__compare(known.saddle, event.saddle) < distance
+                and self._compare(known.saddle, event.saddle) < distance
             ):
-                return row, False
-        self.events.append(event)
-        return len(self.events) - 1, True
+                return row
+        return None
 
     def relevant(self) -> np.ndarray:
         """(E,) bool, whether each barrier is within the window."""
@@ -324,14 +341,25 @@ class _State:
     hits: dict[int, Counter]
     pool: np.ndarray
     distances: np.ndarray | None = None  # (centers, 64), not of a moved state
+    # of a state that was searched: the seed of its searches, the centers new
+    # in it and those taken over, how many searches from each were made on
+    # joining a basin, where the centers taken over come from and up to which
+    # barrier their events were converged here on joining
+    key: tuple[int, ...] = ()
+    groups: tuple[np.ndarray, ...] = ()
+    further: tuple[int, ...] = ()
+    taken: tuple["_Taken", ...] = ()
+    up_to: float = -math.inf
+    # of a moved state: the state it is, the motion and the atom there of each
+    origin: tuple[int, Motion, np.ndarray] | None = None
 
 
 @dataclass
 class _Taken:
-    # centers of a new state taken over from an earlier one: the atom there of
-    # each atom here, the turn of the motion, which centers, and which atoms
-    # have the same surroundings
-    state: _State
+    # centers of a new state taken over from an earlier one, by its index: the
+    # atom there of each atom here, the turn of the motion, which centers, and
+    # which atoms have the same surroundings
+    state: int
     partner: np.ndarray
     turn: np.ndarray
     centers: np.ndarray
@@ -633,29 +661,160 @@ class _Finder:
         finally:
             writer.close()
 
-        reached = [
-            _confidence(*events.found(part)) for part in (new, old) if part.any()
-        ]
-        if len(reached) == 2:  # centers without events have none to miss
-            reached = [
-                c for c, part in zip(reached, (new, old)) if events.found(part)[0]
-            ]
+        groups = tuple(part for part in (new, old) if part.any())
         state = self.__state(
-            start, pool, events, min(reached, default=0.0), searches, outcomes, made,
-            reused,
+            start, pool, events, self.__reached(events, groups), searches, outcomes,
+            made, reused,
         )  # fmt: skip
         if here is not None:
             state.distances = here.distances[pool]
+        state.key, state.groups, state.further = key, groups, (0,) * len(groups)
+        state.taken = tuple(taken)
         self.states.append(state)
         return state.catalog
 
+    def __reached(self, events: _Events, groups: Sequence[np.ndarray]) -> float:
+        # the lowest confidence of the groups of centers; centers without
+        # events have none to miss
+        found = [events.found(group) for group in groups]
+        return min((_confidence(*f) for f in found if f[0]), default=0.0)
+
+    def extend(self, index: int, inside: Callable[[], np.ndarray]) -> tuple[bool, int]:
+        """Searches a state on until the events that leave its basin reach
+        the confidence by themselves, also among those above the window of the
+        state alone: inside gives of each event at the time the state of the
+        basin that it leads to, -1 for none. A moved state has the searches of
+        the one that it is, and both the same events. Whether the confidence
+        was reached within ``max_searches``, and the computations."""
+        options = self.__options
+        window = options["window"] * BOLTZMANN * options["temperature"]
+        needed = -math.log1p(-options["confidence"]) / options["confidence"]
+        origin = self.states[index].origin
+        source = index if origin is None else origin[0]
+        total = 0
+        while True:
+            state = self.states[source]
+            catalog = state.catalog
+            within = inside() >= 0
+            barriers = catalog.events["barrier"].to_numpy()
+            counting = _counting(barriers, within, window)
+            events = self.__events_of(state)
+            groups, further = list(state.groups), list(state.further)
+            searches, outcomes = catalog.searches, dict(catalog.outcomes)
+            taken, up_to, reused = state.taken, state.up_to, catalog.reused
+
+            def lacking(
+                counting=counting, within=within, events=events, groups=groups,
+                further=further,
+            ) -> int | None:  # fmt: skip
+                # the first group of centers that needs another search
+                inner = max(1, int((counting & within).sum()))
+                for k, group in enumerate(groups):
+                    counts = events.counts(group)
+                    for part in (events.relevant(), counting & ~within):
+                        found = int((counts[part] > 0).sum())
+                        if found and counts[part].sum() < needed * found:
+                            return k
+                    if not found and further[k] < needed * inner:
+                        return k
+                return None
+
+            # first the events that earlier states know, beyond the window of
+            # this one alone
+            highest = barriers[~within].min(initial=math.inf) + window
+            if taken and up_to < highest:
+                up_to = highest
+                taken = [replace(t, centers=t.centers.copy()) for t in taken]
+                before = np.any([t.centers for t in taken], axis=0)
+                reused -= int(events.counts().sum())
+                start = catalog.system
+                made = self.__take_over(start, events._compare, events, taken, up_to)
+                reused += int(events.counts().sum())
+                made += self.__prefactors(start, events)
+                lost = before & ~np.any(
+                    [np.zeros_like(before), *(t.centers for t in taken)], axis=0
+                )
+                if lost.any():  # searched afresh
+                    groups = [*(g & ~lost for g in groups), lost]
+                    further.append(0)
+            elif (group := lacking()) is None:
+                made = self.__prefactors(catalog.system, events, counting)
+                if made == 0:
+                    return True, total
+            elif searches >= options["max_searches"]:
+                return False, total
+            else:
+                made = 0
+                atoms = np.flatnonzero(groups[group])
+                movable = _movable(catalog.system)
+                begun = self.__crew.run(
+                    lambda k, stop: self.__random(
+                        catalog.system, events._compare, atoms, movable,
+                        (*state.key, k), stop,
+                    ),
+                    range(searches, options["max_searches"]),
+                )  # fmt: skip
+                for atom, (name, _, event, computations) in begun:
+                    searches += 1
+                    further[group] += 1
+                    made += computations
+                    if event is not None:
+                        row, first = events.add(event)
+                        events.hits.setdefault(atom, Counter())[row] += 1
+                        name = "new event" if first else "known event"
+                    outcomes[name] += 1
+                    # of a new event it is not known yet where it leads
+                    if len(events.events) > len(barriers) or lacking() != group:
+                        begun.close()
+                        break
+                made += self.__prefactors(catalog.system, events)
+            total += made
+            grown = self.__state(
+                catalog.system, state.pool, events, self.__reached(events, groups),
+                searches, outcomes, catalog.computations + made, reused,
+                len(barriers),
+            )  # fmt: skip
+            self.states[source] = replace(
+                grown, distances=state.distances, key=state.key, groups=tuple(groups),
+                further=tuple(further), taken=tuple(taken), up_to=up_to,
+            )  # fmt: skip
+            for k, other in enumerate(self.states):
+                if other.origin is not None and other.origin[0] == source:
+                    self.states[k] = self.__as_moved(
+                        other.catalog.system, other.pool, other.catalog.computations,
+                        *other.origin,
+                    )  # fmt: skip
+
+    def __events_of(self, state: _State) -> _Events:
+        catalog = state.catalog
+        events = _Events(
+            catalog.system,
+            _Compare(catalog.system, self.__calculator),
+            self.__options,
+        )
+        names = ("barrier", "reverse_barrier", "prefactor")
+        events.events = [
+            _Event(barrier, reverse, saddle, mode, product, prefactor)
+            for barrier, reverse, prefactor, saddle, mode, product in zip(
+                *(catalog.events[name].to_list() for name in names),
+                catalog.saddles,
+                state.modes,
+                catalog.products,
+            )
+        ]
+        events.hits = {atom: Counter(rows) for atom, rows in state.hits.items()}
+        return events
+
     def __state(
-        self, start, pool, events, confidence, searches, outcomes, made, reused
-    ) -> _State:
+        self, start, pool, events, confidence, searches, outcomes, made, reused,
+        known=0,
+    ) -> _State:  # fmt: skip
+        # the first events, known before, stay where they are
         options = self.__options
         relevant = events.relevant()
         found = events.events
-        order = np.argsort([e.barrier for e in found], kind="stable").astype(int)
+        order = known + np.argsort([e.barrier for e in found[known:]], kind="stable")
+        order = np.concatenate([np.arange(known), order]).astype(int)
         b = np.array([found[k].barrier for k in order], dtype=np.float64)
         prefactors = np.array([found[k].prefactor for k in order], dtype=np.float64)
         kt = BOLTZMANN * options["temperature"]
@@ -724,10 +883,13 @@ class _Finder:
 
         return self.__crew.run(work, [int(k) for k in atoms])
 
-    def __prefactors(self, start: System, events: _Events) -> int:
+    def __prefactors(
+        self, start: System, events: _Events, which: np.ndarray | None = None
+    ) -> int:
         """Puts the prefactors of the events that lack one: the one given,
-        or of a relevant event Vineyard's, from every atom or those around the
-        one that moves the farthest, the others held. Returns the computations."""
+        or Vineyard's of those of a mask, the relevant ones without one, from
+        every atom or those around the one that moves the farthest, the others
+        held. Returns the computations."""
         given = self.__options["prefactor"]
         if given != "vineyard":
             events.events = [replace(e, prefactor=given) for e in events.events]
@@ -737,7 +899,7 @@ class _Finder:
         movable = _movable(start)
         root = np.sqrt(np.repeat(_minimize._masses(start), 3)).reshape(-1, 3)
         known: dict[int, np.ndarray] = {}  # the rows of the state itself
-        for k in np.flatnonzero(events.relevant()):
+        for k in np.flatnonzero(events.relevant() if which is None else which):
             event = events.events[k]
             if not math.isnan(event.prefactor):
                 continue
@@ -900,7 +1062,7 @@ class _Finder:
         modes = _Made(
             len(up), lambda k: np.asarray(state.modes[k])[partner] @ motion.turn
         )
-        return _State(catalog, modes, hits, pool)
+        return _State(catalog, modes, hits, pool, origin=(index, motion, partner))
 
     def __taken(
         self, start: System, here: Surroundings, pool: np.ndarray, last: int | None
@@ -924,7 +1086,7 @@ class _Finder:
             these[these] = state.pool[partner[these]]
             if these.any():
                 rest &= ~these
-                taken.append(_Taken(state, partner, by.turn, these, whole))
+                taken.append(_Taken(last, partner, by.turn, these, whole))
         distances = here.distances
         while invariant and rest.any():
             atom, own = self.__rarest(distances, np.flatnonzero(rest))
@@ -955,7 +1117,7 @@ class _Finder:
                     these = rest & whole
                     these[these] = state.pool[partner[these]]
                     if these[atom]:
-                        return _Taken(state, partner, motion.turn, these, whole)
+                        return _Taken(index, partner, motion.turn, these, whole)
         return None
 
     def __take_over(
@@ -964,22 +1126,26 @@ class _Finder:
         compare: _Compare,
         events: _Events,
         taken: list[_Taken],
+        up_to: float | None = None,
     ) -> int:
         """Converges here the events that the centers taken over found, or
         that happen where the surroundings are the same, and counts the
         searches of these centers; a center with an event that does not come
-        back leaves ``taken``. Returns the computations."""
+        back leaves ``taken``. The events are those up to the window above the
+        lowest barrier, or those not yet here with barriers up to a given
+        one. Returns the computations."""
         options = self.__options
         positions = np.asarray(start["positions"], dtype=float)
         guesses: list[_Event] = []
         rows: list[dict[int, int]] = []  # the guess of each row of a state
         for t in taken:
-            catalog = t.state.catalog
+            state = self.states[t.state]
+            catalog = state.catalog
             table = catalog.events
             there = t.partner >= 0
             found = set()
             for atom in np.flatnonzero(t.centers):
-                found |= set(t.state.hits.get(int(t.partner[atom]), ()))
+                found |= set(state.hits.get(int(t.partner[atom]), ()))
             of: dict[int, int] = {}
             rows.append(of)
             for row in range(len(table)):
@@ -999,7 +1165,7 @@ class _Finder:
                     table["barrier"][row],
                     table["reverse_barrier"][row],
                     start.with_columns(positions=positions + placed(d)),
-                    placed(np.asarray(t.state.modes[row])),
+                    placed(np.asarray(state.modes[row])),
                     start.with_columns(positions=positions + placed(e)),
                     table["prefactor"][row],
                 )
@@ -1020,14 +1186,23 @@ class _Finder:
         window = options["window"] * BOLTZMANN * options["temperature"]
         made = 0
         place: dict[int, int | None] = {}
+        here_before = {
+            k
+            for k, guess in enumerate(guesses)
+            if up_to is not None and events.row(guess) is not None
+        }
         while True:
-            left = [k for k in range(len(guesses)) if k not in place]
-            lowest = min(
-                [e.barrier for e in events.events]
-                or [guesses[k].barrier for k in left],
-                default=0.0,
-            )
-            todo = [k for k in left if guesses[k].barrier <= lowest + window]
+            left = [
+                k
+                for k in range(len(guesses))
+                if k not in place and k not in here_before
+            ]
+            highest = up_to
+            if highest is None:
+                known = [e.barrier for e in events.events]
+                known = known or [guesses[k].barrier for k in left]
+                highest = min(known, default=0.0) + window
+            todo = [k for k in left if guesses[k].barrier <= highest]
             if not todo:
                 break
             converged = self.__crew.run(
@@ -1038,17 +1213,18 @@ class _Finder:
                 place[k] = events.add(event)[0] if event is not None else None
         for t, of in zip(taken, rows):
             for atom in np.flatnonzero(t.centers):
-                hits = t.state.hits.get(int(t.partner[atom]))
+                hits = self.states[t.state].hits.get(int(t.partner[atom]))
                 if hits is None:
                     continue
                 if any(place.get(of[row], -1) is None for row in hits):
                     t.centers[atom] = False
+                    events.hits.pop(int(atom), None)
                     continue
                 here = Counter()
                 for row, n in hits.items():
                     if of[row] in place:
                         here[place[of[row]]] += n
                 if here:
-                    events.hits[int(atom)] = here
+                    events.hits.setdefault(int(atom), Counter()).update(here)
         taken[:] = [t for t in taken if t.centers.any()]
         return made

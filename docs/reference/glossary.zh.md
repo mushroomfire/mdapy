@@ -128,6 +128,7 @@
 | 置信度（事件搜索的 confidence） | `find_events` 的置信度：按每个相关事件被搜索找到的频率加权后，相关事件被找到的期望比例，由找到的事件数和找到它们的搜索次数得到；并非全部找到的概率 |
 | 窗口（事件的 window） | `find_events` 中：势垒在最低势垒的 `window` kT 以内的事件，即相关事件 |
 | 重复使用的事件（events used again） | `kinetic_monte_carlo` 的行走中，早先某个状态的事件，如果搜索中心周围 `reuse_radius` 以内的所有原子排列与当时相同（转动或镜像之后相同也算），就在新状态中继续使用；`EventCatalog.reused` 是相应的搜索次数 |
+| 盆地（动力学蒙特卡洛） | 一组状态，它们之间的势垒比通向外面的势垒低得多；设 `basins` 时，`kinetic_monte_carlo` 用一步离开整个盆地，离开的事件和经过的时间按精确的分布抽取 |
 | 原子交换蒙特卡洛（Monte Carlo of swaps） | 不同元素的原子交换位置，每次交换按 Metropolis 概率 min(1, exp(−ΔE / k<sub>B</sub>T)) 接受：恒定成分下合金的平衡原子排布；`swap_monte_carlo`，分子动力学过程中用 `SwapAtoms` |
 | 半巨正则系综（semi-grand canonical ensemble） | 原子总数不变，给定各元素的化学势，原子可以改变元素，组分随之涨落；`semi_grand_monte_carlo`，分子动力学过程中用 `ChangeElements` |
 | 方差约束系综（variance-constrained ensemble） | 在半巨正则系综中加上能量 N κ (x − x<sub>0</sub>)²，把一种元素的原子分数 x 固定在目标 x<sub>0</sub> 附近，在混溶隙内也行；`semi_grand_monte_carlo` 和 `ChangeElements` 的 `fractions` 与 `stiffness` |
@@ -674,4 +675,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 4ed3e811ecf0 -->
+<!-- translated from 9efd6fedb0ee -->

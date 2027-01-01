@@ -112,6 +112,79 @@ Only the first state was searched. Every later one is the first state again, wit
 at another site, so its events follow without a search. The walk of 1000 events took 22 s
 on an Apple M5.
 
+## Low barriers between a few states { #basins }
+
+Some states are joined by barriers much lower than all others. The walk then jumps back and
+forth between them, and almost every step is spent there. Such a group of states is called a
+basin. With `basins=5`, MDAPY joins two states to a basin as soon as the walk has crossed between
+them five times. From then on, a single step leaves the whole basin.
+
+A magnesium atom beside a vacancy in copper is an example. It changes places with the vacancy over
+0.23 eV, while the vacancy needs at least 0.52 eV to get away from it:
+
+```python
+elements = np.array(["Mg", *["Cu"] * (len(crystal) - 1)])
+beside = add_vacancies(crystal.with_columns(element=elements), atoms=[3])
+walk = kinetic_monte_carlo(
+    beside,
+    EAM.zhou(["Cu", "Mg"]),
+    temperature=600.0,
+    steps=100,
+    centers=around_the_vacancy,
+    basins=5,
+)
+walk.jumps.sum(), walk.jumps.max()  # 2426 events in 100 steps, up to 216 in one
+walk.times[-1] / 1000.0  # 23 ns
+
+# the longest step: the event that left the basin, in the state that it left
+k = int(walk.jumps.argmax())
+walk.catalogs[walk.left[k]].events[int(walk.events[k])]  # 0.57 eV
+
+# the share of the time that the walk spent in each of its 41 states
+share = walk.occupation / walk.times[-1]
+```
+
+To see what this saves, we let this alloy walk for about 30 000 events twice. Both walks covered about
+300 ns:
+
+| | Steps | Events | Time | Computations of the forces | Duration on an Apple M5 | Mean stay at the magnesium atom |
+|---|---|---|---|---|---|---|
+| `basins=None` | 30 000 | 30 000 | 292 ns | 1.42 million | 409 s | 807 ± 43 ps |
+| `basins=5` | 1500 | 32 780 | 318 ns | 0.47 million | 151 s | 773 ± 41 ps |
+
+The rates in the catalogs give a mean stay of 807 ps. The lower the temperature and the barrier, the
+greater the gain. A lead atom changes places with the vacancy over 0.05 eV. At 250 K, 200 single events
+of this walk cover 0.2 ns, and 200 steps with `basins=5` cover 3 s, which are 3.7 × 10¹² events.
+
+Joining states takes some searches. A step out of a basin can only be drawn correctly when all the ways out are
+known, so MDAPY searches each of the states again when it joins them. It does so once for all basins
+that look the same. For the first state beside magnesium, this raised the number of searches from 55 to 64.
+Beside lead it rose from 80 to 96 at 600 K, and from 18 to 96 at 250 K, where the single state needs
+only the lowest event.
+
+This is no approximation. MDAPY draws the last state in the basin, the event that leaves it and the
+time together, from the same distribution that single jumps would lead to. When the states
+are joined is decided by the past of the walk alone, so it does not change the statistics either.
+
+With basins, a few results mean something more:
+
+- `states` lists only the states in which the steps end. Between two of them the walk may have
+  visited any state of the basin. To find the event of step `i`, look in the catalog of the state
+  that it left, `walk.catalogs[walk.left[i]].events[int(walk.events[i])]`, and not in that of
+  `walk.states[i]`.
+- `jumps` counts the events that each step stands for.
+- `occupation` is the time that the walk spent in each state, also inside the basins. The
+  average of a property over time is
+  `(walk.occupation * values).sum() / walk.times[-1]`, with one value for each state.
+- The positions and the times after each step are exact, so you can compute a diffusion
+  coefficient from them as above. Where the atoms were in the middle of a long step is not
+  recorded.
+
+Five is a good value to start with. Each pair of states costs up to that many steps before it is
+joined, so a smaller number saves steps, for example when a defect carries its basin along through
+the crystal. With a larger number, you see more of the single jumps. The statistics are the
+same with any number.
+
 ## Parameters
 
 `mdapy.simulation.monte_carlo.find_events(system, calculator, *, temperature, confidence=0.99, centers=None, radius=4.0, magnitude=0.1, window=20.0, max_barrier=20.0, max_searches=1000, prefactor=10.0, prefactor_radius=None, distance=0.1, barrier_difference=0.01, max_force=0.01, max_steps=1000, max_step=0.2, seed=0, parallel=1, log=None)`
@@ -140,12 +213,13 @@ on an Apple M5.
 | `log` | str, path or stream | `None` | | a file, which is overwritten, or a stream to write a log to, with a row for each search or each step of the walk. See [The log](#the-log) |
 
 `mdapy.simulation.monte_carlo.kinetic_monte_carlo(system, calculator, *, temperature, steps, ...)` has
-the same parameters and two more:
+the same parameters and three more:
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `steps` | int32 | | | the number of events in the walk |
+| `steps` | int32 | | | the number of events in the walk. With `basins`, a step that leaves a basin counts as one |
 | `reuse_radius` | float64 or `None` | 8.0 | Å | the searches around an atom count again in a later state when all atoms within this distance of it are arranged as before, see [Events used again](#events-used-again). It must be larger than `radius`. `None` searches every new state from the start |
+| `basins` | int32 or `None` | `None` | | after how many crossings between two states they are joined to a basin, which the walk then leaves in one step, see [Low barriers between a few states](#basins). `None` makes one event a step |
 
 When the walk returns to a state, it uses the events found on the first visit.
 
@@ -175,7 +249,8 @@ A row of `find_events` describes one search:
 
 The last lines count the searches of each outcome. A row of `kinetic_monte_carlo` describes
 one step, with `step`, `time` (ps), `energy` (eV), `barrier` (eV), `state`, `states` (the
-number of known states), `computations` and `wall` (s).
+number of known states), `computations` and `wall` (s). With `basins`, the columns `basin` (how many
+states the step left together) and `jumps` come before `wall`.
 
 ## Results
 
@@ -186,7 +261,7 @@ number of known states), `computations` and `wall` (s).
 | `system` | `System` | the relaxed state from which the searches started, with its `energy` in `info` |
 | `energy` | float64 | the energy of this state in eV |
 | `temperature` | float64 | the temperature for the rates and the window in K |
-| `events` | `polars.DataFrame` | one row for each event, the lowest barrier first: `barrier` and `reverse_barrier` (float64, eV, from the state and from the product up to the saddle point), `prefactor` (float64, THz), `rate` (float64, 1/ps), `count` (int32, the number of searches that found it, also in earlier states) and `relevant` (bool, whether it is within the window). With `prefactor="vineyard"`, the prefactor and the rate of an event outside the window are NaN |
+| `events` | `polars.DataFrame` | one row for each event, the lowest barrier first, and after them those that a walk with `basins` found later: `barrier` and `reverse_barrier` (float64, eV, from the state and from the product up to the saddle point), `prefactor` (float64, THz), `rate` (float64, 1/ps), `count` (int32, the number of searches that found it, also in earlier states) and `relevant` (bool, whether it is within the window). With `prefactor="vineyard"`, the prefactor and the rate of an event outside the window are NaN |
 | `saddles` | sequence of `System` | the saddle point of each event, in the order of `events`, with its `energy` in `info` |
 | `products` | sequence of `System` | the relaxed state to which each event leads, in the order of `events`, with its `energy` in `info` |
 | `confidence` | float64 | the confidence that was reached |
@@ -202,16 +277,19 @@ number of known states), `computations` and `wall` (s).
 | `system` | `System` | the last state |
 | `times` | (steps + 1,) float64 | the time at which each state was reached, in ps |
 | `energies` | (steps + 1,) float64 | the energy of each state in eV |
-| `barriers` | (steps,) float64 | the barrier crossed in each step in eV |
-| `events` | (steps,) int32 | the event of each step, as a row of `events` in the catalog of the state it left |
+| `barriers` | (steps,) float64 | the barrier crossed in each step in eV, with `basins` the last one |
+| `events` | (steps,) int32 | the event of each step, as a row of `events` in the catalog of the state it left, `catalogs[left[i]]` |
 | `states` | (steps + 1,) int32 | the state after each step, as an index in `catalogs`. A state that is visited again keeps its index |
 | `catalogs` | tuple of `EventCatalog` | the events of each distinct state, in the order of the first visits. `catalogs[i].system` is state i |
 | `computations` | int64 | how many times the energy and the forces were computed |
+| `left` | (steps,) int32 | the state that the event of each step left, as an index in `catalogs`. Without `basins` it is `states[:-1]` |
+| `jumps` | (steps,) float64 | how many events each step stands for. Without `basins` it is 1 |
+| `occupation` | (states,) float64 | the time spent in each state in ps. Together they are the last of `times` |
 
 ## Errors
 
-Both functions raise `InvalidParameter` when a parameter is out of range, `reuse_radius` is
-not larger than `radius`, `centers` is not
+Both functions raise `InvalidParameter` when a parameter is out of range, `basins` is
+not a whole number of at least 1, `reuse_radius` is not larger than `radius`, `centers` is not
 an (N,) bool mask or contains no atom that is free to move, or the calculator does not
 compute energies and forces. They raise `MissingProperty` when the system has neither masses
 nor elements.
@@ -317,13 +395,47 @@ For the same reason, give the box the lattice constant at the temperature of the
 that at 0 K. The barrier is then the one of the expanded crystal, which makes up for the
 difference between the two prefactors.
 
-**Limits.** Events with a low barrier can slow a walk down. When an atom jumps back and forth
-between two sites, most steps are spent on these jumps, because MDAPY does not group such
-states.
+### How a basin is left
+
+The draw follows the path factorization of [Athènes and Bulatov
+(2014)](../reference/references.md#athenes2014), in continuous time. MDAPY eliminates the states of
+the basin one after another from the table of rates. It then goes backwards, and for each state draws
+how often the walk came by and how long it stayed. Only sums, products and quotients of positive
+numbers occur, so the result stays accurate when the rates differ by thirty orders of magnitude.
+Before, [Novotny (1995)](../reference/references.md#novotny1995) had used absorbing Markov chains to
+follow the escape from a metastable state, and [Puchala et al.
+(2010)](../reference/references.md#puchala2010) had presented an algorithm that finds the states of
+a basin.
+
+**The window in a basin.** In a single state, the `window` starts at the lowest barrier. In a
+basin this is a jump that stays inside, and the events that lead out may lie beyond the window. For
+a state of a basin, the window therefore starts at its lowest event that leaves the basin. When states
+are joined, MDAPY goes on searching in each of them until the events that leave reach the `confidence` by
+themselves. The step may then take an event that is not `relevant` in the catalog, because this column
+always refers to the single state.
+
+**States without a way out.** Some states of a basin lead only to others of the same basin. The
+confidence cannot tell when to stop looking for a way out there. MDAPY makes as many further searches as the
+events inside need to reach the confidence, which is 4.65 for each of them at a `confidence` of 0.99. If
+they find no way out, the state is taken to have none.
+
+**When states are not joined.** The walk goes on with single events between two states, however
+often it crosses, when
+
+- the searches of one of them ended at `max_searches`, below the `confidence`;
+- there is no known way out of the basin they would form, as when all states of a small system are
+  known;
+- an atom would move by half the box or more within the basin and the steps out of it. The
+  shortest vector between two states of the walk is then always how the atom really moved;
+- the basin would have more than 200 states.
+
+**Limits.** Each new basin needs its own crossings first. In a small box, low barriers all the way
+through the crystal still slow the walk down, because the basin may not reach across half the box.
 
 !!! quote "Please cite"
     [Henkelman and Jónsson (2001)](../reference/references.md#henkelman2001),
     [Henkelman and Jónsson (1999)](../reference/references.md#henkelman1999) for the
     dimer, [Chill et al. (2014)](../reference/references.md#chill2014) for the confidence,
-    and [Xu and Henkelman (2008)](../reference/references.md#xu2008) for the events used
-    again.
+    [Xu and Henkelman (2008)](../reference/references.md#xu2008) for the events used
+    again, and [Athènes and Bulatov (2014)](../reference/references.md#athenes2014) when you use
+    `basins`.

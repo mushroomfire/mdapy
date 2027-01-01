@@ -2683,6 +2683,7 @@
 <a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="n">fixed</span><span class="o">.</span><span class="n">fractions</span><span class="p">[</span><span class="s2">"Ag"</span><span class="p">],</span> <span class="n">fixed</span><span class="o">.</span><span class="n">measured_chemical_potentials</span><span class="p">[</span><span class="s2">"Ag"</span><span class="p">]</span>  <span class="c1"># 0.22 和 0.39 eV</span>
 </code></pre></div>
 <p>位置固定时，原子分数几乎相同，银的化学势却低 0.17 eV，所以这样的晶体会溶解过多的银。</p>
+<p>要计算两相平衡时的成分，以及它们随温度的变化，请用 <a href="../../properties/alloy-phase-boundaries/"><code>alloy_free_energy</code> 和 <code>follow_phase_boundary</code></a>，它们会自动进行这种元素改变的模拟。</p>
 <p><code>ChangeElements(*, every, changes, chemical_potentials, fractions=None, stiffness=None, temperature=None, mask=None, seed=None, name=None)</code>：</p>
 <table>
 <thead>
@@ -2992,7 +2993,7 @@ W = U - \sum_X \left(\mu_X + \tfrac{3}{2} k_\mathrm{B} T \ln m_X\right) n_X
 <p class="admonition-title">请引用</p>
 <p><a href="../../reference/references/#metropolis1953">Metropolis 等 (1953)</a>；约束原子分数，或者在分子动力学中改变元素时，还有 <a href="../../reference/references/#sadigh2012">Sadigh 等 (2012)</a>。</p>
 </div>
-<!-- translated from 1cba1ef8ebe5 -->
+<!-- translated from 74d033a9bfbf -->
 
 
 

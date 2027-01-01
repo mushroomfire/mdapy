@@ -1268,6 +1268,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/properties/activation-volume/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/properties/alloy-phase-boundaries/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/properties/alloy-phase-boundaries/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/properties/alloy-phase-boundaries/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/properties/bond-stiffness/</loc>
         <lastmod>2027-01-01</lastmod>
         <changefreq>daily</changefreq>
@@ -3653,6 +3660,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/properties/activation-volume/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devproperties/activation-volume/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/properties/alloy-phase-boundaries/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/properties/alloy-phase-boundaries/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devproperties/alloy-phase-boundaries/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/properties/bond-stiffness/</loc>

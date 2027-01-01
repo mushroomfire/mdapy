@@ -1363,6 +1363,8 @@
       
         
       
+        
+      
     
     
     
@@ -1479,6 +1481,34 @@
     
   
     化学势差
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../alloy-phase-boundaries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    合金的相界
   
 
     
@@ -2318,7 +2348,7 @@
 </tbody>
 </table>
 <p><strong>化合物和固溶体、溶液。</strong> 只有一个分数的相是该成分的化合物。有几个分数的相，在最小分数与最大分数之间是可以连续改变成分的固溶体或溶液。在这些分数之间，它的自由能是分数的多项式加上理想混合的自由能。分数 0 和 1 处都必须至少有一个相。</p>
-<p><strong>混合熵。</strong> 给出的自由能必须包含混合熵。<a href="../free-energy/"><code>free_energy</code></a> 对液体自动包含它，对无规固溶体则需要设置 <code>mixing=True</code>。动力学不能在固溶体中产生短程有序，因此不包含短程有序的影响。由带原子交换的运行得到的<a href="../chemical-potential/">化学势差</a>则包含它。</p>
+<p><strong>混合熵。</strong> 给出的自由能必须包含混合熵。<a href="../free-energy/"><code>free_energy</code></a> 对液体自动包含它，对无规固溶体则需要设置 <code>mixing=True</code>。动力学不能在固溶体中产生短程有序，因此不包含短程有序的影响。<a href="../alloy-phase-boundaries/"><code>alloy_free_energy</code></a> 则包含它。如果只有两个相，那一页还可以直接计算它们之间的边界。</p>
 <p><strong>压强。</strong> 所有自由能必须在相同的压强下。函数不检查这一点。</p>
 <p><strong>温度。</strong> 在自身的温度范围以外，自由能沿最后五个点的拟合直线外推。只在一个温度下给出的自由能取为常数。在这样的温度下，这个相通常已经不如其他相稳定，例如远高于熔点的晶体。</p>
 <p>如果要由形成能得到任意多种元素在 0 K 的相图，请使用 <a href="https://pymatgen.org">pymatgen</a> 的 <code>PhaseDiagram</code>。也可以把某一温度下的自由能作为各条目的能量交给它。</p>
@@ -2387,7 +2417,7 @@
 G(x, T) = \sum_k a_k(T) x^k + k_B T \left[ x \ln x + (1 - x) \ln (1 - x) \right],
 \]</div>
 <p>其中 <span class="arithmatex">\(k_B\)</span> 是 Boltzmann 常数。第二项是理想混合的自由能。第一项是多项式，系数 <span class="arithmatex">\(a_k(T)\)</span> 在每个温度下由给出的自由能拟合得到。多项式的次数为 <code>degree</code>；如果分数的个数减一更小，就取后者。</p>
-<!-- translated from 6ede294a97fe -->
+<!-- translated from 2456a35f666f -->
 
 
 

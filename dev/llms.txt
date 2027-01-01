@@ -313,6 +313,7 @@ it first. The links below are the Markdown of the pages.
 - [Quasi-harmonic approximation](https://mushroomfire.github.io/mdapy/dev/properties/quasi-harmonic.md): How much does a crystal expand on heating, and how do its bulk modulus and heat capacity change?
 - [Free energy](https://mushroomfire.github.io/mdapy/dev/properties/free-energy.md): `free_energy` computes the free energy per atom of a solid or a liquid from molecular dynamics.
 - [Chemical potential differences](https://mushroomfire.github.io/mdapy/dev/properties/chemical-potential.md): To place an alloy in a phase diagram you need its free energy, with the effect of short-range order.
+- [Phase boundaries of alloys](https://mushroomfire.github.io/mdapy/dev/properties/alloy-phase-boundaries.md): How much silver dissolves in copper at a given temperature?
 - [Chemical potentials by insertion](https://mushroomfire.github.io/mdapy/dev/properties/insertion.md): How much hydrogen does a metal take up from the gas around it, or how much helium a liquid?
 - [Melting point](https://mushroomfire.github.io/mdapy/dev/properties/melting-point.md): `melting_point` computes the melting point of a crystal with the two-phase method.
 - [Hugoniot of a shock](https://mushroomfire.github.io/mdapy/dev/properties/shock-hugoniot.md): `shock_hugoniot` finds the states that a shock can produce in a material: the pressure, the temperature and the velocities of the shock at each density.

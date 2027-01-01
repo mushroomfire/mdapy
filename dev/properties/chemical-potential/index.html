@@ -16,7 +16,7 @@
         <link rel="prev" href="../free-energy/">
       
       
-        <link rel="next" href="../insertion/">
+        <link rel="next" href="../alloy-phase-boundaries/">
       
       
         
@@ -1361,6 +1361,8 @@
       
         
       
+        
+      
     
     
     
@@ -1609,6 +1611,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../alloy-phase-boundaries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase boundaries of alloys
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2310,114 +2340,19 @@ cross.</em></p>
 <h2 id="the-free-energy-of-a-solution">The free energy of a solution<a class="headerlink" href="#the-free-energy-of-a-solution" title="Permanent link">&para;</a></h2>
 <p>The free energy per atom at a fraction <span class="arithmatex">\(x\)</span> has three parts: the free energy at a starting
 fraction <span class="arithmatex">\(x_0\)</span>, the integral of <code>excess</code> from <span class="arithmatex">\(x_0\)</span> to <span class="arithmatex">\(x\)</span>, and the change of the ideal mixing
-term, which <code>excess</code> leaves out. For a disordered solution, compute <code>excess</code> at some compositions
-and fit a polynomial to it.</p>
-<p>This example computes the fcc and the bcc solution of copper and zinc with the public NEP89 model
-(<a href="../../reference/references/#liang2026">Liang et al. (2026)</a>). It takes hours on a GPU and is not
-run with the documentation:</p>
-<!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">numpy.polynomial</span><span class="w"> </span><span class="kn">import</span> <span class="n">Polynomial</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">random_alloy</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">NEP</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.thermodynamics</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">binary_phase_diagram</span><span class="p">,</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">chemical_potential_difference</span><span class="p">,</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">free_energy</span><span class="p">,</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">)</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span><span class="p">,</span> <span class="n">minimize</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation.controls</span><span class="w"> </span><span class="kn">import</span> <span class="n">SwapAtoms</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.units</span><span class="w"> </span><span class="kn">import</span> <span class="n">BOLTZMANN</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">NEP</span><span class="p">(</span><span class="s2">"nep89_20250409.txt"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">)</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">pair</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Zn"</span><span class="p">)</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">temperatures</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">700.0</span><span class="p">,</span> <span class="mf">1001.0</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">)</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="k">def</span><span class="w"> </span><span class="nf">equilibrium</span><span class="p">(</span><span class="n">atoms</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">mixed</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">    </span><span class="sd">"""The dynamics after equilibration, and the options to go on with."""</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="n">md</span> <span class="o">=</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">atoms</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="n">temperature</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    <span class="n">swaps</span> <span class="o">=</span> <span class="n">SwapAtoms</span><span class="p">(</span><span class="n">every</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">swaps</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">atoms</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">mixed</span> <span class="k">else</span> <span class="kc">None</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    <span class="n">options</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>        <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="n">temperature</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="n">swaps</span>
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>    <span class="p">)</span>
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">25_000</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>    <span class="k">return</span> <span class="n">md</span><span class="p">,</span> <span class="n">options</span>
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a><span class="k">def</span><span class="w"> </span><span class="nf">excess</span><span class="p">(</span><span class="n">phase</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">temperature</span><span class="p">):</span>
-<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>    <span class="n">atoms</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="n">phase</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
-<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>    <span class="k">if</span> <span class="n">x</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>        <span class="n">atoms</span> <span class="o">=</span> <span class="n">random_alloy</span><span class="p">(</span><span class="n">atoms</span><span class="p">,</span> <span class="p">{</span><span class="s2">"Cu"</span><span class="p">:</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">x</span><span class="p">,</span> <span class="s2">"Zn"</span><span class="p">:</span> <span class="n">x</span><span class="p">},</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>    <span class="n">md</span><span class="p">,</span> <span class="n">options</span> <span class="o">=</span> <span class="n">equilibrium</span><span class="p">(</span><span class="n">atoms</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">mixed</span><span class="o">=</span><span class="n">x</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
-<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>    <span class="n">frames</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="mi">100_000</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
-<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>    <span class="k">return</span> <span class="n">chemical_potential_difference</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">pair</span><span class="p">,</span> <span class="n">temperature</span><span class="p">)</span><span class="o">.</span><span class="n">excess</span>
-<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a>
-<a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a>
-<a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a><span class="k">def</span><span class="w"> </span><span class="nf">mixing</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
-<a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a>    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">y</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">x</span><span class="p">)</span> <span class="k">if</span> <span class="n">y</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
-<a id="__codelineno-2-43" name="__codelineno-2-43" href="#__codelineno-2-43"></a>
-<a id="__codelineno-2-44" name="__codelineno-2-44" href="#__codelineno-2-44"></a>
-<a id="__codelineno-2-45" name="__codelineno-2-45" href="#__codelineno-2-45"></a><span class="k">def</span><span class="w"> </span><span class="nf">solution</span><span class="p">(</span><span class="n">phase</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">fractions</span><span class="p">,</span> <span class="n">start</span><span class="p">):</span>
-<a id="__codelineno-2-46" name="__codelineno-2-46" href="#__codelineno-2-46"></a><span class="w">    </span><span class="sd">"""The free energies from that at the first fraction, at each temperature."""</span>
-<a id="__codelineno-2-47" name="__codelineno-2-47" href="#__codelineno-2-47"></a>    <span class="n">slopes</span> <span class="o">=</span> <span class="p">[[</span><span class="n">excess</span><span class="p">(</span><span class="n">phase</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">fractions</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">temperatures</span><span class="p">]</span>
-<a id="__codelineno-2-48" name="__codelineno-2-48" href="#__codelineno-2-48"></a>    <span class="n">whole</span> <span class="o">=</span> <span class="p">[</span><span class="n">Polynomial</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">fractions</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">integ</span><span class="p">(</span><span class="n">lbnd</span><span class="o">=</span><span class="n">fractions</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">slopes</span><span class="p">]</span>
-<a id="__codelineno-2-49" name="__codelineno-2-49" href="#__codelineno-2-49"></a>    <span class="n">ideal</span> <span class="o">=</span> <span class="n">BOLTZMANN</span> <span class="o">*</span> <span class="n">temperatures</span>
-<a id="__codelineno-2-50" name="__codelineno-2-50" href="#__codelineno-2-50"></a>    <span class="k">return</span> <span class="p">{</span>
-<a id="__codelineno-2-51" name="__codelineno-2-51" href="#__codelineno-2-51"></a>        <span class="n">x</span><span class="p">:</span> <span class="p">(</span>
-<a id="__codelineno-2-52" name="__codelineno-2-52" href="#__codelineno-2-52"></a>            <span class="n">temperatures</span><span class="p">,</span>
-<a id="__codelineno-2-53" name="__codelineno-2-53" href="#__codelineno-2-53"></a>            <span class="n">start</span> <span class="o">+</span> <span class="p">[</span><span class="n">w</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">whole</span><span class="p">]</span> <span class="o">+</span> <span class="n">ideal</span> <span class="o">*</span> <span class="p">(</span><span class="n">mixing</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">-</span> <span class="n">mixing</span><span class="p">(</span><span class="n">fractions</span><span class="p">[</span><span class="mi">0</span><span class="p">])),</span>
-<a id="__codelineno-2-54" name="__codelineno-2-54" href="#__codelineno-2-54"></a>        <span class="p">)</span>
-<a id="__codelineno-2-55" name="__codelineno-2-55" href="#__codelineno-2-55"></a>        <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">fractions</span>
-<a id="__codelineno-2-56" name="__codelineno-2-56" href="#__codelineno-2-56"></a>    <span class="p">}</span>
-<a id="__codelineno-2-57" name="__codelineno-2-57" href="#__codelineno-2-57"></a>
-<a id="__codelineno-2-58" name="__codelineno-2-58" href="#__codelineno-2-58"></a>
-<a id="__codelineno-2-59" name="__codelineno-2-59" href="#__codelineno-2-59"></a><span class="k">def</span><span class="w"> </span><span class="nf">relaxed</span><span class="p">(</span><span class="n">atoms</span><span class="p">):</span>
-<a id="__codelineno-2-60" name="__codelineno-2-60" href="#__codelineno-2-60"></a>    <span class="k">return</span> <span class="n">minimize</span><span class="p">(</span><span class="n">atoms</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-2</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
-<a id="__codelineno-2-61" name="__codelineno-2-61" href="#__codelineno-2-61"></a>
-<a id="__codelineno-2-62" name="__codelineno-2-62" href="#__codelineno-2-62"></a>
-<a id="__codelineno-2-63" name="__codelineno-2-63" href="#__codelineno-2-63"></a><span class="c1"># fcc, from pure copper</span>
-<a id="__codelineno-2-64" name="__codelineno-2-64" href="#__codelineno-2-64"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">relaxed</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.63</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">)))</span>
-<a id="__codelineno-2-65" name="__codelineno-2-65" href="#__codelineno-2-65"></a><span class="n">start</span> <span class="o">=</span> <span class="n">free_energy</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">)</span><span class="o">.</span><span class="n">free_energy</span>
-<a id="__codelineno-2-66" name="__codelineno-2-66" href="#__codelineno-2-66"></a><span class="n">alpha</span> <span class="o">=</span> <span class="n">solution</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.70</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="mi">9</span><span class="p">),</span> <span class="n">start</span><span class="p">)</span>
-<a id="__codelineno-2-67" name="__codelineno-2-67" href="#__codelineno-2-67"></a>
-<a id="__codelineno-2-68" name="__codelineno-2-68" href="#__codelineno-2-68"></a><span class="c1"># bcc, from ordered CuZn at 300 K, heated until it is disordered</span>
-<a id="__codelineno-2-69" name="__codelineno-2-69" href="#__codelineno-2-69"></a><span class="n">ordered</span> <span class="o">=</span> <span class="n">relaxed</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"cscl"</span><span class="p">,</span> <span class="mf">2.95</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Zn"</span><span class="p">],</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">)))</span>
-<a id="__codelineno-2-70" name="__codelineno-2-70" href="#__codelineno-2-70"></a><span class="n">heating</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">300.0</span><span class="p">,</span> <span class="mf">1001.0</span><span class="p">,</span> <span class="mf">25.0</span><span class="p">)</span>
-<a id="__codelineno-2-71" name="__codelineno-2-71" href="#__codelineno-2-71"></a><span class="n">enthalpy</span><span class="p">,</span> <span class="n">atoms</span> <span class="o">=</span> <span class="p">[],</span> <span class="n">ordered</span>
-<a id="__codelineno-2-72" name="__codelineno-2-72" href="#__codelineno-2-72"></a><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">heating</span><span class="p">:</span>
-<a id="__codelineno-2-73" name="__codelineno-2-73" href="#__codelineno-2-73"></a>    <span class="n">md</span><span class="p">,</span> <span class="n">options</span> <span class="o">=</span> <span class="n">equilibrium</span><span class="p">(</span><span class="n">atoms</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
-<a id="__codelineno-2-74" name="__codelineno-2-74" href="#__codelineno-2-74"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">50_000</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
-<a id="__codelineno-2-75" name="__codelineno-2-75" href="#__codelineno-2-75"></a>    <span class="n">late</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"step"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">md</span><span class="o">.</span><span class="n">step</span> <span class="o">-</span> <span class="mi">50_000</span>
-<a id="__codelineno-2-76" name="__codelineno-2-76" href="#__codelineno-2-76"></a>    <span class="n">enthalpy</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"total_energy"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()[</span><span class="n">late</span><span class="p">])</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">atoms</span><span class="p">))</span>
-<a id="__codelineno-2-77" name="__codelineno-2-77" href="#__codelineno-2-77"></a>    <span class="n">atoms</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">system</span>
-<a id="__codelineno-2-78" name="__codelineno-2-78" href="#__codelineno-2-78"></a><span class="n">first</span> <span class="o">=</span> <span class="n">free_energy</span><span class="p">(</span><span class="n">ordered</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">heating</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">free_energy</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-2-79" name="__codelineno-2-79" href="#__codelineno-2-79"></a><span class="c1"># G / T changes by H d(1 / T): over 1 / T the energies of the atoms, large, integrate exactly</span>
-<a id="__codelineno-2-80" name="__codelineno-2-80" href="#__codelineno-2-80"></a><span class="n">between</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">enthalpy</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span> <span class="o">+</span> <span class="n">enthalpy</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
-<a id="__codelineno-2-81" name="__codelineno-2-81" href="#__codelineno-2-81"></a><span class="n">steps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">],</span> <span class="n">between</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">heating</span><span class="p">)])</span>
-<a id="__codelineno-2-82" name="__codelineno-2-82" href="#__codelineno-2-82"></a><span class="n">gibbs</span> <span class="o">=</span> <span class="n">heating</span> <span class="o">*</span> <span class="p">(</span><span class="n">first</span> <span class="o">/</span> <span class="n">heating</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">steps</span><span class="p">))</span>
-<a id="__codelineno-2-83" name="__codelineno-2-83" href="#__codelineno-2-83"></a><span class="n">start</span> <span class="o">=</span> <span class="n">gibbs</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">heating</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">)]</span>
-<a id="__codelineno-2-84" name="__codelineno-2-84" href="#__codelineno-2-84"></a><span class="n">beta</span> <span class="o">=</span> <span class="n">solution</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">2.97</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">start</span><span class="p">)</span>
-<a id="__codelineno-2-85" name="__codelineno-2-85" href="#__codelineno-2-85"></a>
-<a id="__codelineno-2-86" name="__codelineno-2-86" href="#__codelineno-2-86"></a><span class="c1"># zinc only closes the diagram at the fraction 1</span>
-<a id="__codelineno-2-87" name="__codelineno-2-87" href="#__codelineno-2-87"></a><span class="n">zinc</span> <span class="o">=</span> <span class="n">relaxed</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"hcp"</span><span class="p">,</span> <span class="mf">2.66</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Zn"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">5</span><span class="p">)))</span>
-<a id="__codelineno-2-88" name="__codelineno-2-88" href="#__codelineno-2-88"></a><span class="n">far</span> <span class="o">=</span> <span class="p">{</span><span class="mf">1.0</span><span class="p">:</span> <span class="n">free_energy</span><span class="p">(</span><span class="n">zinc</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="p">[</span><span class="mf">400.0</span><span class="p">,</span> <span class="mf">500.0</span><span class="p">])}</span>
-<a id="__codelineno-2-89" name="__codelineno-2-89" href="#__codelineno-2-89"></a><span class="n">diagram</span> <span class="o">=</span> <span class="n">binary_phase_diagram</span><span class="p">(</span>
-<a id="__codelineno-2-90" name="__codelineno-2-90" href="#__codelineno-2-90"></a>    <span class="p">{</span><span class="s2">"alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span> <span class="s2">"beta"</span><span class="p">:</span> <span class="n">beta</span><span class="p">,</span> <span class="s2">"zinc"</span><span class="p">:</span> <span class="n">far</span><span class="p">},</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="n">pair</span><span class="p">,</span> <span class="n">degree</span><span class="o">=</span><span class="mi">3</span>
-<a id="__codelineno-2-91" name="__codelineno-2-91" href="#__codelineno-2-91"></a><span class="p">)</span>
-<a id="__codelineno-2-92" name="__codelineno-2-92" href="#__codelineno-2-92"></a><span class="p">[</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">diagram</span><span class="o">.</span><span class="n">tie_lines</span> <span class="k">if</span> <span class="p">{</span><span class="n">t</span><span class="o">.</span><span class="n">first</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">second</span><span class="p">}</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"alpha"</span><span class="p">,</span> <span class="s2">"beta"</span><span class="p">}]</span>
-</code></pre></div>
-<p>Check these points in such a calculation:</p>
+term, which <code>excess</code> leaves out. For the free energy of a phase against its composition and the
+boundary between two phases, use <a href="../alloy-phase-boundaries/"><code>alloy_free_energy</code> and
+<code>follow_phase_boundary</code></a>. They run the molecular dynamics, integrate
+and estimate the errors. <code>chemical_potential_difference</code> is for configurations that you already have,
+for a third element whose amount is fixed, and to check those functions.</p>
+<p>If you integrate yourself, check these points:</p>
 <ul>
 <li><code>forward</code> and <code>backward</code> agree within their errors at every composition, and <code>excess</code> stays the
   same with more swaps or a longer run.</li>
 <li>The crystal keeps its structure to the end of each run. For example, bcc copper-zinc is stable
   only at high temperature, and a box that is small or cannot change its shape can hide this.</li>
 <li>An ordered phase starts at a temperature where it is fully ordered, because <code>free_energy</code> does
-  not include swaps. Its enthalpy is the same on heating and on cooling, and the temperatures are
-  close together where the order disappears.</li>
+  not include swaps.</li>
 <li>In an ordered phase <code>excess</code> changes steeply near the ideal composition. Choose compositions close
   to each other there, and do not fit a polynomial of low degree.</li>
 <li><code>mixing=True</code> of <code>free_energy</code> is for a random alloy. Do not add its entropy to the integral, or to
@@ -2680,13 +2615,13 @@ directions.</p>
         
         
           
-          <a href="../insertion/" class="md-footer__link md-footer__link--next" aria-label="Next: Chemical potentials by insertion">
+          <a href="../alloy-phase-boundaries/" class="md-footer__link md-footer__link--next" aria-label="Next: Phase boundaries of alloys">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Chemical potentials by insertion
+                Phase boundaries of alloys
               </div>
             </div>
             <div class="md-footer__button md-icon">

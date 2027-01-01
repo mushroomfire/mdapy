@@ -119,8 +119,8 @@ mixing. At least one phase must reach each of the fractions 0 and 1.
 **The entropy of mixing.** The free energies must include it.
 [`free_energy`](free-energy.md) includes it for a liquid by itself, and for a random solid
 solution with `mixing=True`. The dynamics cannot produce short-range order in a solid
-solution, so its effect is missing. [Chemical potential differences](chemical-potential.md)
-from runs with swaps include it.
+solution, so its effect is missing. [`alloy_free_energy`](alloy-phase-boundaries.md) includes it.
+For two phases, that page also computes the boundary between them directly.
 
 **The pressure.** All free energies must be at the same pressure. The function does not
 check this.

@@ -2618,6 +2618,14 @@ the top of the page finds any name.</p>
 <td>an atom of one element tried as another in a configuration: the change of the energy is computed and nothing is changed; <code>chemical_potential_difference</code></td>
 </tr>
 <tr>
+<td>phase boundary of an alloy</td>
+<td>the fractions of two phases in equilibrium against the temperature: <code>AlloyPhaseBoundary</code>, from <code>follow_phase_boundary</code>. <code>PhaseBoundary</code> is that of one element, in pressure and temperature</td>
+</tr>
+<tr>
+<td>unlike (of an <code>AlloyFreeEnergy</code>)</td>
+<td>the fraction of atoms next to a perfect crystal that are of another element than in it, at most 1 %, from which its free energy is corrected</td>
+</tr>
+<tr>
 <td>excess (of a chemical potential difference)</td>
 <td>the chemical potential of one element minus that of another without the term of ideal mixing, k<sub>B</sub>T ln(x / (1 − x)), finite also in a pure crystal: <code>ChemicalPotentialDifference.excess</code></td>
 </tr>

@@ -1361,6 +1361,8 @@
       
         
       
+        
+      
     
     
     
@@ -1477,6 +1479,34 @@
     
   
     Chemical potential differences
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../alloy-phase-boundaries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase boundaries of alloys
   
 
     
@@ -2338,8 +2368,8 @@ mixing. At least one phase must reach each of the fractions 0 and 1.</p>
 <p><strong>The entropy of mixing.</strong> The free energies must include it.
 <a href="../free-energy/"><code>free_energy</code></a> includes it for a liquid by itself, and for a random solid
 solution with <code>mixing=True</code>. The dynamics cannot produce short-range order in a solid
-solution, so its effect is missing. <a href="../chemical-potential/">Chemical potential differences</a>
-from runs with swaps include it.</p>
+solution, so its effect is missing. <a href="../alloy-phase-boundaries/"><code>alloy_free_energy</code></a> includes it.
+For two phases, that page also computes the boundary between them directly.</p>
 <p><strong>The pressure.</strong> All free energies must be at the same pressure. The function does not
 check this.</p>
 <p><strong>The temperatures.</strong> Outside its own temperatures a free energy continues along a straight

@@ -2618,6 +2618,14 @@
 <td>在一个构型中把某元素的一个原子试作另一元素：只计算能量变化，不作任何改变；<code>chemical_potential_difference</code></td>
 </tr>
 <tr>
+<td>合金的相界（phase boundary of an alloy）</td>
+<td>两相平衡时各自的原子分数随温度的变化：<code>AlloyPhaseBoundary</code>，由 <code>follow_phase_boundary</code> 得到。<code>PhaseBoundary</code> 是单一元素的相界，以压强和温度为坐标</td>
+</tr>
+<tr>
+<td>异类原子占比（unlike）</td>
+<td><code>AlloyFreeEnergy</code> 的属性：在起点处，元素与完美晶体中不同的原子所占的比例，不超过 1 %，用来修正完美晶体的自由能</td>
+</tr>
+<tr>
 <td>过剩化学势差（excess）</td>
 <td>一种元素的化学势减去另一种的，不含理想混合项 k<sub>B</sub>T ln(x / (1 − x))，在纯晶体中也有限：<code>ChemicalPotentialDifference.excess</code></td>
 </tr>
@@ -4792,7 +4800,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from b1aad076aac1 -->
+<!-- translated from 4ed3e811ecf0 -->
 
 
 

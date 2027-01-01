@@ -4,7 +4,7 @@
 
 磁体在什么温度下失去磁有序？在这之前，它的各向异性怎样减弱？`spin_monte_carlo` 根据交换相互作用回答这些问题。原子静止不动，只有磁矩的方向在变：随机的移动使它们达到某一温度下的平衡。你得到平均磁矩、磁化率、热容和 Binder 累积量，各带误差。给出 `direction` 时，总磁矩保持沿这个方向，由它受到的力矩可以得到该温度下的各向异性。
 
-下面的例子是 bcc 铁，交换相互作用取自文献，即 [Pajda 等（2001）](../reference/references.md#pajda2001)给出的最近六个近邻壳层。为求居里温度，让两个大小不同的盒子降温：
+下面的例子是 bcc 铁，交换相互作用取自文献，即 [Pajda 等 (2001)](../reference/references.md#pajda2001)给出的最近六个近邻壳层。为求居里温度，让两个大小不同的盒子降温：
 
 ```python
 import numpy as np
@@ -104,7 +104,7 @@ with plot.style():
 
 *各温度下剩下的各向异性（点）和平均磁矩的三次方（线）。本例的 K 是随意取的值，不是铁的值；铁的各向异性是立方的。*
 
-如果易轴只作用于单个原子，[Callen 和 Callen（1966）](../reference/references.md#callen1966)预言，低温下 $K(T)$ 按磁矩的三次方下降。这次运行直到 700 K 都符合。
+如果易轴只作用于单个原子，[Callen 和 Callen (1966)](../reference/references.md#callen1966)预言，低温下 $K(T)$ 按磁矩的三次方下降。这次运行直到 700 K 都符合。
 
 **任意角度，任意能量。** 如果各向异性是别的形式，例如有几种原子，就让磁矩依次保持在几个角度。自由能的变化是
 
@@ -261,11 +261,11 @@ run.systems[-1]  # 沿立方体对角线的螺旋
 
 **许多磁矩同时移动。** MDAPY 给磁矩着色，使有键相连的两个磁矩颜色不同。同一种颜色的磁矩互不作用，因而可以同时移动。只有最近邻的简单立方晶体需要两种颜色。
 
-**保持总磁矩。** 给出 `direction` 时，每次同时移动两个磁矩。第一个转动一小步，第二个抵消总磁矩在垂直方向上的变化。配对既在同一种颜色之内，也在不同颜色之间；互相作用的两对不同时移动。这个想法来自 [Asselin 等（2010）](../reference/references.md#asselin2010)。他们把因子 M² 放进接受概率，使每次移动都与整个磁体耦合。MDAPY 把它放进平均：每次测量按 M² 加权。平均值相同，而各对可以并行移动。`effective_share` 表示权重的不均匀程度。没有磁场时，磁矩与所给方向相反的测量翻转后计入；有磁场时，它的权重为零。
+**保持总磁矩。** 给出 `direction` 时，每次同时移动两个磁矩。第一个转动一小步，第二个抵消总磁矩在垂直方向上的变化。配对既在同一种颜色之内，也在不同颜色之间；互相作用的两对不同时移动。这个想法来自 [Asselin 等 (2010)](../reference/references.md#asselin2010)。他们把因子 M² 放进接受概率，使每次移动都与整个磁体耦合。MDAPY 把它放进平均：每次测量按 M² 加权。平均值相同，而各对可以并行移动。`effective_share` 表示权重的不均匀程度。没有磁场时，磁矩与所给方向相反的测量翻转后计入；有磁场时，它的权重为零。
 
 **误差**的求法是：依次去掉一块，重新计算每个平均值。
 
 !!! quote "请引用"
-    热浴法请引用 [Miyatake 等（1986）](../reference/references.md#miyatake1986)，过弛豫请引用 [Creutz（1987）](../reference/references.md#creutz1987)，给出 `direction` 时请引用 [Asselin 等（2010）](../reference/references.md#asselin2010)。
+    热浴法请引用 [Miyatake 等 (1986)](../reference/references.md#miyatake1986)，过弛豫请引用 [Creutz (1987)](../reference/references.md#creutz1987)，给出 `direction` 时请引用 [Asselin 等 (2010)](../reference/references.md#asselin2010)。
 
 <!-- translated from bcd0b6282d6d -->

@@ -23,9 +23,10 @@ class RPAEnergy(Result):
     ----------
     energy : float64
         The energy in eV: that of the self-consistent field with ``semilocal``
-        replaced by ``exchange`` and ``correlation``, and with a smearing of
-        fractional occupations extrapolated to zero width, by half of their
-        entropy term.
+        replaced by ``exchange`` and ``correlation``. With a smearing it is
+        extrapolated to zero width, unlike the free energy that ``DFT``
+        gives: ``energy + entropy_term / 2`` is the free energy with the
+        same two replaced.
     error : float64
         The uncertainty in eV of ``correlation`` from the cutoff of the
         response, by how much the limit changes when it is taken from the upper
@@ -38,6 +39,9 @@ class RPAEnergy(Result):
     semilocal : float64
         The exchange-correlation energy of the density of the valence electrons
         in eV, by the functional of the self-consistent field.
+    entropy_term : float64
+        -TS of the occupations of the self-consistent field in eV, zero or
+        below, and zero of an insulator with ``smearing="fixed"``.
     cutoffs : numpy.ndarray
         (C,) float64 cutoffs of the response in eV, from the largest.
     correlations : numpy.ndarray
@@ -63,6 +67,7 @@ class RPAEnergy(Result):
     exchange: float
     correlation: float
     semilocal: float
+    entropy_term: float
     cutoffs: np.ndarray
     correlations: np.ndarray
     frequencies: np.ndarray

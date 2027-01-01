@@ -1678,6 +1678,7 @@ class ElectronicStructure:
         return RPAEnergy(
             # with half of -TS: what is left changes least with the smearing
             energy=fixed["energy"] - 0.5 * fixed["entropy"] + replaced,
+            entropy_term=fixed["entropy"],
             plasma_frequency=found["plasma"],
             **{
                 name: found[name]

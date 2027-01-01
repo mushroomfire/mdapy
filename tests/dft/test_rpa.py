@@ -349,6 +349,7 @@ def test_the_energy_of_a_structure(monkeypatch, on_processor):
     assert result.semilocal == pytest.approx(-2.0 * HARTREE)
     parts = result.exchange + result.correlation - result.semilocal
     assert result.energy == pytest.approx(-199.9 + parts)
+    assert result.energy + result.entropy_term / 2 == pytest.approx(-200.0 + parts)
     assert result.cutoffs[0] == pytest.approx(30.0)
     with pytest.raises(InvalidParameter, match="cutoff must be positive"):
         structure.rpa(cutoff=40.0)
@@ -497,6 +498,7 @@ def test_silicon_with_and_without_its_symmetry():
     assert some.energy == pytest.approx(
         fixed["energy"] - some.semilocal + some.exchange + some.correlation
     )
+    assert some.entropy_term == 0  # an insulator: no smearing to remove
     assert some.plasma_frequency.tolist() == np.zeros((3, 3)).tolist()
 
 

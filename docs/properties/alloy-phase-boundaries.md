@@ -105,9 +105,10 @@ its free energy with `free_energy`, without `mixing`.
 
 The first run lies next to this crystal, at a chemical potential where only a few atoms have
 changed their element. MDAPY counts these atoms and corrects the free energy for them as if they did
-not feel each other. This is accurate as long as they are rare. `unlike` is their fraction. Up to 1 %,
-the error of the correction is below a thousandth of $k_\mathrm{B} T$, less than 0.1 meV. Above 1 % the
-function refuses the crystal.
+not feel each other. This is accurate as long as they are rare. `unlike` is their fraction. In an
+ordered lattice model that can be solved exactly, the error of the free energy is 0.0004 $k_\mathrm{B} T$
+for 0.3 % of such atoms and 0.002 $k_\mathrm{B} T$ for 1 %, which is 0.1 meV at 600 K. Above 1 % the function refuses
+the crystal.
 
 - **In a pure crystal** MDAPY chooses the chemical potential so that about 0.4 % of the atoms change.
 - **In an ordered crystal** the temperature decides. Some atoms always sit on the wrong sublattice, and

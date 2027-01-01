@@ -3,8 +3,9 @@
 <p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#exchange-interactions)</p>
 
 `exchange` computes the exchange interactions J of a ferromagnet, which a [spin-lattice
-model](../simulation/spin-lattice.md) or a Monte Carlo simulation of the magnet takes as
-input. It also returns the stiffness of the spin waves and the Curie temperature in two
+model](../simulation/spin-lattice.md) or a [Monte Carlo
+simulation](../simulation/spin-monte-carlo.md) of the magnet takes as input:
+`SpinHamiltonian(result, cutoff)`. It also returns the stiffness of the spin waves and the Curie temperature in two
 approximations, the mean field and the random phase approximation.
 
 To find J, `exchange` turns the moments into flat [spin spirals](spin-spirals.md) and

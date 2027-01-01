@@ -178,26 +178,63 @@ moment on a sphere and keeps its size.
 
 The mean size of the moments is recorded in the column `mean_moment` of `thermo`. With
 `"npt"` the box follows the pressure of the atoms and the moments together, so you obtain
-the lattice constant of a magnet at a temperature. To simulate the moments on a lattice at
-rest, hold all atoms with a [`Hold`](controls.md).
+the lattice constant of a magnet at a temperature. For moments of fixed sizes on a lattice at
+rest, [`spin_monte_carlo`](spin-monte-carlo.md) computes these averages directly. To simulate
+them here, hold all atoms with a [`Hold`](controls.md).
 
 ## Parameters
 
-`SpinHamiltonian(exchange, cutoff, *, offset=True, anisotropy=0.0, axis=(0, 0, 1), field=(0, 0, 0), landau=None, device="cpu", precision=None)`
+`SpinHamiltonian(exchange, cutoff, *, offset=True, dmi=None, anisotropy=0.0, axis=(0, 0, 1), field=(0, 0, 0), landau=None, device="cpu", precision=None)`
 is a calculator of `mdapy.calculators`. Alone it computes the energy of moments on atoms.
 `Overlay([potential, spins])` adds this energy to the potential of the atoms.
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `exchange` | (3,) float64, or two (S,) float64 | | eV, Å | the exchange J of a pair at the distance r. `(a, b, d)` is the curve J(r) = 4a (r/d)² (1 − b (r/d)²) exp(−(r/d)²), with a in eV and d in Å. `(distances, couplings)` lists shells of neighbors, their distances in Å and their J in eV, for atoms that do not move |
+| `exchange` | (3,) float64, two (S,) float64, bonds or an `Exchange` | | eV, Å | the exchange J of a pair at the distance r. `(a, b, d)` is the curve J(r) = 4a (r/d)² (1 − b (r/d)²) exp(−(r/d)²), with a in eV and d in Å. `(distances, couplings)` lists shells of neighbors, their distances in Å and their J in eV, for atoms that do not move. [Bonds](#bond-by-bond) give J for each vector, and the [`Exchange`](../dft/exchange.md) of a DFT calculation is taken as it is |
 | `cutoff` | float64 | | Å | the largest distance of pairs that interact |
 | `offset` | bool | `True` | | whether the exchange energy of a pair is counted from aligned moments, −J (e<sub>i</sub>·e<sub>j</sub> − 1) |
-| `anisotropy` | float64 | `0.0` | eV | the constant K of an easy axis, with the energy −K (e·n)² for each atom; negative for an easy plane |
-| `axis` | (3,) float64 | `(0, 0, 1)` | | the axis n, of any length |
+| `dmi` | bonds | `None` | eV, Å | the vectors **D** of the Dzyaloshinskii–Moriya interaction, [bond by bond](#bond-by-bond) |
+| `anisotropy` | float64 or (S,) float64 | `0.0` | eV | the constant K of an easy axis, with the energy −K (e·n)² for each atom; negative for an easy plane. (S,) values are those of the `type` 1 to S |
+| `axis` | (3,) or (S, 3) float64 | `(0, 0, 1)` | | the axis n, of any length, or one for each `type` |
 | `field` | (3,) float64 | `(0, 0, 0)` | T | the magnetic field B |
 | `landau` | (2,) or (3,) float64 | `None` | eV/μ<sub>B</sub>², eV/μ<sub>B</sub>⁴, eV/μ<sub>B</sub>⁶ | the coefficients A, B and optionally C of the energy A m² + B m⁴ + C m⁶ of the size m of each moment. The last one that is not 0 must be positive. `None` for no such energy |
 | `device` | str | `"cpu"` | | with `"cuda"`, molecular dynamics turns the moments on the [GPU](gpu.md), together with the potentials of an `Overlay` that are there. `compute` itself always runs on the processor |
 | `precision` | str | `None` | | the same as for the other calculators on the GPU, and the same for all of an `Overlay`. The moments are always computed in double precision |
+
+### Bond by bond
+
+For atoms that do not move, `exchange` and `dmi` also take a list of bonds, as arrays `(vectors, values)`
+or `(vectors, values, types)`:
+
+| Array | Type | Unit | Meaning |
+|---|---|---|---|
+| `vectors` | (B, 3) float64 | Å | the vector from an atom to its neighbor. A pair takes the bond whose vector is its own within 0.1 Å, and has no interaction if there is none |
+| `values` of `exchange` | (B,) or (B, 3, 3) float64 | eV | J of the bond, as a number or as a tensor |
+| `values` of `dmi` | (B, 3) float64 | eV | the vector **D** of the bond |
+| `types` | (B, 2) int32 | | the `type` of the atom and of its neighbor, 1 or more. Without them the bonds hold for all atoms |
+
+The energy of these bonds is
+
+$$
+E = -\sum_{i \ne j} \mathbf e_i \cdot J_{ij}\, \mathbf e_j
+  - \sum_{i \ne j} \mathbf D_{ij} \cdot (\mathbf e_i \times \mathbf e_j) .
+$$
+
+Give a bond from one of its atoms or from both. Seen from the other atom the vector is reversed, J is
+transposed and **D** changes its sign. MDAPY adds the reversed bond where you leave it out. The bonds
+must fit the crystal: the same lattice constant and the same orientation. A bond that no pair of atoms
+has is refused. With `offset`, −1 goes with J, and for a tensor with the mean of its diagonal.
+
+!!! note "Converting from other codes"
+    The sums count every pair twice. If a code counts each pair once, its J is twice that of MDAPY. If
+    it writes the energy as $+\mathbf D_{ij} \cdot (\mathbf e_i \times \mathbf e_j)$, its **D** has the
+    opposite sign. For a code with both, $\mathbf D_\mathrm{MDAPY} = -\mathbf D / 2$.
+
+!!! warning "Not in molecular dynamics yet"
+    Bonds, `dmi` and values for each type work in `compute` and in [`spin_monte_carlo`](spin-monte-carlo.md),
+    not in `MolecularDynamics`, which refuses them.
+
+### The bath of the moments
 
 `SpinLangevin(temperature, damping, *, longitudinal=None, precession=True, seed=None)` of
 `mdapy.simulation.controls` is passed to `run` or `iterate` as `controls`. A run accepts one
@@ -342,14 +379,16 @@ which conserves the energy.
 | Raised | When |
 |---|---|
 | `MissingProperty` | the potential computes fields of the moments, but the system has no `magmoms` column |
-| `InvalidParameter` | a parameter of `SpinHamiltonian` is invalid: `exchange` has neither of the two forms, a number is not finite, `d` or the cutoff is not positive, the distances of the shells are not positive and different, the axis is zero, or `landau` is not two or three numbers of which the last that is not 0 is positive |
+| `InvalidParameter` | a parameter of `SpinHamiltonian` is invalid: `exchange` has none of its forms, a number is not finite, `d` or the cutoff is not positive, the distances of the shells are not positive and different, bonds are given twice, differ from their reverse or fit no pair of atoms, the axis is zero, or `landau` is not two or three numbers of which the last that is not 0 is positive |
 | `InvalidParameter` | a parameter of `SpinLangevin` is invalid: `damping` is negative, or 0 without `longitudinal`; `longitudinal` is not positive; the temperature is negative; `precession` is not a bool, or is `False` with `longitudinal` and a damping that is not 0 |
 | `InvalidParameter` | a run has a `SpinLangevin` although its potential computes no fields of the moments, or in the LAMMPS engine, or it has two of them |
-| `InvalidParameter` | an `Overlay` contains two `SpinHamiltonian`, the atoms move with the exchange of shells, or the first vector of the box is not along x or the second not in the xy plane |
+| `InvalidParameter` | an `Overlay` contains two `SpinHamiltonian`, the atoms move with the exchange of shells, the moments move with bonds, `dmi` or an anisotropy for each type, or the first vector of the box is not along x or the second not in the xy plane |
 | `InvalidParameter` | moments are combined with `beads`, many processes, `"msst"`, a [`Switch`](switching.md), a [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics), a [`Deposit`](deposition.md) or a heat field for the thermal conductivity |
 
 ## See also
 
+- [Monte Carlo of magnetic moments](spin-monte-carlo.md) computes averages at a temperature for
+  atoms at rest.
 - [Spin structure factor](../analysis/spin-structure-factor.md) computes the spin waves of a
   run.
 - LAMMPS has [`fix nve/spin`](https://docs.lammps.org/fix_nve_spin.html),

@@ -2,7 +2,7 @@
 
 <p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#exchange-interactions)</p>
 
-`exchange` 计算铁磁体的交换相互作用 J，可以用作[自旋-晶格模型](../simulation/spin-lattice.md)或磁性蒙特卡洛（MC）模拟的输入。它还返回自旋波的刚度，以及用平均场和无规相近似两种方法得到的居里温度。
+`exchange` 计算铁磁体的交换相互作用 J，可以用作[自旋-晶格模型](../simulation/spin-lattice.md)或[自旋蒙特卡洛](../simulation/spin-monte-carlo.md)模拟的输入：`SpinHamiltonian(result, cutoff)`。它还返回自旋波的刚度，以及用平均场和无规相近似两种方法得到的居里温度。
 
 为得到 J，`exchange` 把磁矩转成平面[自旋螺旋](spin-spirals.md)，在经过 Γ 点的波矢网格上计算它们的能量。如果一个经典 Heisenberg 模型具有相同的能量，它的相互作用就是 J。对称性等价的一组近邻称为一个近邻星（star），每个近邻星有一个 J。每个自旋螺旋需要对原胞做一次自洽计算：
 
@@ -179,4 +179,4 @@ $$
 
 `exchange` 不支持每个晶胞有几个磁性原子、锥形自旋螺旋，也不支持固定磁矩的大小；除无规相近似外，它不对居里温度做其他修正。由自旋轨道耦合引起的 [Dzyaloshinskii–Moriya 相互作用](dmi.md)另有一页。
 
-<!-- translated from 46fa487c8b3e -->
+<!-- translated from 46ff5da2326a -->

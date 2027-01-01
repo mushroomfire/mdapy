@@ -131,6 +131,14 @@
 | 原子交换蒙特卡洛（Monte Carlo of swaps） | 不同元素的原子交换位置，每次交换按 Metropolis 概率 min(1, exp(−ΔE / k<sub>B</sub>T)) 接受：恒定成分下合金的平衡原子排布；`swap_monte_carlo`，分子动力学过程中用 `SwapAtoms` |
 | 半巨正则系综（semi-grand canonical ensemble） | 原子总数不变，给定各元素的化学势，原子可以改变元素，组分随之涨落；`semi_grand_monte_carlo`，分子动力学过程中用 `ChangeElements` |
 | 方差约束系综（variance-constrained ensemble） | 在半巨正则系综中加上能量 N κ (x − x<sub>0</sub>)²，把一种元素的原子分数 x 固定在目标 x<sub>0</sub> 附近，在混溶隙内也行；`semi_grand_monte_carlo` 和 `ChangeElements` 的 `fractions` 与 `stiffness` |
+| 自旋蒙特卡洛（Monte Carlo of magnetic moments） | 原子静止不动，磁矩的方向通过热浴法、过弛豫和 Metropolis 三种移动改变，达到某一温度下的平衡；`spin_monte_carlo` |
+| 热浴法（heat bath，磁矩的移动） | 不管原来的方向如何，按磁矩在近邻场中的平衡分布直接抽取新方向；`spin_monte_carlo` |
+| 过弛豫（over-relaxation） | 磁矩绕自己的场转半圈，交换能量不变；`spin_monte_carlo` 的 `over_relaxation` |
+| 约束蒙特卡洛（constrained Monte Carlo） | 固定总磁矩的方向、每次同时移动两个磁矩的自旋蒙特卡洛；平均力矩等于自由能对角度的斜率取负；`spin_monte_carlo` 的 `direction` |
+| 有效份额（effective share） | 带 `direction` 的 `spin_monte_carlo` 中：每个样本按总磁矩的平方加权，整次运行相当于多少个等权样本，再除以样本数 |
+| 着色（color，自旋蒙特卡洛中） | 给每个磁矩一个编号，有键相连的两个磁矩编号不同；同一种颜色的磁矩同时移动 |
+| 子晶格（sublattice） | 反铁磁体或亚铁磁体中磁矩方向相同的那些磁性原子；`spin_monte_carlo` 的 `sublattices` |
+| Binder 累积量（Binder cumulant） | 平均磁矩 M 的 1 − ⟨M⁴⟩ / (3 ⟨M²⟩²)：完全有序时为 2/3，无序时约为 4/9；大小不同的两个盒子的曲线在居里温度附近相交；`binder_crossing` |
 | 可改变的位置（place） | 改变元素时，`mask` 允许、且元素在 `chemical_potentials` 中的原子；原子分数按这些原子计算 |
 | 力偏置蒙特卡洛（force-bias Monte Carlo） | 所有原子同时移动随机的距离，移动偏向受力的方向，全部接受：在某个温度下达到平衡，没有时间；移动距离越长，实际的温度越高；`force_bias_monte_carlo`，在分子动力学中是 `ForceBias` |
 | 采样温度（sampled temperature） | 用于力偏置蒙特卡洛：在接近平衡的固体中，原子在这个温度下才会受到所算出的力；高出指定温度的部分是移动距离造成的误差；`sampled_temperature` |
@@ -654,10 +662,10 @@
 - **构建结构**用 `build_*` 函数。
 - **读写**用 `read`、`write` 和 `read_trajectory`。
 - 与其他软件包的**转换**位于 `mdapy.interop`，是 `to_*` 和 `from_*` 函数。
-- **运行模拟**位于 `mdapy.simulation`：`MolecularDynamics`、`minimize`、`neb`、`dimer`、`ParallelTempering`、`temperature_ladder`、`thermal_velocities`、`set_pka`，`mdapy.simulation.controls` 中一次运行的控制项，以及 `mdapy.simulation.monte_carlo` 中的蒙特卡洛：`swap_monte_carlo`、`semi_grand_monte_carlo`、`find_events`、`kinetic_monte_carlo`。
+- **运行模拟**位于 `mdapy.simulation`：`MolecularDynamics`、`minimize`、`neb`、`dimer`、`ParallelTempering`、`temperature_ladder`、`thermal_velocities`、`set_pka`，`mdapy.simulation.controls` 中一次运行的控制项，以及 `mdapy.simulation.monte_carlo` 中的蒙特卡洛：`swap_monte_carlo`、`semi_grand_monte_carlo`、`spin_monte_carlo`、`find_events`、`kinetic_monte_carlo`。
 - **材料性质**是 `mdapy.properties` 中的函数，按给出的结果分组，与方法无关：`defects`、`elastic`、`phonons`、`transport`、`thermodynamics`、`electronic` 和 `magnetism`，如 `mdapy.properties.elastic.elastic_constants`。
 - `get_*` 只读取一个值；从不启动计算。
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 2c598bcd423c -->
+<!-- translated from b83df40923ec -->

@@ -86,6 +86,13 @@ Ab initio molecular-dynamics techniques extended to large-length-scale systems,
 [doi:10.1103/PhysRevB.45.1538](https://doi.org/10.1103/PhysRevB.45.1538)
 { #arias1992 }
 
+**Asselin et al. (2010).** P. Asselin, R. F. L. Evans, J. Barker, R. W. Chantrell, R. Yanes,
+O. Chubykalo-Fesenko, D. Hinzke and U. Nowak, Constrained Monte Carlo method and
+calculation of the temperature dependence of magnetic anisotropy, *Phys. Rev. B* **82**,
+054415 (2010).
+[doi:10.1103/PhysRevB.82.054415](https://doi.org/10.1103/PhysRevB.82.054415)
+{ #asselin2010 }
+
 **Axilrod and Teller (1943).** B. M. Axilrod and E. Teller, Interaction of the van
 der Waals type between three atoms, *J. Chem. Phys.* **11**, 299 (1943).
 [doi:10.1063/1.1723844](https://doi.org/10.1063/1.1723844)
@@ -369,6 +376,12 @@ functions, *École thématique de la Société Française de la Neutronique*
 [doi:10.1051/sfn/201112010](https://doi.org/10.1051/sfn/201112010)
 { #calandrini2011 }
 
+**Callen and Callen (1966).** H. B. Callen and E. Callen, The present status of the
+temperature dependence of magnetocrystalline anisotropy, and the l(l+1)/2 power law, *J.
+Phys. Chem. Solids* **27**, 1271 (1966).
+[doi:10.1016/0022-3697(66)90012-6](https://doi.org/10.1016/0022-3697%2866%2990012-6)
+{ #callen1966 }
+
 **Campillo Robles et al. (2007).** J. M. Campillo Robles, E. Ogando and F. Plazaola,
 Positron lifetime calculation for the elements of the periodic table, *J. Phys.:
 Condens. Matter* **19**, 176222 (2007).
@@ -454,6 +467,11 @@ revisited, *Dalton Trans.*, 2832 (2008).
 by atoms and crystals. I. A new theoretical approach, *Acta Cryst.* **10**, 609 (1957).
 [doi:10.1107/S0365110X57002194](https://doi.org/10.1107/S0365110X57002194)
 { #cowley1957 }
+
+**Creutz (1987).** M. Creutz, Overrelaxation and Monte Carlo simulation, *Phys. Rev. D*
+**36**, 515 (1987).
+[doi:10.1103/PhysRevD.36.515](https://doi.org/10.1103/PhysRevD.36.515)
+{ #creutz1987 }
 
 **Daalderop et al. (1990).** G. H. O. Daalderop, P. J. Kelly and M. F. H.
 Schuurmans, First-principles calculation of the magnetocrystalline anisotropy
@@ -1503,6 +1521,12 @@ first-principles calculations and atomistic simulations, *Acta Mater.* **53**,
 4029 (2005).
 [doi:10.1016/j.actamat.2005.05.001](https://doi.org/10.1016/j.actamat.2005.05.001)
 { #mishin2005 }
+
+**Miyatake et al. (1986).** Y. Miyatake, M. Yamamoto, J. J. Kim, M. Toyonaga and O. Nagai,
+On the implementation of the 'heat bath' algorithms for Monte Carlo simulations of
+classical Heisenberg spin systems, *J. Phys. C: Solid State Phys.* **19**, 2539 (1986).
+[doi:10.1088/0022-3719/19/14/020](https://doi.org/10.1088/0022-3719/19/14/020)
+{ #miyatake1986 }
 
 **Moellmann and Grimme (2014).** J. Moellmann and S. Grimme, DFT-D3 study of
 some molecular crystals, *J. Phys. Chem. C* **118**, 7615 (2014).

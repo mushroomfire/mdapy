@@ -66,6 +66,7 @@
 #include "io/text.h"
 #include "monte_carlo/nep_swaps.h"
 #include "monte_carlo/semi_grand.h"
+#include "monte_carlo/spins.h"
 #include "monte_carlo/swap.h"
 #include "neighbor/cell_list.h"
 #include "neighbor/frames.h"
@@ -2387,6 +2388,84 @@ void field_evaporation() {
     }
 }
 
+// The Monte Carlo of the spins of a simple cubic box with an axis: the same spins,
+// counts and energy for any thread count, and no two of a color beside each other.
+void spins_of_a_box() {
+    constexpr std::int64_t kSide = 12, n = kSide * kSide * kSide;
+    std::vector<std::int64_t> offsets, order, place(static_cast<std::size_t>(n));
+    std::vector<mdapy::index_t> neighbors;
+    std::vector<std::int32_t> colors(static_cast<std::size_t>(n));
+    const auto at = [](std::int64_t x, std::int64_t y, std::int64_t z) {
+        return (x + kSide) % kSide + kSide * ((y + kSide) % kSide + kSide * ((z + kSide) % kSide));
+    };
+    const auto bonds = [&](std::int64_t i) {
+        const std::int64_t x = i % kSide, y = i / kSide % kSide, z = i / kSide / kSide;
+        return std::vector<std::int64_t>{at(x - 1, y, z), at(x + 1, y, z), at(x, y - 1, z),
+                                         at(x, y + 1, z), at(x, y, z - 1), at(x, y, z + 1)};
+    };
+    offsets.push_back(0);
+    for (std::int64_t i = 0; i < n; ++i) {
+        order.push_back(i);
+        for (const std::int64_t j : bonds(i)) neighbors.push_back(static_cast<mdapy::index_t>(j));
+        offsets.push_back(static_cast<std::int64_t>(neighbors.size()));
+    }
+    const int count = mdapy::monte_carlo::color_spins(n, offsets.data(), neighbors.data(),
+                                                      order.data(), colors.data());
+    check(count == 2, "a simple cubic box of even sides has two colors");
+    std::stable_sort(order.begin(), order.end(), [&](std::int64_t a, std::int64_t b) {
+        return colors[static_cast<std::size_t>(a)] < colors[static_cast<std::size_t>(b)];
+    });
+    for (std::size_t k = 0; k < order.size(); ++k) {
+        place[static_cast<std::size_t>(order[k])] = static_cast<std::int64_t>(k);
+    }
+    std::vector<mdapy::index_t> sorted;
+    for (const std::int64_t i : order) {
+        for (const std::int64_t j : bonds(i)) {
+            sorted.push_back(static_cast<mdapy::index_t>(place[static_cast<std::size_t>(j)]));
+        }
+    }
+    const std::vector<double> couplings(sorted.size(), 0.01), table(9, 0.0), ones(order.size(), 1.0),
+        anisotropy(order.size(), 0.005), fields(3 * order.size(), 0.0);
+    std::vector<double> axes(3 * order.size(), 0.0);
+    for (std::size_t i = 0; i < order.size(); ++i) axes[3 * i + 2] = 1.0;
+    const std::vector<std::int32_t> groups(order.size(), 0);
+    mdapy::monte_carlo::SpinSample sample{};
+    sample.colors = {0, n / 2, n};
+    sample.offsets = offsets.data();
+    sample.neighbors = sorted.data();
+    sample.couplings = couplings.data();
+    sample.table = table.data();
+    sample.rows = 1;
+    sample.fields = fields.data();
+    sample.anisotropy = anisotropy.data();
+    sample.axes = sample.spins = axes.data();
+    sample.sizes = ones.data();
+    sample.groups = groups.data();
+    sample.group_count = 1;
+    sample.ids = order.data();
+    std::vector<double> first;
+    for (const int threads : kThreads) {
+        mdapy::set_num_threads(threads);
+        mdapy::monte_carlo::SpinChain chain(sample);
+        std::int64_t counts[2 * mdapy::monte_carlo::kSpinMoves] = {};
+        chain.run(20, 0, {30.0, 2, 1.0}, counts);
+        std::vector<double> end(3 * order.size() + static_cast<std::size_t>(chain.measures()));
+        chain.spins(end.data());
+        chain.measure(end.data() + 3 * order.size());
+        for (const std::int64_t c : counts) end.push_back(static_cast<double>(c));
+        check(counts[0] == 20 * n && counts[1] < counts[0], "every spin is tried, some stay");
+        // and with the moment held, in pairs of both colors too
+        std::int64_t pairs[2] = {};
+        chain.hold(20, 20, {30.0, 1.0, 2}, pairs);
+        check(pairs[1] > 0 && pairs[1] < pairs[0], "some pairs move, some stay");
+        std::vector<double> held(3 * order.size());
+        chain.spins(held.data());
+        end.insert(end.end(), held.begin(), held.end());
+        if (first.empty()) first = end;
+        check(end == first, "the spins are the same for any thread count");
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -2397,6 +2476,7 @@ int main() {
     few_beams();
     positron_states();
     field_evaporation();
+    spins_of_a_box();
     idle_and_partial_pools();
     progress_cancellation_and_errors();
     nested_and_concurrent_regions();

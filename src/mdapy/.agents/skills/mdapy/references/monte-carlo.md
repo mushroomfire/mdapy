@@ -9,6 +9,8 @@ molecular dynamics does not cross. Overview: `simulation/monte-carlo.md`.
 | the same while the atoms move and the box expands | `mdapy.simulation.controls.SwapAtoms` | as above, in molecular dynamics | `simulation/swap-monte-carlo.md` |
 | composition at given chemical potentials, or a fraction held and its chemical potential | `mdapy.simulation.monte_carlo.semi_grand_monte_carlo` | processor, GPU; `EAM`, `NEP`, `MIRAP` without message layers and experts | `simulation/semi-grand-monte-carlo.md` |
 | the same while the atoms move and the box expands | `mdapy.simulation.controls.ChangeElements` | as above, in molecular dynamics | `simulation/semi-grand-monte-carlo.md` |
+| magnetization, susceptibility, heat capacity, Binder cumulant of a magnet at rest | `mdapy.simulation.monte_carlo.spin_monte_carlo` | processor, GPU; `SpinHamiltonian` only | `simulation/spin-monte-carlo.md` |
+| anisotropy of a magnet at a temperature | the same with `direction`, its `torque` | as above | `simulation/spin-monte-carlo.md` |
 | relax and mix at a temperature, moves drawn towards the forces | `mdapy.simulation.monte_carlo.force_bias_monte_carlo` | processor, GPU; any calculator without moments | `simulation/force-bias.md` |
 | the same between the steps, as between arrivals on a film | `mdapy.simulation.controls.ForceBias` | as above, many processes too, in molecular dynamics | `simulation/force-bias.md` |
 | events out of a state, with barriers | `mdapy.simulation.monte_carlo.find_events` | processor, GPU potential; any calculator | `simulation/kinetic-monte-carlo.md` |
@@ -26,6 +28,11 @@ molecular dynamics does not cross. Overview: `simulation/monte-carlo.md`.
   the masses out. With `fractions` and `stiffness`, `measured_chemical_potentials` belongs to the
   fraction found, `fractions` of the result, not to the target.
 - Elements of different size need `ChangeElements`: on fixed places the solubility is far off.
+- `spin_monte_carlo`: give temperatures from high to low. J counts each pair twice, so a J that counts
+  it once is halved. A Curie temperature comes from two box sizes with
+  `mdapy.properties.magnetism.binder_crossing(samples, atoms=..., skip=0.0)`, `samples` being
+  `{(size, temperature): moments}` from `result.magnetization`. With `direction`, trust no row whose
+  `effective_share` is below 0.5.
 - Force-bias moves sample a temperature above the one given: try some values of `max_move` for a
   few hundred moves and keep the largest whose `sampled_temperature` is acceptable. In copper at
   300 K, 0.05 Å gives 316 K and 0.15 Å 470 K. During a relaxation the value means nothing.

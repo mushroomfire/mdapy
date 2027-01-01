@@ -258,6 +258,9 @@ The page of each feature says more, for example whether it runs on many processe
 - **[Monte Carlo changes of element](semi-grand-monte-carlo.md)** Let the composition adjust to
   given chemical potentials, alone or during molecular dynamics, and measure the chemical potential
   at a fraction that is held. `semi_grand_monte_carlo`, `ChangeElements` · *processor · GPU*
+- **[Monte Carlo of magnetic moments](spin-monte-carlo.md)** Compute the magnetization, the
+  susceptibility and the Curie temperature of a magnet from its exchange interactions, and its
+  anisotropy at a temperature. `spin_monte_carlo` · *processor · GPU*
 - **[Force-bias Monte Carlo](force-bias.md)** Relax and mix a structure at a temperature by
   random moves drawn towards the forces, alone or during molecular dynamics.
   `force_bias_monte_carlo`, `ForceBias` · *processor · GPU*

@@ -65,4 +65,7 @@ Results are saved and read with `write_electronic` and `read_electronic`; fields
 `mdapy.properties.magnetism`, with a `DFT`: `exchange` (`Exchange`: couplings, spin waves,
 Curie temperature; `dft/exchange.md`), `spiral_energies` (`SpiralEnergies`;
 `dft/spin-spirals.md`), `spiralization` (`Spiralization`, Dzyaloshinskii-Moriya;
-`dft/dmi.md`), and `spiral_supercell` for the atoms and moments of a spiral.
+`dft/dmi.md`), `spiral_supercell` for the atoms and moments of a spiral, and `binder_crossing`
+(`BinderCrossing`) for the Curie temperature of runs of several sizes, those of
+`spin_monte_carlo` or of spin-lattice MD with `sample_magnetization`. An `Exchange` goes
+directly into `SpinHamiltonian(result, cutoff)`.

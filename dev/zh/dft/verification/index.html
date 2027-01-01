@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/zh/dft/verification/">
       
       
-        <link rel="prev" href="../electronic-stopping/">
+        <link rel="prev" href="../laser-pulses/">
       
       
         <link rel="next" href="../../mlip/">
@@ -1224,6 +1224,8 @@
       
         
       
+        
+      
     
     
     
@@ -1249,7 +1251,7 @@
   <span class="md-ellipsis">
     
   
-    热电子与快原子
+    热电子、激光与快原子
   
 
     
@@ -1570,6 +1572,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#laser-pulses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Laser pulses
+      
+    </span>
+  </a>
   
 </li>
       
@@ -2644,6 +2657,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#laser-pulses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Laser pulses
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#exchange-interactions" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2974,6 +2998,12 @@ functional, where what remains is the error of the pseudopotentials.</p>
 <td>the exponential of a dense Hamiltonian; energy, time reversal, Galilei's boost and slow motion; the published stopping of hydrogen in aluminum</td>
 <td>energy gained and work of the projectile 0.01 % apart with steps of 0.0125 Å; 1 % from the published values below 1 atomic unit, 3 to 5 % above, of which the pseudopotentials explain about half</td>
 <td><a href="#electronic-stopping">Electronic stopping</a></td>
+</tr>
+<tr>
+<td>electrons in a laser pulse; the spectrum after a kick</td>
+<td>work and energy; the sum over the bands; ABACUS with the same pulse</td>
+<td>1e-5 hartree of the energy and 5e-5 of the current of ABACUS, falling with the step</td>
+<td><a href="#laser-pulses">Laser pulses</a></td>
 </tr>
 <tr>
 <td>exchange interactions, stiffness and Curie temperatures from flat spirals</td>
@@ -12261,6 +12291,103 @@ published S/v of aluminum is 0.218 at 0.1 and 0.230 at 0.35 atomic units:</p>
 </table>
 <p>The lithium fluoride is a test of the trend, not of the threshold: its cell and path were
 not converged.</p>
+<h2 id="laser-pulses">Laser pulses<a class="headerlink" href="#laser-pulses" title="Permanent link">&para;</a></h2>
+<p><a href="../laser-pulses/"><code>laser_excitation</code> and <code>kick_spectrum</code></a> follow the electrons as <a href="#electronic-stopping">electronic
+stopping</a> does, in a vector potential. The tests check, each time they run:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Against</th>
+<th>Agreement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the Hamiltonian at <strong>k</strong> in a constant <strong>A</strong></td>
+<td>that at <strong>k</strong> + <strong>A</strong>, on the plane waves both have</td>
+<td>1e-11</td>
+</tr>
+<tr>
+<td>the operator of the current</td>
+<td>differences of the Hamiltonian, also at Γ</td>
+<td>2e-6, the tables of the projectors</td>
+</tr>
+<tr>
+<td>the momentum of the electrons, and what the energy depends on the velocity of an atom</td>
+<td>differences of the energy</td>
+<td>2e-7 and 1e-7 atomic units</td>
+</tr>
+<tr>
+<td>40 steps with jumps of <strong>A</strong></td>
+<td>the exponentials of the dense matrices in NumPy</td>
+<td>4e-8 of the bands</td>
+</tr>
+<tr>
+<td>the energy that silicon gains</td>
+<td>the work of the field on the current</td>
+<td>2e-4 of the gain with steps of 5 as; falls with the square of the step</td>
+</tr>
+<tr>
+<td>the mesh reduced by the symmetry, for linear and circular light</td>
+<td>the whole mesh</td>
+<td>2e-5 eV</td>
+</tr>
+<tr>
+<td>the current after a kick of independent electrons in silicon, Γ in the mesh</td>
+<td>the sum over the bands of <a href="../dielectric-function/"><code>dielectric_function</code></a></td>
+<td>5e-3 of the largest value with 90 bands; by hand, on 8 × 8 × 8 k-points at 400 eV with 80 bands, 3e-4 of 14.67 at 0.1 eV and 3e-3 of 67 at the peak</td>
+</tr>
+<tr>
+<td>silicon with moving atoms in a pulse</td>
+<td>the work of the field, on the ions too</td>
+<td>1e-3 of the gain with steps of 10 as</td>
+</tr>
+<tr>
+<td>slow atoms without a field</td>
+<td>the energy of the ground state where they are</td>
+<td>3 % of their kinetic energy</td>
+</tr>
+</tbody>
+</table>
+<p>ABACUS 3.11.0-beta15 follows electrons in a vector potential with plane waves too. The
+same pseudopotentials, cutoffs, k-points and pulses of 3 fs give, as the largest
+difference of the energy during the run in hartree:</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Energy gained</th>
+<th>steps of 9.1 as</th>
+<th>4.5 as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>silicon, PBE, linear light</td>
+<td>0.1585</td>
+<td>5.2e-5</td>
+<td>1.3e-5</td>
+</tr>
+<tr>
+<td>silicon, LDA, circular light</td>
+<td>0.2115</td>
+<td>7.4e-6</td>
+<td>1.9e-6</td>
+</tr>
+<tr>
+<td>hot aluminum, LDA, k<sub>B</sub>T = 0.05 hartree</td>
+<td>0.0861</td>
+<td>1.0e-5</td>
+<td>1.8e-6</td>
+</tr>
+</tbody>
+</table>
+<p>The two programs step differently, and the difference falls four to six times when the step
+is halved. The currents agree to 5e-5 of their largest value at the shorter step. Silicon with
+moving atoms of 1 u was compared in two steps: MDAPY with a NumPy program of the same
+equations, and that program with ABACUS. The largest differences of the energy are 8e-6 and
+1.0e-5 hartree of 0.165 gained, with steps of 4.5 as.</p>
 <h2 id="exchange-interactions">Exchange interactions<a class="headerlink" href="#exchange-interactions" title="Permanent link">&para;</a></h2>
 <p><a href="../exchange/">Exchange interactions</a> are sums over the energies of spin spirals, which
 the sections above check. What is new is checked in three steps: the sums against
@@ -14480,7 +14607,7 @@ remaining <a href="../../properties/flexible-boundary/#choose-the-cell">forces o
       <nav class="md-footer__inner md-grid" aria-label="页脚" >
         
           
-          <a href="../electronic-stopping/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 由 TDDFT 计算电子阻止">
+          <a href="../laser-pulses/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 由 TDDFT 计算激光脉冲">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -14490,7 +14617,7 @@ remaining <a href="../../properties/flexible-boundary/#choose-the-cell">forces o
                 上一页
               </span>
               <div class="md-ellipsis">
-                由 TDDFT 计算电子阻止
+                由 TDDFT 计算激光脉冲
               </div>
             </div>
           </a>

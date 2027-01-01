@@ -136,11 +136,12 @@ it first. The links below are the Markdown of the pages.
 - [Zero-field splitting](https://mushroomfire.github.io/mdapy/dev/dft/zero-field-splitting.md): The levels of a spin of 1 or more split even without a magnetic field.
 - [Hyperfine tensors](https://mushroomfire.github.io/mdapy/dev/dft/hyperfine.md): The unpaired electrons of a defect or a radical have a spin, and this spin acts on the magnetic moments of the nuclei around it.
 
-## DFT: Hot electrons and fast atoms
+## DFT: Hot electrons, lasers and fast atoms
 
 - [Hot electrons](https://mushroomfire.github.io/mdapy/dev/dft/hot-electrons.md): A femtosecond laser pulse, or a fast ion, heats the electrons of a metal to tens of thousands of kelvin while its atoms are still cold.
 - [Shocks and warm dense matter](https://mushroomfire.github.io/mdapy/dev/dft/warm-dense-matter.md): Behind a strong shock, or deep inside a planet, matter can be several times as dense as at rest.
 - [Electronic stopping from TDDFT](https://mushroomfire.github.io/mdapy/dev/dft/electronic-stopping.md): A fast atom loses energy to the electrons it passes.
+- [Laser pulses from TDDFT](https://mushroomfire.github.io/mdapy/dev/dft/laser-pulses.md): A femtosecond laser pulse excites the electrons of a crystal before the atoms can move.
 
 ## DFT
 

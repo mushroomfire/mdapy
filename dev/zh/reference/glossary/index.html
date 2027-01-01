@@ -2768,7 +2768,19 @@
 </tr>
 <tr>
 <td>实时（real time，电子的）</td>
-<td>原子运动时，从基态开始，能带按含时 Kohn-Sham 方程逐步演化</td>
+<td>原子运动时或在电场中，从基态开始，能带按含时 Kohn-Sham 方程逐步演化</td>
+</tr>
+<tr>
+<td>矢势、<code>LaserPulse</code>（vector potential）</td>
+<td>周期性晶胞中光的电场，写成均匀的 A(t)，E = −dA/dt，单位 V ps/Å；它平移每个电子的动量。电场是晶体内部的电场。见<a href="../../dft/laser-pulses/">由 TDDFT 计算激光脉冲</a></td>
+</tr>
+<tr>
+<td>激发电子（excited electrons）</td>
+<td><code>LaserExcitation</code> 中：离开初始能带的电子，即这些能带各自失去的电子数之和</td>
+</tr>
+<tr>
+<td>瞬时脉冲（kick）</td>
+<td>不占时间、只留下一个恒定矢势的电场；此后的电流包含所有频率的介电函数，见 <code>kick_spectrum</code></td>
 </tr>
 <tr>
 <td>一致性（consistency）</td>
@@ -4690,7 +4702,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 7809ff9218dd -->
+<!-- translated from f5ffb93763f5 -->
 
 
 

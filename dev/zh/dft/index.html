@@ -1226,6 +1226,8 @@
       
         
       
+        
+      
     
     
     
@@ -1251,7 +1253,7 @@
   <span class="md-ellipsis">
     
   
-    热电子与快原子
+    热电子、激光与快原子
   
 
     
@@ -1948,10 +1950,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#hot-electrons-and-fast-atoms" class="md-nav__link">
+  <a href="#hot-electrons-lasers-and-fast-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        热电子与快原子
+        热电子、激光与快原子
       
     </span>
   </a>
@@ -2046,8 +2048,8 @@
 <p>计算功函数和带电缺陷，以及缺陷的光学和磁学信号。</p>
 </li>
 <li>
-<p><a href="#hot-electrons-and-fast-atoms"><img alt="质子在铝中沿路径受到的力，以及阻止本领随能量的变化" src="../../dft/images/stopping-power-aluminium.png" /></a></p>
-<p><strong><a href="#hot-electrons-and-fast-atoms">热电子与快原子</a></strong></p>
+<p><a href="#hot-electrons-lasers-and-fast-atoms"><img alt="质子在铝中沿路径受到的力，以及阻止本领随能量的变化" src="../../dft/images/stopping-power-aluminium.png" /></a></p>
+<p><strong><a href="#hot-electrons-lasers-and-fast-atoms">热电子、激光与快原子</a></strong></p>
 <p>研究激光加热的金属、温稠密物质，以及被电子减速的快原子。</p>
 </li>
 </ul>
@@ -2111,12 +2113,13 @@
 <li><strong><a href="../properties/luminescence/">缺陷发光</a></strong> 在性质部分：计算包含声子的发光带和吸收带。<code>huang_rhys</code></li>
 </ul>
 </div>
-<h2 id="hot-electrons-and-fast-atoms">热电子与快原子<a class="headerlink" href="#hot-electrons-and-fast-atoms" title="Permanent link">&para;</a></h2>
+<h2 id="hot-electrons-lasers-and-fast-atoms">热电子、激光与快原子<a class="headerlink" href="#hot-electrons-lasers-and-fast-atoms" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
 <li><strong><a href="hot-electrons/">热电子</a></strong> 电子温度远高于原子温度时，计算热容、压强以及电子与原子的耦合。<code>electron_temperature</code>、<code>hot_electrons</code></li>
 <li><strong><a href="warm-dense-matter/">冲击与温稠密物质</a></strong> 计算强冲击波后方或行星深处的物质。<code>electron_temperature</code>、<a href="../properties/shock-hugoniot/"><code>shock_hugoniot</code></a></li>
 <li><strong><a href="electronic-stopping/">由 TDDFT 计算电子阻止</a></strong> 用实时演化计算快原子传给电子多少能量（实验性功能）。<code>electronic_stopping</code></li>
+<li><strong><a href="laser-pulses/">由 TDDFT 计算激光脉冲</a></strong> 用实时演化计算晶体从飞秒脉冲吸收的能量，以及由瞬时脉冲得到的光谱（实验性功能）。<code>laser_excitation</code>、<code>kick_spectrum</code></li>
 </ul>
 </div>
 <h2 id="a-self-consistent-field">一次自洽计算<a class="headerlink" href="#a-self-consistent-field" title="Permanent link">&para;</a></h2>
@@ -2142,12 +2145,12 @@ flowchart TB
 <li><strong>赝势</strong>，UPF 格式，例如 <a href="http://www.pseudo-dojo.org">PseudoDojo</a> 或 <a href="https://www.materialscloud.org/discover/sssp">SSSP</a> 的赝势。用环境变量 <code>MDAPY_PSEUDO_DIR</code> 或参数 <code>pseudopotentials</code> 告诉 MDAPY 它们在哪个文件夹。</li>
 <li><strong>体系大小。</strong> 一块 GPU 最多能算几百个原子的晶胞，多块 GPU 可以分担一个晶胞。需要多长时间，见<a href="../performance/dft/">性能</a>。</li>
 <li><strong>只支持周期性晶胞。</strong> 计算分子或平板模型时，要在周围加上真空层。</li>
-<li><strong>激发态</strong>只有两种情况：<a href="excited-states/">把一个电子移到另一个能级</a>，以及用实时演化计算<a href="electronic-stopping/">快原子周围</a>的电子。不支持 GW，<a href="dielectric-function/">光学谱</a>采用独立电子近似。</li>
+<li><strong>激发态</strong>只有两种情况：<a href="excited-states/">把一个电子移到另一个能级</a>，以及用实时演化计算<a href="electronic-stopping/">快原子周围</a>或<a href="laser-pulses/">激光脉冲中</a>的电子。不支持 GW，<a href="dielectric-function/">光学谱</a>采用独立电子近似。</li>
 <li><strong>准确性。</strong> <a href="verification/">验证</a>页用相同的输入与另一个平面波程序对比，也与全电子程序对比。</li>
 </ul>
 <h2 id="what-comes-out">输出结果<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p>DFT 的结果与势函数的结果形式相同，所以用法也相同，可以用于<a href="../simulation/minimize/">能量最小化</a>、<a href="../simulation/running/">分子动力学</a>、<a href="../properties/">性质计算</a>和<a href="../mlip/">训练集</a>。电子结构的结果有两种：表格和数组可以直接<a href="../analysis/visualization/plots/">画图</a>，<code>VolumetricField</code> 网格数据可以画成<a href="../analysis/isosurface/">等值面</a>，也可以写入文件。<a href="../examples/dft-potential/">从 DFT 得到势函数</a>这个例子从准备结构、标注开始，一直做到训练出势函数。</p>
-<!-- translated from b2c0860afa5b -->
+<!-- translated from fd9a8955d290 -->
 
 
 

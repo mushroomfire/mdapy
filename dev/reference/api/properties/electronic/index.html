@@ -2737,6 +2737,45 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.kick_spectrum" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        kick_spectrum
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.KickSpectrum" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KickSpectrum
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="KickSpectrum">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.KickSpectrum.energy_loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        energy_loss
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4220,6 +4259,45 @@
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.kick_spectrum" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        kick_spectrum
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.KickSpectrum" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KickSpectrum
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="KickSpectrum">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.KickSpectrum.energy_loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        energy_loss
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -12699,13 +12777,14 @@ end.</p>
 
 
 <a href="#mdapy.properties.electronic.laser_excitation" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">laser_excitation</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">dft</span><span class="p">,</span> <span class="n">pulse</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">after</span><span class="o">=</span><span class="mf">0.002</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">1e-05</span><span class="p">,</span> <span class="n">corrections</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">shift</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">restart</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">laser_excitation</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">dft</span><span class="p">,</span> <span class="n">pulse</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">after</span><span class="o">=</span><span class="mf">0.002</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">1e-05</span><span class="p">,</span> <span class="n">corrections</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">shift</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">move_atoms</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">restart</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
 
         <p>The energy that the electrons of a crystal take from a laser pulse, by
-time-dependent density-functional theory in real time, the atoms at rest.</p>
+time-dependent density-functional theory in real time, the atoms at rest
+or moving in the forces of the electrons and of the field.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -12836,6 +12915,24 @@ and the shifted one costs more. Default True.</p>
             </td>
             <td>
                   <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>move_atoms</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the atoms move, from the <code>velocities</code> of the system in Å/ps
+if it has them, else from rest. The whole mesh is then computed.
+Default False.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -13687,7 +13784,7 @@ energies above 0 is the fluence.</p>
   </span>
 
 <a href="#mdapy.properties.electronic.LaserExcitation" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">LaserExcitation</span><span class="p">(</span><span class="n">pulse</span><span class="p">,</span> <span class="n">times</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">current</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="n">work</span><span class="p">,</span> <span class="n">excited_electrons</span><span class="p">,</span> <span class="n">absorbed_energy</span><span class="p">,</span> <span class="n">absorbed_density</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">LaserExcitation</span><span class="p">(</span><span class="n">pulse</span><span class="p">,</span> <span class="n">times</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">current</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="n">work</span><span class="p">,</span> <span class="n">excited_electrons</span><span class="p">,</span> <span class="n">absorbed_energy</span><span class="p">,</span> <span class="n">absorbed_density</span><span class="p">,</span> <span class="n">positions</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">velocities</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -13754,7 +13851,8 @@ energies above 0 is the fluence.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>(T, 3) float64 the density of the electric current in A/m².</p>
+                <p>(T, 3) float64 the density of the electric current in A/m², that of
+atoms that move included.</p>
               </div>
             </td>
           </tr>
@@ -13765,7 +13863,8 @@ energies above 0 is the fluence.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>(T,) float64 the energy in eV per cell gained since the start.</p>
+                <p>(T,) float64 the energy in eV per cell gained since the start, that
+of the motion of the atoms included.</p>
               </div>
             </td>
           </tr>
@@ -13789,7 +13888,8 @@ which is the energy gained up to the error of the time step.</p>
             <td>
               <div class="doc-md-description">
                 <p>(T,) float64 the electrons per cell that left the bands they started
-in; NaN during the pulse, and after one that leaves a vector potential.</p>
+in; NaN during the pulse, after one that leaves a vector potential,
+and with atoms that move.</p>
               </div>
             </td>
           </tr>
@@ -13816,6 +13916,29 @@ pulse.</p>
               </div>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.LaserExcitation.positions">positions</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T, N, 3) float64 the positions of atoms that move in Å, not folded
+back into the cell; None for atoms at rest.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.LaserExcitation.velocities">velocities</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T, N, 3) float64 their velocities in Å/ps; None for atoms at rest.</p>
+              </div>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -13836,6 +13959,481 @@ pulse.</p>
 
 
 
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.electronic.kick_spectrum" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">kick_spectrum</span>
+
+
+<a href="#mdapy.properties.electronic.kick_spectrum" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">kick_spectrum</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">dft</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="n">direction</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">damping</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">interacting</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">1e-05</span><span class="p">,</span> <span class="n">corrections</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">shift</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">restart</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>The dielectric function of a crystal along one direction from its
+current after a weak and sudden kick of the electric field, by
+time-dependent density-functional theory in real time, the atoms at rest.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>system</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The crystal, as for <code>laser_excitation</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>dft</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Calculator (mdapy.calculators._base.Calculator)" href="../../calculators/#mdapy.calculators.Calculator">Calculator</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The calculator <code>DFT</code>, as for <code>laser_excitation</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>energies</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(W,) photon energies in eV, positive.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>direction</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) the direction of the kick, of any length.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sigma</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Width in eV of a Gaussian for each transition. The time of the run
+grows as its inverse, 0.03 ps for the default 0.1.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.1</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>damping</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The energy ħ/τ in eV of the damping of the free carriers, needed for a
+metal and without effect on an insulator.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>interacting</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the potential follows the density. False for independent
+electrons, those of <code>dielectric_function</code>. Default True.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>timestep</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The largest time step in ps. Default 1e-5.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1e-05</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>corrections</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As for <code>laser_excitation</code>. Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>shift</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As for <code>laser_excitation</code>. Default True.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>restart</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> or <span title="os.PathLike">PathLike</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As for <code>laser_excitation</code>. Default none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>log</code>
+            </td>
+            <td>
+                  <code>(<span title="str">str</span>, <span title="os.PathLike">PathLike</span> or stream)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Where a line of every step goes. Default none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="KickSpectrum
+
+
+  
+      dataclass
+   (mdapy.properties._laser.KickSpectrum)" href="#mdapy.properties.electronic.KickSpectrum">KickSpectrum</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The dielectric function at the photon energies, the squared plasma
+frequency, and the current after the kick.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For another calculator or one with what the propagation lacks,
+parameters that are not as above, a metal without <code>damping</code>, or a
+<code>restart</code> of another run.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the self-consistent field does not converge or the bands lose
+their norm.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="MemoryError">MemoryError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the GPU has too little memory.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.electronic.KickSpectrum" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">KickSpectrum</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.electronic.KickSpectrum" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">KickSpectrum</span><span class="p">(</span><span class="n">direction</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">,</span> <span class="n">plasma_frequency</span><span class="p">,</span> <span class="n">times</span><span class="p">,</span> <span class="n">current</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The dielectric function along one direction from the current after a
+kick.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.KickSpectrum.direction">direction</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) float64 unit vector of the kick.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.KickSpectrum.energies">energies</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(W,) float64 photon energies in eV.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.KickSpectrum.epsilon">epsilon</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(W,) complex128 the dielectric function along the direction at each
+energy. A positive imaginary part absorbs.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.KickSpectrum.plasma_frequency">plasma_frequency</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The square of the plasma frequency of the free carriers times ħ², in
+eV²; what a mesh of too few wave vectors leaves of it in an insulator,
+where it should be zero and is not in <code>epsilon</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.KickSpectrum.times">times</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T,) float64 the times of the steps in ps, from the kick.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.KickSpectrum.current">current</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T,) float64 the density of the electric current along the direction in
+A/m².</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="mdapy.properties.electronic.KickSpectrum.energy_loss" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">energy_loss</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#mdapy.properties.electronic.KickSpectrum.energy_loss" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">energy_loss</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>(W,) float64 the energy-loss function of a small momentum along
+the direction.</p>
+
+    </div>
+
+</div>
 
 
 

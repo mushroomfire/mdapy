@@ -1498,6 +1498,8 @@
       
         
       
+        
+      
     
     
     
@@ -1523,7 +1525,7 @@
   <span class="md-ellipsis">
     
   
-    热电子与快原子
+    热电子、激光与快原子
   
 
     
@@ -2404,7 +2406,7 @@
 </tbody>
 </table>
 <p>只有当 x、y、z 是张量的主轴时，后三项才有定义。如果有非对角元大于对角元的 1e-3，它们抛出 <code>InvalidParameter</code>。这时应旋转晶体。</p>
-<p>这些结果可以用于<a href="../../simulation/two-temperature/">双温模型</a>中被激光加热的薄膜。在激光的光子能量处，薄膜吸收脉冲能量的比例为 1 − <code>reflectivity</code>，吸收深度为 1/<code>absorption</code>。设置 <code>electron_temperature</code> 可以得到热电子情况下的这两个值。</p>
+<p>这些结果可以用于<a href="../../simulation/two-temperature/">双温模型</a>中被激光加热的薄膜。在激光的光子能量处，薄膜吸收脉冲能量的比例为 1 − <code>reflectivity</code>，吸收深度为 1/<code>absorption</code>。设置 <code>electron_temperature</code> 可以得到热电子情况下的这两个值。电场很强，或者需要考虑电子之间的相互响应时，请使用<a href="../laser-pulses/">实时 TDDFT</a>。</p>
 <h2 id="the-mesh">网格<a class="headerlink" href="#the-mesh" title="Permanent link">&para;</a></h2>
 <p>计算光谱所需的网格比计算能量密得多。下面的数值用 <code>pbe_pw</code> 在 400 eV 下算出，硅用模守恒赝势，铝用超软赝势。</p>
 <p><strong>绝缘体。</strong> 对硅，<code>epsilon_static</code> 在 16 × 16 × 16 时已经收敛。四面体方法在网格点之间对能量插值，这使带边偏高、实部偏低，误差大致与网格间距的平方成正比。对每个跃迁使用高斯展宽则没有这种误差：</p>
@@ -2634,7 +2636,7 @@
 \]</div>
 <p>其中 <span class="arithmatex">\(\gamma\)</span> 就是 <code>damping</code>。位置矩阵元由速度矩阵元得到，<span class="arithmatex">\(r_{nm} = -i\, v_{nm} / (\varepsilon_n - \varepsilon_m)\)</span>。速度包含动能和赝势投影子对波矢的导数；对超软赝势和 PAW 数据集，还包含重叠算符的导数和缀加电荷的偶极矩（<a href="../../reference/references/#tobik2004">Tóbik 和 Dal Corso 2004</a>）。对简并能带，<span class="arithmatex">\(v^a v^b\)</span> 是它们所有矩阵元之和，与简并能带的选取方式无关。</p>
 <p>虚部在间隔 0.01 eV 的点上计算，点与点之间为线性。不设置 <code>sigma</code> 时，每个点的值是在线性四面体中对 <span class="arithmatex">\(\varepsilon_{mn}\)</span> 等值面的积分（<a href="../../reference/references/#blochl1994">Blöchl 等 1994</a>，不含其中的修正）。在每个四面体内，<span class="arithmatex">\((f_n - f_m)\, v^a v^b\)</span> 是线性的，积分结果再除以 <span class="arithmatex">\(\omega^2\)</span>。费米面上的积分用同样的方法计算。实部是对这个分段线性虚部的严格 Kramers-Kronig 积分。对称性等价的波矢只求解一个，再把它的张量旋转到其他波矢。</p>
-<!-- translated from 831cbfb42834 -->
+<!-- translated from 477c1e7df030 -->
 
 
 

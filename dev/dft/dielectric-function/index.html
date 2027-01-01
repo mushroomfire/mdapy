@@ -1496,6 +1496,8 @@
       
         
       
+        
+      
     
     
     
@@ -1521,7 +1523,7 @@
   <span class="md-ellipsis">
     
   
-    Hot electrons and fast atoms
+    Hot electrons, lasers and fast atoms
   
 
     
@@ -2421,7 +2423,8 @@ Rotate the crystal in this case.</p>
 <p>You can use the results for a film heated by a laser in the <a href="../../simulation/two-temperature/">two-temperature
 model</a>. At the photon energy of the laser, the film
 absorbs the fraction 1 − <code>reflectivity</code> of the pulse over a depth of 1/<code>absorption</code>. With
-<code>electron_temperature</code>, you get both values for hot electrons.</p>
+<code>electron_temperature</code>, you get both values for hot electrons. For a strong field, and with
+the response of the electrons to each other, use <a href="../laser-pulses/">TDDFT in real time</a>.</p>
 <h2 id="the-mesh">The mesh<a class="headerlink" href="#the-mesh" title="Permanent link">&para;</a></h2>
 <p>A spectrum needs a much denser mesh than an energy. The numbers below were computed with
 <code>pbe_pw</code> at 400 eV, for silicon with a norm-conserving and for aluminum with an ultrasoft

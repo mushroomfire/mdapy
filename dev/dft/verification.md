@@ -22,6 +22,7 @@ functional, where what remains is the error of the pseudopotentials.
 | `relax_moments` on CrCoNi expanded, whose field converges neither in MDAPY nor in `pw.x` | the states found by 140 runs of every mixing | a result from each of 38 starts; the lowest of eight random starts 0.2 and 1.4 meV per atom above the lowest found | [Moments that compete](#moments-that-compete) |
 | spin spirals: energy, forces, stress, LDA and PBE | the supercell of a commensurate spiral and the collinear antiferromagnet; differences of the energy of an incommensurate one | energy 1e-11 hartree per cell; forces and stress 5e-9 converged far, 2e-7 at the tolerances of the tests | [Spin spirals](#spin-spirals) |
 | electronic stopping in real time | the exponential of a dense Hamiltonian; energy, time reversal, Galilei's boost and slow motion; the published stopping of hydrogen in aluminum | energy gained and work of the projectile 0.01 % apart with steps of 0.0125 Å; 1 % from the published values below 1 atomic unit, 3 to 5 % above, of which the pseudopotentials explain about half | [Electronic stopping](#electronic-stopping) |
+| electrons in a laser pulse; the spectrum after a kick | work and energy; the sum over the bands; ABACUS with the same pulse | 1e-5 hartree of the energy and 5e-5 of the current of ABACUS, falling with the step | [Laser pulses](#laser-pulses) |
 | exchange interactions, stiffness and Curie temperatures from flat spirals | classical Heisenberg models of known J, in the tests; bcc iron against the k-points and published values | J of the models 1e-12 meV; iron: J and T<sub>C</sub> converged to 2 % with 16³ k-points, the stiffness from 24³ on, where it agrees with a published plane-wave value and lies a fifth to a third below those of the atomic sphere approximation | [Exchange interactions](#exchange-interactions) |
 | charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06 | `pw.x` with `tot_charge` on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq | energy 1e-7 hartree, all of it the Ewald sum of `pw.x`, forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value | [Charged cells](#charged-cells) |
 | excited states with given occupations: energy, forces, stress, levels; norm-conserving, ultrasoft, PAW, HSE06, r2SCAN, DFT+U | differences of the energy; dE/df against the eigenvalues; the state of a fixed moment; `pw.x` with `occupations = 'from_input'` | dE/df 1e-7 hartree, forces 3e-7 hartree/bohr (norm-conserving); `pw.x` within 2e-6 hartree, forces 1e-5 hartree/bohr | [Excited states](#excited-states) |
@@ -2034,6 +2035,39 @@ published S/v of aluminum is 0.218 at 0.1 and 0.230 at 0.35 atomic units:
 
 The lithium fluoride is a test of the trend, not of the threshold: its cell and path were
 not converged.
+
+## Laser pulses
+
+[`laser_excitation` and `kick_spectrum`](laser-pulses.md) follow the electrons as [electronic
+stopping](#electronic-stopping) does, in a vector potential. The tests check, each time they run:
+
+| What | Against | Agreement |
+|---|---|---|
+| the Hamiltonian at **k** in a constant **A** | that at **k** + **A**, on the plane waves both have | 1e-11 |
+| the operator of the current | differences of the Hamiltonian, also at Γ | 2e-6, the tables of the projectors |
+| the momentum of the electrons, and what the energy depends on the velocity of an atom | differences of the energy | 2e-7 and 1e-7 atomic units |
+| 40 steps with jumps of **A** | the exponentials of the dense matrices in NumPy | 4e-8 of the bands |
+| the energy that silicon gains | the work of the field on the current | 2e-4 of the gain with steps of 5 as; falls with the square of the step |
+| the mesh reduced by the symmetry, for linear and circular light | the whole mesh | 2e-5 eV |
+| the current after a kick of independent electrons in silicon, Γ in the mesh | the sum over the bands of [`dielectric_function`](dielectric-function.md) | 5e-3 of the largest value with 90 bands; by hand, on 8 × 8 × 8 k-points at 400 eV with 80 bands, 3e-4 of 14.67 at 0.1 eV and 3e-3 of 67 at the peak |
+| silicon with moving atoms in a pulse | the work of the field, on the ions too | 1e-3 of the gain with steps of 10 as |
+| slow atoms without a field | the energy of the ground state where they are | 3 % of their kinetic energy |
+
+ABACUS 3.11.0-beta15 follows electrons in a vector potential with plane waves too. The
+same pseudopotentials, cutoffs, k-points and pulses of 3 fs give, as the largest
+difference of the energy during the run in hartree:
+
+| Case | Energy gained | steps of 9.1 as | 4.5 as |
+|---|---|---|---|
+| silicon, PBE, linear light | 0.1585 | 5.2e-5 | 1.3e-5 |
+| silicon, LDA, circular light | 0.2115 | 7.4e-6 | 1.9e-6 |
+| hot aluminum, LDA, k<sub>B</sub>T = 0.05 hartree | 0.0861 | 1.0e-5 | 1.8e-6 |
+
+The two programs step differently, and the difference falls four to six times when the step
+is halved. The currents agree to 5e-5 of their largest value at the shorter step. Silicon with
+moving atoms of 1 u was compared in two steps: MDAPY with a NumPy program of the same
+equations, and that program with ABACUS. The largest differences of the energy are 8e-6 and
+1.0e-5 hartree of 0.165 gained, with steps of 4.5 as.
 
 ## Exchange interactions
 

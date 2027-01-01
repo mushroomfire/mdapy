@@ -715,6 +715,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/dft/hyperfine/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/dft/laser-pulses/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/dft/laser-pulses/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/dft/laser-pulses/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/dft/logs/</loc>
         <lastmod>2027-01-01</lastmod>
         <changefreq>daily</changefreq>
@@ -3030,6 +3037,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/dft/hyperfine/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devdft/hyperfine/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/dft/laser-pulses/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/dft/laser-pulses/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devdft/laser-pulses/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/dft/logs/</loc>

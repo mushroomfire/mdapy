@@ -1224,6 +1224,8 @@
       
         
       
+        
+      
     
     
     
@@ -1249,7 +1251,7 @@
   <span class="md-ellipsis">
     
   
-    Hot electrons and fast atoms
+    Hot electrons, lasers and fast atoms
   
 
     
@@ -1946,10 +1948,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#hot-electrons-and-fast-atoms" class="md-nav__link">
+  <a href="#hot-electrons-lasers-and-fast-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Hot electrons and fast atoms
+        Hot electrons, lasers and fast atoms
       
     </span>
   </a>
@@ -2050,8 +2052,8 @@ of silicon. <a href="dft/">The DFT calculator</a> explains every parameter.</p>
 <p>Work functions, charged defects, and the optical and magnetic signals of defects.</p>
 </li>
 <li>
-<p><a href="#hot-electrons-and-fast-atoms"><img alt="The force on a proton along its path in aluminum, and its stopping power against its energy" src="images/stopping-power-aluminium.png" /></a></p>
-<p><strong><a href="#hot-electrons-and-fast-atoms">Hot electrons and fast atoms</a></strong></p>
+<p><a href="#hot-electrons-lasers-and-fast-atoms"><img alt="The force on a proton along its path in aluminum, and its stopping power against its energy" src="images/stopping-power-aluminium.png" /></a></p>
+<p><strong><a href="#hot-electrons-lasers-and-fast-atoms">Hot electrons, lasers and fast atoms</a></strong></p>
 <p>Metals heated by a laser, warm dense matter, and fast atoms slowed by electrons.</p>
 </li>
 </ul>
@@ -2154,7 +2156,7 @@ of silicon. <a href="dft/">The DFT calculator</a> explains every parameter.</p>
   luminescence and absorption bands, with the phonons. <code>huang_rhys</code></li>
 </ul>
 </div>
-<h2 id="hot-electrons-and-fast-atoms">Hot electrons and fast atoms<a class="headerlink" href="#hot-electrons-and-fast-atoms" title="Permanent link">&para;</a></h2>
+<h2 id="hot-electrons-lasers-and-fast-atoms">Hot electrons, lasers and fast atoms<a class="headerlink" href="#hot-electrons-lasers-and-fast-atoms" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
 <li><strong><a href="hot-electrons/">Hot electrons</a></strong> Heat capacity, pressure and coupling to the atoms
@@ -2165,6 +2167,9 @@ of silicon. <a href="dft/">The DFT calculator</a> explains every parameter.</p>
   <a href="../properties/shock-hugoniot/"><code>shock_hugoniot</code></a></li>
 <li><strong><a href="electronic-stopping/">Electronic stopping from TDDFT</a></strong> The energy a fast atom
   loses to the electrons, followed in real time (experimental). <code>electronic_stopping</code></li>
+<li><strong><a href="laser-pulses/">Laser pulses from TDDFT</a></strong> The energy a crystal absorbs from a
+  femtosecond pulse, and the spectrum after a kick, in real time (experimental).
+  <code>laser_excitation</code>, <code>kick_spectrum</code></li>
 </ul>
 </div>
 <h2 id="a-self-consistent-field">A self-consistent field<a class="headerlink" href="#a-self-consistent-field" title="Permanent link">&para;</a></h2>
@@ -2203,9 +2208,9 @@ GPUs</a>).</p>
   share one cell. <a href="../performance/dft/">Performance</a> shows how long this takes.</li>
 <li><strong>Periodic cells only.</strong> To compute a molecule or a slab, put vacuum around it.</li>
 <li><strong>Excited states</strong> in two cases only: <a href="excited-states/">an electron moved to another
-  level</a>, and the electrons <a href="electronic-stopping/">around a fast atom</a>
-  in real time. There is no GW, and the <a href="dielectric-function/">optical spectra</a> treat the
-  electrons as independent.</li>
+  level</a>, and electrons in real time, <a href="electronic-stopping/">around a fast
+  atom</a> or <a href="laser-pulses/">in a laser pulse</a>. There is no GW, and
+  the <a href="dielectric-function/">optical spectra</a> treat the electrons as independent.</li>
 <li><strong>Accuracy.</strong> <a href="verification/">Verification</a> compares the results with those of another
   plane-wave code on the same input, and with all-electron codes.</li>
 </ul>

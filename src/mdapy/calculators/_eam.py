@@ -22,6 +22,7 @@ from mdapy.calculators._base import (
     CalculatorResult,
     _changes_of,
     _exchanged,
+    _Gas,
     _indices_of,
     _Part,
     _reversed_part,
@@ -394,6 +395,7 @@ class EAM(Calculator):
             tables["cutoff"],
             rho_max=tables.get("rho_max"),
         )
+        self.__nothing: Any = None  # with the species of _gas, once asked for
         self.device, self.precision = placement
         self.__gpu: _gpu.OnDevice | None = None
         if self.device == "cuda":
@@ -712,10 +714,15 @@ class EAM(Calculator):
             return chain
 
     def _swap_chain_on_device(
-        self, pairs: list[tuple[int, int]], seed: int, max_distance: float = 0.0
+        self,
+        pairs: list[tuple[int, int]],
+        seed: int,
+        max_distance: float = 0.0,
+        nothing: bool = False,
     ) -> Any:
         """The same on the GPU, in double precision whatever that of the
-        potential, without its atoms yet."""
+        potential, without its atoms yet; nothing: with the species of _gas that is no
+        atom."""
         tables = self.__tables
         return _gpu.cuda().SwapChain(
             tables["embedding"],
@@ -728,6 +735,7 @@ class EAM(Calculator):
             pairs,
             seed,
             max_distance,
+            nothing,
         )
 
     @property
@@ -788,6 +796,27 @@ class EAM(Calculator):
         """The species of the atoms for _change_chain_on_device, (N,) int32, and
         which elements its model keeps, all here."""
         return self._species(system), ()
+
+    def _gas(self, system: System, element: str) -> _Gas:
+        """This potential for atoms of an element that come and go among the atoms
+        of a system."""
+        (gas,) = self.__indices((element,))
+        on_device = None
+        if self.__gpu is not None:
+
+            def on_device(seed: int) -> Any:
+                return self._swap_chain_on_device([], seed, nothing=True)
+
+        elif self.__nothing is None:
+            self.__nothing = _native.with_nothing(self.__potential)
+        return _Gas(
+            self._species(system),
+            gas,
+            len(self.__tables["elements"]),
+            self.__nothing,
+            self.cutoff,
+            on_device,
+        )
 
     def __indices(self, names: tuple[str, ...]) -> tuple[int, ...]:
         """The indices of elements in the tables, which may hold others that are no

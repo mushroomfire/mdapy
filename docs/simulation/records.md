@@ -40,6 +40,7 @@ in the rows of the other runs.
 | `<name>_sampled_temperature` | float64 | K | with a named `ForceBias`, the [temperature sampled](force-bias.md#choosing-the-largest-move) by its last round of moves, null before the first |
 | `<name>_sweeps` | float64 | | with a named `SwapAtoms` that has a `max_distance`, how often each [pair of neighbors](swap-monte-carlo.md#swaps-of-neighbors) has been tried on average since the run began |
 | `atoms`, `<name>_arrived`, `<name>_left` | int64 | | with a [`Deposit`](deposition.md#results), the number of atoms. With a named one, also the numbers of atoms that have arrived and that have been removed since the run began; its `<name>_energy` is the energy that both added |
+| `atoms`, `<name>_n`, `<name>_inserted`, `<name>_removed` | int64 | | with an [`ExchangeAtoms`](grand-canonical-monte-carlo.md#in-molecular-dynamics), the number of atoms. With a named one, also the number of atoms of its element, and the numbers of atoms that came and went since the run began; its `<name>_energy` is the energy that they added |
 | `<name>_lambda` | float64 | | with a named [`Switch`](switching.md), the value of λ |
 | `<name>_difference` | float64 | eV | with a named `Switch`, the energy of the target minus the energy of the potential |
 

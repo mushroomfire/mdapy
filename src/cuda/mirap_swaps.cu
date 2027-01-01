@@ -228,7 +228,7 @@ __global__ void mirap_keep_radial(SwapView v, MirapView m, Group g, std::int64_t
     for (std::int64_t p = pairs.begin; p < pairs.end; ++p) {
         std::int32_t j;
         double d[3], r, f[K];
-        if (!vector_at(v, pairs, p, j, d, r)) continue;
+        if (!vector_at(v, pairs, p, j, d, r) || !felt(v, i, j)) continue;
         const int pair = si * m.m.types + v.species[j];
         functions_of<K>(m, m.m.rc_radial, pair, r, f);
         sum += amplitude(f, radial_row(m, pair, c), m.w0, m.m.basis);
@@ -260,7 +260,7 @@ __global__ void mirap_keep_angular(SwapView v, MirapView m, Group g, std::int64_
     for (std::int64_t p = pairs.begin; p < pairs.end; ++p) {
         std::int32_t j;
         double d[3], r, f[K];
-        if (!vector_at(v, pairs, p, j, d, r) || !(r < m.nearest)) continue;
+        if (!vector_at(v, pairs, p, j, d, r) || !(r < m.nearest) || !felt(v, i, j)) continue;
         const int pair = si * m.m.types + v.species[j];
         functions_of<K>(m, m.m.rc_angular, pair, r, f);
         norm += f[0] * f[0];
@@ -472,7 +472,8 @@ __global__ void mirap_find(SwapView v, MirapView m, std::uint64_t round, bool cl
             std::int32_t j = 0;
             double d[3] = {0.0, 0.0, 0.0}, r = 0.0;
             const bool inside =
-                from + t < rows[side].end && vector_at(v, rows[side], from + t, j, d, r);
+                from + t < rows[side].end && vector_at(v, rows[side], from + t, j, d, r) &&
+                (!Single || felt_by_changing(v, a, j));
             const bool near = inside && r < m.nearest;
             const int place = listed<kTeam>(inside, masks, f.pairs);
             const int near_place = listed<kTeam>(near, masks, f.nears);

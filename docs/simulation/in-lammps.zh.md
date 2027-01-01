@@ -42,6 +42,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 | [`Switch`](switching.md) | 没有，请用 `engine="mdapy"` |
 | [`SpinLangevin`](spin-lattice.md) | 没有。把 LAMMPS 的势函数和磁性势函数一起放进 `Overlay`，用 MDAPY 自带的分子动力学运行 |
 | [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) | 没有。它需要 MDAPY 的 `EAM`、`NEP` 或 `MIRAP`。LAMMPS 有自己的 `fix atom/swap`，可以用 `md.command` 定义 |
+| [`ExchangeAtoms`](grand-canonical-monte-carlo.md#in-molecular-dynamics) | 没有，它需要 MDAPY 的 `EAM`、`NEP` 或 `MIRAP`。LAMMPS 有自己的 `fix gcmc`，可以用 `md.command` 定义。在 stable_30Sep2026 中，它移除原子时不减去零密度处的嵌入能：用一个这部分能量为 5.4 eV 的 EAM 势，我们得到 51 个原子，而不是 6 个 |
 | [`ForceBias`](force-bias.md#between-the-steps-of-molecular-dynamics) | 没有，请用 `engine="mdapy"`，或者用 `md.command` 定义 LAMMPS 自己的 `fix tfmc` |
 | [`Deposit`](deposition.md) | 没有，请用 `engine="mdapy"` |
 
@@ -128,4 +129,4 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 
 其他错误见[运行分子动力学](running.md#errors)。
 
-<!-- translated from ceeaa4413cf2 -->
+<!-- translated from 57ce1971e7bb -->

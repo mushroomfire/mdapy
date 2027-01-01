@@ -24,6 +24,14 @@
 
 ::: mdapy.properties.thermodynamics.ChemicalPotentialDifference
 
+## Chemical potentials by insertion
+
+::: mdapy.properties.thermodynamics.insertion_chemical_potential
+
+::: mdapy.properties.thermodynamics.InsertionChemicalPotential
+
+::: mdapy.properties.thermodynamics.gas_chemical_potential
+
 ## Melting point
 
 ::: mdapy.properties.thermodynamics.melting_point

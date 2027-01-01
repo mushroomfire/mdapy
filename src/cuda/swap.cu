@@ -16,6 +16,9 @@
 // before it left: the processor makes them, by its own rule, from a few numbers
 // of each change, which takes less time than one thread of the device would. The
 // device then writes what is kept of those made.
+//
+// And the atoms that come and go of monte_carlo/exchange.h, whose rounds are made
+// by the processor from energy changes of the device.
 
 #include <algorithm>
 #include <stdexcept>
@@ -257,6 +260,7 @@ struct SwapChain::Impl {
     std::uint64_t seed;
     std::vector<int> kinds;  // the pairs of species, two each
     int elements;
+    int nothing = -1;
     double cutoff, max_distance;
     std::unique_ptr<DeviceSwapEnergy> energy;
     Buffer<std::uint8_t> trade;
@@ -297,10 +301,12 @@ struct SwapChain::Impl {
     // of changes of single atoms
     Buffer<std::int32_t> single_atoms, single_places, single_species;
     Buffer<double> single_changes;
+    Buffer<std::uint8_t> all_made;
 
     SwapView view() {
         SwapView v{};
         v.n = n;
+        v.nothing = nothing;
         if (list == nullptr) {
             v.offsets = offsets.data();
             v.neighbors = neighbors.data();
@@ -476,11 +482,51 @@ struct SwapChain::Impl {
         energy->refresh(view(), energies.data());
     }
 
+    // The atoms at their places with a list of the host, rows its pairs within the
+    // cutoff; before start.
+    void hold(const monte_carlo::Rows& rows, std::int64_t count_of, const double* positions_of,
+              const double* matrix, const std::int64_t* all_offsets,
+              const index_t* all_neighbors, const std::int8_t* all_shifts);
+
+    // The energy changes, after refresh, of count changes of single atoms, each alone,
+    // some at a time, into out; or, without it, the changes made, of which no two
+    // touch an atom.
+    void single(std::int64_t count, const std::int32_t* which, const std::int32_t* to,
+                double* out) {
+        SwapView v = view();
+        for (std::int64_t begin = 0; begin < count; begin += kSingles) {
+            const std::int64_t some = std::min(kSingles, count - begin);
+            const auto room = static_cast<std::size_t>(some);
+            single_atoms.upload(which + begin, room);
+            single_species.upload(to + begin, room);
+            single_places.resize(room);
+            single_changes.resize(room);
+            places_of<<<blocks(some), kBlock>>>(some, where.data(), single_atoms.data(),
+                                                single_places.data());
+            MDAPY_LAUNCHED();
+            v.first = single_places.data();
+            v.second = single_species.data();
+            v.changes = single_changes.data();
+            const auto moves = static_cast<unsigned>(some);
+            if (out != nullptr) {
+                energy->single(v, moves);
+                single_changes.download(out + begin, room);
+                continue;
+            }
+            all_made.resize(room);
+            MDAPY_CUDA(cudaMemset(all_made.data(), 1, room));
+            energy->single(v, moves, [&](unsigned, unsigned) { return all_made.data(); });
+            make_changes<<<blocks(some), kBlock>>>(v, some, all_made.data());
+            MDAPY_LAUNCHED();
+        }
+    }
+
     // What the chain needs whatever the potential, of so many elements.
     void prepare(int count, double reach, const std::vector<std::pair<int, int>>& pairs,
-                 std::uint64_t number, double distance) {
+                 std::uint64_t number, double distance, bool last_is_nothing) {
         seed = number;
         elements = count;
+        nothing = last_is_nothing ? count - 1 : -1;
         cutoff = reach;
         max_distance = distance;
         if (!(distance >= 0.0 && distance <= reach)) {
@@ -502,25 +548,26 @@ struct SwapChain::Impl {
 
 SwapChain::SwapChain(const calculators::EamPotential& potential,
                      const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
-                     double max_distance)
+                     double max_distance, bool nothing)
     : impl_(std::make_unique<Impl>()) {
-    impl_->prepare(potential.elements, potential.cutoff, pairs, seed, max_distance);
+    impl_->prepare(potential.elements, potential.cutoff, pairs, seed, max_distance, nothing);
     impl_->energy = make_eam_swaps(potential);
 }
 
 SwapChain::SwapChain(const calculators::NepModel& model,
                      const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
-                     double max_distance)
+                     double max_distance, bool nothing)
     : impl_(std::make_unique<Impl>()) {
-    impl_->prepare(model.types, model.cutoff(), pairs, seed, max_distance);
+    impl_->prepare(model.types, model.cutoff(), pairs, seed, max_distance, nothing);
     impl_->energy = make_nep_swaps(model);
 }
 
 SwapChain::SwapChain(const calculators::MirapModel& model,
                      const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
-                     double max_distance, Precision precision, std::int64_t at_once, int team)
+                     double max_distance, Precision precision, std::int64_t at_once, int team,
+                     bool nothing)
     : impl_(std::make_unique<Impl>()) {
-    impl_->prepare(model.types, model.cutoff(), pairs, seed, max_distance);
+    impl_->prepare(model.types, model.cutoff(), pairs, seed, max_distance, nothing);
     impl_->energy = make_mirap_swaps(model, precision, at_once, team);
 }
 
@@ -530,11 +577,19 @@ void SwapChain::place(std::int64_t n, const std::int32_t* species, const double*
                       const double* matrix, const std::int64_t* offsets,
                       const index_t* neighbors, const std::int8_t* shifts,
                       const std::uint8_t* mask) {
-    Impl& s = *impl_;
-    const monte_carlo::Rows rows =
-        monte_carlo::rows_within(s.cutoff, n, positions, matrix, offsets, neighbors, shifts);
+    impl_->hold(monte_carlo::rows_within(impl_->cutoff, n, positions, matrix, offsets, neighbors,
+                                         shifts),
+                n, positions, matrix, offsets, neighbors, shifts);
+    impl_->start(species, mask, nullptr);
+}
+
+void SwapChain::Impl::hold(const monte_carlo::Rows& rows, std::int64_t count_of,
+                           const double* positions_of, const double* matrix,
+                           const std::int64_t* all_offsets, const index_t* all_neighbors,
+                           const std::int8_t* all_shifts) {
+    Impl& s = *this;
     const std::vector<std::int32_t> narrow(rows.neighbors.begin(), rows.neighbors.end());
-    s.n = n;
+    s.n = count_of;
     s.atoms = nullptr;
     s.list = nullptr;
     s.offsets.upload(rows.offsets.data(), rows.offsets.size());
@@ -543,20 +598,21 @@ void SwapChain::place(std::int64_t n, const std::int32_t* species, const double*
         // the images of the pairs of the rows, in the order rows_within keeps
         std::vector<std::int8_t> images;
         images.reserve(3 * rows.neighbors.size());
-        for (std::int64_t i = 0; i < n; ++i) {
-            for (std::int64_t p = offsets[i]; p < offsets[i + 1]; ++p) {
+        for (std::int64_t i = 0; i < s.n; ++i) {
+            for (std::int64_t p = all_offsets[i]; p < all_offsets[i + 1]; ++p) {
                 double v[3];
-                const double r2 = neighbor::pair_vector(
-                    positions + 3 * i, positions + 3 * static_cast<std::int64_t>(neighbors[p]),
-                    shifts + 3 * p, matrix, v);
+                const auto j = static_cast<std::int64_t>(all_neighbors[p]);
+                const double r2 = neighbor::pair_vector(positions_of + 3 * i, positions_of + 3 * j,
+                                                        all_shifts + 3 * p, matrix, v);
                 if (r2 < s.cutoff * s.cutoff) {
-                    images.insert(images.end(), shifts + 3 * p, shifts + 3 * p + 3);
+                    images.insert(images.end(), all_shifts + 3 * p, all_shifts + 3 * p + 3);
                 }
             }
         }
-        std::vector<double4a> at(static_cast<std::size_t>(n));
+        std::vector<double4a> at(static_cast<std::size_t>(s.n));
         for (std::size_t i = 0; i < at.size(); ++i) {
-            at[i] = double4a{positions[3 * i], positions[3 * i + 1], positions[3 * i + 2], 0.0};
+            const double* x = positions_of + 3 * i;
+            at[i] = double4a{x[0], x[1], x[2], 0.0};
         }
         s.shifts.upload(images.data(), images.size());
         s.positions.upload(at.data(), at.size());
@@ -564,7 +620,6 @@ void SwapChain::place(std::int64_t n, const std::int32_t* species, const double*
     } else {
         s.distances.upload(rows.distances.data(), rows.distances.size());
     }
-    s.start(species, mask, nullptr);
 }
 
 void SwapChain::place(const Atoms& atoms, Neighbors& list, const Box& box,
@@ -634,23 +689,7 @@ void SwapChain::changes(std::int64_t count, const std::int64_t* atoms, const std
         narrow[static_cast<std::size_t>(k)] = static_cast<std::int32_t>(atoms[k]);
     }
     s.refresh();
-    SwapView v = s.view();
-    for (std::int64_t first = 0; first < count; first += kSingles) {
-        const std::int64_t some = std::min(kSingles, count - first);
-        const auto size = static_cast<std::size_t>(some);
-        s.single_atoms.upload(narrow.data() + first, size);
-        s.single_species.upload(to + first, size);
-        s.single_places.resize(size);
-        s.single_changes.resize(size);
-        places_of<<<blocks(some), kBlock>>>(some, s.where.data(), s.single_atoms.data(),
-                                            s.single_places.data());
-        MDAPY_LAUNCHED();
-        v.first = s.single_places.data();
-        v.second = s.single_species.data();
-        v.changes = s.single_changes.data();
-        s.energy->single(v, static_cast<unsigned>(some));
-        s.single_changes.download(out + first, size);
-    }
+    s.single(count, narrow.data(), to, out);
 }
 
 monte_carlo::SwapCounts SwapChain::run(std::int64_t batches, std::int64_t first, double kt) {
@@ -864,5 +903,90 @@ monte_carlo::ChangeCounts ChangeChain::run(std::int64_t batches, std::int64_t fi
     }
     return counts;
 }
+
+struct ExchangeChain::Impl {
+    SwapChain* chain;
+    std::uint64_t seed;
+    int gas = 0;
+    bool fresh = false;  // whether what is kept was computed from the species
+    monte_carlo::Rows rows;
+    std::unique_ptr<monte_carlo::ExchangePoints> points;
+    std::vector<std::int32_t> species, which, to;
+
+    // The moves as the device takes them.
+    void take(const std::vector<monte_carlo::Move>& moves) {
+        which.clear();
+        to.clear();
+        for (const monte_carlo::Move& move : moves) {
+            which.push_back(static_cast<std::int32_t>(move.a));
+            to.push_back(move.to_a);
+        }
+    }
+};
+
+ExchangeChain::ExchangeChain(SwapChain& chain, std::uint64_t seed)
+    : impl_(std::make_unique<Impl>()) {
+    if (chain.impl_->nothing < 0) {
+        throw std::invalid_argument("atoms that come and go need a potential with nothing");
+    }
+    impl_->chain = &chain;
+    impl_->seed = seed;
+}
+
+ExchangeChain::~ExchangeChain() = default;
+
+void ExchangeChain::place(std::int64_t n, const std::int32_t* species, const double* positions,
+                          const double* matrix, const double* origin, const bool* pbc,
+                          const std::int64_t* offsets, const index_t* neighbors,
+                          const std::int8_t* shifts, int gas, const std::uint8_t* points) {
+    Impl& e = *impl_;
+    SwapChain::Impl& s = *e.chain->impl_;
+    if (gas < 0 || gas >= s.nothing) {
+        throw std::invalid_argument("the gas needs a species of the potential");
+    }
+    for (std::int64_t i = 0; i < n; ++i) {
+        if ((points == nullptr || points[i] != 0) && species[i] != gas && species[i] != s.nothing) {
+            throw std::invalid_argument("a point that comes and goes is of the gas or nothing");
+        }
+    }
+    e.rows = monte_carlo::rows_within(s.cutoff, n, positions, matrix, offsets, neighbors, shifts);
+    s.hold(e.rows, n, positions, matrix, offsets, neighbors, shifts);
+    s.start(species, nullptr, nullptr);
+    e.species.assign(species, species + n);
+    e.gas = gas;
+    e.points = std::make_unique<monte_carlo::ExchangePoints>(n, positions, matrix, origin, pbc,
+                                                             s.cutoff, points);
+    e.fresh = false;
+}
+
+double ExchangeChain::energy() {
+    impl_->fresh = true;
+    return impl_->chain->energy();
+}
+
+monte_carlo::ExchangeCounts ExchangeChain::round(std::uint64_t number, double kt, double log_ratio,
+                                                 double min_distance) {
+    Impl& e = *impl_;
+    SwapChain::Impl& s = *e.chain->impl_;
+    s.need_atoms();
+    if (!(kt > 0.0)) throw std::invalid_argument("exchanges need a positive temperature");
+    if (!e.fresh) s.refresh();
+    e.fresh = false;  // from here on by the changes
+    monte_carlo::ExchangeEnergies energies;
+    energies.changes = [&](const std::vector<monte_carlo::Move>& moves,
+                           std::vector<double>& changes) {
+        e.take(moves);
+        s.single(static_cast<std::int64_t>(moves.size()), e.which.data(), e.to.data(),
+                 changes.data());
+    };
+    energies.make = [&](const std::vector<monte_carlo::Move>& moves) {
+        e.take(moves);
+        s.single(static_cast<std::int64_t>(moves.size()), e.which.data(), e.to.data(), nullptr);
+    };
+    return e.points->round(e.rows, e.species.data(), e.gas, s.nothing, e.seed, number, kt,
+                           log_ratio, min_distance, energies);
+}
+
+const std::vector<std::int32_t>& ExchangeChain::species() const { return impl_->species; }
 
 }  // namespace mdapy::cuda

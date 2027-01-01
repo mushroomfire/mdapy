@@ -2,14 +2,20 @@
 
 `from mdapy.simulation.monte_carlo import ...`
 
-Parallel tempering and the controls `SwapAtoms`, `ChangeElements` and `ForceBias` of molecular
-dynamics are on the page of the [simulations](simulation.md).
+Parallel tempering and the controls `SwapAtoms`, `ChangeElements`, `ExchangeAtoms` and
+`ForceBias` of molecular dynamics are on the page of the [simulations](simulation.md).
 
 ## Force-bias Monte Carlo
 
 ::: mdapy.simulation.monte_carlo.force_bias_monte_carlo
 
 ::: mdapy.simulation.monte_carlo.ForceBiasResult
+
+## Grand canonical Monte Carlo
+
+::: mdapy.simulation.monte_carlo.grand_canonical_monte_carlo
+
+::: mdapy.simulation.monte_carlo.GrandCanonicalMonteCarloResult
 
 ## Kinetic Monte Carlo
 

@@ -178,7 +178,7 @@ __global__ void keep_radial(SwapView v, NepView m) {
     for (std::int64_t p = row.begin; p < row.end; ++p) {
         std::int32_t j;
         double r;
-        if (!pair_at(v, row, p, j, r)) continue;
+        if (!pair_at(v, row, p, j, r) || !felt(v, i, j)) continue;
         const int sj = v.species[j];
         sum += function_at(m.c_radial + (si * m.types + sj) * m.kr * m.nr + n, m.nr, m.kr, r,
                            mean_cutoff(m.rc_radial, si, sj));
@@ -203,7 +203,7 @@ __global__ void keep_sums(SwapView v, NepView m, double* energies) {
     for (std::int64_t p = row.begin; p < row.end; ++p) {
         std::int32_t j;
         double d[3], r;
-        if (!vector_at(v, row, p, j, d, r)) continue;
+        if (!vector_at(v, row, p, j, d, r) || !felt(v, i, j)) continue;
         const int sj = v.species[j];
         const double rc = mean_cutoff(m.rc_angular, si, sj);
         if (!(r < rc)) continue;
@@ -347,7 +347,8 @@ __global__ void nep_decide(SwapView v, NepView m, double beta, std::uint64_t rou
             std::int32_t j = 0;
             double d[3] = {0.0, 0.0, 0.0}, r = 0.0;
             const bool inside =
-                from + t < rows[side].end && vector_at(v, rows[side], from + t, j, d, r);
+                from + t < rows[side].end && vector_at(v, rows[side], from + t, j, d, r) &&
+                (!Single || felt_by_changing(v, a, j));
             const bool near = inside && r < m.nearest;
             const int place = listed<kTeam>(inside, masks, pairs);
             const int near_place = listed<kTeam>(near, masks, nears);

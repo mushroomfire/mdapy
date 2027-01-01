@@ -126,6 +126,13 @@ public:
     // The moves that a thread takes at a time: worth waking it for. 0: one move
     // takes so long that the threads share the work of each, inside changes().
     virtual std::int64_t grain() const = 0;
+    // The species that is no atom, of a potential of nothing.h; the kernels may
+    // pass it over around an atom, where it neither changes nor is felt: what is
+    // kept of an atom is all computed anew when it comes or goes.
+    void set_nothing(int species) { nothing_ = species; }
+
+protected:
+    int nothing_ = -1;
 };
 
 // The embedded atom method: the density at each atom is kept.

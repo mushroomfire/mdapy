@@ -700,7 +700,8 @@ def test_records_log_progress_and_what_stays():
     assert table.shape == (20, 11)
     np.testing.assert_allclose(table[:, 2], run.records["energy"], atol=1e-6)
     shares = table[:, 6:10]
-    assert ((shares > 0) & (shares <= 1)).all()
+    # at 100 K a few records may take no move to a direction of its own
+    assert (shares[:, :3] > 0).all() and ((shares >= 0) & (shares <= 1)).all()
     # without an axis nothing is rejected, and no shares are written
     stream = io.StringIO()
     spin_monte_carlo(

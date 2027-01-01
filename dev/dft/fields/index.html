@@ -1487,6 +1487,8 @@
       
         
       
+        
+      
     
     
     
@@ -2310,7 +2312,7 @@
 <p>A self-consistent calculation gives the density of the electrons and their potential at
 every point of a grid. This page shows how to draw such a field, integrate it, average it
 over planes, and write it to a file or read it from one.</p>
-<p>Five methods of an <code>ElectronicStructure</code> return such fields, each as a <code>VolumetricField</code>:</p>
+<p>Six methods of an <code>ElectronicStructure</code> return such fields, each as a <code>VolumetricField</code>:</p>
 <table>
 <thead>
 <tr>
@@ -2338,6 +2340,10 @@ over planes, and write it to a file or read it from one.</p>
 <tr>
 <td><code>elf()</code></td>
 <td>the electron localization function</td>
+</tr>
+<tr>
+<td><code>local_dos(low, high)</code></td>
+<td>the density of the states between two energies (<a href="../stm/#the-local-density-of-states">page</a>)</td>
 </tr>
 </tbody>
 </table>

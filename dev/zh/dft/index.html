@@ -1166,6 +1166,8 @@
       
         
       
+        
+      
     
     
     
@@ -2105,6 +2107,7 @@
 <div class="features">
 <ul>
 <li><strong><a href="slabs/">平板模型、偶极与功函数</a></strong> 修正真空层中的电场，得到每个表面的功函数。<code>dipole_correction</code>、<code>work_function</code></li>
+<li><strong><a href="stm/">STM 图像</a></strong> 扫描隧道显微镜在某个电压下看到的表面，以及两个能量之间的态的密度。<code>stm</code>、<code>local_dos</code></li>
 <li><strong><a href="charged-cells/">带电晶胞</a></strong> 增加或减少电子，计算处于某个电荷态的缺陷。<code>charge</code></li>
 <li><strong><a href="excited-states/">缺陷的激发态</a></strong> 把一个电子移到另一个能级，计算吸收、发射和零声子线。<code>excitation</code></li>
 <li><strong><a href="zero-field-splitting/">零场分裂</a></strong> 对自旋为 1 或更大的缺陷，由电子之间的磁偶极相互作用计算 D 和 E。<code>zero_field_splitting</code></li>
@@ -2150,7 +2153,7 @@ flowchart TB
 </ul>
 <h2 id="what-comes-out">输出结果<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p>DFT 的结果与势函数的结果形式相同，所以用法也相同，可以用于<a href="../simulation/minimize/">能量最小化</a>、<a href="../simulation/running/">分子动力学</a>、<a href="../properties/">性质计算</a>和<a href="../mlip/">训练集</a>。电子结构的结果有两种：表格和数组可以直接<a href="../analysis/visualization/plots/">画图</a>，<code>VolumetricField</code> 网格数据可以画成<a href="../analysis/isosurface/">等值面</a>，也可以写入文件。<a href="../examples/dft-potential/">从 DFT 得到势函数</a>这个例子从准备结构、标注开始，一直做到训练出势函数。</p>
-<!-- translated from fd9a8955d290 -->
+<!-- translated from 219643a1a762 -->
 
 
 

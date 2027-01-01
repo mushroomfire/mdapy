@@ -792,6 +792,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/dft/spin-spirals/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/dft/stm/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/dft/stm/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/dft/stm/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/dft/unfolding/</loc>
         <lastmod>2027-01-01</lastmod>
         <changefreq>daily</changefreq>
@@ -3142,6 +3149,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/dft/spin-spirals/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devdft/spin-spirals/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/dft/stm/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/dft/stm/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devdft/stm/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/dft/unfolding/</loc>

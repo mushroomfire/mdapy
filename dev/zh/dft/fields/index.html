@@ -1489,6 +1489,8 @@
       
         
       
+        
+      
     
     
     
@@ -2310,7 +2312,7 @@
 <h1 id="_1">网格上的密度与势<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <p class="runs-on"><strong>运行环境</strong> <a href="../../getting-started/installation/#on-a-gpu">GPU</a> · <a href="../verification/">验证方法</a></p>
 <p>自洽计算得到每个格点上的电子密度和势。本页说明怎样把这样的标量场画出来、求积分、在平面内求平均，以及怎样写入文件和从文件读取。</p>
-<p><code>ElectronicStructure</code> 有五个方法返回标量场，都是 <code>VolumetricField</code>：</p>
+<p><code>ElectronicStructure</code> 有六个方法返回标量场，都是 <code>VolumetricField</code>：</p>
 <table>
 <thead>
 <tr>
@@ -2338,6 +2340,10 @@
 <tr>
 <td><code>elf()</code></td>
 <td>电子局域化函数</td>
+</tr>
+<tr>
+<td><code>local_dos(low, high)</code></td>
+<td>两个能量之间的态的密度（<a href="../stm/#the-local-density-of-states">详见</a>）</td>
 </tr>
 </tbody>
 </table>
@@ -2590,7 +2596,7 @@
 \]</div>
 <p>它等于自旋密度矩阵 <span class="arithmatex">\((n + \mathbf m\cdot\boldsymbol\sigma)/2\)</span> 的量子 Fisher 信息的八分之一（<a href="../../reference/references/#braunstein1994">Braunstein 和 Caves 1994</a>），正如 <span class="arithmatex">\(|\nabla n|^2/(8n)\)</span> 是经典 Fisher 信息的八分之一。</p>
 <p>最后一项描述 <span class="arithmatex">\(\mathbf m\)</span> 的转动，在 <span class="arithmatex">\(\mathbf m\)</span> 方向不变的地方为零。那里的 ELF 等于沿这个方向的共线自旋的 ELF，所有自旋一起转动也不会改变它。<span class="arithmatex">\(\tau_W\)</span> 不会超过 <span class="arithmatex">\(\tau\)</span>。只有一个旋量轨道时，<span class="arithmatex">\(\tau - \tau_W\)</span> 就是它的电流的能量。</p>
-<!-- translated from 5bb640d0d76b -->
+<!-- translated from a7ea2cfc29dc -->
 
 
 

@@ -1450,6 +1450,8 @@
       
         
       
+        
+      
     
     
     
@@ -2405,6 +2407,11 @@
 <td>电子局域化函数，取值 0 到 1（<a href="../fields/">详见</a>）</td>
 </tr>
 <tr>
+<td><code>local_dos(low, high, *, mesh=None, sigma=None)</code></td>
+<td><code>VolumetricField</code></td>
+<td>局域态密度：两个能量之间的态的密度，单位 e/Å³（<a href="../stm/#the-local-density-of-states">详见</a>）</td>
+</tr>
+<tr>
 <td><code>projected_dos(mesh=None, *, energies=None, sigma=None, bands=None)</code></td>
 <td><code>ProjectedDOS</code></td>
 <td>分配到各原子赝轨道的态密度（<a href="../projections/">详见</a>）</td>
@@ -2443,6 +2450,11 @@
 <td><code>work_function(axis=None)</code></td>
 <td>(2,) float64</td>
 <td>平板模型上、下表面的功函数，单位 eV（<a href="../slabs/#work-functions">详见</a>）</td>
+</tr>
+<tr>
+<td><code>stm(bias, *, side="upper", mesh=None, sigma=None, axis=None)</code></td>
+<td><a href="../stm/#results"><code>TunnelingScan</code></a></td>
+<td>平板模型的扫描隧道显微镜图像（<a href="../stm/">详见</a>）</td>
 </tr>
 <tr>
 <td><code>dielectric(mesh=None)</code></td>
@@ -2555,13 +2567,13 @@
 </tr>
 </tbody>
 </table>
-<p>其他方法的错误列在各自的页面：<a href="../bonding/#errors"><code>cohp</code></a>、<a href="../hyperfine/#errors"><code>hyperfine</code></a>、<a href="../zero-field-splitting/#errors"><code>zero_field_splitting</code></a>、<a href="../dielectric-function/#errors"><code>dielectric_function</code></a>、<a href="../hessian-labels/#errors"><code>hessian</code></a>、<a href="../electron-phonon/#errors"><code>electron_phonon</code></a> 和 <a href="../magnetic-anisotropy/#errors"><code>magnetic_anisotropy</code></a>。多个进程共同计算时，所有进程都会抛出错误。</p>
+<p>其他方法的错误列在各自的页面：<a href="../bonding/#errors"><code>cohp</code></a>、<a href="../stm/#errors"><code>stm</code> 和 <code>local_dos</code></a>、<a href="../hyperfine/#errors"><code>hyperfine</code></a>、<a href="../zero-field-splitting/#errors"><code>zero_field_splitting</code></a>、<a href="../dielectric-function/#errors"><code>dielectric_function</code></a>、<a href="../hessian-labels/#errors"><code>hessian</code></a>、<a href="../electron-phonon/#errors"><code>electron_phonon</code></a> 和 <a href="../magnetic-anisotropy/#errors"><code>magnetic_anisotropy</code></a>。多个进程共同计算时，所有进程都会抛出错误。</p>
 <p>某些设置只能用于一部分方法，用在其他方法上时会抛出 <code>InvalidParameter</code>。每个方法的页面都列出了这些设置。下面两类计算的限制尤其多：</p>
 <ul>
 <li><strong><a href="../constraints/">约束磁矩</a>。</strong> 目前还不能计算能带，因为在固定密度下求解能带时，会漏掉约束磁矩的那个场。因此 <code>energies</code>、<code>band_structure</code>、<code>dos</code> 和其他需要能带的方法都不能用。网格上的标量场、<code>bader</code>、<code>hyperfine</code> 和 <code>work_function</code> 仍然可用。</li>
-<li><strong><a href="../functionals/#hse06-bands">HSE06</a>。</strong> <code>mesh_error</code>、<code>magnetic_anisotropy</code>、<code>dielectric</code>、<code>dielectric_function</code>、<code>phonons</code>、<code>hessian</code> 和 <code>electron_phonon</code> 都不能用。如果自洽计算的进程数超过 k 点数乘以自旋数，以致几个进程分担了同一个 k 点的能带，那么所有需要计算能带的方法也都不能用。</li>
+<li><strong><a href="../functionals/#hse06-bands">HSE06</a>。</strong> <code>mesh_error</code>、<code>magnetic_anisotropy</code>、<code>dielectric</code>、<code>dielectric_function</code>、<code>phonons</code>、<code>hessian</code>、<code>electron_phonon</code> 和 <code>stm</code> 都不能用。如果自洽计算的进程数超过 k 点数乘以自旋数，以致几个进程分担了同一个 k 点的能带，那么所有需要计算能带的方法也都不能用。</li>
 </ul>
-<!-- translated from fa588f6fe0ed -->
+<!-- translated from d19accfdc3f3 -->
 
 
 

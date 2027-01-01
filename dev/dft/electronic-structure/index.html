@@ -1448,6 +1448,8 @@
       
         
       
+        
+      
     
     
     
@@ -2429,6 +2431,11 @@ are fixed.</p>
 <td>the electron localization function, from 0 to 1 (<a href="../fields/">page</a>)</td>
 </tr>
 <tr>
+<td><code>local_dos(low, high, *, mesh=None, sigma=None)</code></td>
+<td><code>VolumetricField</code></td>
+<td>the local density of states: the density of the states between two energies, e/Å³ (<a href="../stm/#the-local-density-of-states">page</a>)</td>
+</tr>
+<tr>
 <td><code>projected_dos(mesh=None, *, energies=None, sigma=None, bands=None)</code></td>
 <td><code>ProjectedDOS</code></td>
 <td>the density of states divided among the pseudo-orbitals of the atoms (<a href="../projections/">page</a>)</td>
@@ -2467,6 +2474,11 @@ are fixed.</p>
 <td><code>work_function(axis=None)</code></td>
 <td>(2,) float64</td>
 <td>for a slab, the work functions of the upper and lower surfaces, eV (<a href="../slabs/#work-functions">page</a>)</td>
+</tr>
+<tr>
+<td><code>stm(bias, *, side="upper", mesh=None, sigma=None, axis=None)</code></td>
+<td><a href="../stm/#results"><code>TunnelingScan</code></a></td>
+<td>for a slab, the images of a scanning tunneling microscope (<a href="../stm/">page</a>)</td>
 </tr>
 <tr>
 <td><code>dielectric(mesh=None)</code></td>
@@ -2584,6 +2596,7 @@ if the self-consistent field does not converge. Its methods raise:</p>
 </tbody>
 </table>
 <p>The other methods have their errors on their own pages: <a href="../bonding/#errors"><code>cohp</code></a>,
+<a href="../stm/#errors"><code>stm</code> and <code>local_dos</code></a>,
 <a href="../hyperfine/#errors"><code>hyperfine</code></a>,
 <a href="../zero-field-splitting/#errors"><code>zero_field_splitting</code></a>,
 <a href="../dielectric-function/#errors"><code>dielectric_function</code></a>,
@@ -2600,8 +2613,8 @@ particular support only some of the methods:</p>
   This rules out <code>energies</code>, <code>band_structure</code>, <code>dos</code> and every other method that needs
   bands. The fields on the grid, <code>bader</code>, <code>hyperfine</code> and <code>work_function</code> still work.</li>
 <li><strong><a href="../functionals/#hse06-bands">HSE06</a>.</strong> <code>mesh_error</code>, <code>magnetic_anisotropy</code>,
-  <code>dielectric</code>, <code>dielectric_function</code>, <code>phonons</code>, <code>hessian</code> and <code>electron_phonon</code> never
-  work. No method that computes bands works if the self-consistent field ran on more
+  <code>dielectric</code>, <code>dielectric_function</code>, <code>phonons</code>, <code>hessian</code>, <code>electron_phonon</code> and <code>stm</code>
+  never work. No method that computes bands works if the self-consistent field ran on more
   processes than there are k-points times spins, so that several processes shared the
   bands of one k-point.</li>
 </ul>

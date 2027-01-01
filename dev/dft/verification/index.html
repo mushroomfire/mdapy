@@ -1162,6 +1162,8 @@
       
         
       
+        
+      
     
     
     
@@ -1578,6 +1580,17 @@
     <span class="md-ellipsis">
       
         Laser pulses
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stm-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        STM images
       
     </span>
   </a>
@@ -2666,6 +2679,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#stm-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        STM images
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#exchange-interactions" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3008,6 +3032,12 @@ functional, where what remains is the error of the pseudopotentials.</p>
 <td>classical Heisenberg models of known J, in the tests; bcc iron against the k-points and published values</td>
 <td>J of the models 1e-12 meV; iron: J and T<sub>C</sub> converged to 2 % with 16³ k-points, the stiffness from 24³ on, where it agrees with a published plane-wave value and lies a fifth to a third below those of the atomic sphere approximation</td>
 <td><a href="#exchange-interactions">Exchange interactions</a></td>
+</tr>
+<tr>
+<td>the density of the states between two energies, and STM images</td>
+<td><code>pp.x</code> on the same input; the energies of the bands; plane waves of a much higher cutoff</td>
+<td>1e-7 to 1e-5 of the largest value of <code>pp.x</code>; from 3 to 6 Å above flat surfaces the average within 4 % of the high cutoff</td>
+<td><a href="#stm-images">STM images</a></td>
 </tr>
 <tr>
 <td>charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06</td>
@@ -12386,6 +12416,199 @@ is halved. The currents agree to 5e-5 of their largest value at the shorter step
 moving atoms of 1 u was compared in two steps: MDAPY with a NumPy program of the same
 equations, and that program with ABACUS. The largest differences of the energy are 8e-6 and
 1.0e-5 hartree of 0.165 gained, with steps of 4.5 as.</p>
+<h2 id="stm-images">STM images<a class="headerlink" href="#stm-images" title="Permanent link">&para;</a></h2>
+<p><a href="../stm/"><code>local_dos</code> and <code>stm</code></a> add up the states between two energies. The tests check, each
+time they run:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Against</th>
+<th>Agreement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the integral of <code>local_dos</code>; norm-conserving, ultrasoft and PAW, with spin, spin-orbit coupling, r2SCAN, DFT+U, HSE06</td>
+<td>the number of states that the energies of the bands give</td>
+<td>2e-6 of a state</td>
+</tr>
+<tr>
+<td>the same field with the symmetry of the crystal</td>
+<td>the whole mesh without symmetry</td>
+<td>2e-6 of the largest value, 5e-8 for most; with DFT+U 5e-6, as the two fields are converged</td>
+</tr>
+<tr>
+<td>all electrons of silicon</td>
+<td><code>density()</code></td>
+<td>1e-5 of the largest value</td>
+</tr>
+<tr>
+<td>empty states up to 1 eV of aluminum, ultrasoft and PAW, of iron with spin and of a slab of aluminum, norm-conserving</td>
+<td><code>pp.x</code> with <code>plot_num = 10</code> on the same input</td>
+<td>ultrasoft, PAW and iron 1e-7 of the largest value; a slab of aluminum with LDA 1e-5</td>
+</tr>
+<tr>
+<td>the scan of Al(111) up to 2.5 Å</td>
+<td><code>local_dos</code> at the same points</td>
+<td>1e-5</td>
+</tr>
+<tr>
+<td>the continued density far out, at Γ</td>
+<td>exp(−2κz) from the energy of the highest state below the vacuum level</td>
+<td>2.72246 1/Å both</td>
+</tr>
+<tr>
+<td>one side of aluminum with oxygen on the other, with the dipole correction</td>
+<td>the other side of the slab mirrored</td>
+<td>2e-3 of the largest value at each height</td>
+</tr>
+<tr>
+<td>spinors with moments along z or x</td>
+<td>collinear spins</td>
+<td>5e-3 of the largest value</td>
+</tr>
+<tr>
+<td>the continuation alone; the symmetric image</td>
+<td>constant and changing barriers in closed form; the sum over the operations point by point</td>
+<td>1e-9</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The sign of the voltage</strong> is that of <code>sample_bias</code> in <code>pp.x</code>: negative for filled
+states. For them <code>pp.x</code> with <code>plot_num = 5</code> gives the density of a slab of aluminum
+between −1 V and the Fermi level, within 1e-5 of the largest value with a smearing of 0.05
+eV. At a positive <code>sample_bias</code> it gives a field that no weights of the states by their
+energy reproduce, and we do not know what it contains. <code>plot_num = 10</code> with the same
+limits agrees with MDAPY there too. For this slab with PBE instead of LDA the two programs
+differ by 4e-4 of the largest value, however far both are converged, and their Fermi
+levels by 0.1 meV: the gradient correction in the vacuum makes their fields differ.</p>
+<p><strong>From 2.5 Å on</strong> the states are continued. The reference is the density from plane waves of the
+largest cutoff, which is free of noise up to about 5 Å. The table gives the average density at
+each height divided by that of the reference, and in brackets the largest difference of the
+pattern, each image divided by its average. The voltage is −1 V:</p>
+<table>
+<thead>
+<tr>
+<th>Surface</th>
+<th style="text-align: right;">Cutoff (eV)</th>
+<th style="text-align: right;">3 Å</th>
+<th style="text-align: right;">4 Å</th>
+<th style="text-align: right;">5 Å</th>
+<th style="text-align: right;">6 Å</th>
+<th style="text-align: right;">Reference (eV)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Al(111), plane waves</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">0.998 (0.02)</td>
+<td style="text-align: right;">1.009 (0.05)</td>
+<td style="text-align: right;">0.997 (0.09)</td>
+<td style="text-align: right;">1.060 (0.40)</td>
+<td style="text-align: right;">1200</td>
+</tr>
+<tr>
+<td>Al(111), continued</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">1.002 (0.01)</td>
+<td style="text-align: right;">1.004 (0.00)</td>
+<td style="text-align: right;">1.004 (0.00)</td>
+<td style="text-align: right;">0.993 (0.00)</td>
+<td style="text-align: right;">1200</td>
+</tr>
+<tr>
+<td>graphene, plane waves</td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">0.958 (0.18)</td>
+<td style="text-align: right;">1.07 (6.8)</td>
+<td style="text-align: right;">15.6 (4.5)</td>
+<td style="text-align: right;">933 (1.8)</td>
+<td style="text-align: right;">1600</td>
+</tr>
+<tr>
+<td>graphene, continued</td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">0.981 (0.03)</td>
+<td style="text-align: right;">0.984 (0.02)</td>
+<td style="text-align: right;">1.012 (0.08)</td>
+<td style="text-align: right;">1.021 (0.76)</td>
+<td style="text-align: right;">1600</td>
+</tr>
+<tr>
+<td>Al(111), r2SCAN, continued</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">0.995 (0.01)</td>
+<td style="text-align: right;">0.995 (0.00)</td>
+<td style="text-align: right;">0.996 (0.00)</td>
+<td style="text-align: right;">1.005 (0.01)</td>
+<td style="text-align: right;">1200</td>
+</tr>
+<tr>
+<td>graphene, r2SCAN, continued</td>
+<td style="text-align: right;">800</td>
+<td style="text-align: right;">1.011 (0.02)</td>
+<td style="text-align: right;">1.011 (0.01)</td>
+<td style="text-align: right;">1.020 (0.04)</td>
+<td style="text-align: right;">1.026 (0.45)</td>
+<td style="text-align: right;">1600</td>
+</tr>
+<tr>
+<td>iron sheet, continued</td>
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">0.999 (0.00)</td>
+<td style="text-align: right;">0.999 (0.00)</td>
+<td style="text-align: right;">1.000 (0.00)</td>
+<td style="text-align: right;">1.011 (0.00)</td>
+<td style="text-align: right;">2000</td>
+</tr>
+<tr>
+<td>iron sheet, U = 5 eV, continued</td>
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">1.002 (0.00)</td>
+<td style="text-align: right;">1.005 (0.00)</td>
+<td style="text-align: right;">1.009 (0.00)</td>
+<td style="text-align: right;">1.035 (0.00)</td>
+<td style="text-align: right;">2000</td>
+</tr>
+<tr>
+<td>an atom on Al(111), continued</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">0.977 (0.11)</td>
+<td style="text-align: right;">0.964 (0.16)</td>
+<td style="text-align: right;">0.965 (0.13)</td>
+<td style="text-align: right;">0.960 (0.09)</td>
+<td style="text-align: right;">1000</td>
+</tr>
+</tbody>
+</table>
+<p>The large differences of graphene at 6 Å are noise of the reference. Its continued pattern has
+a corrugation (half of the largest minus the smallest value, over the average) of 0.750, the
+3/4 that three waves of equal size at K give exactly. At 6 and 7 Å the vacuum of 16 Å
+matters: with 24 Å, the ratio of Al(111) changes from 0.986 to 0.999 and from 0.82 to 0.98.</p>
+<p><strong>An atom on the surface</strong> is the hardest case, because at 2.5 Å above it the potential depends
+on the place as well. For one aluminum atom on 2 × 2 cells of Al(111) the tip at 4 Å rises by
+0.78 Å. It is 0.04 Å too low on the atom and 0.04 Å too high beside it, and at most 0.05 Å off.</p>
+<p>Three surfaces that experiments know well, with PBE:</p>
+<ul>
+<li><strong>Si(001)</strong> with tilted dimers in zigzag. At −2 and −1 V the upper atom of each dimer is
+  bright and at +0.6 V the lower one. At +1.2 and +1.5 V the tip is again 0.3 Å higher over the
+  upper one. <a href="../../reference/references/#okada2001">Okada et al. (2001)</a> computed the same order,
+  with a symmetric zigzag at +1.2 V. At the density that they give, 8.2e-5 e/Å³, our tip is
+  0.7 to 1.0 Å closer to the surface. This difference is not explained.</li>
+<li><strong>Graphite.</strong> At small voltages only the atoms of the top layer without an atom right
+  beneath them are bright, as experiments see it. The asymmetry, the difference of the
+  densities at the two atoms over their sum, falls from 0.91 at −0.1 V to 0.14 at −0.6 V
+  and 0.06 at −1 V, at 4 Å with 36 × 36 wave vectors. That it falls with the voltage is
+  the finding of <a href="../../reference/references/#tomanek1987">Tománek et al. (1987)</a> and of
+  <a href="../../reference/references/#tomanek1988">Tománek and Louie (1988)</a>. Near ±0.3 V it still
+  changes by up to a quarter between 24 and 36 wave vectors.</li>
+<li><strong>Al(111).</strong> The atoms are bright. The corrugation at a constant current is 0.09 to 0.11 Å at a
+  height of 3 Å, 0.04 Å at 4 Å and 0.015 Å at 5 Å, at ±0.5 V. Experiments have seen up to 0.3 Å.
+  <a href="../../reference/references/#wintterlin1989">Wintterlin et al. (1989)</a> conclude that the electrons
+  near the Fermi level cannot explain so much, and this calculation agrees.</li>
+</ul>
 <h2 id="exchange-interactions">Exchange interactions<a class="headerlink" href="#exchange-interactions" title="Permanent link">&para;</a></h2>
 <p><a href="../exchange/">Exchange interactions</a> are sums over the energies of spin spirals, which
 the sections above check. What is new is checked in three steps: the sums against

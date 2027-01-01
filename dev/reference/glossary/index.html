@@ -2697,6 +2697,18 @@ the top of the page finds any name.</p>
 <td>of a surface, the energy from the Fermi level up to the vacuum level, the electrostatic potential energy of an electron in the vacuum: <code>ElectronicStructure.work_function()</code>, of the upper and lower surfaces of a slab</td>
 </tr>
 <tr>
+<td>STM image</td>
+<td>of a surface, what a scanning tunneling microscope shows in the approximation of Tersoff and Hamann: the density, at the place of the tip, of the states between the Fermi level and the voltage of the sample; at a constant height this density, at a constant current the height where it has one value. <code>ElectronicStructure.stm()</code>, whose <code>TunnelingScan</code> gives a <code>TunnelingImage</code>. See <a href="../../dft/stm/">STM images</a></td>
+</tr>
+<tr>
+<td>bias</td>
+<td>of an STM image, the voltage of the sample in V: positive shows its empty states, negative the filled ones</td>
+</tr>
+<tr>
+<td>local density of states</td>
+<td>the density of the states between two energies, e/Å³, whose integral is their number: <code>ElectronicStructure.local_dos()</code></td>
+</tr>
+<tr>
 <td>charged cell</td>
 <td>of <code>DFT(charge=q)</code>: a periodic cell that holds the valence electrons of its atoms less q elementary charges, for a defect or an ion in a charge state; its energy is that of the ions, the electrons and the compensating background, without a correction for the size of the cell. See <a href="../../dft/charged-cells/">Charged cells</a></td>
 </tr>

@@ -1959,6 +1959,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.local_dos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        local_dos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.stm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        stm
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.electrostatic_potential" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2181,6 +2203,56 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.TunnelingScan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TunnelingScan
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="TunnelingScan">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.TunnelingScan.constant_height" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        constant_height
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.TunnelingScan.constant_current" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        constant_current
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.TunnelingImage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TunnelingImage
+      
+    </span>
+  </a>
   
 </li>
       
@@ -3488,6 +3560,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.local_dos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        local_dos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.stm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        stm
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.electrostatic_potential" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3710,6 +3804,56 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.TunnelingScan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TunnelingScan
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="TunnelingScan">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.TunnelingScan.constant_height" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        constant_height
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.TunnelingScan.constant_current" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        constant_current
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.TunnelingImage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TunnelingImage
+      
+    </span>
+  </a>
   
 </li>
       
@@ -6803,6 +6947,364 @@ electrons pair, as in bonds and lone pairs, 1/2 in the uniform gas.</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="mdapy.properties.electronic.ElectronicStructure.local_dos" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">local_dos</span>
+
+
+<a href="#mdapy.properties.electronic.ElectronicStructure.local_dos" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">local_dos</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The local density of states between two energies: the density of
+the electrons that would fill the states there, and no others.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>low</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The energies in eV relative to <code>fermi</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>high</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The energies in eV relative to <code>fermi</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mesh</code>
+            </td>
+            <td>
+                  <code>int32 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of wave vectors along each reciprocal lattice vector, of a
+mesh through Γ. Default the fewest that leave at most 0.15 1/Å
+between neighbours along each.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sigma</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Width in eV of the edges of the window, steps of Gaussian smearing;
+0 for sharp ones. Default that of the smearing of the calculator,
+0 with fixed occupations.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="VolumetricField
+
+
+  
+      dataclass
+   (mdapy.properties._electronic.VolumetricField)" href="#mdapy.properties.electronic.VolumetricField">VolumetricField</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>e/Å³ on the grid of the density, both spins, with the augmentation
+charges of ultrasoft and PAW pseudopotentials; its integral is the
+number of states of the cell in the window.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For energies that are not finite or not in order, a sigma that is
+negative, a mesh that is not one or three positive integers, or
+with constrained moments.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a band does not converge, or the bands do not reach high.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.ElectronicStructure.stm" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">stm</span>
+
+
+<a href="#mdapy.properties.electronic.ElectronicStructure.stm" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">stm</span><span class="p">(</span><span class="n">bias</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">side</span><span class="o">=</span><span class="s1">'upper'</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>What a scanning tunneling microscope sees of a slab, in the
+approximation of Tersoff and Hamann: the density of the states between
+the Fermi level and the bias in the vacuum above a surface.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>bias</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The voltage of the sample in V: positive for the empty states up
+to this energy above the Fermi level, negative for the filled ones.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>side</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The surface: <code>"upper"</code>, which faces the vacuum along the box vector
+across it, or <code>"lower"</code>. Default <code>"upper"</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;upper&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mesh</code>
+            </td>
+            <td>
+                  <code>int32 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of wave vectors along each reciprocal lattice vector, of a
+mesh through Γ; one integer is that of both along the surface.
+Default the fewest that leave at most 0.15 1/Å between neighbours
+along the surface, and one across it.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sigma</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Width in eV of the two edges of the window, as for <code>local_dos</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>axis</code>
+            </td>
+            <td>
+                  <code>int32 or <span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The box vector across the vacuum, as for <code>work_function</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="TunnelingScan
+
+
+  
+      dataclass
+   (mdapy.properties._tunneling.TunnelingScan)" href="#mdapy.properties.electronic.TunnelingScan">TunnelingScan</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The density above the surface, from 1.5 Å (or the radius of the
+largest core) to 10 Å above its topmost atom, which
+gives images at constant height and at constant current.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a bias of zero, one that reaches the vacuum level or holds no
+state, another side, a sigma that is negative, a mesh that is not
+one or three positive integers, an axis that <code>work_function</code>
+refuses, less vacuum than 5 Å, or with a charge, a fixed total
+moment, an excited state, constrained moments or HSE06.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a band does not converge, or the bands do not reach the bias.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="mdapy.properties.electronic.ElectronicStructure.electrostatic_potential" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">electrostatic_potential</span>
 
@@ -8523,6 +9025,574 @@ the planes, in Å, and (n,) float64 the mean of the field on it.</p>
     </div>
 
 </div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.electronic.TunnelingScan" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">TunnelingScan</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.electronic.TunnelingScan" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">TunnelingScan</span><span class="p">(</span><span class="n">density</span><span class="p">,</span> <span class="n">heights</span><span class="p">,</span> <span class="n">vectors</span><span class="p">,</span> <span class="n">bias</span><span class="p">,</span> <span class="n">side</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">mesh</span><span class="p">,</span> <span class="n">work_function</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The density of the states between the Fermi level and a bias in the
+vacuum above a surface, from which images of the scanning tunneling
+microscope follow.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.TunnelingScan.density">density</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(C, Z, n1, n2) float64 in e/Å³: the density of the states, C = 1, then
+with collinear spins their magnetization, spin up minus spin down, C =
+2, or of magnetized spinors its components along x, y and z, C = 4.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.TunnelingScan.heights">heights</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(Z,) float64 the heights in Å above the topmost atom.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.TunnelingScan.vectors">vectors</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(2, 3) float64 the vectors a and b of the cell of the surface in Å; the
+points are (i / n1) a + (j / n2) b plus the height along the normal.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.TunnelingScan.bias">bias</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The voltage of the sample in V: positive for its empty states.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.TunnelingScan.side">side</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"upper"</code> or <code>"lower"</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.TunnelingScan.sigma">sigma</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The width of the edges of the window in eV.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.TunnelingScan.mesh">mesh</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) int32 the numbers of wave vectors along the reciprocal vectors.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.TunnelingScan.work_function">work_function</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The work function of this side in eV.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.TunnelingScan.constant_height" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">constant_height</span>
+
+
+<a href="#mdapy.properties.electronic.TunnelingScan.constant_height" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">constant_height</span><span class="p">(</span><span class="n">height</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">polarization</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The image of a tip at one height, which the current follows.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>height</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Å above the topmost atom.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>polarization</code>
+            </td>
+            <td>
+                  <code>float64 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Of a magnetic tip, the polarization of its electrons, from -1 to 1
+along the axis of collinear spins (1 sees twice the density of spin
+up), or of spinors a vector (3,) of length 1 or less. Default a tip
+without spin.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="TunnelingImage
+
+
+  
+      dataclass
+   (mdapy.properties._tunneling.TunnelingImage)" href="#mdapy.properties.electronic.TunnelingImage">TunnelingImage</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The density at the tip in e/Å³.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a height outside the scan, or a polarization that is larger
+than 1, of the wrong shape, or given without spin.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.TunnelingScan.constant_current" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">constant_current</span>
+
+
+<a href="#mdapy.properties.electronic.TunnelingScan.constant_current" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">constant_current</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">polarization</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The image of a tip that keeps the current: the surface of one
+density, met from outside.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>height</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Å above the topmost atom: the tip follows the mean density there.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>density</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The density in e/Å³ that the tip follows, instead of <code>height</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>polarization</code>
+            </td>
+            <td>
+                  <code>float64 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As for <code>constant_height</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="TunnelingImage
+
+
+  
+      dataclass
+   (mdapy.properties._tunneling.TunnelingImage)" href="#mdapy.properties.electronic.TunnelingImage">TunnelingImage</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The height of the tip in Å above the topmost atom; NaN where
+the density is reached at no height of the scan.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For neither or both of height and density, a density that is not
+positive, reached nowhere or beyond the highest height of the
+scan, and as <code>constant_height</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.electronic.TunnelingImage" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">TunnelingImage</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.electronic.TunnelingImage" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">TunnelingImage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">vectors</span><span class="p">,</span> <span class="n">unit</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">level</span><span class="p">,</span> <span class="n">bias</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>An image of the scanning tunneling microscope of one cell of a surface.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.TunnelingImage.values">values</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(n1, n2) float64, at the points (i / n1) a + (j / n2) b along the surface:
+the density at a constant height in e/Å³, or the height of the tip
+above the topmost atom in Å at a constant current, NaN where the tip
+would go below the lowest height of the scan.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.TunnelingImage.vectors">vectors</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(2, 3) float64 the vectors a and b of the cell of the surface in Å.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.TunnelingImage.unit">unit</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"e/Å^3"</code> or <code>"Å"</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.TunnelingImage.height">height</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The height of the tip in Å, or the one whose mean density is <code>level</code>;
+NaN for a level given as a density.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.TunnelingImage.level">level</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The density in e/Å³ at the tip: the mean of the image at a constant
+height, and that which the tip follows at a constant current.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.TunnelingImage.bias">bias</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The voltage of the sample in V.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
 
 
 

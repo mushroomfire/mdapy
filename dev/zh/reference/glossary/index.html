@@ -2697,6 +2697,18 @@
 <td>表面的功函数，从费米能级到真空能级（电子在真空中的静电势能）的能量：<code>ElectronicStructure.work_function()</code>，对平板给出上下两个表面</td>
 </tr>
 <tr>
+<td>STM 图像（STM image）</td>
+<td>扫描隧道显微镜（STM）看到的表面，采用 Tersoff-Hamann 近似：从费米能级到样品偏压之间的态在针尖处的密度；恒高图像就是这个密度，恒流图像是密度取同一个值的高度。<code>ElectronicStructure.stm()</code> 返回 <code>TunnelingScan</code>，由它得到 <code>TunnelingImage</code>。见 <a href="../../dft/stm/">STM 图像</a></td>
+</tr>
+<tr>
+<td>样品偏压（bias）</td>
+<td>STM 图像中样品的电压，单位 V：为正时显示空态，为负时显示占据态</td>
+</tr>
+<tr>
+<td>局域态密度（local density of states）</td>
+<td>两个能量之间的态的密度，单位 e/Å³，积分等于这些态的数目：<code>ElectronicStructure.local_dos()</code></td>
+</tr>
+<tr>
 <td>带电晶胞（charged cell）</td>
 <td><code>DFT(charge=q)</code>：周期晶胞中原子的价电子减去 q 个元电荷，用于处于某电荷态的缺陷或离子；其能量是离子、电子和补偿背景的能量，不做晶胞尺寸修正。见<a href="../../dft/charged-cells/">带电晶胞</a></td>
 </tr>
@@ -4724,7 +4736,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from fb7b0c1f64d7 -->
+<!-- translated from 24cedec9d78c -->
 
 
 

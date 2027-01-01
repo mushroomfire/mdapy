@@ -11,6 +11,7 @@ import pytest
 
 import mdapy as mp
 from mdapy.analysis.microscopy import (
+    BondingPotential,
     ConvergentBeamDiffraction,
     Detector,
     Lens,
@@ -19,6 +20,8 @@ from mdapy.analysis.microscopy import (
     _scanning,
 )
 from mdapy.calculators import _gpu
+from mdapy.properties.electronic import VolumetricField
+from mdapy.transform import replicate
 
 cuda = _gpu.module()
 if cuda is None:
@@ -59,6 +62,43 @@ def test_waves_as_on_the_processor(size, k_max, atoms, elements, precision, tole
     assert ours.dtype == cpu.amplitudes.dtype
     np.testing.assert_allclose(ours, cpu.amplitudes, atol=tolerance)
     np.testing.assert_array_equal(ours, gpu.compute(system).amplitudes)
+
+
+@pytest.mark.parametrize("precision, tolerance", [("double", 1e-11), ("mixed", 2e-6)])
+@pytest.mark.parametrize("repeat, tilt", [((3, 2, 3), (3, -2)), ((1, 6, 1), (0, 0))])
+def test_bonds_as_on_the_processor(repeat, tilt, precision, tolerance):
+    """With bonds of no symmetry: a site for each of the atoms of a cell."""
+    rng = np.random.default_rng(4)
+    box = mp.Box([5.1, 4.3, 6.2])
+    cell = mp.System(
+        [[0.3, 0.4, 0.5], [2.9, 1.1, 2.6], [1.2, 3.0, 4.4], [3.9, 3.3, 3.1]],
+        box,
+        elements=["Mg", "O", "O", "Ti"],
+    )
+    # a few waves of any phases, without a mean
+    series = np.zeros((40, 36, 48), dtype=complex)
+    some = np.ix_(*[np.r_[0:5, -4:0]] * 3)
+    size = 0.02 * rng.normal(size=(2, 9, 9, 9))
+    series[some] = size[0] + 1j * size[1]
+    series[0, 0, 0] = 0.0
+    change = np.fft.ifftn(series, norm="forward").real
+    bonding = BondingPotential(
+        cell, VolumetricField(values=change, box=box, unit="e/Å^3")
+    )
+    sample = replicate(cell, repeat)
+    moved = mp.System(
+        np.asarray(sample["positions"]) + rng.normal(0, 0.05, (len(sample), 3)),
+        sample.box,
+        elements=sample["element"].tolist(),
+    )
+    options = {"k_max": 2.5, "precision": precision, "tilt": tilt}
+    plain = TransmissionMicroscopy(200, **options).compute(moved).amplitudes
+    cpu = TransmissionMicroscopy(200, bonding=bonding, **options).compute(moved)
+    gpu = TransmissionMicroscopy(200, bonding=bonding, device="cuda", **options)
+    ours = gpu.compute(moved).amplitudes
+    assert np.abs(plain - cpu.amplitudes).max() > 1e-3
+    np.testing.assert_allclose(ours, cpu.amplitudes, atol=tolerance)
+    np.testing.assert_array_equal(ours, gpu.compute(moved).amplitudes)
 
 
 def test_image_as_on_the_processor():

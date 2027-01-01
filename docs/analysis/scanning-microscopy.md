@@ -170,7 +170,7 @@ over many atoms in every column, so a few samples are often enough.
 
 ## Parameters
 
-`ScanningMicroscopy(lens, detectors, voltage=200.0, *, region=None, step=None, patterns=None, window=None, zone_axis=(0, 0, 1), k_max=None, slice_thickness=1.0, tilt=(0, 0), depths=None, vibrations=None, samples=1, seed=0, device="cpu", precision="mixed")`
+`ScanningMicroscopy(lens, detectors, voltage=200.0, *, region=None, step=None, patterns=None, window=None, zone_axis=(0, 0, 1), k_max=None, slice_thickness=1.0, tilt=(0, 0), depths=None, vibrations=None, samples=1, seed=0, bonding=None, device="cpu", precision="mixed")`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
@@ -184,7 +184,7 @@ over many atoms in every column, so a few samples are often enough.
 | `k_max` | float64 | None | 1/Å | the largest wave across the beam that is computed, as 1/d. None is 5 1/Å, or 1.2 times the widest angle of the detectors if that is more |
 
 `rotation` is the angle in degrees from x to the middle of the first segment. `zone_axis`,
-`slice_thickness`, `tilt`, `depths`, `vibrations`, `samples`, `seed`, `device` and `precision` are
+`slice_thickness`, `tilt`, `depths`, `vibrations`, `samples`, `seed`, `bonding`, `device` and `precision` are
 those of [`TransmissionMicroscopy`](electron-microscopy.md#parameters).
 
 `compute(system, *, progress=None, cancel=None)` accepts one system or several frames, with an

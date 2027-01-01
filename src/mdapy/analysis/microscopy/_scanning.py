@@ -14,6 +14,7 @@ from typing import Any
 import numpy as np
 
 from mdapy.analysis._scattering import _finite
+from mdapy.analysis.microscopy._bonding import BondingPotential
 from mdapy.analysis.microscopy._diffraction import _probe
 from mdapy.analysis.microscopy._lens import Lens
 from mdapy.analysis.microscopy._multislice import _Grid, _Path
@@ -429,7 +430,7 @@ class ScanningMicroscopy:
         Largest wave across the beam that the electrons may have, in 1/Å as 1/d.
         Default None: 5, or 1.2 times the widest angle of the detectors and the
         patterns, or that angle and the aperture together, whichever is the most.
-    zone_axis, slice_thickness, tilt, depths, vibrations, samples, seed, device, precision
+    zone_axis, slice_thickness, tilt, depths, vibrations, samples, seed, bonding, device, precision
         As those of ``TransmissionMicroscopy``.
 
     Raises
@@ -457,6 +458,7 @@ class ScanningMicroscopy:
         vibrations: Any = None,
         samples: int = 1,
         seed: int = 0,
+        bonding: BondingPotential | None = None,
         device: str = "cpu",
         precision: str = "mixed",
     ):
@@ -505,7 +507,7 @@ class ScanningMicroscopy:
         )
         path = _Path(
             voltage, 1.0 if k_max is None else k_max, slice_thickness, zone_axis,
-            tilt, depths, vibrations, samples, seed, device, precision,
+            tilt, depths, vibrations, samples, seed, bonding, device, precision,
         )  # fmt: skip
         needed = 1e-3 * widest / path.wavelength
         if k_max is None:
@@ -514,7 +516,7 @@ class ScanningMicroscopy:
             most = max(5.0, 1.2 * needed, needed + lens._cutoff(path.wavelength))
             path = _Path(
                 voltage, most, slice_thickness, zone_axis, tilt, depths,
-                vibrations, samples, seed, device, precision,
+                vibrations, samples, seed, bonding, device, precision,
             )  # fmt: skip
         elif needed > path.k_max * (1 + 1e-9):
             raise InvalidParameter(

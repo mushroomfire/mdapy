@@ -190,7 +190,9 @@ def test_a_gaussian_beam_spreads_in_free_space():
     empty = mp.System(
         positions=np.zeros((0, 3)), box=box, elements=np.zeros(0, dtype=str)
     )
-    path = _Path(100.0, 2.0, 50.0, (0, 0, 1), (0, 0), None, None, 1, 0, "cpu", "double")
+    path = _Path(
+        100.0, 2.0, 50.0, (0, 0, 1), (0, 0), None, None, 1, 0, None, "cpu", "double"
+    )
 
     def start(grid):
         k2 = grid.kx**2 + grid.ky[:, None] ** 2

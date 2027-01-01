@@ -13,6 +13,7 @@ from typing import Any
 
 import numpy as np
 
+from mdapy.build._crystal import _directions
 from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.errors import InvalidParameter, MissingProperty
@@ -39,6 +40,23 @@ def _across(vectors: np.ndarray, zone: np.ndarray) -> np.ndarray:
             break
     u = u / np.linalg.norm(u)
     return np.array([u, np.cross(zone, u)])
+
+
+def _turn(matrix: np.ndarray, orientation: Any) -> np.ndarray:
+    """(3, 3) the rotation of the crystal from its cell into the sample."""
+    if orientation is None:
+        return np.eye(3)
+    vectors = _directions(orientation, True) @ matrix
+    # the first along x and the second in the xy plane, as build_crystal has them
+    x = vectors[0] / np.linalg.norm(vectors[0])
+    y = vectors[1] - (vectors[1] @ x) * x
+    if not np.linalg.norm(y) > 1e-6 * np.linalg.norm(vectors[1]):
+        raise InvalidParameter("the directions of orientation must differ")
+    y /= np.linalg.norm(y)
+    z = np.cross(x, y)
+    if not vectors[2] @ z > 0:
+        raise InvalidParameter("orientation must be right-handed")
+    return np.array([x, y, z])
 
 
 @dataclass(frozen=True)

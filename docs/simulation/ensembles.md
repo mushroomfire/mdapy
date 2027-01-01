@@ -109,10 +109,9 @@ same as `run(1000)`, and a loop of short runs never repeats its noise. LAMMPS do
 for a fix that stays defined over the runs of a script.
 
 This holds for the `seed` of `run` and for the seeds of the controls `Langevin`,
-`TwoTemperature`, `SpinLangevin`, `SwapAtoms`, `ChangeElements`, `ForceBias`
-and `Deposit`. It holds wherever they
-run, on the processor, the GPU and [many processes](processes.md), and a [restart file](restart.md)
-stores how far each seed has come. In detail:
+`TwoTemperature`, `SpinLangevin`, `SwapAtoms`, `ChangeElements`, `ForceBias` and `Deposit`. It
+holds wherever they run, on the processor, the GPU and [many processes](processes.md), and a
+[restart file](restart.md) stores how far each seed has come. In detail:
 
 - Each kind of noise counts its own seeds, so the thermostat and a `SwapAtoms` can have the
   same seed without sharing numbers.

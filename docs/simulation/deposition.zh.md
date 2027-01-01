@@ -247,4 +247,4 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 - 一段模拟中有两个 `Deposit`，或者有一个，但同时用了下面任何一项：`Deform`、`Switch`、`TwoTemperature`、`SpinLangevin`、[`thermal_conductivity`](../properties/thermal-conductivity.md) 的热场、没有设 `max_distance` 的 `SwapAtoms`，或者 z 方向高侧的 `Wall`；
 - 多个进程各用一个 GPU，或者多个进程中使用 `SwapAtoms`。这两种情况请只用一个进程。
 
-<!-- translated from 982e9dfd0d31 -->
+<!-- translated from 21083cbea76f -->

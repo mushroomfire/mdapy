@@ -16,10 +16,10 @@ ordering of an alloy by diffusion or a jump over a high barrier.
 | Which rare jumps happen, and after how long? | `find_events`, `kinetic_monte_carlo` | [Kinetic Monte Carlo](kinetic-monte-carlo.md) |
 | What does a small system do when barriers separate its states? | `ParallelTempering`, `temperature_ladder` | [Parallel tempering](parallel-tempering.md) |
 
-`swap_monte_carlo`, `semi_grand_monte_carlo`, `force_bias_monte_carlo`, `find_events` and `kinetic_monte_carlo` are in
-`mdapy.simulation.monte_carlo`. `SwapAtoms`, `ChangeElements` and `ForceBias` are [controls](controls.md) of
-molecular dynamics, in `mdapy.simulation.controls`, and `ParallelTempering` and `temperature_ladder` are in
-`mdapy.simulation`.
+`swap_monte_carlo`, `semi_grand_monte_carlo`, `force_bias_monte_carlo`, `find_events` and
+`kinetic_monte_carlo` are in `mdapy.simulation.monte_carlo`. `SwapAtoms`, `ChangeElements` and
+`ForceBias` are [controls](controls.md) of molecular dynamics, in `mdapy.simulation.controls`, and
+`ParallelTempering` and `temperature_ladder` are in `mdapy.simulation`.
 
 Of these methods, only kinetic Monte Carlo gives a time, because it draws each event according
 to its rate. Swaps of atoms, also those of neighbors, changes of element and the moves of force-bias

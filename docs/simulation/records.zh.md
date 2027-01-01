@@ -138,4 +138,4 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 
 `run` 的错误见[运行分子动力学](running.md#errors)。
 
-<!-- translated from af4c05685228 -->
+<!-- translated from d37ef27698e6 -->

@@ -312,8 +312,8 @@ In a run with a `Deposit`, `thermo` also records:
 
 You can use `<name>_energy` to check the time step. Without a bath, `total_energy` less
 `<name>_energy` stays constant, apart from the error of the time step. With baths, also
-subtract the `<name>_energy` of each named `Langevin` and `ForceBias`, and with an `ElectronicStopping` add
-`electronic_loss`.
+subtract the `<name>_energy` of each named `Langevin` and `ForceBias`, and with an
+`ElectronicStopping` add `electronic_loss`.
 
 `md.departed` is a `polars.DataFrame` that lists the atoms removed in all the runs:
 

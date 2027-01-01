@@ -28,7 +28,7 @@ result.records["sampled_temperature"][5:].mean()  # 316 K
 
 ## 选择最大移动距离 { #choosing-the-largest-move }
 
-移动距离越长，结构变化越快，但实际采样的**温度会高于你指定的温度**。高出的部分与 `max_move` 的平方成正比。温度越低，原子振动越小，高出的比例就越大。因此 MDAPY 会根据受力算出实际采样的温度，记录为 `sampled_temperature`。
+移动距离越长，结构变化越快，但实际采样的**温度会高于你指定的温度**。高出的部分至少随 `max_move` 的平方增大。温度越低，原子振动越小，高出的比例就越大。因此 MDAPY 会根据受力算出实际采样的温度，记录为 `sampled_temperature`。
 
 选择 `max_move` 时，用几个不同的值各移动几百次，读出 `sampled_temperature`，再取偏差可以接受的最大值：
 
@@ -88,7 +88,7 @@ with plot.style():
 
 ## 在分子动力学的步与步之间 { #between-the-steps-of-molecular-dynamics }
 
-`ForceBias` 是[分子动力学](running.md)的[控制项](controls.md)，每隔若干步做一轮这样的移动。薄膜生长时，前后两个原子到达的间隔很短，来不及弛豫，`ForceBias` 可以补上一部分：[`Deposit`](deposition.md) 让原子到达，分子动力学模拟撞击的过程，然后由这些移动让表面弛豫。
+`ForceBias` 是[分子动力学](running.md)的[控制项](controls.md)，每隔若干步做一轮这样的移动。薄膜生长时，前后两个原子到达的间隔很短，来不及弛豫，这些移动可以补上一部分：[`Deposit`](deposition.md) 让原子到达，分子动力学模拟撞击的过程，然后由这些移动让表面弛豫。
 
 下面的例子中两者的 `every` 相同，所以每个原子有 500 步的时间落到表面，然后才开始移动。固定层和热浴层不参与移动：
 
@@ -136,7 +136,7 @@ with MolecularDynamics(slab, potential, timestep=0.002) as md:
 - **飞行中的原子。** 不受力的原子随机移动，一轮中沿每个轴大约移动 `max_move * sqrt(moves / 6)`，速度不变。
 - **固定的原子。** `Hold` 和 `Move` 的原子，以及 `movable` 列设为 False 的方向，都不受影响。
 - **与 `SwapAtoms` 和 `ChangeElements` 同用。** 三者在同一步进行时，先交换原子，再改变元素，最后移动。原子变成另一种元素以后，最大移动距离按新的质量计算。
-- **不能同用的功能。** `ForceBias` 需要 MDAPY 自带的分子动力学，可以在一个或[多个进程](processes.md)上运行。它不能与 `beads`、磁矩、`"nphug"`、`"msst"`、`Switch`、`Wall`、`TwoTemperature`、[`thermal_conductivity`](../properties/thermal-conductivity.md) 的热场或 `ElectronicStopping` 同用。级联碰撞中如果用了电子阻止，要在之后让晶体弛豫，请在第二段模拟中使用 `ForceBias`，或者用 `force_bias_monte_carlo`。在 LAMMPS 中，可以用 `md.command` 定义它自己的 `fix tfmc`，该命令属于 MC 包。
+- **不能同用的功能。** `ForceBias` 需要 MDAPY 自带的分子动力学，可以在一个或[多个进程](processes.md)上运行。它不能与 `beads`、磁矩、`"nphug"`、`"msst"`、`Switch`、`Wall`、`TwoTemperature`、[`thermal_conductivity`](../properties/thermal-conductivity.md) 的热场或 `ElectronicStopping` 同用。级联碰撞中如果用了电子阻止，要在之后让晶体弛豫，请在第二段模拟中再做这些移动，或者用 `force_bias_monte_carlo`。在 LAMMPS 中，可以用 `md.command` 定义它自己的 `fix tfmc`，该命令属于 MC 包。
 
 ## 没有时间 { #no-time }
 
@@ -203,7 +203,7 @@ $$
 \varepsilon \approx \frac{1}{15} \left( \frac{D}{\sigma} \right)^2 ,
 $$
 
-其中 $\sigma = \sqrt{k_\mathrm{B} T / k}$ 是热振动的宽度，$k$ 是其他原子不动、只移动这一个原子时的刚度。$D / \sigma$ 的更高阶项会让误差更大。
+其中 $\sigma$ 是热振动的宽度，等于 $\sqrt{k_\mathrm{B} T / k}$；$k$ 是其他原子不动、只移动这一个原子时的刚度。$D / \sigma$ 的更高阶项会让误差更大。
 
 **采样温度。** 在简谐晶体中，$\langle F^2 \rangle$ 等于 $k$ 乘以 $k_\mathrm{B} T (1 + \varepsilon)$。MDAPY 对参与移动的原子和轴取平均，
 
@@ -217,3 +217,5 @@ $$
 
 !!! quote "请引用"
     [Mees 等 (2012)](../reference/references.md#mees2012) 和 [Bal 和 Neyts (2014)](../reference/references.md#bal2014)。
+
+<!-- translated from 29ad2700e0dc -->

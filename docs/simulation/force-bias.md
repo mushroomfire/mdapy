@@ -37,7 +37,7 @@ It is the one parameter that you have to choose.
 ## Choosing the largest move { #choosing-the-largest-move }
 
 Longer moves change the structure faster, but they sample **a temperature above the one you
-give**. The excess grows with the square of `max_move` and is larger at low temperature, where
+give**. The excess grows at least with the square of `max_move` and is larger at low temperature, where
 the atoms vibrate less. MDAPY therefore records a `sampled_temperature`, which it computes from
 the forces.
 

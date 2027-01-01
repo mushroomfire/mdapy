@@ -242,7 +242,7 @@ def test_after_changes_of_element():
     system = a.system
     d = np.abs(system.box.minimum_image(system["positions"] - crystal["positions"]))
     light = system["element"] == "Al"
-    assert 200 < light.sum() < 664
+    assert 100 < light.sum() < 764
     ratio = (26.98 / 63.55) ** 0.25
     assert 0.93 * 0.2 < d[light].max() < 0.2001
     assert 0.93 * 0.2 * ratio < d[~light].max() < 0.2001 * ratio

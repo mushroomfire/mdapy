@@ -247,4 +247,4 @@ shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
 !!! quote "请引用"
     使用 MDAPY 自带分子动力学的恒温器和恒压器时，引用 [Martyna 等 (1994)](../reference/references.md#martyna1994)、[Shinoda 等 (2004)](../reference/references.md#shinoda2004) 和 [Tuckerman 等 (2006)](../reference/references.md#tuckerman2006)。使用 Langevin 动力学时，引用 [Bussi 和 Parrinello (2007)](../reference/references.md#bussi2007)。
 
-<!-- translated from 9d15298dcec1 -->
+<!-- translated from 86990c095833 -->

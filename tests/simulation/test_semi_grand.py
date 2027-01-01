@@ -760,3 +760,23 @@ def test_the_kernel_checks_what_it_is_given(potentials):
             chain_of(system, potential, names)
     with pytest.raises(ValueError, match="may change"):
         chain_of(system, potential, ("Cu", "Ni"), mask=np.zeros(108, dtype=bool))
+
+
+def test_tables_of_names_that_are_no_elements(tmp_path):
+    """A file whose first name is no element: the others are still found where they
+    are in its tables."""
+    whole = EAM.zhou(["Al", "Cu", "Ni"])
+    whole.write(tmp_path / "three")
+    lines = (tmp_path / "three").read_text().split("\n")
+    lines[3] = lines[3].replace("Al", "Qq")
+    (tmp_path / "named").write_text("\n".join(lines))
+    named = EAM(tmp_path / "named")
+    assert named.elements == ("Cu", "Ni")
+    system, names = system_of("zhou", (3, 3, 3), seed=1)
+    chains = [chain_of(system, p, names, seed=2) for p in (whole, named)]
+    one, two = (c.run(20, 0, 0.1, *free(names)) for c in chains)
+    assert one[2] > 0 and one == pytest.approx(two, abs=1e-9)
+    neighbors = NeighborList.build(system, whole.cutoff)
+    those = np.arange(5)
+    a, b = (p._element_changes(system, neighbors, names, those) for p in (whole, named))
+    np.testing.assert_allclose(a, b, atol=1e-9)

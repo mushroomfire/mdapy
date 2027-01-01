@@ -751,7 +751,7 @@ class EAM(Calculator):
         one of the two elements, alone becomes the other, (C,) float64, from a
         list that holds every pair within the cutoff."""
         species = self._species(system)
-        to = _exchanged(species, _indices_of(elements, self.elements), atoms)
+        to = _exchanged(species, self.__indices(elements), atoms)
         if self.__gpu is None:
             given = {"model": self.__potential}
         else:
@@ -769,7 +769,7 @@ class EAM(Calculator):
         """The Monte Carlo of changes of element of the atoms where they are,
         between the elements names, which may be without atoms."""
         species = self._species(system)
-        indices = _indices_of(names, self.elements)
+        indices = self.__indices(names)
         if self.__gpu is None:
             given = {"model": self.__potential}
         else:
@@ -780,9 +780,7 @@ class EAM(Calculator):
         self, names: tuple[str, ...], seed: int, keep: tuple = ()
     ) -> _gpu.Changes:
         """The same on the GPU, without its atoms yet; keep: of _change_species."""
-        return _gpu.Changes(
-            self._swap_chain_on_device([], seed), _indices_of(names, self.elements)
-        )
+        return _gpu.Changes(self._swap_chain_on_device([], seed), self.__indices(names))
 
     def _change_species(
         self, system: System, names: tuple[str, ...]
@@ -790,6 +788,12 @@ class EAM(Calculator):
         """The species of the atoms for _change_chain_on_device, (N,) int32, and
         which elements its model keeps, all here."""
         return self._species(system), ()
+
+    def __indices(self, names: tuple[str, ...]) -> tuple[int, ...]:
+        """The indices of elements in the tables, which may hold others that are no
+        elements."""
+        _indices_of(names, self.elements)
+        return tuple(int(self.__species[SYMBOLS.index(name)]) for name in names)
 
     def _species(self, system: System) -> np.ndarray:
         """The index of each atom in the tables, (N,) int32."""

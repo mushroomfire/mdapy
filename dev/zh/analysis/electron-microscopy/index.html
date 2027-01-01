@@ -1698,6 +1698,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#bonds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        化学键
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2545,6 +2556,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#bonds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        化学键
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2826,8 +2848,68 @@
 <li><strong>随机位移。</strong> <code>vibrations</code> 是三个方向合计的均方位移 <span class="arithmatex">\(\langle u^2\rangle\)</span>，单位 Å²。它可以是一个数，可以是每种元素一个数的字典，也可以是每个原子一个数的数组，<a href="../atomic-vibrations/">原子振动</a>计算的就是这个量。<code>samples</code> 是参与平均的随机构型数。</li>
 </ul>
 <p>像和斑点只需要很少的构型，斑点之间的弱强度则需要更多。</p>
+<h2 id="bonds">化学键<a class="headerlink" href="#bonds" title="Permanent link">&para;</a></h2>
+<p>用自由原子的势计算，就没有考虑化学键对电子的影响。在晶体中，一部分电子移到键上，或者从一种元素转移到另一种元素，显微镜的快电子在小角度散射时能感受到这种变化。在 Cu、Al、Si、石墨烯和 h-BN 中，前几个反射因此改变 1% 到 9%，弱反射的变化大得多：MgO 的 (111) 反射增强 40%。定量分析薄样品和轻元素的像时，需要考虑化学键。HAADF 像用的是大角度的电子，几乎不变：样品厚约 50 Å 时，变化在 MgO 中至多是平均强度的 1.3%，在 Si 中至多是 0.5%。</p>
+<p><code>bonding_potential</code> 从 <a href="../../dft/electronic-structure/">DFT 计算</a>的密度得到这一变化。DFT 计算需要 GPU，之后的像在任何机器上都能计算。下面的例子比较一层六方氮化硼考虑和不考虑化学键时的像：</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis.microscopy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lens</span><span class="p">,</span> <span class="n">TransmissionMicroscopy</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"graphene"</span><span class="p">,</span> <span class="mf">2.504</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">15.0</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"B"</span><span class="p">,</span> <span class="s2">"N"</span><span class="p">))</span>  <span class="c1"># a sheet of h-BN</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">1300.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">bonding</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span><span class="o">.</span><span class="n">bonding_potential</span><span class="p">()</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">atoms</span><span class="p">,</span> <span class="n">crystal</span> <span class="o">=</span> <span class="n">bonding</span><span class="o">.</span><span class="n">structure_factors</span><span class="p">([(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)])</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="nb">abs</span><span class="p">(</span><span class="n">atoms</span><span class="p">),</span> <span class="nb">abs</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span>  <span class="c1"># [1.242, 1.189] and [1.131, 1.204] Å</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">across</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]]</span>  <span class="c1"># the crystal along x, y and the beam</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="n">sheet</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="s2">"graphene"</span><span class="p">,</span> <span class="mf">2.504</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">15.0</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"B"</span><span class="p">,</span> <span class="s2">"N"</span><span class="p">),</span> <span class="n">orientation</span><span class="o">=</span><span class="n">across</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="p">)</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">lens</span> <span class="o">=</span> <span class="n">Lens</span><span class="p">(</span><span class="n">defocus</span><span class="o">=-</span><span class="mi">50</span><span class="p">,</span> <span class="n">spherical</span><span class="o">=-</span><span class="mf">2e5</span><span class="p">,</span> <span class="n">aperture</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">focal_spread</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">images</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="k">for</span> <span class="n">bonds</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">bonding</span><span class="p">):</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="n">microscope</span> <span class="o">=</span> <span class="n">TransmissionMicroscopy</span><span class="p">(</span><span class="mi">80</span><span class="p">,</span> <span class="n">bonding</span><span class="o">=</span><span class="n">bonds</span><span class="p">,</span> <span class="n">vibrations</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">samples</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="n">images</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">microscope</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">sheet</span><span class="p">)</span><span class="o">.</span><span class="n">image</span><span class="p">(</span><span class="n">lens</span><span class="p">,</span> <span class="n">blur</span><span class="o">=</span><span class="mf">0.2</span><span class="p">))</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span> <span class="mi">55</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    <span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">image</span><span class="p">,</span> <span class="n">title</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">images</span><span class="p">,</span> <span class="p">(</span><span class="s2">"free atoms"</span><span class="p">,</span> <span class="s2">"with bonds"</span><span class="p">)):</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span>
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>            <span class="n">image</span><span class="o">.</span><span class="n">intensity</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"gray"</span><span class="p">,</span> <span class="n">origin</span><span class="o">=</span><span class="s2">"lower"</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">20.03</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">21.69</span><span class="p">),</span>
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>            <span class="n">vmin</span><span class="o">=</span><span class="mf">0.96</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mf">1.05</span><span class="p">,</span>
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>        <span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="n">xticks</span><span class="o">=</span><span class="p">[],</span> <span class="n">yticks</span><span class="o">=</span><span class="p">[],</span> <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">)</span>
+<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>        <span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">image</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="n">image</span><span class="o">.</span><span class="n">intensity</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="n">title</span><span class="p">)</span>
+<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>    <span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mf">0.955</span><span class="p">,</span> <span class="mf">1.07</span><span class="p">),</span> <span class="n">xlabel</span><span class="o">=</span><span class="s2">"y (Å)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"intensity"</span><span class="p">)</span>
+<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>    <span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"upper center"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/electron-microscopy-bonds"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+</code></pre></div>
+<p><img alt="一层氮化硼考虑和不考虑化学键时的像" src="../../../analysis/images/electron-microscopy-bonds.png" /></p>
+<p><em>一层 h-BN 在 80 kV 下用校正透镜得到的计算像。左：自由原子。中：考虑化学键。右：沿一条穿过 B 和 N 原子的直线的强度。考虑化学键后，氮原子（5.8 Å 处）变弱，硼原子（4.3 和 8.7 Å 处）略微变强。</em></p>
+<p><code>structure_factors</code> 返回晶胞对电子的结构因子，单位 Å，先是自由原子的，再是考虑化学键的。计算像之前，用它就能看出化学键对所用的反射是否重要。</p>
+<p><strong>样品。</strong> 用 DFT 晶胞的晶体构建样品，可以用 <code>replicate</code>，也可以用 <code>build_crystal</code>。如果样品相对 DFT 晶胞转过一个角度，就把 <code>build_crystal</code> 所用的 <code>orientation</code> 也传给 <code>bonding_potential</code>。每个原子从它在 DFT 晶胞中的位点取得密度的变化，移动时也带着这一变化，随机位移和模拟的各帧都是如此。样品相对 DFT 晶胞的应变可以达到 3%，例如来自热膨胀。</p>
+<ul>
+<li>在垂直于电子束的方向，盒子必须包含完整的晶胞。对离子键来说，每个原子分到的那一份带有电荷，如果把晶胞切断，就会出现晶体中并不存在的电场。所以 <code>specimen</code> 切出的块只有边缘正好对上时才能使用，否则会报错。</li>
+<li>样品表面的原子取体相中的变化。</li>
+<li>样品含有空位或外来原子时会报错。这时请对含缺陷的晶胞做 DFT 计算，并用这个晶胞或它的重复作为样品。</li>
+</ul>
+<p><strong>密度包含什么。</strong> 原子芯和原子核来自散射因子中的自由原子，赝势只提供价电子的变化。计算这一变化时，MDAPY 减去同一泛函下的自由原子；如果计算用的是 r2SCAN 或 HSE06，就减去 PBE 的自由原子。模守恒、超软和 PAW 赝势都可以使用。用超软和 PAW 赝势时，原子球内的密度保持平滑的形式。在 Si、BN、石墨烯、MgO 和 MgB<sub>2</sub> 中，这样略去的部分至多是结构因子的 0.25%，在结构因子很弱的反射上是 0.6%。与硅的全电子计算相比，每个原子的 X 射线结构因子在使用模守恒赝势时相差 0.002 个电子，使用另外两种时相差 0.008 个，而自由原子相差 0.080 个。一层 h-BN 的出射波与 abTEM 配合 GPAW 的结果相差不超过 0.3%（<a href="../../dft/verification/#images-of-electron-microscopes">检验方法</a>）。</p>
+<p><strong>在另一台机器上计算。</strong> <code>bonding.density</code> 是一个 <a href="../../dft/fields/"><code>VolumetricField</code></a>。在做 DFT 的机器上用 <code>write_cube</code> 保存，再在计算像的机器上重新建立对象：</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis.microscopy</span><span class="w"> </span><span class="kn">import</span> <span class="n">BondingPotential</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_volumetric</span><span class="p">,</span> <span class="n">write_cube</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">write_cube</span><span class="p">(</span><span class="s2">"bonds.cube"</span><span class="p">,</span> <span class="n">bonding</span><span class="o">.</span><span class="n">system</span><span class="p">,</span> <span class="n">bonding</span><span class="o">.</span><span class="n">density</span><span class="p">)</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">cell</span><span class="p">,</span> <span class="n">fields</span> <span class="o">=</span> <span class="n">read_volumetric</span><span class="p">(</span><span class="s2">"bonds.cube"</span><span class="p">)</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">bonding</span> <span class="o">=</span> <span class="n">BondingPotential</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">fields</span><span class="p">[</span><span class="s2">"field"</span><span class="p">])</span>
+</code></pre></div>
+<p><strong>计算量。</strong> 所需时间取决于 DFT 晶胞中有多少个不同的原子。在 4 个核上计算 10 000 个硅原子的像，有 2 个不同的原子时，时间是不考虑化学键时的 1.1 倍；有 96 个时是 3.3 倍，即 3.3 s。在 NVIDIA V100 上，同一幅像不考虑化学键时需要 0.06 s，有 2 个时 0.11 s，有 96 个时 0.48 s。有 96 个不同的原子时，扫描像的时间在 4 个核上是 1.2 倍，在 V100 上是 2 倍。倍数最大的情形是单层薄片配上有 100 个不同原子的 DFT 晶胞：V100 上的时间从 0.014 s 增加到 0.21 s。计算第一幅像之前，MDAPY 要把密度分给各个原子，100 个原子的晶胞需要 10 到 25 s，取决于处理器，只做一次。</p>
+<p><a href="#diffraction-with-multiple-scattering"><code>ConvergentBeamDiffraction</code></a> 和 <a href="../scanning-microscopy/"><code>ScanningMicroscopy</code></a> 也接受 <code>bonding</code>。<code>DiffractionContrast</code> 和 <code>ElectronDiffraction</code> 只使用自由原子。</p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>TransmissionMicroscopy(voltage=200.0, *, zone_axis=(0, 0, 1), k_max=5.0, slice_thickness=1.0, tilt=(0, 0), depths=None, vibrations=None, samples=1, seed=0, device="cpu", precision="mixed")</code></p>
+<p><code>TransmissionMicroscopy(voltage=200.0, *, zone_axis=(0, 0, 1), k_max=5.0, slice_thickness=1.0, tilt=(0, 0), depths=None, vibrations=None, samples=1, seed=0, bonding=None, device="cpu", precision="mixed")</code></p>
 <table>
 <thead>
 <tr>
@@ -2901,6 +2983,13 @@
 <td>0</td>
 <td></td>
 <td>位移的随机数种子</td>
+</tr>
+<tr>
+<td><code>bonding</code></td>
+<td>BondingPotential</td>
+<td>None</td>
+<td></td>
+<td>化学键引起的势的变化，见<a href="#bonds">化学键</a>。None 表示自由原子</td>
 </tr>
 <tr>
 <td><code>device</code></td>
@@ -3037,11 +3126,12 @@
 <li>某个深度超过盒子，或者 <code>k_max</code> 不小于 <span class="arithmatex">\(1/\lambda\)</span>；</li>
 <li>会聚束的透镜没有光阑、带有展宽，或者允许 <code>k_max</code> 以外的波通过；</li>
 <li>透镜的展宽需要超过 20 000 幅相干像，减小光阑可以减少像的数目；</li>
+<li>样品与 <code>bonding</code> 的晶胞对不上：盒子不是完整的晶胞，有原子不在任何位点上，含有晶胞中没有的元素，或者有位点空着。DFT 晶胞带电或处于激发态时也会报错；</li>
 <li>参数超出范围，或者用了 <code>device="cuda"</code> 但没有 GPU。</li>
 </ul>
 <p>体系没有 <code>element</code> 列时，报 <code>MissingProperty</code>。</p>
 <h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>原子是相互独立的：样品的势等于各个中性原子的势之和，由 <a href="../../reference/references/#lobato2026">Lobato 等 (2026)</a> 的相对论电子散射因子 <span class="arithmatex">\(f_e\)</span> 得到，适用于任意散射角。样品分成间距为 <span class="arithmatex">\(\Delta\)</span> 的平面。原子的势中变化平缓的部分，按原子到上下两个平面的距离由二者分担；原子核附近变化剧烈的部分则放在较近的平面上，否则原子散射到大角度的电子会偏少。势的波矢 <span class="arithmatex">\(\mathbf k\)</span> 取到 <code>k_max</code> 的 2.75 倍。一个平面使波的相位改变，改变量是相互作用常数 <span class="arithmatex">\(\sigma\)</span> 乘以平面的投影势：</p>
+<p>不使用 <code>bonding</code> 时，原子是相互独立的：样品的势等于各个中性原子的势之和，由 <a href="../../reference/references/#lobato2026">Lobato 等 (2026)</a> 的相对论电子散射因子 <span class="arithmatex">\(f_e\)</span> 得到，适用于任意散射角。样品分成间距为 <span class="arithmatex">\(\Delta\)</span> 的平面。原子的势中变化平缓的部分，按原子到上下两个平面的距离由二者分担；原子核附近变化剧烈的部分则放在较近的平面上，否则原子散射到大角度的电子会偏少。势的波矢 <span class="arithmatex">\(\mathbf k\)</span> 取到 <code>k_max</code> 的 2.75 倍。一个平面使波的相位改变，改变量是相互作用常数 <span class="arithmatex">\(\sigma\)</span> 乘以平面的投影势：</p>
 <div class="arithmatex">\[
 \psi \rightarrow e^{i\sigma v(\mathbf r)}\,\psi, \qquad
 \sigma v(\mathbf r) = \frac{\gamma\lambda}{A}\sum_{\mathbf k}\sum_j f_e(k)\,
@@ -3058,6 +3148,13 @@ e^{2\pi i\mathbf k\cdot(\mathbf r-\mathbf r_j)},
 \cos\big(m(\phi-\phi_{nm})\big), \qquad C_{10} = -\text{defocus},\quad C_{30} = C_S,
 \]</div>
 <p>像是 <span class="arithmatex">\(|\mathcal F^{-1}[e^{-i\chi}\psi]|^2\)</span> 对焦点和照明角度的平均。对运动的原子求平均，用的是 <a href="../../reference/references/#loane1991">Loane、Xu 和 Silcox (1991)</a> 的冻结声子方法。在样品中损失能量的电子，例如激发了等离激元的电子，没有包括在内。实验像如果没有做能量过滤，这些电子会加上一层平滑的背底。</p>
+<p>使用 <code>bonding</code> 时，在不超过 3 1/Å 的波矢上，原子 <span class="arithmatex">\(j\)</span> 的散射因子变为 <span class="arithmatex">\(f_e(k) + \Delta f_j(\mathbf k)\)</span>，其中</p>
+<div class="arithmatex">\[
+\Delta f_j(\mathbf k) = -\frac{1}{2\pi^2 a_0 k^2}\int \Delta n_j(\mathbf r)\,
+e^{-2\pi i\mathbf k\cdot\mathbf r}\,d^3r, \qquad
+\Delta n_j = \Delta n\,\frac{n_j}{\sum_i n_i},
+\]</div>
+<p><span class="arithmatex">\(a_0\)</span> 是玻尔半径，<span class="arithmatex">\(\Delta n\)</span> 是晶体的密度减去自由原子的密度，<span class="arithmatex">\(n_j\)</span> 是自由原子 <span class="arithmatex">\(j\)</span> 的密度，<a href="../../reference/references/#hirshfeld1977">Hirshfeld (1977)</a> 就按它把密度分给各个原子。这个因子是复数，并且与 <span class="arithmatex">\(\mathbf k\)</span> 的方向有关。</p>
 <p>厚晶体的结果与 Bloch 波比较过，薄晶体的结果与运动学理论比较过，也与 abTEM 比较过。使用同样的散射因子时，abTEM 的网格越细，它的出射波就越接近 MDAPY 的结果。</p>
 <div class="admonition quote">
 <p class="admonition-title">请引用</p>
@@ -3071,7 +3168,7 @@ e^{2\pi i\mathbf k\cdot(\mathbf r-\mathbf r_j)},
 <li><a href="../atomic-vibrations/">原子振动</a>从模拟中计算均方位移。</li>
 <li><a href="../../structures/build/grain-boundaries/">晶界</a>和<a href="../../structures/build/dislocations/">位错</a>介绍如何构建样品。</li>
 </ul>
-<!-- translated from d0d426a56bab -->
+<!-- translated from e438372f3d29 -->
 
 
 

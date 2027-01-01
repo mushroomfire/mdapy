@@ -1992,6 +1992,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.bonding_potential" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bonding_potential
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.bader" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3586,6 +3597,17 @@
     <span class="md-ellipsis">
       
         electrostatic_potential
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.bonding_potential" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bonding_potential
       
     </span>
   </a>
@@ -7345,6 +7367,112 @@ sawtooth too.</p>
               <div class="doc-md-description">
                 <p>eV on the grid of the density, of the zero of the eigenvalues:
 the Hartree potential averages to zero over the cell.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.ElectronicStructure.bonding_potential" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">bonding_potential</span>
+
+
+<a href="#mdapy.properties.electronic.ElectronicStructure.bonding_potential" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">bonding_potential</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>What the bonds of the crystal change in its electrostatic potential for
+the electrons of a microscope: the density of the self-consistent field
+less that of free atoms. True free atoms take the place of those of the
+pseudopotentials, with the functional and the configuration of the files
+(PBE for r2SCAN and HSE06), so that the cores are those of the scattering
+factors of <code>mdapy.analysis.microscopy</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>orientation</code>
+            </td>
+            <td>
+                  <code>sequence of three directions</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The directions of the crystal along x, y and z of the sample in the
+microscope, as for <code>build_crystal</code>. Default the crystal lies in the
+sample as in the cell.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="BondingPotential (mdapy.analysis.microscopy.BondingPotential)" href="../../microscopy/#mdapy.analysis.microscopy.BondingPotential">BondingPotential</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For <code>TransmissionMicroscopy</code>, <code>ConvergentBeamDiffraction</code> and
+<code>ScanningMicroscopy</code>, and the structure factors.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For an excited state or a cell with a charge, or a pseudopotential whose
+free atom is not that of its configuration.</p>
               </div>
             </td>
           </tr>

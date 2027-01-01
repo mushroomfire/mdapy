@@ -3663,6 +3663,11 @@
   <code>ForceBiasResult</code>. The control <code>ForceBias</code> makes the moves between the steps of molecular dynamics,
   for example between the atoms that arrive on a film, on the processor, on many processes and on
   GPUs. Both record the temperature that the moves sample, which tells whether they are too long.</li>
+<li>New: the images of electron microscopes can include the <a href="../../analysis/electron-microscopy/#bonds">bonds of the
+  crystal</a>. <code>bonding_potential</code> of an <code>ElectronicStructure</code>
+  returns what the bonds change in the electrostatic potential, from the density of a DFT calculation,
+  as a <code>BondingPotential</code>. <code>TransmissionMicroscopy</code>, <code>ConvergentBeamDiffraction</code> and
+  <code>ScanningMicroscopy</code> take it as <code>bonding</code>, on the processor and on the GPU, also with moving atoms.</li>
 <li>New: <a href="../../dft/laser-pulses/">laser pulses</a>. <code>laser_excitation</code> in <code>mdapy.properties.electronic</code>
   computes the energy that a crystal absorbs from a femtosecond laser pulse, by time-dependent
   density-functional theory in real time on NVIDIA and AMD GPUs, with LDA, PBE or PBEsol, without

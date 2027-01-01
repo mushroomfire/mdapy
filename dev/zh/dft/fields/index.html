@@ -2384,6 +2384,7 @@
 <p><strong>密度。</strong> <code>density</code> 包含两种自旋，使用超软和 PAW 赝势时还包含缀加电荷。它的积分等于价电子数。</p>
 <p><strong>磁化密度。</strong> <code>magnetization</code> 的积分等于晶胞的磁矩。非共线自旋时，它返回沿 <code>direction</code> 的分量，默认取晶胞磁化强度的方向。</p>
 <p><strong>静电势。</strong> <code>electrostatic_potential</code> 是密度的 Hartree 势加上赝势的局域部分，即电子感受到的势，不含交换关联。它的零点与本征值和 <code>fermi</code> 相同：Hartree 势在晶胞中的平均值为零。如果计算器使用了<a href="../slabs/#slabs-and-the-dipole-correction">偶极修正</a>，其中还包含锯齿势。</p>
+<p>这是赝势对应的势，不是真实样品的势。计算电子显微镜的像时，请用 <code>bonding_potential</code>，它返回<a href="../../analysis/electron-microscopy/#bonds">化学键</a>对原子势的改变。</p>
 <p><strong>动能密度。</strong> <code>kinetic_energy_density</code> 是能带的 ½ Σ f |∇ψ|²，两种自旋之和。它的积分等于能带的动能。</p>
 <p><strong>电子局域化函数。</strong> <code>elf</code> 显示电子在哪里成对。它是 <a href="../../reference/references/#becke1990">Becke 和 Edgecombe (1990)</a> 提出的函数，采用 <a href="../../reference/references/#savin1992">Savin 等 (1992)</a> 的形式，<a href="#definition">定义见下文</a>：</p>
 <ul>
@@ -2596,7 +2597,7 @@
 \]</div>
 <p>它等于自旋密度矩阵 <span class="arithmatex">\((n + \mathbf m\cdot\boldsymbol\sigma)/2\)</span> 的量子 Fisher 信息的八分之一（<a href="../../reference/references/#braunstein1994">Braunstein 和 Caves 1994</a>），正如 <span class="arithmatex">\(|\nabla n|^2/(8n)\)</span> 是经典 Fisher 信息的八分之一。</p>
 <p>最后一项描述 <span class="arithmatex">\(\mathbf m\)</span> 的转动，在 <span class="arithmatex">\(\mathbf m\)</span> 方向不变的地方为零。那里的 ELF 等于沿这个方向的共线自旋的 ELF，所有自旋一起转动也不会改变它。<span class="arithmatex">\(\tau_W\)</span> 不会超过 <span class="arithmatex">\(\tau\)</span>。只有一个旋量轨道时，<span class="arithmatex">\(\tau - \tau_W\)</span> 就是它的电流的能量。</p>
-<!-- translated from a7ea2cfc29dc -->
+<!-- translated from a9b68893bc31 -->
 
 
 

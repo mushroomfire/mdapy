@@ -2397,6 +2397,9 @@ exchange and correlation. Its zero is the zero of the eigenvalues and of <code>f
 of the Hartree potential over the cell is zero. With the <a href="../slabs/#slabs-and-the-dipole-correction">dipole
 correction</a> of the calculator, it also contains
 the sawtooth.</p>
+<p>This is the potential of the pseudopotentials, not that of a real sample. For the images of an electron
+microscope, <code>bonding_potential</code> returns what the <a href="../../analysis/electron-microscopy/#bonds">bonds</a>
+change in the potential of the atoms.</p>
 <p><strong>Kinetic energy density.</strong> <code>kinetic_energy_density</code> is ½ Σ f |∇ψ|² of the bands, for both
 spins together. Its integral is their kinetic energy.</p>
 <p><strong>Electron localization function.</strong> <code>elf</code> shows where electrons form pairs. It is the

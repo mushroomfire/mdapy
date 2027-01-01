@@ -2785,7 +2785,7 @@ displacements in Å², together with <code>samples</code>, as described for
 <a href="../electron-microscopy/#thermal-motion">transmission electron microscopy</a>. A thick sample averages
 over many atoms in every column, so a few samples are often enough.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>ScanningMicroscopy(lens, detectors, voltage=200.0, *, region=None, step=None, patterns=None, window=None, zone_axis=(0, 0, 1), k_max=None, slice_thickness=1.0, tilt=(0, 0), depths=None, vibrations=None, samples=1, seed=0, device="cpu", precision="mixed")</code></p>
+<p><code>ScanningMicroscopy(lens, detectors, voltage=200.0, *, region=None, step=None, patterns=None, window=None, zone_axis=(0, 0, 1), k_max=None, slice_thickness=1.0, tilt=(0, 0), depths=None, vibrations=None, samples=1, seed=0, bonding=None, device="cpu", precision="mixed")</code></p>
 <table>
 <thead>
 <tr>
@@ -2856,7 +2856,7 @@ over many atoms in every column, so a few samples are often enough.</p>
 </tbody>
 </table>
 <p><code>rotation</code> is the angle in degrees from x to the middle of the first segment. <code>zone_axis</code>,
-<code>slice_thickness</code>, <code>tilt</code>, <code>depths</code>, <code>vibrations</code>, <code>samples</code>, <code>seed</code>, <code>device</code> and <code>precision</code> are
+<code>slice_thickness</code>, <code>tilt</code>, <code>depths</code>, <code>vibrations</code>, <code>samples</code>, <code>seed</code>, <code>bonding</code>, <code>device</code> and <code>precision</code> are
 those of <a href="../electron-microscopy/#parameters"><code>TransmissionMicroscopy</code></a>.</p>
 <p><code>compute(system, *, progress=None, cancel=None)</code> accepts one system or several frames, with an
 <code>element</code> column. <code>progress</code> is called with the number of probes done and the number of all probes.</p>

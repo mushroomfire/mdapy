@@ -164,6 +164,8 @@ all analyses are [used in the same way](#how-an-analysis-is-used).
   around the Bragg peaks.
 - **[Powder diffraction](powder-diffraction.md)** Computes the X-ray or neutron powder
   pattern.
+- **[X-ray detector images](xray-detector.md)** Computes what a flat detector records in an
+  X-ray beam: Laue spots, powder rings and the streaks of faults.
 - **[Electron diffraction](electron-diffraction.md)** Computes the selected area pattern
   along a zone axis.
 - **[Transmission electron microscopy](electron-microscopy.md)** Computes high-resolution

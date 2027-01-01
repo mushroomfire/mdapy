@@ -949,6 +949,12 @@ I. Tanaka, Band structure diagram paths based on crystallography,
 [doi:10.1016/j.commatsci.2016.10.015](https://doi.org/10.1016/j.commatsci.2016.10.015)
 { #hinuma2017 }
 
+**Higginbotham and McGonegle (2014).** A. Higginbotham and D. McGonegle, Prediction of
+Debye-Scherrer diffraction patterns in arbitrarily strained samples, *J. Appl. Phys.*
+**115**, 174906 (2014).
+[doi:10.1063/1.4874656](https://doi.org/10.1063/1.4874656)
+{ #higginbotham2014 }
+
 **Hirth and Lothe (1982).** J. P. Hirth and J. Lothe, *Theory of
 Dislocations*, 2nd ed. (Wiley, New York, 1982).
 { #hirth1982 }

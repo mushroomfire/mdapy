@@ -37,11 +37,11 @@ class DetectorImage(Result):
         (Y, X) float64 angle about the beam from x towards y in degrees, -180 to 180.
     solid_angle : numpy.ndarray
         (Y, X) float64 solid angle of each pixel in steradians.
-    atoms : int
+    atoms : int64
         Number of atoms of the sample.
     method : str
         "direct" or "transform", how the sums over the atoms were computed.
-    nodes : dict of str to int
+    nodes : dict of str to int64
         Number of points of the average over each of "pixel_x", "pixel_y", "band",
         "divergence_x" and "divergence_y"; that of the band is the largest of any pixel.
     """

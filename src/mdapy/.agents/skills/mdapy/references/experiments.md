@@ -51,6 +51,34 @@ differently: say which radiation, and compare with an experiment of the same.
 The scattering factors are in `mdapy.elements`: `xray_form_factors`, `electron_form_factors`,
 `neutron_scattering_lengths`.
 
+## X-ray detector images
+
+`DetectorDiffraction(beam, detector)` of `mdapy.analysis.xray` computes the picture of a flat
+detector: Laue spots, powder rings, streaks of faults, as at a synchrotron or a free-electron laser,
+on the processor and on NVIDIA and AMD GPUs. Unlike `PowderDiffraction`, it keeps the orientation of
+the sample. `analysis/xray-detector.md`.
+
+```python
+from mdapy.analysis.xray import DetectorDiffraction, FlatDetector, XrayBeam
+
+copper = build_crystal("fcc", 3.615, elements="Cu", repeat=(20, 20, 20))
+beam = XrayBeam(energy=10.0, bandwidth=0.01)  # keV, relative; travels along z
+detector = FlatDetector(100.0, 0.2, (512, 512))  # mm, mm, rows and columns
+image = DetectorDiffraction(beam, detector).compute(copper)  # a DetectorImage
+angle, intensity = image.profile()  # against 2θ in degrees
+```
+
+- `intensity[row, column]` is in electrons² per atom, seen from the sample with row 0 at the bottom
+  (`origin="lower"`). `photons(fluence)` converts it. `detector.angles(beam)` returns the
+  `DetectorAngles` without a sample.
+- A narrow beam hits no reflection of a single crystal unless the crystal is turned for it: take a
+  wide `spectrum` (Laue) or tilt the beam by `direction`. For a powder pass rotated systems, whose
+  pictures are averaged.
+- Along periodic directions the weight of the atoms fades out to the faces of the box
+  (`taper=1`). This widens the spots and lowers the peaks, but keeps the integrated intensity.
+  `taper=0` is the plain sum, with streaks from the faces.
+- No absorption, multiple scattering or Compton background.
+
 ## Positrons
 
 `positron_lifetime(system)` of `mdapy.properties.defects` gives the lifetime in a crystal, a

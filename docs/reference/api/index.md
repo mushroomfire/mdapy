@@ -52,6 +52,7 @@ import mdapy as mp
 - [Structure identification](identification.md)
 - [Local order](local-order.md)
 - [Electron microscopy](microscopy.md): `mdapy.analysis.microscopy`
+- [X-ray detector images](xray.md): `mdapy.analysis.xray`
 - [Atom probe tomography](atom-probe.md): `mdapy.analysis.atom_probe`
 - [Defects and deformation](defects.md)
 - [Dynamics and trajectories](dynamics.md)

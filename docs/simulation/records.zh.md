@@ -36,6 +36,7 @@
 | `<name>_sampled_temperature` | float64 | K | `ForceBias` 设了名称时，最近一轮移动的[采样温度](force-bias.md#choosing-the-largest-move)，第一轮之前为空值（null） |
 | `<name>_sweeps` | float64 | | `SwapAtoms` 设了名称和 `max_distance` 时，这段模拟开始以来每对[近邻](swap-monte-carlo.md#swaps-of-neighbors)平均尝试过多少次 |
 | `atoms`、`<name>_arrived`、`<name>_left` | int64 | | 使用 [`Deposit`](deposition.md#results) 时的原子数。如果设了名称，还记录这段模拟开始以来到达和移除的原子数；它的 `<name>_energy` 是两者合起来增加的能量 |
+| `atoms`、`<name>_n`、`<name>_inserted`、`<name>_removed` | int64 | | 使用 [`ExchangeAtoms`](grand-canonical-monte-carlo.md#in-molecular-dynamics) 时的原子总数。设了名称时，还有它那种元素的原子数，以及这段模拟开始以来出现和消失的原子数；它的 `<name>_energy` 是这些原子增加的势能 |
 | `<name>_lambda` | float64 | | [`Switch`](switching.md) 设了名称时，λ 的值 |
 | `<name>_difference` | float64 | eV | `Switch` 设了名称时，目标势函数的能量减去原势函数的能量 |
 
@@ -138,4 +139,4 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 
 `run` 的错误见[运行分子动力学](running.md#errors)。
 
-<!-- translated from d37ef27698e6 -->
+<!-- translated from e268608db708 -->

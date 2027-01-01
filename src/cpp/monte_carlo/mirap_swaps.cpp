@@ -122,7 +122,18 @@ void MirapSwaps::load(const std::int32_t* species, std::int64_t i, const Move& m
     };
     std::vector<int>& starts = work.starts;
     std::fill(starts.begin(), starts.end(), 0);
-    for (auto p = begin; p < end; ++p) ++starts[place_of(p) + 1];
+    // what is no atom (nothing.h) has no pairs, but with the atom of the move
+    const bool none = move.a < 0 && species[i] == nothing_;
+    const auto passed = [&](std::int64_t p) {
+        const auto j = static_cast<std::int64_t>(rows_.neighbors[p]);
+        return none || (species[j] == nothing_ && !move.holds(j));
+    };
+    int count = 0;
+    for (auto p = begin; p < end; ++p) {
+        if (passed(p)) continue;
+        ++starts[place_of(p) + 1];
+        ++count;
+    }
     work.groups.clear();
     work.near_groups.clear();
     for (int k = 0; k < 2 * types; ++k) {
@@ -134,7 +145,7 @@ void MirapSwaps::load(const std::int32_t* species, std::int64_t i, const Move& m
             if (k < types) work.near_groups.push_back(work.groups.back());
         }
     }
-    work.count = static_cast<int>(end - begin);
+    work.count = count;
     work.near = starts[static_cast<std::size_t>(types)];
     work.stride = (work.count + V - 1) / V * V;
     work.atom.resize(static_cast<std::size_t>(work.count));
@@ -144,6 +155,10 @@ void MirapSwaps::load(const std::int32_t* species, std::int64_t i, const Move& m
     work.seen.resize(1, work.stride);
     const double* unit = directions_.units.data() + 3 * directions_.offsets[i];
     for (auto p = begin; p < end; ++p) {
+        if (passed(p)) {
+            if (rows_.distances[p] < model_.rc_angular) unit += 3;
+            continue;
+        }
         const int q = starts[place_of(p)]++;
         work.atom[static_cast<std::size_t>(q)] = static_cast<std::int64_t>(rows_.neighbors[p]);
         work.r[0][q] = rows_.distances[p];

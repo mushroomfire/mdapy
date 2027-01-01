@@ -34,12 +34,29 @@
   2.5 Å above the surface, so the cutoff that is right for the energy is enough.
 - New: `ElectronicStructure.local_dos` gives the [local density of
   states](../dft/stm.md#the-local-density-of-states) between two energies, a `VolumetricField`.
+- New: [grand canonical Monte Carlo](../simulation/grand-canonical-monte-carlo.md).
+  `grand_canonical_monte_carlo` in `mdapy.simulation.monte_carlo` lets the atoms of one element
+  appear and disappear at a given chemical potential, such as argon on a surface, with any potential
+  without magnetic moments, and returns a `GrandCanonicalMonteCarloResult`. The control
+  `ExchangeAtoms` does the same during molecular dynamics with an EAM, a NEP or a MIRAP, such as
+  hydrogen in a metal. A round tries many atoms at once and follows the distribution exactly, on the
+  processor and on the GPU.
+- New: [chemical potentials by insertion](../properties/insertion.md).
+  `insertion_chemical_potential` in `mdapy.properties.thermodynamics` computes that of an element
+  dissolved in a solid or a liquid by Widom's method, as an `InsertionChemicalPotential`, and
+  `gas_chemical_potential` that of an atom in a gas of H<sub>2</sub>, N<sub>2</sub>, O<sub>2</sub>,
+  He, Ne or Ar.
 - New: [force-bias Monte Carlo](../simulation/force-bias.md). `force_bias_monte_carlo` in
   `mdapy.simulation.monte_carlo` brings atoms to equilibrium at a temperature by random moves that
   are drawn towards the forces, with any potential without magnetic moments, and returns a
   `ForceBiasResult`. The control `ForceBias` makes the moves between the steps of molecular dynamics,
   for example between the atoms that arrive on a film, on the processor, on many processes and on
   GPUs. Both record the temperature that the moves sample, which tells whether they are too long.
+- New: the images of electron microscopes can include the [bonds of the
+  crystal](../analysis/electron-microscopy.md#bonds). `bonding_potential` of an `ElectronicStructure`
+  returns what the bonds change in the electrostatic potential, from the density of a DFT calculation,
+  as a `BondingPotential`. `TransmissionMicroscopy`, `ConvergentBeamDiffraction` and
+  `ScanningMicroscopy` take it as `bonding`, on the processor and on the GPU, also with moving atoms.
 - New: [laser pulses](../dft/laser-pulses.md). `laser_excitation` in `mdapy.properties.electronic`
   computes the energy that a crystal absorbs from a femtosecond laser pulse, by time-dependent
   density-functional theory in real time on NVIDIA and AMD GPUs, with LDA, PBE or PBEsol, without

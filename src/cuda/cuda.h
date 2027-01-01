@@ -28,6 +28,7 @@
 #include "calculators/stillinger_weber.h"
 #include "calculators/tersoff.h"
 #include "cuda/out_of_memory.h"
+#include "monte_carlo/exchange.h"
 #include "monte_carlo/semi_grand.h"
 #include "monte_carlo/swap.h"
 
@@ -706,18 +707,19 @@ void end_turn(Atoms& atoms);
 class SwapChain {
 public:
     // pairs and max_distance as of monte_carlo::SwapChain; no pairs for changes
-    // of single atoms alone.
+    // of single atoms alone. nothing: whether the last species of the model is no atom
+    // (monte_carlo/nothing.h).
     SwapChain(const calculators::EamPotential& potential,
               const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
-              double max_distance);
+              double max_distance, bool nothing = false);
     // model prepared (NepModel::prepare)
     SwapChain(const calculators::NepModel& model, const std::vector<std::pair<int, int>>& pairs,
-              std::uint64_t seed, double max_distance);
+              std::uint64_t seed, double max_distance, bool nothing = false);
     // model of the elements and of the composition of the atoms; precision, at_once and team
     // as make_mirap_swaps (cuda/swap.cuh) takes them
     SwapChain(const calculators::MirapModel& model, const std::vector<std::pair<int, int>>& pairs,
               std::uint64_t seed, double max_distance, Precision precision, std::int64_t at_once,
-              int team);
+              int team, bool nothing = false);
     ~SwapChain();
     // The atoms where they are, which start the chain again with the batches of
     // batch_size: from a list of the host that holds every pair within the
@@ -750,6 +752,7 @@ public:
 
 private:
     friend class ChangeChain;
+    friend class ExchangeChain;
     struct Impl;
     std::unique_ptr<Impl> impl_;
 };
@@ -774,6 +777,30 @@ public:
                                   const monte_carlo::Weights& weights);
     const std::vector<std::int64_t>& numbers() const;
     void members(std::int32_t* out) const;  // (n,), in the order of the caller
+
+private:
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
+};
+
+// The Monte Carlo of atoms that come and go of monte_carlo/exchange.h, whose
+// energies, and what is kept of each atom, are of a chain of swaps on the device of
+// a potential with nothing, which must outlive it. The order of the points and the
+// decisions are made by the processor, by the same code as its own.
+class ExchangeChain {
+public:
+    explicit ExchangeChain(SwapChain& chain, std::uint64_t seed);
+    ~ExchangeChain();
+    // The atoms and trial points where they are, in the order and with the list
+    // that monte_carlo::ExchangeChain takes.
+    void place(std::int64_t n, const std::int32_t* species, const double* positions,
+               const double* matrix, const double* origin, const bool* pbc,
+               const std::int64_t* offsets, const index_t* neighbors, const std::int8_t* shifts,
+               int gas, const std::uint8_t* points);
+    monte_carlo::ExchangeCounts round(std::uint64_t number, double kt, double log_ratio,
+                                      double min_distance);
+    double energy();
+    const std::vector<std::int32_t>& species() const;
 
 private:
     struct Impl;

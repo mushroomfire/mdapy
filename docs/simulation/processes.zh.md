@@ -102,7 +102,7 @@ with MolecularDynamics(
 
 ## 能运行什么 { #what-it-runs }
 
-所有系综都可以在多个进程上运行。[控制项](controls.md)中只有 `SwapAtoms`、`ChangeElements` 和 `SpinLangevin` 不行，它们只能在一个进程上运行；凡是带[磁矩](spin-lattice.md)的模拟也是如此。
+所有系综都可以在多个进程上运行。[控制项](controls.md)中只有 `SwapAtoms`、`ChangeElements`、`ExchangeAtoms` 和 `SpinLangevin` 不行，它们只能在一个进程上运行；凡是带[磁矩](spin-lattice.md)的模拟也是如此。
 
 支持的势函数有：
 
@@ -199,7 +199,7 @@ srun -N 2 --ntasks-per-node=4 --gpus-per-node=4 --mpi=pmix python heat.py
 
 - 盒子收缩到了这样薄；
 - `Switch` 换成的势函数作用距离太长，盒子容纳不下；
-- 用了 `SwapAtoms` 或 `ChangeElements`，或者在每个进程各用一块 GPU 时用了 `Deposit`；
+- 用了 `SwapAtoms`、`ChangeElements` 或 `ExchangeAtoms`，或者在每个进程各用一块 GPU 时用了 `Deposit`；
 - 某个原子在两次重建近邻列表之间移动超过一个区块。这说明时间步长太大了。
 
-<!-- translated from 1a231d89a408 -->
+<!-- translated from 02d9fb2e2376 -->

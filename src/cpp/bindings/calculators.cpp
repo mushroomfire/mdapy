@@ -7,12 +7,14 @@
 
 #include <nanobind/nanobind.h>
 #include <nanobind/ndarray.h>
+#include <nanobind/stl/array.h>
 #include <nanobind/stl/optional.h>
 #include <nanobind/stl/pair.h>
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/vector.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <limits>
@@ -41,8 +43,10 @@
 #include "neighbor/frames.h"
 #include "core/index.h"
 #include "core/parallel.h"
+#include "monte_carlo/exchange.h"
 #include "monte_carlo/mirap_swaps.h"
 #include "monte_carlo/nep_swaps.h"
+#include "monte_carlo/nothing.h"
 #include "monte_carlo/semi_grand.h"
 #include "monte_carlo/swap.h"
 
@@ -333,18 +337,23 @@ std::pair<int, double> reach_of(const Model& model) {
     }
 }
 
-// What makes the energy, a Swaps, of a model and a list.
+// What makes the energy, a Swaps, of a model and a list. nothing: the species
+// that is no atom, -1 for none (monte_carlo/nothing.h).
 template <class Swaps, class Model>
 monte_carlo::MakeEnergy energy_maker(const Model& model, Positions positions, Matrix matrix,
-                                     Offsets offsets, Neighbors neighbors, Shifts shifts) {
-    return [&model, x = positions.data(), h = matrix.data(), o = offsets.data(),
+                                     Offsets offsets, Neighbors neighbors, Shifts shifts,
+                                     int nothing = -1) {
+    return [&model, nothing, x = positions.data(), h = matrix.data(), o = offsets.data(),
             j = neighbors.data(), s = shifts.data()](const monte_carlo::Rows& rows)
                -> std::unique_ptr<monte_carlo::SwapEnergy> {
+        std::unique_ptr<Swaps> energy;
         if constexpr (std::is_same_v<Swaps, monte_carlo::EamSwaps>) {
-            return std::make_unique<Swaps>(model, rows);
+            energy = std::make_unique<Swaps>(model, rows);
         } else {
-            return std::make_unique<Swaps>(model, rows, x, h, o, j, s);
+            energy = std::make_unique<Swaps>(model, rows, x, h, o, j, s);
         }
+        energy->set_nothing(nothing);
+        return energy;
     };
 }
 
@@ -365,11 +374,39 @@ void make_changes(monte_carlo::ChangeChain* chain, const Model& model, Species s
         std::move(set), bytes_of(mask), seed);
 }
 
-// atoms: (C,) and to: (C,) the species that each of them alone becomes.
+// The chain of atoms of the species gas that come and go: a model with nothing.
+// points: (n,) the atoms and trial points that may.
+template <class Swaps, class Model>
+void make_exchanges(monte_carlo::ExchangeChain* chain, const Model& model, Species species,
+                    Positions positions, Matrix matrix, Offsets offsets, Neighbors neighbors,
+                    Shifts shifts, std::array<double, 3> origin, std::array<bool, 3> pbc, int gas,
+                    std::optional<Mask> points, std::uint64_t seed) {
+    const int types = reach_of(model).first;
+    const double cutoff = reach_of(model).second;
+    check_swaps(types, species, positions, offsets, neighbors, shifts, points);
+    const auto make =
+        energy_maker<Swaps>(model, positions, matrix, offsets, neighbors, shifts, types - 1);
+    nb::gil_scoped_release release;
+    new (chain) monte_carlo::ExchangeChain(
+        types, cutoff, make, static_cast<std::int64_t>(species.shape(0)), species.data(),
+        positions.data(), matrix.data(), origin.data(), pbc.data(), offsets.data(),
+        neighbors.data(), shifts.data(), gas, bytes_of(points), seed);
+}
+
+// What a round did: points that were not there, inserted, points that were there,
+// removed, the sum of the changes of the energy, energies computed and in how many
+// steps.
+nb::tuple tuple_of(const monte_carlo::ExchangeCounts& c) {
+    return nb::make_tuple(c.trials, c.inserted, c.present, c.removed, c.energy, c.energies,
+                          c.steps);
+}
+
+// atoms: (C,) and to: (C,) the species that each of them alone becomes. nothing:
+// as of energy_maker.
 template <class Swaps, class Model>
 nb::object single_changes(const Model& model, Species species, Positions positions, Matrix matrix,
                           Offsets offsets, Neighbors neighbors, Shifts shifts, Atoms atoms,
-                          Species to) {
+                          Species to, int nothing) {
     const int types = reach_of(model).first;
     const double cutoff = reach_of(model).second;
     check_swaps(types, species, positions, offsets, neighbors, shifts, std::nullopt);
@@ -381,7 +418,8 @@ nb::object single_changes(const Model& model, Species species, Positions positio
             throw std::invalid_argument("no such atom or species");
         }
     }
-    const auto make = energy_maker<Swaps>(model, positions, matrix, offsets, neighbors, shifts);
+    const auto make =
+        energy_maker<Swaps>(model, positions, matrix, offsets, neighbors, shifts, nothing);
     double* changes;
     const std::size_t shape[1] = {atoms.shape(0)};
     nb::object out = new_array(1, shape, changes);
@@ -415,11 +453,28 @@ nb::object copied(const std::vector<T>& values) {
 }
 
 template <class Swaps, class Model>
+void bind_single_changes(nb::module_& m) {
+    m.def("single_changes", &single_changes<Swaps, Model>, nb::arg("model"), nb::arg("species"),
+          nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"), nb::arg("neighbors"),
+          nb::arg("shifts"), nb::arg("atoms"), nb::arg("to"), nb::arg("nothing") = -1);
+    m.def("with_nothing", [](const Model& model) { return monte_carlo::with_nothing(model); },
+          nb::arg("model"));
+}
+
+template <class Swaps, class Model>
 void bind_changes(nb::class_<monte_carlo::ChangeChain>& chain) {
     chain.def("__init__", &make_changes<Swaps, Model>, nb::keep_alive<1, 2>(), nb::arg("model"),
               nb::arg("species"), nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"),
               nb::arg("neighbors"), nb::arg("shifts"), nb::arg("set"), nb::arg("mask").none(),
               nb::arg("seed"));
+}
+
+template <class Swaps, class Model>
+void bind_exchanges(nb::class_<monte_carlo::ExchangeChain>& chain) {
+    chain.def("__init__", &make_exchanges<Swaps, Model>, nb::keep_alive<1, 2>(),
+              nb::arg("model"), nb::arg("species"), nb::arg("positions"), nb::arg("matrix"),
+              nb::arg("offsets"), nb::arg("neighbors"), nb::arg("shifts"), nb::arg("origin"),
+              nb::arg("pbc"), nb::arg("gas"), nb::arg("points").none(), nb::arg("seed"));
 }
 
 // The first pass of EAM for the first centers atoms: their embedding
@@ -1622,9 +1677,72 @@ void bind_calculators(nb::module_& m) {
                      [](const monte_carlo::ChangeChain& chain) { return copied(chain.members()); })
         .def_prop_ro("numbers",
                      [](const monte_carlo::ChangeChain& chain) { return copied(chain.numbers()); });
-    m.def("single_changes", &single_changes<monte_carlo::EamSwaps, calculators::EamPotential>);
-    m.def("single_changes", &single_changes<monte_carlo::NepSwaps, calculators::NepModel>);
-    m.def("single_changes", &single_changes<monte_carlo::MirapSwaps, calculators::MirapModel>);
+    nb::class_<monte_carlo::ExchangeChain> exchanges(m, "ExchangeChain");
+    bind_exchanges<monte_carlo::EamSwaps, calculators::EamPotential>(exchanges);
+    bind_exchanges<monte_carlo::NepSwaps, calculators::NepModel>(exchanges);
+    bind_exchanges<monte_carlo::MirapSwaps, calculators::MirapModel>(exchanges);
+    exchanges
+        .def("round",
+             [](monte_carlo::ExchangeChain& chain, std::uint64_t number, double kt,
+                double log_ratio, double min_distance) {
+                 monte_carlo::ExchangeCounts counts;
+                 {
+                     nb::gil_scoped_release release;
+                     counts = chain.round(number, kt, log_ratio, min_distance);
+                 }
+                 return tuple_of(counts);
+             },
+             nb::arg("number"), nb::arg("kt"), nb::arg("log_ratio"), nb::arg("min_distance"))
+        .def("energy",
+             [](monte_carlo::ExchangeChain& chain) {
+                 nb::gil_scoped_release release;
+                 return chain.energy();
+             })
+        .def_prop_ro("species", [](const monte_carlo::ExchangeChain& chain) {
+            return copied(chain.species());
+        });
+    nb::class_<monte_carlo::ExchangePoints>(m, "ExchangePoints")
+        .def("__init__",
+             [](monte_carlo::ExchangePoints* out, Positions positions, Matrix matrix,
+                std::array<double, 3> origin, std::array<bool, 3> pbc, double cutoff,
+                std::optional<Mask> points) {
+                 if (points && points->shape(0) != positions.shape(0)) {
+                     throw std::invalid_argument("the mask does not fit the atoms");
+                 }
+                 new (out) monte_carlo::ExchangePoints(
+                     static_cast<std::int64_t>(positions.shape(0)), positions.data(),
+                     matrix.data(), origin.data(), pbc.data(), cutoff, bytes_of(points));
+             },
+             nb::arg("positions"), nb::arg("matrix"), nb::arg("origin"), nb::arg("pbc"),
+             nb::arg("cutoff"), nb::arg("points").none())
+        // the points in the order of a round and the number each decides with
+        .def("order",
+             [](const monte_carlo::ExchangePoints& points, std::uint64_t seed,
+                std::uint64_t number) {
+                 std::vector<std::int64_t> atoms;
+                 std::vector<double> uniforms;
+                 for (const auto& decision : points.order(seed, number)) {
+                     atoms.push_back(decision.atom);
+                     uniforms.push_back(decision.uniform);
+                 }
+                 return nb::make_tuple(copied(atoms), copied(uniforms));
+             },
+             nb::arg("seed"), nb::arg("number"));
+    m.def("trial_number", &monte_carlo::trial_number, nb::arg("mean"), nb::arg("seed"),
+          nb::arg("number"));
+    // (count, 3) fractions of the box
+    m.def("trial_places",
+          [](std::size_t count, std::uint64_t seed, std::uint64_t number) {
+              double* data;
+              const std::size_t shape[2] = {count, 3};
+              nb::object out = new_array(2, shape, data);
+              monte_carlo::trial_places(static_cast<std::int64_t>(count), seed, number, data);
+              return out;
+          },
+          nb::arg("count"), nb::arg("seed"), nb::arg("number"));
+    bind_single_changes<monte_carlo::EamSwaps, calculators::EamPotential>(m);
+    bind_single_changes<monte_carlo::NepSwaps, calculators::NepModel>(m);
+    bind_single_changes<monte_carlo::MirapSwaps, calculators::MirapModel>(m);
     m.def("make_nep", &make_nep, nb::arg("sizes"), nb::arg("rc_radial"), nb::arg("rc_angular"),
           nb::arg("w0"), nb::arg("b0"), nb::arg("w1"), nb::arg("b1"), nb::arg("c_radial"),
           nb::arg("c_angular"), nb::arg("q_scaler"), nb::arg("zbl"));

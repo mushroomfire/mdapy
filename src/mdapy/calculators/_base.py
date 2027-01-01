@@ -7,7 +7,7 @@
 
 import copy
 from abc import ABC, abstractmethod
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Any, NamedTuple
 
@@ -409,6 +409,84 @@ def _changes_of(
             return _native.ChangeChain(model, *place, *rows, list(indices), mask, seed)
         chain.place(*place, *rows, mask)
         return chain
+
+
+class _Gas(NamedTuple):
+    """A potential for atoms of one element that come and go: with one species
+    more, which is no atom (monte_carlo/nothing.h)."""
+
+    species: np.ndarray  # of the atoms, (N,) int32
+    gas: int  # the species of the atoms that come and go
+    nothing: int  # that of a place without an atom
+    model: Any  # of the native code, None on the GPU
+    cutoff: float  # the largest of any two of its species
+    # on the GPU what makes, from a seed, its swaps without pairs and atoms yet, of the
+    # model with nothing
+    on_device: Callable[[int], Any] | None = None
+    # the elements of its model there, where it leaves out those that the atoms lack
+    elements: tuple[int, ...] = ()
+
+
+def _with_points(
+    gas: _Gas, box: Any, positions: np.ndarray, neighbors: Any
+) -> tuple[tuple, tuple]:
+    """The atoms of a system and then points without an atom, at the positions
+    (N + M, 3) float64: their species, places and box, and the pairs of a list of
+    them all."""
+    species = np.full(len(positions), gas.nothing, np.int32)
+    species[: len(gas.species)] = gas.species
+    place = (
+        species,
+        np.ascontiguousarray(positions),
+        np.ascontiguousarray(box.matrix),
+    )
+    return place, (neighbors.offsets, neighbors.j, neighbors.shifts)
+
+
+def _insertions(
+    gas: _Gas, box: Any, positions: np.ndarray, neighbors: Any, those: np.ndarray
+) -> np.ndarray:
+    """The changes of the energy, (C,) float64, when an atom of the gas comes to
+    each of those points, (C,) int64, alone; positions: as of _with_points;
+    neighbors: with every pair of them within the cutoff."""
+    with neighbors._reading():
+        place, rows = _with_points(gas, box, positions, neighbors)
+        to = np.full(len(those), gas.gas, np.int32)
+        if gas.on_device is not None:
+            chain = gas.on_device(0)
+            chain.place(*place, *rows, None)
+            return chain.changes(those, to)
+        return _native.single_changes(gas.model, *place, *rows, those, to, gas.nothing)
+
+
+def _exchange_chain(
+    gas: _Gas,
+    box: Any,
+    positions: np.ndarray,
+    neighbors: Any,
+    movable: np.ndarray,
+    seed: int,
+    held: dict[tuple, Any] | None = None,
+) -> Any:
+    """The atoms of a system and then points where atoms of the gas may come, for
+    rounds of monte_carlo/exchange.h. movable: (N + M,) bool, which of them may
+    come or go; positions and neighbors: as of _insertions; held: the chain on the
+    GPU by its model, for the next rounds of the seed."""
+    with neighbors._reading():
+        place, rows = _with_points(gas, box, positions, neighbors)
+        points = (box.origin.tolist(), box.pbc.tolist(), gas.gas, movable)
+        if gas.on_device is not None:
+            from mdapy.calculators import _gpu
+
+            held = {} if held is None else held
+            chain = held.get(gas.elements)
+            if chain is None:
+                held.clear()
+                chain = _gpu.cuda().ExchangeChain(gas.on_device(seed), seed)
+                held[gas.elements] = chain
+            chain.place(*place, *rows, *points)
+            return chain
+        return _native.ExchangeChain(gas.model, *place, *rows, *points, seed)
 
 
 def for_small_strains(calculator: Calculator, system: System) -> Calculator:

@@ -86,7 +86,7 @@ the top of the page finds any name.
 | mixed precision | on the GPU, the distance and the terms of each pair in single precision, the positions, the velocities and the sums in double |
 | `iterate` | of `MolecularDynamics`: a run that gives the atoms every `save_every` steps as it reaches them and keeps none, going on as they are read |
 | group | of molecular dynamics: an (N,) bool mask over the atoms of the system, on which a control acts |
-| controls | of a run of molecular dynamics: `Hold`, `Move`, `AddForce` and `Langevin`, what is done to groups of atoms during the run, `Deform`, what is done to the box, `AdaptiveTimestep`, how long the steps are, `Switch`, the potential turned into another, `Wall`, flat walls that reflect the atoms, `Indenter`, indenters that push them, `ElectronicStopping`, the friction of the electrons on the fast atoms, `TwoTemperature`, the electrons of a two-temperature model, `SpinLangevin`, the bath of magnetic moments, `SwapAtoms`, atoms of different elements that trade places, `ChangeElements`, atoms that become of another element, and `Deposit`, the atoms that arrive at a surface, given by `controls` of `run` or `iterate` |
+| controls | of a run of molecular dynamics: `Hold`, `Move`, `AddForce` and `Langevin`, what is done to groups of atoms during the run, `Deform`, what is done to the box, `AdaptiveTimestep`, how long the steps are, `Switch`, the potential turned into another, `Wall`, flat walls that reflect the atoms, `Indenter`, indenters that push them, `ElectronicStopping`, the friction of the electrons on the fast atoms, `TwoTemperature`, the electrons of a two-temperature model, `SpinLangevin`, the bath of magnetic moments, `SwapAtoms`, atoms of different elements that trade places, `ChangeElements`, atoms that become of another element, `ExchangeAtoms`, atoms of one element that come and go, and `Deposit`, the atoms that arrive at a surface, given by `controls` of `run` or `iterate` |
 | wall | of `Wall`: a plane across an axis that reflects the atoms that pass it, each put back by as far as it passed with its velocity across the plane turned to 2u − v, u that of the wall; a still wall is a momentum mirror, a moving one a piston |
 | piston, momentum mirror | a wall that moves into a crystal and drives a shock wave into it, and a still wall that a crystal moving towards it hits, the same shock seen from the piston |
 | electronic stopping | of `ElectronicStopping`: the energy a fast atom loses to the electrons it passes through, as a friction F = −S_e(E) v/|v| on the atoms of a kinetic energy E above a threshold, S_e the stopping power in eV/Å, from a table of each element as LAMMPS's `fix electron/stopping`; `electronic_loss` is the energy the electrons took |
@@ -144,6 +144,9 @@ the top of the page finds any name.
 | place (Monte Carlo of changes of element) | an atom that may change: one that `mask` allows, of an element in `chemical_potentials`; fractions are among these |
 | force-bias Monte Carlo | every atom moves at once by a random distance drawn towards the force on it, and no move is rejected: equilibrium at a temperature, without time, at a temperature the higher the longer the moves; `force_bias_monte_carlo`, and `ForceBias` during molecular dynamics |
 | sampled temperature | of force-bias Monte Carlo: the temperature at which atoms of a solid near equilibrium feel the forces that were found; the part above the temperature given is the error of the length of the moves; `sampled_temperature` |
+| grand canonical ensemble | the chemical potential of an element is given and the number of its atoms fluctuates: atoms appear and disappear until they are in equilibrium with a reservoir, such as a gas; `grand_canonical_monte_carlo`, and `ExchangeAtoms` during molecular dynamics |
+| trials (grand canonical Monte Carlo) | the random places at which an atom is tried in a round, their number drawn from the Poisson distribution with the mean `trials` |
+| insertion (method of Widom) | one more atom tried at random places of a configuration: the change of the energy is computed and nothing is changed; its average gives the chemical potential; `insertion_chemical_potential` |
 | virtual change (of element) | an atom of one element tried as another in a configuration: the change of the energy is computed and nothing is changed; `chemical_potential_difference` |
 | phase boundary of an alloy | the fractions of two phases in equilibrium against the temperature: `AlloyPhaseBoundary`, from `follow_phase_boundary`. `PhaseBoundary` is that of one element, in pressure and temperature |
 | unlike (of an `AlloyFreeEnergy`) | the fraction of atoms next to a perfect crystal that are of another element than in it, at most 1 %, from which its free energy is corrected |
@@ -434,6 +437,7 @@ the top of the page finds any name.
 | zone axis | the direction of a beam through a crystal, along which the planes whose spots it shows lie; [uvw] of the cell |
 | scattering factor of electrons | how strongly an atom scatters electrons at a wave number, in Å, falling with q faster than its form factor for X-rays; `electron_form_factors` |
 | multislice method | the path of fast electrons through a sample: planes that change the phase of the wave by their projected potential, and free propagation from each to the next; `TransmissionMicroscopy` |
+| bonding potential | what the bonds of a crystal change in its electrostatic potential: the density of a DFT calculation less that of free atoms, shared among the atoms; `BondingPotential` |
 | exit wave | the wave of the electrons at the surface where they leave the sample, before the lens; `ExitWave` |
 | HRTEM | high-resolution transmission electron microscopy: the interference image of the exit wave through the objective lens, which shows columns of atoms; `ExitWave.image` |
 | convergent beam diffraction, CBED | the pattern of a beam focused on a point of the sample: a disk for each spot; `ConvergentBeamDiffraction` |
@@ -677,8 +681,9 @@ Boolean options are named positively, for example `include_self=True`.
   `minimize`, `neb`, `dimer`, `ParallelTempering`, `temperature_ladder`,
   `thermal_velocities`, `set_pka`, the controls of a run in
   `mdapy.simulation.controls`, and Monte Carlo in `mdapy.simulation.monte_carlo`:
-  `swap_monte_carlo`, `semi_grand_monte_carlo`, `spin_monte_carlo`,
-  `find_events`, `kinetic_monte_carlo`.
+  `swap_monte_carlo`, `semi_grand_monte_carlo`,
+  `grand_canonical_monte_carlo`, `spin_monte_carlo`, `find_events`,
+  `kinetic_monte_carlo`.
 - **Properties of materials** are functions in `mdapy.properties`, grouped by what
   they give, whatever the method: `defects`, `elastic`, `phonons`, `transport`,
   `thermodynamics`, `electronic` and `magnetism`, such as

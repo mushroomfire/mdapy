@@ -84,7 +84,7 @@
 | 混合精度（mixed precision） | 在 GPU 上，每对原子的距离和各项用单精度，位置、速度和求和用双精度 |
 | `iterate` | `MolecularDynamics` 的一种运行方式：每到 `save_every` 步给出原子而不保存任何一份，在读取过程中继续运行 |
 | 原子组（group） | 分子动力学中体系原子上的 (N,) bool 掩码，控制项作用于它 |
-| 控制项（controls） | 分子动力学运行的控制项：`Hold`、`Move`、`AddForce` 和 `Langevin`（运行中对原子组的操作），`Deform`（对盒子的操作），`AdaptiveTimestep`（步长多长），`Switch`（把势函数过渡为另一个），`Wall`（反射原子的平面壁），`Indenter`（推动原子的压头），`ElectronicStopping`（电子对快原子的摩擦），`TwoTemperature`（双温模型的电子），`SpinLangevin`（磁矩的热浴），`SwapAtoms`（不同元素的原子交换位置），`ChangeElements`（原子变成另一种元素），以及 `Deposit`（到达表面的原子），通过 `run` 或 `iterate` 的 `controls` 给出 |
+| 控制项（controls） | 分子动力学运行的控制项：`Hold`、`Move`、`AddForce` 和 `Langevin`（运行中对原子组的操作），`Deform`（对盒子的操作），`AdaptiveTimestep`（步长多长），`Switch`（把势函数过渡为另一个），`Wall`（反射原子的平面壁），`Indenter`（推动原子的压头），`ElectronicStopping`（电子对快原子的摩擦），`TwoTemperature`（双温模型的电子），`SpinLangevin`（磁矩的热浴），`SwapAtoms`（不同元素的原子交换位置），`ChangeElements`（原子变成另一种元素），`ExchangeAtoms`（一种元素的原子出现和消失），以及 `Deposit`（到达表面的原子），通过 `run` 或 `iterate` 的 `controls` 给出 |
 | 壁面（wall） | `Wall` 的壁：垂直于某轴、反射穿过它的原子的平面，每个原子按穿过的距离放回，垂直于平面的速度变为 2u − v，u 为壁的速度；静止壁是动量镜，运动壁是活塞 |
 | 活塞、动量镜（piston, momentum mirror） | 向晶体内运动、在其中驱动冲击波的壁，以及向它运动的晶体撞上的静止壁，二者是从活塞参考系看到的同一冲击 |
 | 电子阻止（electronic stopping） | `ElectronicStopping` 的电子阻止：快原子穿过电子时损失给电子的能量，作为摩擦力 F = −S_e(E) v/|v| 作用于动能 E 超过阈值的原子，S_e 是阻止本领（eV/Å），取自每种元素的表，与 LAMMPS 的 `fix electron/stopping` 相同；`electronic_loss` 是电子拿走的能量 |
@@ -142,6 +142,9 @@
 | 可改变的位置（place） | 改变元素时，`mask` 允许、且元素在 `chemical_potentials` 中的原子；原子分数按这些原子计算 |
 | 力偏置蒙特卡洛（force-bias Monte Carlo） | 所有原子同时移动随机的距离，移动偏向受力的方向，全部接受：在某个温度下达到平衡，没有时间；移动距离越长，实际的温度越高；`force_bias_monte_carlo`，在分子动力学中是 `ForceBias` |
 | 采样温度（sampled temperature） | 用于力偏置蒙特卡洛：在接近平衡的固体中，原子在这个温度下才会受到所算出的力；高出指定温度的部分是移动距离造成的误差；`sampled_temperature` |
+| 巨正则系综（grand canonical ensemble） | 给定一种元素的化学势，它的原子数随之涨落：原子出现又消失，直到与原子库（例如一种气体）达到平衡；`grand_canonical_monte_carlo`，分子动力学过程中用 `ExchangeAtoms` |
+| 尝试（trials，巨正则蒙特卡洛） | 一轮中尝试放入原子的随机位置，个数服从平均值为 `trials` 的 Poisson 分布 |
+| 插入（insertion，Widom 方法） | 在一个构型的随机位置试着多放一个原子：只计算能量变化，不作任何改变，由它的平均得到化学势；`insertion_chemical_potential` |
 | 虚拟换元（virtual change） | 在一个构型中把某元素的一个原子试作另一元素：只计算能量变化，不作任何改变；`chemical_potential_difference` |
 | 合金的相界（phase boundary of an alloy） | 两相平衡时各自的原子分数随温度的变化：`AlloyPhaseBoundary`，由 `follow_phase_boundary` 得到。`PhaseBoundary` 是单一元素的相界，以压强和温度为坐标 |
 | 异类原子占比（unlike） | `AlloyFreeEnergy` 的属性：在起点处，元素与完美晶体中不同的原子所占的比例，不超过 1 %，用来修正完美晶体的自由能 |
@@ -432,6 +435,7 @@
 | 晶带轴（zone axis） | 电子束穿过晶体的方向，沿它的晶面产生图中的斑点；以晶胞的 [uvw] 表示 |
 | 电子散射因子（scattering factor of electrons） | 原子在某波数处散射电子的强弱（Å），随 q 下降快于其 X 射线形状因子；`electron_form_factors` |
 | 多片层法（multislice method） | 快电子穿过样品的算法：每个平面按投影势改变波的相位，平面之间自由传播；`TransmissionMicroscopy` |
+| 键合势（bonding potential） | 化学键对晶体静电势的改变：DFT 的密度减去自由原子的密度，再分给各个原子；`BondingPotential` |
 | 出射波（exit wave） | 电子离开样品表面处的波，还没有经过透镜；`ExitWave` |
 | 高分辨透射电子显微术（HRTEM） | 出射波经物镜形成的干涉像，能看到原子柱；`ExitWave.image` |
 | 会聚束衍射（convergent beam diffraction, CBED） | 电子束聚焦在样品一点上的衍射花样，每个斑点展开成一个圆盘；`ConvergentBeamDiffraction` |
@@ -664,10 +668,10 @@
 - **构建结构**用 `build_*` 函数。
 - **读写**用 `read`、`write` 和 `read_trajectory`。
 - 与其他软件包的**转换**位于 `mdapy.interop`，是 `to_*` 和 `from_*` 函数。
-- **运行模拟**位于 `mdapy.simulation`：`MolecularDynamics`、`minimize`、`neb`、`dimer`、`ParallelTempering`、`temperature_ladder`、`thermal_velocities`、`set_pka`，`mdapy.simulation.controls` 中一次运行的控制项，以及 `mdapy.simulation.monte_carlo` 中的蒙特卡洛：`swap_monte_carlo`、`semi_grand_monte_carlo`、`spin_monte_carlo`、`find_events`、`kinetic_monte_carlo`。
+- **运行模拟**位于 `mdapy.simulation`：`MolecularDynamics`、`minimize`、`neb`、`dimer`、`ParallelTempering`、`temperature_ladder`、`thermal_velocities`、`set_pka`，`mdapy.simulation.controls` 中一次运行的控制项，以及 `mdapy.simulation.monte_carlo` 中的蒙特卡洛：`swap_monte_carlo`、`semi_grand_monte_carlo`、`grand_canonical_monte_carlo`、`spin_monte_carlo`、`find_events`、`kinetic_monte_carlo`。
 - **材料性质**是 `mdapy.properties` 中的函数，按给出的结果分组，与方法无关：`defects`、`elastic`、`phonons`、`transport`、`thermodynamics`、`electronic` 和 `magnetism`，如 `mdapy.properties.elastic.elastic_constants`。
 - `get_*` 只读取一个值；从不启动计算。
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 01ff23248f4d -->
+<!-- translated from 4ed3e811ecf0 -->

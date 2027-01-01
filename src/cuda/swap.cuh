@@ -24,6 +24,7 @@ using Word = unsigned long long;      // of the atomics, 64 bits as std::uint64_
 
 struct SwapView {
     std::int64_t n;
+    int nothing;  // the species that is no atom (monte_carlo/nothing.h), -1 for none
     // The pairs of each atom: of the host, those within the cutoff by offsets,
     // with their distances or, for a potential that needs their directions, the
     // images of the box they reach through, three each; or of the list of the
@@ -120,6 +121,19 @@ __device__ inline bool pair_at(const SwapView& v, const SwapRow& row, std::int64
     }
     double d[3];
     return vector_at(v, row, p, j, d, r);
+}
+
+// Whether atom i feels its neighbor j: what is no atom feels nothing and is not
+// felt, whatever its distance, which may be zero.
+__device__ inline bool felt(const SwapView& v, std::int64_t i, std::int32_t j) {
+    return v.species[i] != v.nothing && v.species[j] != v.nothing;
+}
+
+// The same of an atom i that alone changes its species, as it is before or after:
+// what it is itself is for the tables. What is kept of a place without an atom is
+// not changed with those around, and all computed when an atom comes there.
+__device__ inline bool felt_by_changing(const SwapView& v, std::int64_t i, std::int32_t j) {
+    return j == i || v.species[j] != v.nothing;
 }
 
 // What the threads of a block wrote, to shared memory and to the device, is

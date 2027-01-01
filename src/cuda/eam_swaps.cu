@@ -56,7 +56,7 @@ __global__ void densities(SwapView v, EamView e, double* energies) {
     std::int32_t j;
     double r;
     for (std::int64_t p = row.begin; p < row.end; ++p) {
-        if (!pair_at(v, row, p, j, r)) continue;
+        if (!pair_at(v, row, p, j, r) || !felt(v, i, j)) continue;
         const int sj = v.species[j];
         rho += density_of(e, sj, si, r);
         pair += pair_of(e, si, sj, r) / r;
@@ -167,7 +167,7 @@ __global__ void eam_single(SwapView v, EamView e) {
     for (std::int64_t p = row.begin + t; p < row.end; p += kThreads) {
         std::int32_t j, k;
         double r, distance;
-        if (!pair_at(v, row, p, j, r)) continue;
+        if (!pair_at(v, row, p, j, r) || !felt_by_changing(v, i, j)) continue;
         const bool inside = j == i;  // an image of itself: twice in the row
         const int before = v.species[j], after = inside ? to : before;
         rho += density_of(e, after, to, r);
@@ -207,7 +207,7 @@ __global__ void eam_keep(SwapView v, EamView e, const std::uint8_t* made) {
     for (std::int64_t p = row.begin + t; p < row.end; p += kThreads) {
         std::int32_t j;
         double r;
-        if (!pair_at(v, row, p, j, r)) continue;
+        if (!pair_at(v, row, p, j, r) || !felt_by_changing(v, i, j)) continue;
         const int before = v.species[j];
         rho += density_of(e, j == i ? to : before, to, r);
         if (j != i) {

@@ -978,6 +978,11 @@ Debye-Scherrer diffraction patterns in arbitrarily strained samples, *J. Appl. P
 [doi:10.1063/1.4874656](https://doi.org/10.1063/1.4874656)
 { #higginbotham2014 }
 
+**Hirshfeld (1977).** F. L. Hirshfeld, Bonded-atom fragments for describing molecular
+charge densities, *Theor. Chim. Acta* **44**, 129–138 (1977).
+[doi:10.1007/BF00549096](https://doi.org/10.1007/BF00549096)
+{ #hirshfeld1977 }
+
 **Hirth and Lothe (1982).** J. P. Hirth and J. Lothe, *Theory of
 Dislocations*, 2nd ed. (Wiley, New York, 1982).
 { #hirth1982 }
@@ -1015,6 +1020,12 @@ non-radiative transitions in F-centres, *Proc. R. Soc. Lond. A* **204**, 406 (19
 pseudopotentials for magnesium, aluminum and silicon, *Phys. Chem. Chem. Phys.* **10**,
 7109 (2008). [doi:10.1039/b810407g](https://doi.org/10.1039/b810407g)
 { #huang2008 }
+
+**Huber and Herzberg (1979).** K. P. Huber and G. Herzberg, *Molecular Spectra and
+Molecular Structure IV. Constants of Diatomic Molecules* (Van Nostrand Reinhold, New
+York, 1979), also in the [NIST Chemistry WebBook](https://webbook.nist.gov/chemistry/).
+[doi:10.1007/978-1-4757-0961-2](https://doi.org/10.1007/978-1-4757-0961-2)
+{ #huber1979 }
 
 **Hughbanks and Hoffmann (1983).** T. Hughbanks and R. Hoffmann, Chains of
 trans-edge-sharing molybdenum octahedra: metal-metal bonding in extended systems,
@@ -1358,6 +1369,12 @@ use of atomic wave functions in the theory of molecules and crystals,
 [doi:10.1063/1.1747632](https://doi.org/10.1063/1.1747632)
 { #lowdin1950 }
 
+**Lu, Zunger and Deutsch (1993).** Z. W. Lu, A. Zunger and M. Deutsch, Electronic charge
+distribution in crystalline diamond, silicon, and germanium, *Phys. Rev. B* **47**,
+9385–9410 (1993).
+[doi:10.1103/PhysRevB.47.9385](https://doi.org/10.1103/PhysRevB.47.9385)
+{ #lu1993 }
+
 **Luo, Karasiev and Trickey (2018).** K. Luo, V. V. Karasiev and S. B. Trickey, A
 simple generalized gradient approximation for the noninteracting kinetic energy density
 functional, *Phys. Rev. B* **98**, 041111 (2018).
@@ -1601,6 +1618,10 @@ calculations with physically realistic damage models, *Nat. Commun.* **9**, 1084
 (2018).
 [doi:10.1038/s41467-018-03415-5](https://doi.org/10.1038/s41467-018-03415-5)
 { #nordlund2018 }
+
+**Norman and Filinov (1969).** G. E. Norman and V. S. Filinov, Investigations of phase
+transitions by a Monte Carlo method, *High Temp.* **7**, 216 (1969).
+{ #norman1969 }
 
 **Norgett, Robinson and Torrens (1975).** M. J. Norgett, M. T. Robinson and I. M.
 Torrens, A proposed method of calculating displacement dose rates, *Nucl. Eng. Des.*
@@ -2036,6 +2057,13 @@ with many-body interactions, *Phys. Rev. E* **99**, 051301 (2019).
 [doi:10.1103/PhysRevE.99.051301](https://doi.org/10.1103/PhysRevE.99.051301)
 { #surblys2019 }
 
+**Susi et al. (2019).** T. Susi, J. Madsen, U. Ludacka, J. J. Mortensen, T. J. Pennycook,
+Z. Lee, J. Kotakoski, U. Kaiser and J. C. Meyer, Efficient first principles simulation of
+electron scattering factors for transmission electron microscopy, *Ultramicroscopy* **197**,
+16–22 (2019).
+[doi:10.1016/j.ultramic.2018.11.002](https://doi.org/10.1016/j.ultramic.2018.11.002)
+{ #susi2019 }
+
 **Szász et al. (2013).** K. Szász, T. Hornos, M. Marsman and A. Gali, Hyperfine coupling of point
 defects in semiconductors by hybrid density functional calculations: The role of core spin
 polarization, *Phys. Rev. B* **88**, 075202 (2013).
@@ -2121,6 +2149,12 @@ and continuum scales, *Comput. Phys. Commun.* **271**, 108171 (2022).
 heterogeneity in disordered solids, *Phys. Rev. E* **90**, 010401 (2014).
 [doi:10.1103/PhysRevE.90.010401](https://doi.org/10.1103/PhysRevE.90.010401)
 { #tong2014 }
+
+**Tran, Ehsan and Blaha (2018).** F. Tran, S. Ehsan and P. Blaha, Assessment of the
+GLLB-SC potential for solid-state properties and attempts for improvement, *Phys. Rev.
+Mater.* **2**, 023802 (2018).
+[doi:10.1103/PhysRevMaterials.2.023802](https://doi.org/10.1103/PhysRevMaterials.2.023802)
+{ #tran2018 }
 
 **Tranchida et al. (2018).** J. Tranchida, S. J. Plimpton, P. Thibaudeau and
 A. P. Thompson, Massively parallel symplectic algorithm for coupled magnetic spin
@@ -2339,6 +2373,11 @@ total-energy calculations, *Phys. Rev. B* **50**, 4954 (1994).
 [doi:10.1103/PhysRevB.50.4954](https://doi.org/10.1103/PhysRevB.50.4954)
 { #white1994 }
 
+**Widom (1963).** B. Widom, Some topics in the theory of fluids, *J. Chem. Phys.*
+**39**, 2808 (1963).
+[doi:10.1063/1.1734110](https://doi.org/10.1063/1.1734110)
+{ #widom1963 }
+
 **Wintterlin et al. (1989).** J. Wintterlin, J. Wiechers, H. Brune, T. Gritsch, H. Höfer
 and R. J. Behm, Atomic-resolution imaging of close-packed metal surfaces by scanning
 tunneling microscopy, *Phys. Rev. Lett.* **62**, 59 (1989).
@@ -2380,6 +2419,12 @@ bond-length-dependent transferable force constants to predict vibrational entrop
 in Au-Cu, Au-Pd, and Cu-Pd alloys, *Phys. Rev. B* **67**, 134103 (2003).
 [doi:10.1103/PhysRevB.67.134103](https://doi.org/10.1103/PhysRevB.67.134103)
 { #wu2003 }
+
+**Wu et al. (2004).** L. Wu, Y. Zhu, T. Vogt, H. Su, J. W. Davenport and J. Tafto,
+Valence-electron distribution in MgB<sub>2</sub> by accurate diffraction measurements and
+first-principles calculations, *Phys. Rev. B* **69**, 064501 (2004).
+[doi:10.1103/PhysRevB.69.064501](https://doi.org/10.1103/PhysRevB.69.064501)
+{ #wu2004 }
 
 **Wu et al. (2026).** Y.-C. Wu, T. Mäkinen, M. Alava and A. Esfandiarpour,
 Machine-learned interatomic potential for large-scale simulations of the

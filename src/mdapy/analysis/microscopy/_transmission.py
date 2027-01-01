@@ -14,6 +14,7 @@ import numpy as np
 
 from mdapy import _core
 from mdapy.analysis._scattering import _finite
+from mdapy.analysis.microscopy._bonding import BondingPotential
 from mdapy.analysis.microscopy._diffraction import DiffractionPattern
 from mdapy.analysis.microscopy._lens import Lens
 from mdapy.analysis.microscopy._multislice import _Grid, _grid_size, _Path
@@ -304,6 +305,11 @@ class TransmissionMicroscopy:
         Number of random arrangements of each frame. Default 1.
     seed : int64, optional
         Seed of the displacements. Default 0.
+    bonding : BondingPotential, optional
+        What the bonds of the crystal change in its potential, as
+        ``ElectronicStructure.bonding_potential`` returns. The sample must be whole
+        cells of that crystal across the beam, with an atom on every site. Default
+        None, free atoms.
     device : {"cpu", "cuda"}, optional
         The processor or a GPU. Default "cpu".
     precision : {"mixed", "double"}, optional
@@ -327,12 +333,13 @@ class TransmissionMicroscopy:
         vibrations: Any = None,
         samples: int = 1,
         seed: int = 0,
+        bonding: BondingPotential | None = None,
         device: str = "cpu",
         precision: str = "mixed",
     ):
         self.__path = _Path(
             voltage, k_max, slice_thickness, zone_axis, tilt, depths,
-            vibrations, samples, seed, device, precision,
+            vibrations, samples, seed, bonding, device, precision,
         )  # fmt: skip
 
     def compute(

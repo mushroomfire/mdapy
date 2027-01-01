@@ -42,6 +42,9 @@ using Reals = nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::c
 using Indices1 = nb::ndarray<const std::int32_t, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
 using Offsets1 = nb::ndarray<const std::int64_t, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
 
+// What the bonds of a crystal add: sites x rows x columns.
+using Bonds = nb::ndarray<const std::complex<float>, nb::ndim<3>, nb::c_contig, nb::device::cpu>;
+
 // The limits, unspread_x and unspread_y of a part of the potentials.
 using PartTables = std::tuple<Indices1, Reals, Reals>;
 
@@ -74,8 +77,8 @@ inline analysis::AtomPart atom_part(const analysis::SliceSample& s, const PartTa
 inline analysis::SliceSample slice_sample(int nx, int ny, Two size, double wavelength, Two tilt,
                                           double step, Indices1 limits, Table phases,
                                           double radius, int width, double beta,
-                                          const PartTables& slow, const PartTables& rest, Reals x,
-                                          Reals y, Reals weights, Offsets1 offsets, int wave_nx,
+                                          const PartTables& slow, const PartTables& rest,
+                                          const Bonds& bonds, Reals x, Reals y, Reals weights, Offsets1 offsets, int wave_nx,
                                           int wave_ny, Indices1 wave_limits) {
     analysis::SliceSample s{};
     s.nx = nx;
@@ -92,9 +95,13 @@ inline analysis::SliceSample slice_sample(int nx, int ny, Two size, double wavel
     s.tilt_y = tilt.data()[1];
     s.step = step;
     s.atoms = static_cast<std::int64_t>(x.shape(0));
+    s.sites = static_cast<int>(bonds.shape(0));
+    s.bond_y = static_cast<int>(bonds.shape(1) / 2);
+    s.bond_x = static_cast<int>(bonds.shape(2) / 2);
+    s.bonds = bonds.data();
     const auto blocks = static_cast<std::int64_t>(offsets.shape(0)) - 1;
     if (s.elements < 1 || phases.shape(0) % 2 != 0 || s.reach_y < 0 || nx <= 3 * s.reach_x ||
-        ny <= 3 * s.reach_y || blocks < 1 || blocks % (2 * s.elements) != 0 ||
+        ny <= 3 * s.reach_y || blocks < 1 || blocks % s.kinds() != 0 ||
         y.shape(0) != x.shape(0) || weights.shape(0) != x.shape(0) || width < 2 || width > std::min(nx, ny)) {
         throw std::invalid_argument("multislice: the shape of the arrays");
     }
@@ -108,6 +115,10 @@ inline analysis::SliceSample slice_sample(int nx, int ny, Two size, double wavel
     }
     s.slow = atom_part(s, slow, (nx + 1) / 2, (ny + 1) / 2);
     s.rest = atom_part(s, rest, nx, ny);
+    if (bonds.shape(1) % 2 != 1 || bonds.shape(2) % 2 != 1 || s.bond_x > s.slow.reach_x ||
+        s.bond_y > s.slow.reach_y) {
+        throw std::invalid_argument("multislice: the waves of the bonds");
+    }
     for (std::int64_t b = 0; b < blocks; ++b) {
         if (offsets.data()[b + 1] < offsets.data()[b]) {
             throw std::invalid_argument("multislice: the offsets");
@@ -132,7 +143,7 @@ inline analysis::SliceSample slice_sample(int nx, int ny, Two size, double wavel
         }
     }
     s.limits = limits.data();
-    s.planes = static_cast<int>(blocks / (2 * s.elements));
+    s.planes = static_cast<int>(blocks / s.kinds());
     s.phases = phases.data();
     s.width = width;
     s.beta = beta;

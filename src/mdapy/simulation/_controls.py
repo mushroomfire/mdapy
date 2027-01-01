@@ -1221,6 +1221,88 @@ class ChangeElements:
         )
 
 
+class ExchangeAtoms:
+    """Grand canonical Monte Carlo during a run: every so many steps, atoms of one
+    element come and go at a given chemical potential, as
+    ``mdapy.simulation.monte_carlo.grand_canonical_monte_carlo`` lets them, and the
+    dynamics moves them and relaxes the others between: hydrogen in a metal,
+    segregation, adsorption. The velocities are those of the temperature for the
+    atoms that come, and a total momentum of zero stays; the forces are computed
+    again. For an EAM, a NEP or a MIRAP potential, in MDAPY's dynamics, in any
+    ensemble with a temperature.
+
+    ``thermo`` records ``atoms`` (int64), the number of all atoms. The atoms that come
+    are in no group of the run; those held or moved do not go.
+
+    Parameters
+    ----------
+    element : str
+        The element that comes and goes, such as ``"H"``.
+    every : int32
+        Steps between the rounds, positive: one is done at the end of a step, first
+        after ``every`` steps of the run.
+    chemical_potential : float64
+        The chemical potential of the element in eV: the whole one, with the part of
+        the momenta, and with the zero of the energy that the potential has, in
+        which an atom alone may have an energy of its own. That of a gas is
+        ``gas_chemical_potential``.
+    trials : float64, optional
+        Mean number of random points at which an atom is tried in a round; every atom
+        of the element is tried to leave. Default as many as there are atoms at the
+        start of the run.
+    min_distance : float64, optional
+        An atom closer than this to another neither comes nor goes, in Å, at most
+        the cutoff of the potential. Default 1.0.
+    temperature : float64 or (float64, float64), optional
+        Temperature of the rounds in K, positive, or its values at the start and the
+        end of the run. Default None, that of the thermostat of "nvt" or "npt" at the
+        step; "nve" and "nph" need one.
+    seed : int32, optional
+        Seed of the random numbers, positive; unpredictable when None. The runs of
+        one MolecularDynamics with a seed draw one sequence of random numbers, each
+        run going on where the last with that seed stopped.
+    name : str, optional
+        With a name, ``thermo`` records ``<name>_n`` (int64), the atoms of the
+        element, ``<name>_inserted`` and ``<name>_removed`` (int64), those that came
+        and went since the run began, and ``<name>_energy``, the potential energy
+        they added in eV. Default None, recording none.
+    """
+
+    def __init__(
+        self,
+        element: str,
+        *,
+        every: int,
+        chemical_potential: float,
+        trials: float | None = None,
+        min_distance: float = 1.0,
+        temperature: Any = None,
+        seed: int | None = None,
+        name: str | None = None,
+    ):
+        from mdapy.simulation.monte_carlo import _exchange
+
+        self.element = _exchange._element(element)
+        self.every = _positive_int(every, "every")
+        self.chemical_potential = _exchange._finite(
+            "chemical_potential", chemical_potential
+        )
+        self.trials = None if trials is None else _exchange._positive("trials", trials)
+        self.min_distance = _exchange._positive("min_distance", min_distance)
+        self.temperature = _temperatures(temperature)
+        self.seed = None if seed is None else _positive_int(seed, "seed")
+        self.name = _name(name)
+
+    def __repr__(self) -> str:
+        return (
+            f"ExchangeAtoms({self.element!r}, every={self.every!r}, "
+            f"chemical_potential={self.chemical_potential!r}, trials={self.trials!r}, "
+            f"min_distance={self.min_distance!r}, "
+            f"temperature={_heat(self.temperature)}, seed={self.seed!r}, "
+            f"name={self.name!r})"
+        )
+
+
 class ForceBias:
     """Force-bias Monte Carlo during a run: every so many steps, moves in which
     every atom goes at random, drawn towards the force on it, all accepted, as
@@ -1239,7 +1321,7 @@ class ForceBias:
     max_move : float64
         The longest move along an axis of the lightest atom in Å, positive,
         among the atoms at the start of the run and the elements that a
-        ``Deposit`` or a ``ChangeElements`` may bring.
+        ``Deposit``, a ``ChangeElements`` or an ``ExchangeAtoms`` may bring.
         That of an atom of mass m is shorter by the fourth root of the ratio
         of the masses.
     temperature : float64 or (float64, float64), optional
@@ -1463,6 +1545,7 @@ CONTROLS = (
     SpinLangevin,
     SwapAtoms,
     ChangeElements,
+    ExchangeAtoms,
     ForceBias,
     Deposit,
     _HeatField,
@@ -1503,6 +1586,7 @@ def checked(controls: Any, n: int) -> tuple:
     electrons: TwoTemperature | None = None
     trades: SwapAtoms | None = None
     alters: ChangeElements | None = None
+    visits: ExchangeAtoms | None = None
     biasing = False
     deposit: Deposit | None = None
     walls: set = set()
@@ -1514,13 +1598,22 @@ def checked(controls: Any, n: int) -> tuple:
                 "a control must be one of Hold, Move, AddForce, Langevin, Deform, "
                 "AdaptiveTimestep, Switch, Wall, Indenter, ElectronicStopping, "
                 "TwoTemperature, SpinLangevin, SwapAtoms, ChangeElements, "
-                "ForceBias or Deposit, not "
+                "ExchangeAtoms, ForceBias or Deposit, not "
                 f"{control!r}"
             )
         if isinstance(control, Deposit):
             if deposit is not None:
                 raise InvalidParameter("a run takes one Deposit")
             deposit = control
+            if control.name is not None:
+                if control.name in names:
+                    raise InvalidParameter(f"two controls are named {control.name!r}")
+                names.add(control.name)
+            continue
+        if isinstance(control, ExchangeAtoms):
+            if visits is not None:
+                raise InvalidParameter("a run takes one ExchangeAtoms")
+            visits = control
             if control.name is not None:
                 if control.name in names:
                     raise InvalidParameter(f"two controls are named {control.name!r}")
@@ -1700,6 +1793,28 @@ def checked(controls: Any, n: int) -> tuple:
             raise InvalidParameter(
                 "atoms held or moved do not change their element: leave them out of "
                 "the mask of the ChangeElements"
+            )
+    if visits is not None:
+        others = (electrons, deposit)
+        if (
+            switches
+            or stopping
+            or fields
+            or spin_baths
+            or walls
+            or indenters
+            or any(c is not None for c in others)
+        ):
+            raise InvalidParameter(
+                "an ExchangeAtoms with a Switch, an ElectronicStopping, a "
+                "TwoTemperature, a SpinLangevin, a Deposit, a Wall, an Indenter or a "
+                "heat field is not supported: it knows the energy of the potential "
+                "alone"
+            )
+        if alters is not None and visits.element in alters.chemical_potentials:
+            raise InvalidParameter(
+                f"atoms of {visits.element} come and go by an ExchangeAtoms and change "
+                "their element by a ChangeElements: one of them only"
             )
     if biasing:
         if stopping:

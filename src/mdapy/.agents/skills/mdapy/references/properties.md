@@ -107,6 +107,8 @@ Phonons beyond the above and transport: [phonons.md](phonons.md). Electrons and 
 | charged defects (DFT) | `defect_formation_energy`, `finite_size_correction`, `charge_transition_levels`, `band_filling` | `properties/charged-defects.md` |
 | light of defects (DFT) | `huang_rhys`, `configuration_coordinate`, `configuration_displacement` | `properties/luminescence.md` |
 | elastic constants under pressure, of third order | `pressure_elastic_constants`, `third_order_elastic_constants` | `properties/elastic-pressure.md` |
+| chemical potential of a dissolved element by insertion, for solubility (any calculator, fast with `EAM`, `NEP`, `MIRAP`) | `insertion_chemical_potential` | `properties/insertion.md` |
+| chemical potential of an atom in H2, N2, O2, He, Ne, Ar gas | `gas_chemical_potential` | `properties/insertion.md` |
 | chemical potential difference of an alloy (`EAM`, `NEP`, `MIRAP`; processor, GPU) | `chemical_potential_difference` | `properties/chemical-potential.md` |
 | phase boundary of an alloy of two elements, both solid, started from a pure or ordered crystal of known free energy (`EAM`, `NEP`, `MIRAP`; processor, GPU) | `alloy_free_energy` of each phase, `crossing`, then `follow_phase_boundary` along the temperature | `properties/alloy-phase-boundaries.md` |
 | phase diagrams | `binary_phase_diagram`, `pressure_temperature_diagram` | `properties/phase-diagram.md`, `properties/pressure-temperature.md` |

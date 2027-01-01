@@ -233,6 +233,11 @@
   for an atom that is not in the reference. It is a `MissingProperty` and an `InvalidParameter`.
 - `EAM`, `NEP`, `MIRAP` and `Torch` raise an error for a missing file that is both a
   `FileNotFoundError` and an `InvalidParameter`, as `Tersoff`, `StillingerWeber`, `ADP` and `MEAM` do.
+- New: `mdapy.analysis.xray` computes the picture that a flat detector records of a sample in an
+  X-ray beam. `XrayBeam` holds the spectrum, the divergence and the polarization, `FlatDetector` the
+  pixels and their place, and `DetectorDiffraction` adds the waves of all atoms for each pixel. The
+  `DetectorImage` gives the intensity in electrons² per atom, the number of photons, the profile over
+  the scattering angle and the intensity along a ring. `DetectorAngles` are the angles of the pixels.
 
 ## 2.4.0rc2
 

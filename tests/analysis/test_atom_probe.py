@@ -16,6 +16,7 @@ from mdapy import Box, System
 from mdapy.analysis import atom_probe
 from mdapy.analysis.atom_probe import DetectorHits, Lateral, RollUp
 from mdapy.build import build_crystal
+from mdapy.calculators import _gpu
 from mdapy.errors import CalculationFailed, Cancelled, InvalidParameter
 
 A = 4.05  # Å
@@ -434,6 +435,25 @@ def test_progress_and_cancel():
         atom_probe.evaporate(tip, 1.9, 200, shank=None, progress=stop, cancel=token)
 
 
+def test_device(monkeypatch):
+    """What the GPU part is given, with the kernel of the processor in its place."""
+    tip = ball(2, noise=0.05)
+    options = dict(shank=None, fixed=none_fixed(tip))
+    here = atom_probe.evaporate(tip, 1.9, 70, **options)
+    monkeypatch.setattr(_gpu, "cuda", lambda: mdapy._core.analysis)
+    options["device"] = "cuda"
+    np.testing.assert_array_equal(
+        atom_probe.evaporate(tip, 1.9, 70, **options).atom, here.atom
+    )
+    seen = []
+    atom_probe.evaporate(tip, 1.9, 70, progress=lambda *a: seen.append(a), **options)
+    assert seen == [(64, 70), (70, 70)]
+    token = mdapy.CancelToken()
+    token.cancel()
+    with pytest.raises(Cancelled):
+        atom_probe.evaporate(tip, 1.9, 70, cancel=token, **options)
+
+
 def test_used_up_tip():
     tip = atom_probe.cut_tip(
         build_crystal("fcc", A, elements="Al"), (0, 0, 1), 10, 26, shank_angle=5
@@ -465,6 +485,7 @@ def test_what_evaporate_refuses():
     refuses("must be positive", fields="Al")
     refuses("charge_states", charge_states=0)
     refuses("count must be an integer", count=1.5)
+    refuses("device is one of cpu, cuda", device="gpu")
     refuses("count must be at least 0", count=-1)
     refuses("seed", seed=-1)
     refuses("emission is", emission=0.3)

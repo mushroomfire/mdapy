@@ -1183,6 +1183,11 @@ Matter* **29**, 273002 (2017).
 [doi:10.1088/1361-648X/aa680e](https://doi.org/10.1088/1361-648X/aa680e)
 { #larsen2017 }
 
+**Larson et al. (2013).** D. J. Larson, T. J. Prosa, R. M. Ulfig, B. P. Geiser and T. F.
+Kelly, *Local Electrode Atom Probe Tomography: A User's Guide*, Springer, New York (2013).
+[doi:10.1007/978-1-4614-8721-0](https://doi.org/10.1007/978-1-4614-8721-0)
+{ #larson2013 }
+
 **Lax (1952).** M. Lax, The Franck-Condon principle and its application to crystals,
 *J. Chem. Phys.* **20**, 1752 (1952).
 [doi:10.1063/1.1700283](https://doi.org/10.1063/1.1700283)

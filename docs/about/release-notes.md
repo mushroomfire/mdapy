@@ -22,7 +22,12 @@
   cuts a tip out of a crystal or an alloy, and `evaporate` lets its atoms leave in the order of their
   fields and computes where the ions hit the detector, with `Lateral` or `RollUp` energies if you like.
   `reconstruct` builds the volume back from these or from measured `DetectorHits`, and `degrade` applies
-  the loss and the noise of an instrument to any structure.
+  the loss and the noise of an instrument to any structure. `evaporate` also runs on NVIDIA and AMD
+  GPUs, 9 times faster on a V100 than on 4 cores for a tip with a radius of 60 Å.
+- New: `mdapy.io.read` and `mdapy.io.write` take the [POS and ePOS](../reference/formats/pos.md) files of
+  atom probes. `read_ranges` and `write_ranges` in `mdapy.analysis.atom_probe` do the same for the files
+  of ranges in the formats RRNG and RNG, and `Ranges.atoms` tells the
+  [elements of the measured ions](../analysis/atom-probe.md#measured-files).
 - [Swap Monte Carlo](../simulation/swap-monte-carlo.md#on-the-gpu) with a
   [`MIRAP`](../simulation/potentials/mirap.md) on the GPU takes the precision of the potential,
   mixed by default; before it was always double. In 442,368 atoms of CrCoNi an NVIDIA V100 attempts

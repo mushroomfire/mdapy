@@ -28,11 +28,13 @@
 #include "bindings/control.h"
 #include "bindings/detector.h"
 #include "bindings/diffraction_contrast.h"
+#include "bindings/field_evaporation.h"
 #include "bindings/multislice.h"
 #include "bindings/positron.h"
 #include "cuda/cuda.h"
 #include "cuda/detector.h"
 #include "cuda/diffraction_contrast.h"
+#include "cuda/field_evaporation.h"
 #include "cuda/multislice.h"
 #include "cuda/positron.h"
 #include "cuda/phonons.h"
@@ -1665,6 +1667,19 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                 [&](const mdapy::Control& control) {
                     r = single ? mdapy::cuda::positron_state<float>(s, density, shares, control)
                                : mdapy::cuda::positron_state<double>(s, density, shares, control);
+                },
+                progress, nullptr);
+            return r;
+        });
+    mdapy::bindings::bind_field_evaporation(
+        m, "field_evaporation",
+        [](const mdapy::analysis::EvaporationSample& s, std::int64_t ions,
+           const nb::object& progress, const mdapy::CancelToken*) {
+            mdapy::analysis::EvaporationResult r;
+            mdapy::bindings::run_released(
+                [&](const mdapy::Control& control) {
+                    const auto space = mdapy::cuda::device_charges();
+                    r = mdapy::analysis::evaporate(s, ions, *space, control);
                 },
                 progress, nullptr);
             return r;

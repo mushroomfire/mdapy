@@ -46,12 +46,13 @@ MODULES = [
     *(
         f"mdapy.{name}"
         for name in (
-            "io build transform identify analysis analysis.microscopy analysis.xray "
-            "neighbor core calculators calculators.testing elements simulation simulation.controls "
+            "io build transform identify analysis analysis.atom_probe "
+            "analysis.microscopy analysis.xray neighbor core calculators "
+            "calculators.testing elements simulation simulation.controls "
             "simulation.monte_carlo properties.defects properties.elastic "
             "properties.electronic properties.magnetism properties.phonons "
-            "properties.transport properties.thermodynamics mlip mlip.checks fitting "
-            "visualization interop"
+            "properties.transport properties.thermodynamics mlip mlip.checks "
+            "fitting visualization interop"
         ).split()
     ),
 ]

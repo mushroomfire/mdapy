@@ -1021,6 +1021,12 @@ pseudopotentials for magnesium, aluminum and silicon, *Phys. Chem. Chem. Phys.* 
 7109 (2008). [doi:10.1039/b810407g](https://doi.org/10.1039/b810407g)
 { #huang2008 }
 
+**Huber and Herzberg (1979).** K. P. Huber and G. Herzberg, *Molecular Spectra and
+Molecular Structure IV. Constants of Diatomic Molecules* (Van Nostrand Reinhold, New
+York, 1979), also in the [NIST Chemistry WebBook](https://webbook.nist.gov/chemistry/).
+[doi:10.1007/978-1-4757-0961-2](https://doi.org/10.1007/978-1-4757-0961-2)
+{ #huber1979 }
+
 **Hughbanks and Hoffmann (1983).** T. Hughbanks and R. Hoffmann, Chains of
 trans-edge-sharing molybdenum octahedra: metal-metal bonding in extended systems,
 *J. Am. Chem. Soc.* **105**, 3528 (1983).
@@ -1607,6 +1613,10 @@ calculations with physically realistic damage models, *Nat. Commun.* **9**, 1084
 (2018).
 [doi:10.1038/s41467-018-03415-5](https://doi.org/10.1038/s41467-018-03415-5)
 { #nordlund2018 }
+
+**Norman and Filinov (1969).** G. E. Norman and V. S. Filinov, Investigations of phase
+transitions by a Monte Carlo method, *High Temp.* **7**, 216 (1969).
+{ #norman1969 }
 
 **Norgett, Robinson and Torrens (1975).** M. J. Norgett, M. T. Robinson and I. M.
 Torrens, A proposed method of calculating displacement dose rates, *Nucl. Eng. Des.*
@@ -2351,6 +2361,11 @@ gradient-corrected exchange-correlation potentials in Car-Parrinello
 total-energy calculations, *Phys. Rev. B* **50**, 4954 (1994).
 [doi:10.1103/PhysRevB.50.4954](https://doi.org/10.1103/PhysRevB.50.4954)
 { #white1994 }
+
+**Widom (1963).** B. Widom, Some topics in the theory of fluids, *J. Chem. Phys.*
+**39**, 2808 (1963).
+[doi:10.1063/1.1734110](https://doi.org/10.1063/1.1734110)
+{ #widom1963 }
 
 **Wintterlin et al. (1989).** J. Wintterlin, J. Wiechers, H. Brune, T. Gritsch, H. Höfer
 and R. J. Behm, Atomic-resolution imaging of close-packed metal surfaces by scanning

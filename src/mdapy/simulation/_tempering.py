@@ -909,6 +909,11 @@ class ParallelTempering:
                     "parallel tempering does not take a ChangeElements: replicas of "
                     "different compositions would need another rule to exchange"
                 )
+            elif isinstance(control, _controls.ExchangeAtoms):
+                raise InvalidParameter(
+                    "parallel tempering does not take an ExchangeAtoms: replicas of "
+                    "different numbers of atoms would need another rule to exchange"
+                )
             elif isinstance(control, _controls.Indenter):
                 still = False
                 if np.any(control.velocity):

@@ -28,6 +28,18 @@
   2.5 Å above the surface, so the cutoff that is right for the energy is enough.
 - New: `ElectronicStructure.local_dos` gives the [local density of
   states](../dft/stm.md#the-local-density-of-states) between two energies, a `VolumetricField`.
+- New: [grand canonical Monte Carlo](../simulation/grand-canonical-monte-carlo.md).
+  `grand_canonical_monte_carlo` in `mdapy.simulation.monte_carlo` lets the atoms of one element
+  appear and disappear at a given chemical potential, such as argon on a surface, with any potential
+  without magnetic moments, and returns a `GrandCanonicalMonteCarloResult`. The control
+  `ExchangeAtoms` does the same during molecular dynamics with an EAM, a NEP or a MIRAP, such as
+  hydrogen in a metal. A round tries many atoms at once and follows the distribution exactly, on the
+  processor and on the GPU.
+- New: [chemical potentials by insertion](../properties/insertion.md).
+  `insertion_chemical_potential` in `mdapy.properties.thermodynamics` computes that of an element
+  dissolved in a solid or a liquid by Widom's method, as an `InsertionChemicalPotential`, and
+  `gas_chemical_potential` that of an atom in a gas of H<sub>2</sub>, N<sub>2</sub>, O<sub>2</sub>,
+  He, Ne or Ar.
 - New: [force-bias Monte Carlo](../simulation/force-bias.md). `force_bias_monte_carlo` in
   `mdapy.simulation.monte_carlo` brings atoms to equilibrium at a temperature by random moves that
   are drawn towards the forces, with any potential without magnetic moments, and returns a

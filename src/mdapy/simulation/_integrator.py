@@ -315,6 +315,7 @@ _THERMOSTAT_STREAM = 0
 _BATH_STREAM = 1
 _SWAP_STREAM = 7  # of a SwapAtoms: kStream of monte_carlo/draw.h
 _CHANGE_STREAM = 10  # of a ChangeElements: kChangeStream there
+_EXCHANGE_STREAM = 13  # of an ExchangeAtoms: kExchangeStream of exchange.h
 _ELECTRON_STREAM = 4  # of a TwoTemperature (2 and 3 are those of PIMD)
 _FORCE_BIAS_STREAM = 12  # of force-bias Monte Carlo: kForceBiasStream there
 _DEPOSIT_STREAM = 8  # of a Deposit (5 and 6 are those of magnetic moments)
@@ -1255,6 +1256,14 @@ class _Native:
         self.__changes: Any = None
         self.__change_counts: tuple[int, int, float] = (0, 0, 0.0)
         self.__change_numbers = np.zeros(0, dtype=np.int64)
+        # the ExchangeAtoms of the run, its rounds and the table of its atoms, and
+        # since the run began the atoms that came, those that went and the energy they
+        # added in eV; the atoms of its element now
+        self.__visiting: Any = None
+        self.__visits: Any = None
+        self.__visitors: Any = None
+        self.__visit_counts: tuple[int, int, float] = (0, 0, 0.0)
+        self.__visit_number = 0
         # force-bias Monte Carlo: whether it is set, its ForceBias, if it is that of
         # a run, the atoms there are now that move (None all) and along how many
         # directions, its seed and the moves drawn of it; the energy added since
@@ -1618,7 +1627,7 @@ class _Native:
             f"{bath.name}_energy": heat
             for (bath, _), heat in zip(self.__baths, self.__heat)
             if bath.name is not None
-        } | self.__switch_record() | self.__field_record() | self.__hugoniot_record() | self.__msst_record() | self.__indenter_record() | self.__stopping_record() | self.__electron_record() | self.__spin_record() | self.__swap_record() | self.__change_record() | self.__bias_record() | self.__deposit_record()  # fmt: skip
+        } | self.__switch_record() | self.__field_record() | self.__hugoniot_record() | self.__msst_record() | self.__indenter_record() | self.__stopping_record() | self.__electron_record() | self.__spin_record() | self.__swap_record() | self.__change_record() | self.__bias_record() | self.__deposit_record() | self.__visit_record()  # fmt: skip
 
     # -- magnetic moments --------------------------------------------------
 
@@ -2041,14 +2050,18 @@ class _Native:
     def __make_swaps(self) -> None:
         """The swaps of the atoms there are now, going on with the draws; none
         while a Deposit has not brought two elements that trade places, or a
-        ChangeElements has left one."""
+        ChangeElements or an ExchangeAtoms has left one."""
         from mdapy.simulation.monte_carlo._swap import _Swaps
 
         control, mask = self.__swapping, self.__swap_mask
         if self.__swaps is not None:
             self.__swap_drawn, self.__swaps = self.__swaps.batches, None
         pairs = control.pairs
-        if self.__depositing is not None or self.__changes is not None:
+        if (
+            self.__depositing is not None
+            or self.__changes is not None
+            or self.__visits is not None
+        ):
             self.__swap_elements = self.__there()
             there = list(self.__swap_elements[1])
             if pairs is None:
@@ -2065,7 +2078,9 @@ class _Native:
             control.max_distance,
         )
         self.__swaps.batches = self.__swap_drawn
-        self.__swaps.scattered = self.__depositing is not None
+        self.__swaps.scattered = (
+            self.__depositing is not None or self.__visits is not None
+        )
 
     def __there(self) -> tuple[tuple[str, ...], tuple[str, ...]]:
         """The elements of all atoms and of those that may trade places."""
@@ -2202,6 +2217,141 @@ class _Native:
             | {f"{control.name}_mu_{e}": m for e, m in ensemble.acting(numbers).items()}
         )
 
+    # -- atoms that come and go --------------------------------------------------
+
+    def __set_visits(self, control: Any) -> None:
+        """The Monte Carlo of an ExchangeAtoms, or None for none."""
+        self.__visiting = self.__visits = self.__visitors = None
+        if control is None:
+            return
+        if self.__comm is not None:
+            raise InvalidParameter(
+                "an ExchangeAtoms runs in one process, not under MPI"
+            )
+        if self.__spins is not None:
+            raise InvalidParameter(
+                "an ExchangeAtoms with magnetic moments is not supported"
+            )
+        from mdapy.simulation.monte_carlo import _exchange
+
+        kept = (*_OF_ARRIVALS, "type")
+        extra = [c for c in self.__table.columns if c not in kept]
+        if extra:
+            raise InvalidParameter(
+                f"atoms that come have no values for the columns {extra}: leave them "
+                f"out, system.drop({', '.join(map(repr, extra))})"
+            )
+        seed, drawn = self.__stream(_EXCHANGE_STREAM, control.seed)
+        self.__visits = _exchange._Exchanges(
+            self.__calculator,
+            self.__elements(),
+            control.element,
+            control.chemical_potential,
+            control.trials,
+            control.min_distance,
+            seed,
+        )
+        if self.__visits.slow is not None:
+            raise InvalidParameter(
+                "an ExchangeAtoms needs an EAM, a NEP or a MIRAP potential that "
+                f"computes the energy of one atom that comes: {self.__visits.slow}"
+            )
+        self.__visits.rounds = drawn
+        if "id" not in self.__table.columns:
+            self.__table = self.__table.with_columns(
+                pl.Series("id", self.__rows + 1, dtype=pl.Int64)
+            )
+            self.__last_id = self.__ever
+        self.__visitors = _exchange._Rows(
+            self.__table, control.element, self.__visits.mass, self.__last_id
+        )
+        self.__visiting = control
+        self.__visit_counts = (0, 0, 0.0)
+        self.__visit_number = self.__number_of(control.element)
+
+    def __number_of(self, element: str) -> int:
+        return int((self.__table["element"].cast(pl.String) == element).sum())
+
+    def __visit(self, step: int, full: bool) -> bool:
+        """A round of the atoms that come and go, at the end of a step, when the
+        velocities are those of the positions; then the forces again. Whether any
+        did."""
+        from mdapy.simulation.monte_carlo import _exchange
+
+        control, visits, atoms = self.__visiting, self.__visits, self.__atoms
+        temperature = self.__at_temperature(control, step)
+        number, x = visits.rounds, np.asarray(atoms.positions, dtype=float)
+        places = pl.Series("positions", x, dtype=pl.Array(pl.Float64, 3))
+        current = System(table=self.__table.with_columns(places), box=self.__box())
+        allowed = None
+        if self.__free is not None:
+            allowed = self.__free[self.__rows].all(axis=1)
+        round_ = visits.round(current, temperature, allowed)
+        kept, came = round_.kept, round_.came
+        count, gone = len(came), int((~kept).sum())
+        before = self.__visit_counts
+        self.__visit_counts = (
+            before[0] + count, before[1] + gone, before[2] + round_.change
+        )  # fmt: skip
+        if not count and not gone:
+            return False
+        if gone == self.__n and not count:
+            raise CalculationFailed(
+                "the ExchangeAtoms took every atom out: molecular dynamics needs one"
+            )
+        drawn = _exchange._drawn_velocities(
+            count, visits.mass, temperature, visits.seed, number
+        )
+        v = _exchange._velocities(
+            np.asarray(atoms.velocities, dtype=float), self.__masses, kept, drawn,
+            visits.mass, self.__free is None,
+        )  # fmt: skip
+        # those that come first: there is never no atom
+        n = self.__n
+        if count:
+            self.__append(
+                self.__visitors.after(self.__table, np.ones(n, dtype=bool), came),
+                came, v[n - gone :], np.full(count, visits.mass),
+            )  # fmt: skip
+            self.__last_id = self.__visitors.last
+        stay = np.append(kept, np.ones(count, dtype=bool))
+        if gone:
+            self.__keep_rows(stay)
+        atoms.velocities = v
+        if self.__changes is not None:
+            self.__changes.follow(kept, count)
+        self.__visit_number += count - gone
+        old, self.__dof = self.__dof, self.__freedoms()
+        if self.__nh:
+            if self.__dof < 1:
+                raise CalculationFailed("the ExchangeAtoms left too few atoms to heat")
+            # the mass of the first thermostat is in proportion to the directions:
+            # its rate keeps the distribution of its kinetic energy
+            self.__eta_dot[0] *= math.sqrt(old / self.__dof)
+        if self.__swapping is not None:
+            self.__make_swaps()
+        if self.__biasing is not None:
+            self.__count_biased()
+        self.__compute(full)
+        return True
+
+    def __visit_record(self) -> dict[str, Any]:
+        """The atoms of a run with an ExchangeAtoms, and of a named one those that
+        came and went since it began."""
+        control = self.__visiting
+        if control is None:
+            return {}
+        record: dict[str, Any] = {"atoms": self.__n}
+        if control.name is not None:
+            came, went, energy = self.__visit_counts
+            record |= {
+                f"{control.name}_n": self.__visit_number,
+                f"{control.name}_inserted": came,
+                f"{control.name}_removed": went,
+                f"{control.name}_energy": energy,
+            }
+        return record
+
     # -- force-bias Monte Carlo -----------------------------------------------------
 
     def set_force_bias(
@@ -2219,6 +2369,8 @@ class _Native:
             lightest = min(lightest, float(arriving.min()))
         if self.__changes is not None:
             lightest = min(lightest, float(min(self.__changes.masses)))
+        if self.__visits is not None:
+            lightest = min(lightest, self.__visits.mass)
         self.__bias_mask = mask
         self.__bias_seed, self.__bias_drawn = seed, drawn
         self.__bias_energy, self.__bias_temperature = 0.0, None
@@ -2457,6 +2609,10 @@ class _Native:
         )
         kept = np.ones(self.__n, dtype=bool)
         kept[gone] = False
+        self.__keep_rows(kept)
+
+    def __keep_rows(self, kept: np.ndarray) -> None:
+        """The atoms of the mask alone."""
         self.__rows = self.__rows[kept]
         self.__n = len(self.__rows)
         self.__table = self.__table.filter(kept)
@@ -2465,7 +2621,7 @@ class _Native:
             self.__swap_mask = self.__swap_mask[kept]
         if self.__bias_mask is not None:
             self.__bias_mask = self.__bias_mask[kept]
-        atoms.erase(kept)
+        self.__atoms.erase(kept)
 
     def __arrive(self) -> None:
         """New atoms on the plane, farther than the cutoff from the others and
@@ -2512,14 +2668,31 @@ class _Native:
                 )
             x[k] = place
         masses = atomic_masses(elements)
-        count, first = control.atoms, self.__ever
+        count = control.atoms
         ids = np.arange(self.__last_id + 1, self.__last_id + count + 1)
         self.__last_id += count
         new = pl.DataFrame({"element": elements, "id": ids, "mass": masses,
                             "movable": [[True] * 3] * count,
                             "image": [[0] * 3] * count})  # fmt: skip
         schema = self.__table.schema
-        self.__table = pl.concat([self.__table, new.select(list(schema)).cast(schema)])
+        table = pl.concat([self.__table, new.select(list(schema)).cast(schema)])
+        kinds = None
+        if self.__stopping is not None:
+            kinds = np.searchsorted(sorted(self.__stopping.stopping), elements)
+        self.__append(table, x, self.__to_frame(v), masses, kinds)
+
+    def __append(
+        self,
+        table: pl.DataFrame,
+        x: np.ndarray,
+        v: np.ndarray,
+        masses: np.ndarray,
+        kinds: np.ndarray | None = None,
+    ) -> None:
+        """New atoms, the last of the table, at x with velocities v in the frame;
+        kinds: as of _HostAtoms.insert."""
+        count, first = len(x), self.__ever
+        self.__table = table
         self.__rows = np.append(self.__rows, np.arange(first, first + count))
         self.__ever += count
         self.__n += count
@@ -2533,10 +2706,7 @@ class _Native:
             self.__swap_mask = np.append(self.__swap_mask, np.ones(count, dtype=bool))
         if self.__bias_mask is not None:
             self.__bias_mask = np.append(self.__bias_mask, np.ones(count, dtype=bool))
-        kinds = None
-        if self.__stopping is not None:
-            kinds = np.searchsorted(sorted(self.__stopping.stopping), elements)
-        atoms.insert(x, self.__to_frame(v), masses, first, kinds, self.__elements)
+        self.__atoms.insert(x, v, masses, first, kinds, self.__elements)
 
     def __elements(self) -> System:
         """The atoms there are now for their elements alone, all at the origin."""
@@ -2708,6 +2878,9 @@ class _Native:
         self.__set_spins(controls, ensemble)
         self.__set_changes(
             next((c for c in controls if isinstance(c, _controls.ChangeElements)), None)
+        )
+        self.__set_visits(
+            next((c for c in controls if isinstance(c, _controls.ExchangeAtoms)), None)
         )
         self.__set_swaps(
             next((c for c in controls if isinstance(c, _controls.SwapAtoms)), None)
@@ -3092,6 +3265,7 @@ class _Native:
                     _controls.SpinLangevin,
                     _controls.SwapAtoms,
                     _controls.ChangeElements,
+                    _controls.ExchangeAtoms,
                     _controls.ForceBias,
                     _controls.Deposit,
                     _controls._HeatField,
@@ -3191,6 +3365,8 @@ class _Native:
             made.append((_SWAP_STREAM, self.__swap_seed, batches))
         if self.__changing is not None:
             made.append((_CHANGE_STREAM, self.__changes.seed, self.__changes.batches))
+        if self.__visiting is not None:
+            made.append((_EXCHANGE_STREAM, self.__visits.seed, self.__visits.rounds))
         if self.__biasing is not None:
             made.append((_FORCE_BIAS_STREAM, self.__bias_seed, self.__bias_drawn))
         if self.__depositing is not None:
@@ -3227,6 +3403,7 @@ class _Native:
         self.__spin_bath = None
         self.__swapping = self.__swaps = self.__swap_mask = None
         self.__changing = self.__changes = None
+        self.__visiting = self.__visits = self.__visitors = None
         if self.__biased:
             self.__atoms.set_force_bias(None)
             self.__biased = False
@@ -3255,6 +3432,7 @@ class _Native:
             or self.__exchanging
             or self.__swapping is not None
             or self.__changing is not None
+            or self.__visiting is not None
             or self.__deform is not None
             or self.__depositing is not None
         )
@@ -3374,13 +3552,20 @@ class _Native:
             and (step - self.__first) % self.__changing.every == 0
         ):
             self.__change(step, full)
+        visited = (
+            self.__visiting is not None
+            and (step - self.__first) % self.__visiting.every == 0
+            and self.__visit(step, full)
+        )
         if self.__moving_now(step):
             self.__bias_now(step)
         if self.__deform is not None:
             self.__apply_deform(step)  # at the end of the step, as fix deform 1
             self.__spin_fresh = False
         self.__time = self.__atime + (step - self.__atimestep) * dt
-        if self.__adaptive is not None and step % self.__adaptive.every == 0:
+        if self.__adaptive is not None and (
+            visited or step % self.__adaptive.every == 0
+        ):
             self.__reset_dt()
         if self.__depositing is not None and step == self.__first + self.__steps:
             self.__deposit(arrive=False)

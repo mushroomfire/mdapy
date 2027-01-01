@@ -194,6 +194,9 @@ layer. `green_kubo` can also use LAMMPS.
 - **[Chemical potential differences](chemical-potential.md)** Of two elements in an alloy,
   for the free energy of a solution with its short-range order.
   `chemical_potential_difference` · *MD*
+- **[Chemical potentials by insertion](insertion.md)** Of atoms dissolved in a solid or a liquid, and of
+  the gas they come from, for solubilities. `insertion_chemical_potential`,
+  `gas_chemical_potential` · *MD*
 - **[Melting point](melting-point.md)** From a box that holds the crystal and its liquid.
   `melting_point` · *MD*
 - **[Hugoniot of a shock](shock-hugoniot.md)** From molecular dynamics runs that you have

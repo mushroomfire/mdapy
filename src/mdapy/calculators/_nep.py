@@ -20,6 +20,7 @@ from mdapy.calculators._base import (
     _changes_of,
     _element_indices,
     _exchanged,
+    _Gas,
     _indices_of,
     _Part,
     _reversed_part,
@@ -334,6 +335,7 @@ class NEP(Calculator):
             _zbl_table(model).ravel(),
         )
         self.__model = _native.make_nep(*self.__arguments)
+        self.__nothing: Any = None  # with the species of _gas, once asked for
         self.__gpu: _gpu.OnDevice | None = None
         if self.device == "cuda":
             make = partial(_gpu.cuda().make_nep, *self.__arguments)
@@ -396,6 +398,26 @@ class NEP(Calculator):
         which elements its model keeps, all here."""
         return self._species(system), ()
 
+    def _gas(self, system: System, element: str) -> _Gas:
+        """This potential for atoms that come and go, as that of EAM."""
+        (gas,) = _indices_of((element,), self.elements)
+        on_device = None
+        if self.__gpu is not None:
+
+            def on_device(seed: int) -> Any:
+                return self._swap_chain_on_device([], seed, nothing=True)
+
+        elif self.__nothing is None:
+            self.__nothing = _native.with_nothing(self.__model)
+        return _Gas(
+            self._species(system),
+            gas,
+            len(self.elements),
+            self.__nothing,
+            self.cutoff,
+            on_device,
+        )
+
     def _swap_chain(
         self,
         system: System,
@@ -422,10 +444,16 @@ class NEP(Calculator):
             return chain
 
     def _swap_chain_on_device(
-        self, pairs: list[tuple[int, int]], seed: int, max_distance: float = 0.0
+        self,
+        pairs: list[tuple[int, int]],
+        seed: int,
+        max_distance: float = 0.0,
+        nothing: bool = False,
     ) -> Any:
         """The same on the GPU, as that of EAM."""
-        return _gpu.cuda().SwapChain(*self.__arguments, pairs, seed, max_distance)
+        return _gpu.cuda().SwapChain(
+            *self.__arguments, pairs, seed, max_distance, nothing
+        )
 
     @property
     def _on_device(self) -> _gpu.OnDevice | None:

@@ -30,6 +30,7 @@ from mdapy.calculators._base import (
     _changes_of,
     _element_indices,
     _exchanged,
+    _Gas,
     _indices_of,
     _single_changes,
 )
@@ -158,6 +159,7 @@ class MIRAP(Calculator):
         # the model of the last changes of element on the processor, of the
         # elements kept
         self.__exchanged: tuple[tuple, Any] | None = None
+        self.__nothing: tuple[tuple, Any] | None = None  # the same for _gas
         # this potential in double precision, once _in_double made it
         self.__double: MIRAP | None = None
         self.__gpu: _gpu.OnDevice | None = None
@@ -367,6 +369,29 @@ class MIRAP(Calculator):
         species, _, keep = self.__with_elements(system, names)
         return species, keep
 
+    def _gas(self, system: System, element: str) -> _Gas:
+        """This potential for atoms that come and go, as that of EAM: of the
+        elements of the system and of this one."""
+        species, (gas,), keep = self.__with_elements(system, (element,))
+        model = self.__changing(keep)
+        cutoff, count = float(model.cutoff), len(keep) or len(self.elements)
+        if self.__gpu is not None:
+
+            def on_device(seed: int) -> Any:
+                return self._swap_chain_on_device(keep, (), [], seed, nothing=True)
+
+            return _Gas(species, gas, count, None, cutoff, on_device, keep)
+        with self.__lock:
+            if self.__nothing is None or self.__nothing[0] != keep:
+                self.__nothing = (keep, _native.with_nothing(model))
+            return _Gas(
+                species,
+                gas,
+                count,
+                self.__nothing[1],
+                cutoff,
+            )
+
     def _swap_chain(
         self,
         system: System,
@@ -409,6 +434,7 @@ class MIRAP(Calculator):
         seed: int,
         max_distance: float = 0.0,
         precision: str | None = None,
+        nothing: bool = False,
     ) -> Any:
         """The same on the GPU, as that of EAM, with the model of _swap_model; in the
         precision of the potential for None."""
@@ -419,7 +445,12 @@ class MIRAP(Calculator):
             )
             self.__swapped = held = ((keep, amount), model)
         return cuda.SwapChain(
-            held[1], pairs, seed, max_distance, precision or self.precision
+            held[1],
+            pairs,
+            seed,
+            max_distance,
+            precision or self.precision,
+            nothing=nothing,
         )
 
     @property

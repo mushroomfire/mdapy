@@ -1214,6 +1214,50 @@ class Overlay:
         atoms.fields = total
 
 
+class SwapChain:
+    """The swaps without pairs of a potential with nothing (monte_carlo/nothing.h),
+    for atoms that come alone or come and go: by the native code."""
+
+    def __init__(self, *arguments, nothing=None):
+        native = _core.calculators
+        if nothing is None:  # the tables of an EAM or a NEP, and the rest
+            *model, pairs, seed, distance, nothing = arguments
+            if len(model) == 7:
+                model = native.make_eam(*model[:-1], rho_max=model[-1])
+            else:
+                model = native.make_nep(*model)
+        else:
+            model, pairs, seed, distance, precision = arguments
+        assert nothing and pairs == [] and distance == 0.0
+        self.model, self.seed = native.with_nothing(model), seed
+
+    def place(self, *given):
+        *self.given, mask = given
+        assert mask is None
+
+    def changes(self, atoms, to):
+        nothing = int(self.given[0].max())
+        return _core.calculators.single_changes(
+            self.model, *self.given, atoms, to, nothing
+        )
+
+
+class ExchangeChain:
+    """Atoms that come and go, by the native code."""
+
+    def __init__(self, chain, seed):
+        assert chain.seed == seed
+        self.model, self.seed = chain.model, seed
+
+    def place(self, *given):
+        self.chain = _core.calculators.ExchangeChain(self.model, *given, self.seed)
+        self.energy, self.round = self.chain.energy, self.chain.round
+
+    @property
+    def species(self):
+        return self.chain.species
+
+
 def stand_in(found=True):
     """A module with the names of mdapy._cuda."""
     native = _core.calculators
@@ -1289,13 +1333,18 @@ def stand_in(found=True):
             "multiprocessors": 26,
         }
 
+    def swap_mirap(file, keep, amount):
+        assert amount == []
+        return native.select_mirap_types(file, keep) if keep else file
+
     def device_memory():
         return {"free": 10 * 2**30, "total": 12 * 2**30, "held": 0, "refused": 0}
 
     return types.SimpleNamespace(
         device_memory=device_memory, share_memory=lambda free, held, processes: None,
         Atoms=Atoms, Neighbors=Neighbors, Supercell=Supercell, Stopping=Stopping,
-        Exchange=Exchange,
+        Exchange=Exchange, SwapChain=SwapChain, SwapMirap=swap_mirap,
+        ExchangeChain=ExchangeChain,
         make_eam=make_eam,
         make_overlay=Overlay,
         make_pair=make_pair,

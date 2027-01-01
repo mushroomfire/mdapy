@@ -362,8 +362,8 @@ def test_the_model_given_to_the_gpu(monkeypatch, precision):
     class Chain:
         near = 0
 
-        def __init__(self, *given):
-            made.append(given)
+        def __init__(self, *given, nothing=False):
+            made.append((*given, nothing))
 
         def place(self, *given):
             made.append(given)
@@ -392,7 +392,7 @@ def test_the_model_given_to_the_gpu(monkeypatch, precision):
     model, atoms = made
     # Cr and Ni of the three elements of the file, one to two
     assert reads == [(str(path), [0, 2], [1.0, 2.0])]
-    assert model == (reads[0], [(0, 1)], 3, 0.0, precision)
+    assert model == (reads[0], [(0, 1)], 3, 0.0, precision, False)
     np.testing.assert_array_equal(atoms[0], potential._species(system))
     np.testing.assert_array_equal(atoms[4], neighbors.j)
     np.testing.assert_array_equal(atoms[-1], mask)

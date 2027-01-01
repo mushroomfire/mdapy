@@ -40,6 +40,7 @@
 #include "cuda/positron.h"
 #include "cuda/phonons.h"
 #include "cuda/spin_monte_carlo.h"
+#include "monte_carlo/nothing.h"
 
 namespace nb = nanobind;
 
@@ -1389,37 +1390,43 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             [](SwapChain* self, Table embedding, Table density, Table pair, double drho,
                double dr, double cutoff, double rho_max,
                const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
-               double max_distance) {
-                new (self) SwapChain(eam_of(embedding, density, pair, drho, dr, cutoff, rho_max),
-                                     pairs, seed, max_distance);
+               double max_distance, bool nothing) {
+                auto model = eam_of(embedding, density, pair, drho, dr, cutoff, rho_max);
+                if (nothing) model = mdapy::monte_carlo::with_nothing(std::move(model));
+                new (self) SwapChain(model, pairs, seed, max_distance, nothing);
             },
             nb::arg("embedding"), nb::arg("density"), nb::arg("pair"), nb::arg("drho"),
             nb::arg("dr"), nb::arg("cutoff"), nb::arg("rho_max"), nb::arg("pairs"),
-            nb::arg("seed"), nb::arg("max_distance"))
+            nb::arg("seed"), nb::arg("max_distance"), nb::arg("nothing") = false)
         .def(
             "__init__",
             [](SwapChain* self, const std::vector<int>& sizes, Flat rc_radial, Flat rc_angular,
                Flat w0, Flat b0, Flat w1, double b1, Flat c_radial, Flat c_angular, Flat q_scaler,
                Flat zbl, const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
-               double max_distance) {
-                new (self) SwapChain(nep_of(sizes, rc_radial, rc_angular, w0, b0, w1, b1, c_radial,
-                                            c_angular, q_scaler, zbl),
-                                     pairs, seed, max_distance);
+               double max_distance, bool nothing) {
+                auto model = nep_of(sizes, rc_radial, rc_angular, w0, b0, w1, b1, c_radial,
+                                    c_angular, q_scaler, zbl);
+                if (nothing) model = mdapy::monte_carlo::with_nothing(std::move(model));
+                new (self) SwapChain(model, pairs, seed, max_distance, nothing);
             },
             nb::arg("sizes"), nb::arg("rc_radial"), nb::arg("rc_angular"), nb::arg("w0"),
             nb::arg("b0"), nb::arg("w1"), nb::arg("b1"), nb::arg("c_radial"),
             nb::arg("c_angular"), nb::arg("q_scaler"), nb::arg("zbl"), nb::arg("pairs"),
-            nb::arg("seed"), nb::arg("max_distance"))
+            nb::arg("seed"), nb::arg("max_distance"), nb::arg("nothing") = false)
         .def(
             "__init__",
             [](SwapChain* self, const SwapMirap& model,
                const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
-               double max_distance, const std::string& precision, std::int64_t at_once, int team) {
-                new (self) SwapChain(model.model, pairs, seed, max_distance,
-                                     precision_of(precision), at_once, team);
+               double max_distance, const std::string& precision, std::int64_t at_once, int team,
+               bool nothing) {
+                new (self) SwapChain(nothing ? mdapy::monte_carlo::with_nothing(model.model)
+                                             : model.model,
+                                     pairs, seed, max_distance, precision_of(precision), at_once, team,
+                                     nothing);
             },
             nb::arg("model"), nb::arg("pairs"), nb::arg("seed"), nb::arg("max_distance"),
-            nb::arg("precision") = "double", nb::arg("at_once") = 32768, nb::arg("team") = 32)
+            nb::arg("precision") = "double", nb::arg("at_once") = 32768, nb::arg("team") = 32,
+            nb::arg("nothing") = false)
         .def_prop_ro("near", &SwapChain::near)
         .def(
             "place",
@@ -1549,6 +1556,55 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             std::int32_t* data;
             nb::object out = new_array({static_cast<std::size_t>(c.atoms())}, data);
             c.members(data);
+            return out;
+        });
+    using mdapy::cuda::ExchangeChain;
+    nb::class_<ExchangeChain>(m, "ExchangeChain")
+        .def(nb::init<SwapChain&, std::uint64_t>(), nb::keep_alive<1, 2>(), nb::arg("chain"),
+             nb::arg("seed"))
+        .def(
+            "place",
+            [](ExchangeChain& c, Species species, Positions positions, Matrix matrix, Ids offsets,
+               Indices neighbors, Shifts shifts, std::array<double, 3> origin,
+               std::array<bool, 3> pbc, int gas, std::optional<Mask> points) {
+                const std::size_t n = species.shape(0);
+                if (n == 0 || positions.shape(0) != n || offsets.shape(0) != n + 1 ||
+                    neighbors.shape(0) != shifts.shape(0) ||
+                    offsets.data()[n] != static_cast<std::int64_t>(neighbors.shape(0))) {
+                    throw std::invalid_argument("the neighbor list does not fit the atoms");
+                }
+                const std::uint8_t* may = mask_of(points, n);
+                nb::gil_scoped_release release;
+                c.place(static_cast<std::int64_t>(n), species.data(), positions.data(),
+                        matrix.data(), origin.data(), pbc.data(), offsets.data(),
+                        neighbors.data(), shifts.data(), gas, may);
+            },
+            nb::arg("species"), nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"),
+            nb::arg("neighbors"), nb::arg("shifts"), nb::arg("origin"), nb::arg("pbc"),
+            nb::arg("gas"), nb::arg("points").none())
+        .def(
+            "round",
+            [](ExchangeChain& c, std::uint64_t number, double kt, double log_ratio,
+               double min_distance) {
+                mdapy::monte_carlo::ExchangeCounts counts;
+                {
+                    nb::gil_scoped_release release;
+                    counts = c.round(number, kt, log_ratio, min_distance);
+                }
+                return nb::make_tuple(counts.trials, counts.inserted, counts.present,
+                                      counts.removed, counts.energy, counts.energies,
+                                      counts.steps);
+            },
+            nb::arg("number"), nb::arg("kt"), nb::arg("log_ratio"), nb::arg("min_distance"))
+        .def("energy",
+             [](ExchangeChain& c) {
+                 nb::gil_scoped_release release;
+                 return c.energy();
+             })
+        .def_prop_ro("species", [](const ExchangeChain& c) {
+            std::int32_t* data;
+            nb::object out = new_array({c.species().size()}, data);
+            std::copy(c.species().begin(), c.species().end(), data);
             return out;
         });
     m.def(

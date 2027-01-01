@@ -209,6 +209,7 @@ plugins:
             Spin-lattice MD: 自旋-晶格 MD
             Path integrals: 路径积分
             Force-bias Monte Carlo: 力偏置蒙特卡洛
+            Grand canonical Monte Carlo: 巨正则蒙特卡洛
             Monte Carlo: 蒙特卡洛
             Monte Carlo swaps of atoms: 蒙特卡洛交换原子
             Monte Carlo changes of element: 蒙特卡洛改变元素
@@ -297,6 +298,7 @@ plugins:
             Quasi-harmonic approximation: 准谐近似
             Free energy: 自由能
             Chemical potential differences: 化学势差
+            Chemical potentials by insertion: 插入法求化学势
             Melting point: 熔点
             Hugoniot of a shock: 冲击的 Hugoniot 曲线
             Phase diagrams of two elements: 二元相图
@@ -874,6 +876,7 @@ nav:
           - Monte Carlo swaps of atoms: simulation/swap-monte-carlo.md
           - Monte Carlo changes of element: simulation/semi-grand-monte-carlo.md
           - Monte Carlo of magnetic moments: simulation/spin-monte-carlo.md
+          - Grand canonical Monte Carlo: simulation/grand-canonical-monte-carlo.md
           - Force-bias Monte Carlo: simulation/force-bias.md
           - Kinetic Monte Carlo: simulation/kinetic-monte-carlo.md
           - Parallel tempering: simulation/parallel-tempering.md
@@ -917,6 +920,7 @@ nav:
           - Quasi-harmonic approximation: properties/quasi-harmonic.md
           - Free energy: properties/free-energy.md
           - Chemical potential differences: properties/chemical-potential.md
+          - Chemical potentials by insertion: properties/insertion.md
           - Melting point: properties/melting-point.md
           - Hugoniot of a shock: properties/shock-hugoniot.md
           - Phase diagrams of two elements: properties/phase-diagram.md

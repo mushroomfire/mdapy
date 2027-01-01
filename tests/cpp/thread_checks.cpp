@@ -28,6 +28,7 @@
 #include <string>
 #include <thread>
 #include <tuple>
+#include <type_traits>
 #include <vector>
 
 #include "analysis/distribution.h"
@@ -64,7 +65,9 @@
 #include "identify/ptm.h"
 #include "identify/structure.h"
 #include "io/text.h"
+#include "monte_carlo/exchange.h"
 #include "monte_carlo/nep_swaps.h"
+#include "monte_carlo/nothing.h"
 #include "monte_carlo/semi_grand.h"
 #include "monte_carlo/spins.h"
 #include "monte_carlo/swap.h"
@@ -632,6 +635,53 @@ void changes(const Pairs& p, int types, double reach, const mdapy::monte_carlo::
     }
 }
 
+// Rounds of atoms that come and go, species 1 of a potential whose last is nothing,
+// from places half of which are free: the same for any thread count.
+template <class Swaps, class Model>
+void exchanges(const Pairs& p, const Model& model, double reach) {
+    const Model with = mdapy::monte_carlo::with_nothing(model);
+    const mdapy::monte_carlo::MakeEnergy make = [&](const mdapy::monte_carlo::Rows& rows) {
+        std::unique_ptr<mdapy::monte_carlo::SwapEnergy> energy;
+        if constexpr (std::is_same_v<Swaps, mdapy::monte_carlo::EamSwaps>) {
+            energy = std::make_unique<Swaps>(with, rows);
+        } else {
+            energy = std::make_unique<Swaps>(with, rows, p.positions.data(), p.matrix,
+                                             p.pairs.offsets.data(), p.pairs.neighbors.data(),
+                                             p.pairs.shifts.data());
+        }
+        energy->set_nothing(2);
+        return energy;
+    };
+    std::vector<std::int32_t> species = p.species;
+    std::vector<std::uint8_t> points(species.size());
+    for (std::size_t i = 0; i < species.size(); ++i) {
+        points[i] = species[i] == 1;
+        if (points[i] != 0 && i % 4 < 2) species[i] = 2;
+    }
+    const double origin[3] = {0.0, 0.0, 0.0};
+    const bool pbc[3] = {true, true, true};
+    std::vector<std::int32_t> first;
+    for (int threads : kThreads) {
+        mdapy::set_num_threads(threads);
+        mdapy::monte_carlo::ExchangeChain chain(
+            3, reach, make, p.n, species.data(), p.positions.data(), p.matrix, origin, pbc,
+            p.pairs.offsets.data(), p.pairs.neighbors.data(), p.pairs.shifts.data(), 1,
+            points.data(), 3);
+        double energy = chain.energy();
+        std::int64_t made = 0;
+        for (std::uint64_t round = 0; round < 3; ++round) {
+            const auto counts = chain.round(round, 1.0, 0.0, 0.5);
+            energy += counts.energy;
+            made += counts.inserted + counts.removed;
+        }
+        check(made > 0, "atoms come and go");
+        check(std::abs(chain.energy() - energy) < 1e-7,
+              "the changes of the atoms that come and go add up to that of the energy");
+        if (first.empty()) first = chain.species();
+        check(chain.species() == first, "atoms come and go alike for any thread count");
+    }
+}
+
 void calculators() {
     // EAM with smooth analytic tables
     const double cutoff = 4.5;
@@ -676,6 +726,7 @@ void calculators() {
     });
     singles(p, eam.cutoff, of_eam);
     changes(p, eam.elements, eam.cutoff, of_eam);
+    exchanges<mdapy::monte_carlo::EamSwaps>(p, eam, eam.cutoff);
 
     // NEP with random parameters and ZBL
     mdapy::calculators::NepModel nep;
@@ -721,6 +772,7 @@ void calculators() {
     });
     singles(p, nep.cutoff(), of_nep);
     changes(p, nep.types, nep.cutoff(), of_nep);
+    exchanges<mdapy::monte_carlo::NepSwaps>(p, nep, nep.cutoff());
 
     const std::size_t n = static_cast<std::size_t>(p.n);
     std::vector<double> first[2][3];

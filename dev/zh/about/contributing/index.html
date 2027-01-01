@@ -2009,9 +2009,10 @@
 <li>实现；</li>
 <li><a href="#tests">测试</a>，证明它的结果正确，并达到覆盖率的要求；</li>
 <li>它自己的页面，位置符合<a href="#documentation-layout">文档的结构</a>，写法符合<a href="#feature-pages">功能页面的模板</a>；</li>
-<li>新术语在<a href="../../reference/glossary/">术语表</a>中的条目。</li>
+<li>新术语在<a href="../../reference/glossary/">术语表</a>中的条目；</li>
+<li>它在 <a href="../../getting-started/assistants/">AI 助手的技能</a>（<code>src/mdapy/.agents/skills/mdapy</code>）中的内容，在同一个改动中一起更新。</li>
 </ol>
-<p>如果你的改动影响 <a href="../../getting-started/assistants/">AI 助手的技能</a>中的内容，请同时更新 <code>src/mdapy/.agents/skills/mdapy</code>。<code>tests/test_skill.py</code> 会检查它。</p>
+<p>如果改动的功能在技能中有描述，也要同时更新技能。当某个公开的函数或类没有在技能中出现时，<code>tests/test_skill.py</code> 会失败。</p>
 <p>如果你的改动增加了公开的名称，例如函数或参数，请同时把它写进<a href="../release-notes/">版本说明</a>的“Unreleased”一节。写一行就够了，<code>tests/api</code> 会检查它是否在那里。其余内容由维护者在合并功能时撰写。</p>
 <h2 id="releases">发布<a class="headerlink" href="#releases" title="Permanent link">&para;</a></h2>
 <p>一次发布就是 master 上的一个标签，由 <code>v</code> 加版本号组成，例如 <code>v2.0.0</code>。随后 CI 构建各个 wheel，逐个测试，并上传到 PyPI。发布遵守<a href="../compatibility/">兼容性</a>一页的承诺：破坏公开 API 的改动要等到 3.0，被替换的名称在那之前仍然可用，同时发出警告。</p>
@@ -2459,7 +2460,7 @@
 <li>不可变的对象（<code>System</code>、<code>Box</code>、<code>Topology</code>）不接受新的属性，<code>copy.copy</code> 和 <code>copy.deepcopy</code> 返回对象本身。</li>
 <li>提交信息用简短的英文句子说明改动。</li>
 </ul>
-<!-- translated from 4d275819ad0d -->
+<!-- translated from 3dee6ca7804b -->
 
 
 

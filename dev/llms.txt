@@ -209,7 +209,6 @@ it first. The links below are the Markdown of the pages.
 - [Minimum energy paths](https://mushroomfire.github.io/mdapy/dev/simulation/neb.md): How high is the barrier when a vacancy jumps, or when one crystal structure turns into another?
 - [Saddle points from one state](https://mushroomfire.github.io/mdapy/dev/simulation/dimer.md): To find the saddle point of an event, the nudged elastic band needs the state before and the state after it.
 - [Rates from transition state theory](https://mushroomfire.github.io/mdapy/dev/simulation/transition-rates.md): How often does a vacancy or a solute atom jump at a given temperature?
-- [Kinetic Monte Carlo](https://mushroomfire.github.io/mdapy/dev/simulation/kinetic-monte-carlo.md): Molecular dynamics reaches nanoseconds.
 
 ## Simulation: Running molecular dynamics
 
@@ -250,9 +249,11 @@ it first. The links below are the Markdown of the pages.
 - [Spin-lattice MD](https://mushroomfire.github.io/mdapy/dev/simulation/spin-lattice.md): In a magnetic metal the moments of the atoms and the vibrations of the lattice influence each other.
 - [Path integrals](https://mushroomfire.github.io/mdapy/dev/simulation/pimd.md): Classical molecular dynamics is inaccurate for light atoms such as hydrogen, lithium and helium, and for any atom far below its Debye temperature.
 
-## Simulation: Sampling equilibrium
+## Simulation: Monte Carlo
 
+- [Overview](https://mushroomfire.github.io/mdapy/dev/simulation/monte-carlo.md): Monte Carlo methods change a system by random trial moves instead of following the motion of its atoms.
 - [Monte Carlo swaps of atoms](https://mushroomfire.github.io/mdapy/dev/simulation/swap-monte-carlo.md): Which elements sit next to each other in an alloy depends on the temperature.
+- [Kinetic Monte Carlo](https://mushroomfire.github.io/mdapy/dev/simulation/kinetic-monte-carlo.md): Molecular dynamics reaches nanoseconds.
 - [Parallel tempering](https://mushroomfire.github.io/mdapy/dev/simulation/parallel-tempering.md): A cluster, a small alloy or a defect may have several states with high barriers between them.
 
 ## Properties
@@ -484,6 +485,7 @@ it first. The links below are the Markdown of the pages.
 
 - [Potentials](https://mushroomfire.github.io/mdapy/dev/reference/api/calculators/): The quantities that a calculator can be asked for.
 - [Simulation](https://mushroomfire.github.io/mdapy/dev/reference/api/simulation/): `from mdapy.simulation import ...`
+- [Monte Carlo](https://mushroomfire.github.io/mdapy/dev/reference/api/monte-carlo/): `from mdapy.simulation.monte_carlo import ...`
 
 ## Reference: Python API: Properties
 

@@ -651,10 +651,10 @@ Boolean options are named positively, for example `include_self=True`.
 - **Conversion** to other packages lives in `mdapy.interop`, as `to_*` and
   `from_*` functions.
 - **Running a simulation** lives in `mdapy.simulation`: `MolecularDynamics`,
-  `minimize`, `neb`, `dimer`, `find_events`, `kinetic_monte_carlo`,
-  `swap_monte_carlo`, `ParallelTempering`, `temperature_ladder`,
-  `thermal_velocities`, `set_pka`, and the controls of a run in
-  `mdapy.simulation.controls`.
+  `minimize`, `neb`, `dimer`, `ParallelTempering`, `temperature_ladder`,
+  `thermal_velocities`, `set_pka`, the controls of a run in
+  `mdapy.simulation.controls`, and Monte Carlo in `mdapy.simulation.monte_carlo`:
+  `swap_monte_carlo`, `find_events`, `kinetic_monte_carlo`.
 - **Properties of materials** are functions in `mdapy.properties`, grouped by what
   they give, whatever the method: `defects`, `elastic`, `phonons`, `transport`,
   `thermodynamics`, `electronic` and `magnetism`, such as

@@ -13,10 +13,10 @@
         <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/zh/simulation/swap-monte-carlo/">
       
       
-        <link rel="prev" href="../pimd/">
+        <link rel="prev" href="../monte-carlo/">
       
       
-        <link rel="next" href="../parallel-tempering/">
+        <link rel="next" href="../kinetic-monte-carlo/">
       
       
         
@@ -1150,8 +1150,6 @@
       
         
       
-        
-      
     
     
     
@@ -1578,6 +1576,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1601,7 +1603,7 @@
   <span class="md-ellipsis">
     
   
-    平衡态采样
+    蒙特卡洛
   
 
     
@@ -1617,11 +1619,39 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    平衡态采样
+    蒙特卡洛
   
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../monte-carlo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -1792,6 +1822,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kinetic-monte-carlo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    动力学蒙特卡洛
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2406,7 +2464,7 @@
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">WarrenCowley</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">random_alloy</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">swap_monte_carlo</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation.monte_carlo</span><span class="w"> </span><span class="kn">import</span> <span class="n">swap_monte_carlo</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Au"</span><span class="p">])</span>
@@ -2873,7 +2931,7 @@
 <p class="admonition-title">请引用</p>
 <p><a href="../../reference/references/#metropolis1953">Metropolis 等 (1953)</a>；在分子动力学中做交换时，还有 <a href="../../reference/references/#sadigh2012">Sadigh 等 (2012)</a>。</p>
 </div>
-<!-- translated from 0648acb0fbc7 -->
+<!-- translated from 64566997cca0 -->
 
 
 
@@ -2909,7 +2967,7 @@
       <nav class="md-footer__inner md-grid" aria-label="页脚" >
         
           
-          <a href="../pimd/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 路径积分">
+          <a href="../monte-carlo/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 概览">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2919,20 +2977,20 @@
                 上一页
               </span>
               <div class="md-ellipsis">
-                路径积分
+                概览
               </div>
             </div>
           </a>
         
         
           
-          <a href="../parallel-tempering/" class="md-footer__link md-footer__link--next" aria-label="下一页: 副本交换（并行回火）">
+          <a href="../kinetic-monte-carlo/" class="md-footer__link md-footer__link--next" aria-label="下一页: 动力学蒙特卡洛">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 下一页
               </span>
               <div class="md-ellipsis">
-                副本交换（并行回火）
+                动力学蒙特卡洛
               </div>
             </div>
             <div class="md-footer__button md-icon">

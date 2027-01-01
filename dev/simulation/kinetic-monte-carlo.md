@@ -29,7 +29,7 @@ import numpy as np
 from mdapy.analysis import CoordinationNumber
 from mdapy.build import add_vacancies, build_crystal
 from mdapy.calculators import EAM
-from mdapy.simulation import find_events, kinetic_monte_carlo
+from mdapy.simulation.monte_carlo import find_events, kinetic_monte_carlo
 from mdapy.visualization import plot
 
 copper = EAM.zhou(["Cu"])
@@ -114,7 +114,7 @@ on an Apple M5.
 
 ## Parameters
 
-`mdapy.simulation.find_events(system, calculator, *, temperature, confidence=0.99, centers=None, radius=4.0, magnitude=0.1, window=20.0, max_barrier=20.0, max_searches=1000, prefactor=10.0, prefactor_radius=None, distance=0.1, barrier_difference=0.01, max_force=0.01, max_steps=1000, max_step=0.2, seed=0, parallel=1, log=None)`
+`mdapy.simulation.monte_carlo.find_events(system, calculator, *, temperature, confidence=0.99, centers=None, radius=4.0, magnitude=0.1, window=20.0, max_barrier=20.0, max_searches=1000, prefactor=10.0, prefactor_radius=None, distance=0.1, barrier_difference=0.01, max_force=0.01, max_steps=1000, max_step=0.2, seed=0, parallel=1, log=None)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
@@ -139,7 +139,7 @@ on an Apple M5.
 | `parallel` | int32 | 1 | | how many searches run side by side, see [Several searches at once](#several-searches-at-once). The result does not depend on it |
 | `log` | str, path or stream | `None` | | a file, which is overwritten, or a stream to write a log to, with a row for each search or each step of the walk. See [The log](#the-log) |
 
-`mdapy.simulation.kinetic_monte_carlo(system, calculator, *, temperature, steps, ...)` has
+`mdapy.simulation.monte_carlo.kinetic_monte_carlo(system, calculator, *, temperature, steps, ...)` has
 the same parameters and two more:
 
 | Name | Type | Default | Unit | Meaning |

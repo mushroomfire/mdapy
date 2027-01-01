@@ -1354,6 +1354,8 @@
       
         
       
+        
+      
     
     
     
@@ -4683,12 +4685,12 @@
 <li><strong>构建结构</strong>用 <code>build_*</code> 函数。</li>
 <li><strong>读写</strong>用 <code>read</code>、<code>write</code> 和 <code>read_trajectory</code>。</li>
 <li>与其他软件包的<strong>转换</strong>位于 <code>mdapy.interop</code>，是 <code>to_*</code> 和 <code>from_*</code> 函数。</li>
-<li><strong>运行模拟</strong>位于 <code>mdapy.simulation</code>：<code>MolecularDynamics</code>、<code>minimize</code>、<code>neb</code>、<code>dimer</code>、<code>find_events</code>、<code>kinetic_monte_carlo</code>、<code>swap_monte_carlo</code>、<code>ParallelTempering</code>、<code>temperature_ladder</code>、<code>thermal_velocities</code>、<code>set_pka</code>，以及 <code>mdapy.simulation.controls</code> 中一次运行的控制项。</li>
+<li><strong>运行模拟</strong>位于 <code>mdapy.simulation</code>：<code>MolecularDynamics</code>、<code>minimize</code>、<code>neb</code>、<code>dimer</code>、<code>ParallelTempering</code>、<code>temperature_ladder</code>、<code>thermal_velocities</code>、<code>set_pka</code>，<code>mdapy.simulation.controls</code> 中一次运行的控制项，以及 <code>mdapy.simulation.monte_carlo</code> 中的蒙特卡洛：<code>swap_monte_carlo</code>、<code>find_events</code>、<code>kinetic_monte_carlo</code>。</li>
 <li><strong>材料性质</strong>是 <code>mdapy.properties</code> 中的函数，按给出的结果分组，与方法无关：<code>defects</code>、<code>elastic</code>、<code>phonons</code>、<code>transport</code>、<code>thermodynamics</code>、<code>electronic</code> 和 <code>magnetism</code>，如 <code>mdapy.properties.elastic.elastic_constants</code>。</li>
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 2e5827bbb9b1 -->
+<!-- translated from 7809ff9218dd -->
 
 
 

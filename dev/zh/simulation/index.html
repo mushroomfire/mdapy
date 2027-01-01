@@ -1152,8 +1152,6 @@
       
         
       
-        
-      
     
     
     
@@ -1578,6 +1576,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1596,14 +1598,14 @@
   
   
   
-    <a href="swap-monte-carlo/" class="md-nav__link">
+    <a href="monte-carlo/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    平衡态采样
+    蒙特卡洛
   
 
     
@@ -2187,10 +2189,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#sampling-equilibrium" class="md-nav__link">
+  <a href="#monte-carlo" class="md-nav__link">
     <span class="md-ellipsis">
       
-        平衡态采样
+        蒙特卡洛
       
     </span>
   </a>
@@ -2271,7 +2273,7 @@
 <li>
 <p><a href="#relaxation-paths-and-rates"><img alt="空位跳跃路径上的能量，中间越过势垒" src="../../simulation/images/neb.png" /></a></p>
 <p><strong><a href="#relaxation-paths-and-rates">弛豫、路径与速率</a></strong></p>
-<p>弛豫结构，寻找鞍点和势垒，跟踪很久才发生一次的事件。</p>
+<p>弛豫结构，寻找路径、鞍点、势垒和速率。</p>
 </li>
 <li>
 <p><a href="#running-molecular-dynamics"><img alt="300、900 和 1500 K 下的半个铜团簇，按结构着色" src="../../examples/images/cluster-melting-atoms.png" /></a></p>
@@ -2299,9 +2301,9 @@
 <p>让磁矩和原子一起运动，或者把轻原子当作量子粒子处理。</p>
 </li>
 <li>
-<p><a href="#sampling-equilibrium"><img alt="合金的化学有序度随温度的变化，升温与降温" src="../../simulation/images/swap-monte-carlo.png" /></a></p>
-<p><strong><a href="#sampling-equilibrium">平衡态采样</a></strong></p>
-<p>找出合金的化学有序，或者对有多个状态的小体系采样。</p>
+<p><a href="#monte-carlo"><img alt="合金的化学有序度随温度的变化，升温与降温" src="../../simulation/images/swap-monte-carlo.png" /></a></p>
+<p><strong><a href="#monte-carlo">蒙特卡洛</a></strong></p>
+<p>找出合金的化学有序，在很长的时间里跟踪很少发生的事件，或者对有多个状态的小体系采样。</p>
 </li>
 </ul>
 </div>
@@ -2340,7 +2342,6 @@
 <li><strong><a href="neb/">最小能量路径</a></strong> 用微动弹性带（NEB）方法寻找两个状态之间的路径和势垒。<code>neb</code> · <em>CPU · 力在 GPU 上</em></li>
 <li><strong><a href="dimer/">从单个状态寻找鞍点</a></strong> 不知道末态时，用二聚体方法寻找鞍点。<code>dimer</code> · <em>CPU · 力在 GPU 上</em></li>
 <li><strong><a href="transition-rates/">由过渡态理论计算速率</a></strong> 由势垒和原子的振动计算事件多久发生一次。<code>vineyard_rate</code></li>
-<li><strong><a href="kinetic-monte-carlo/">动力学蒙特卡洛</a></strong> 找出从一个状态出发会发生哪些事件，再一个状态接一个状态地走下去，模拟很长的时间。<code>find_events</code>、<code>kinetic_monte_carlo</code> · <em>CPU · 力在 GPU 上</em></li>
 </ul>
 </div>
 <h2 id="running-molecular-dynamics">运行分子动力学<a class="headerlink" href="#running-molecular-dynamics" title="Permanent link">&para;</a></h2>
@@ -2402,10 +2403,12 @@
 <li><strong><a href="pimd/">路径积分</a></strong> 把轻原子或低温下的晶体当作量子粒子处理。<code>beads</code> · <em>CPU · 力在 GPU 上</em></li>
 </ul>
 </div>
-<h2 id="sampling-equilibrium">平衡态采样<a class="headerlink" href="#sampling-equilibrium" title="Permanent link">&para;</a></h2>
+<h2 id="monte-carlo">蒙特卡洛<a class="headerlink" href="#monte-carlo" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
+<li><strong><a href="monte-carlo/">蒙特卡洛概览</a></strong> 哪个函数回答哪类问题，哪种方法能给出时间。</li>
 <li><strong><a href="swap-monte-carlo/">蒙特卡洛交换原子</a></strong> 用蒙特卡洛（MC）交换原子，找出合金的化学有序，支持 EAM、NEP 和 MIRAP 势函数，可以单独做，也可以在 MD 中做。<code>swap_monte_carlo</code>、<code>SwapAtoms</code> · <em>CPU · GPU</em></li>
+<li><strong><a href="kinetic-monte-carlo/">动力学蒙特卡洛</a></strong> 找出从一个状态出发会发生哪些事件，再一个状态接一个状态地走下去，模拟很长的时间。<code>find_events</code>、<code>kinetic_monte_carlo</code> · <em>CPU · 力在 GPU 上</em></li>
 <li><strong><a href="parallel-tempering/">副本交换（并行回火）</a></strong> 小体系的各个状态之间有势垒时，同时在许多温度下模拟来采样。<code>ParallelTempering</code> · <em>CPU · GPU</em></li>
 </ul>
 </div>
@@ -2460,7 +2463,7 @@ flowchart TB
 </ul>
 <h2 id="what-comes-out">输出结果<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p><code>md.thermo</code> 是一张 polars 表，每次记录占一行。<code>md.frames</code>、<code>md.iterate</code> 和 <code>md.system</code> 返回 <code>System</code> 对象，和从文件读入的结构一样，可以用于所有<a href="../analysis/">分析</a>和<a href="../analysis/visualization/rendering/">画图</a>。有三个例子演示了完整的研究：<a href="../examples/cluster-melting/">铜团簇熔化</a>、<a href="../examples/radiation-cascade/">钨和 MoNbTaVW 的辐照损伤</a>以及<a href="../examples/shock/">铜的冲击与层裂</a>。</p>
-<!-- translated from ff81399258a5 -->
+<!-- translated from 2474b12e8924 -->
 
 
 

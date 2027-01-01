@@ -20,7 +20,7 @@ import numpy as np
 from mdapy.analysis import WarrenCowley
 from mdapy.build import build_crystal, random_alloy
 from mdapy.calculators import EAM
-from mdapy.simulation import swap_monte_carlo
+from mdapy.simulation.monte_carlo import swap_monte_carlo
 from mdapy.visualization import plot
 
 potential = EAM.zhou(["Cu", "Au"])

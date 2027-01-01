@@ -13,10 +13,10 @@
         <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/simulation/swap-monte-carlo/">
       
       
-        <link rel="prev" href="../pimd/">
+        <link rel="prev" href="../monte-carlo/">
       
       
-        <link rel="next" href="../parallel-tempering/">
+        <link rel="next" href="../kinetic-monte-carlo/">
       
       
         
@@ -1148,8 +1148,6 @@
       
         
       
-        
-      
     
     
     
@@ -1576,6 +1574,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1599,7 +1601,7 @@
   <span class="md-ellipsis">
     
   
-    Sampling equilibrium
+    Monte Carlo
   
 
     
@@ -1615,11 +1617,39 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Sampling equilibrium
+    Monte Carlo
   
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../monte-carlo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -1790,6 +1820,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kinetic-monte-carlo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kinetic Monte Carlo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2411,7 +2469,7 @@ equilibrium at 700 K:</p>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">WarrenCowley</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">random_alloy</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">swap_monte_carlo</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation.monte_carlo</span><span class="w"> </span><span class="kn">import</span> <span class="n">swap_monte_carlo</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Au"</span><span class="p">])</span>
@@ -3055,7 +3113,7 @@ dynamics.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../pimd/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Path integrals">
+          <a href="../monte-carlo/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Overview">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -3065,20 +3123,20 @@ dynamics.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Path integrals
+                Overview
               </div>
             </div>
           </a>
         
         
           
-          <a href="../parallel-tempering/" class="md-footer__link md-footer__link--next" aria-label="Next: Parallel tempering">
+          <a href="../kinetic-monte-carlo/" class="md-footer__link md-footer__link--next" aria-label="Next: Kinetic Monte Carlo">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Parallel tempering
+                Kinetic Monte Carlo
               </div>
             </div>
             <div class="md-footer__button md-icon">

@@ -38,7 +38,7 @@ program and bring the trajectories to the [analysis](../analysis/index.md).
 
     **[Relaxation, paths and rates](#relaxation-paths-and-rates)**
 
-    Relax a structure, find saddle points and barriers, and follow rare events.
+    Relax a structure, and find paths, saddle points, barriers and rates.
 
 -   [![Half of a copper cluster at 300, 900 and 1500 K, colored by structure](../examples/images/cluster-melting-atoms.png)](#running-molecular-dynamics)
 
@@ -72,11 +72,12 @@ program and bring the trajectories to the [analysis](../analysis/index.md).
     Let magnetic moments move together with the atoms, or treat light atoms as quantum
     particles.
 
--   [![The chemical order of an alloy against temperature, heated and cooled](images/swap-monte-carlo.png)](#sampling-equilibrium)
+-   [![The chemical order of an alloy against temperature, heated and cooled](images/swap-monte-carlo.png)](#monte-carlo)
 
-    **[Sampling equilibrium](#sampling-equilibrium)**
+    **[Monte Carlo](#monte-carlo)**
 
-    Find the chemical order of an alloy, or sample a small system that has several states.
+    Find the chemical order of an alloy, follow rare events over long times, or sample a small
+    system that has several states.
 
 </div>
 
@@ -142,9 +143,6 @@ All of these compute on the processor and, with `device="cuda"`, on the GPU.
   when you do not know the final state. `dimer` · *processor · forces on the GPU*
 - **[Rates from transition state theory](transition-rates.md)** Compute how often an event
   happens from its barrier and the vibrations. `vineyard_rate`
-- **[Kinetic Monte Carlo](kinetic-monte-carlo.md)** Find the events that lead out of a
-  state, and follow them from state to state over long times. `find_events`,
-  `kinetic_monte_carlo` · *processor · forces on the GPU*
 
 </div>
 
@@ -248,13 +246,18 @@ The page of each feature says more, for example whether it runs on many processe
 
 </div>
 
-## Sampling equilibrium
+## Monte Carlo
 
 <div class="features" markdown>
 
+- **[Overview of Monte Carlo](monte-carlo.md)** Which function answers which question, and
+  which method gives a time.
 - **[Monte Carlo swaps of atoms](swap-monte-carlo.md)** Find the chemical order of an alloy
   with an EAM, a NEP or a MIRAP potential, alone or during molecular dynamics.
   `swap_monte_carlo`, `SwapAtoms` · *processor · GPU*
+- **[Kinetic Monte Carlo](kinetic-monte-carlo.md)** Find the events that lead out of a
+  state, and follow them from state to state over long times. `find_events`,
+  `kinetic_monte_carlo` · *processor · forces on the GPU*
 - **[Parallel tempering](parallel-tempering.md)** Sample a small system with barriers
   between its states by simulating it at many temperatures at once. `ParallelTempering` ·
   *processor · GPU*

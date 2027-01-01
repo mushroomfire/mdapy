@@ -2017,10 +2017,12 @@ MDAPY, and you confirm that you have the right to contribute it.</p>
    thresholds;</li>
 <li>its own page, placed according to the <a href="#documentation-layout">layout of the documentation</a>
    and written according to the <a href="#feature-pages">template of feature pages</a>;</li>
-<li>entries in the <a href="../../reference/glossary/">Glossary</a> for any new terms.</li>
+<li>entries in the <a href="../../reference/glossary/">Glossary</a> for any new terms;</li>
+<li>its place in the <a href="../../getting-started/assistants/">skill for AI assistants</a>, in
+   <code>src/mdapy/.agents/skills/mdapy</code>, updated in the same change.</li>
 </ol>
-<p>If your change affects what the <a href="../../getting-started/assistants/">skill for AI assistants</a>
-says, update <code>src/mdapy/.agents/skills/mdapy</code> as well. <code>tests/test_skill.py</code> checks it.</p>
+<p>A change to a feature that the skill describes updates the skill too. <code>tests/test_skill.py</code>
+fails when a public function or class is not named there.</p>
 <p>If your change adds a public name, such as a function or a parameter, also name it under
 "Unreleased" in the <a href="../release-notes/">release notes</a>. One line is enough, and <code>tests/api</code> checks
 that it is there. The maintainers write the rest when they merge the feature.</p>

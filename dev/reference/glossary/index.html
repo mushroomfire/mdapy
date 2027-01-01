@@ -1352,6 +1352,8 @@
       
         
       
+        
+      
     
     
     
@@ -4691,10 +4693,10 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <li><strong>Conversion</strong> to other packages lives in <code>mdapy.interop</code>, as <code>to_*</code> and
   <code>from_*</code> functions.</li>
 <li><strong>Running a simulation</strong> lives in <code>mdapy.simulation</code>: <code>MolecularDynamics</code>,
-  <code>minimize</code>, <code>neb</code>, <code>dimer</code>, <code>find_events</code>, <code>kinetic_monte_carlo</code>,
-  <code>swap_monte_carlo</code>, <code>ParallelTempering</code>, <code>temperature_ladder</code>,
-  <code>thermal_velocities</code>, <code>set_pka</code>, and the controls of a run in
-  <code>mdapy.simulation.controls</code>.</li>
+  <code>minimize</code>, <code>neb</code>, <code>dimer</code>, <code>ParallelTempering</code>, <code>temperature_ladder</code>,
+  <code>thermal_velocities</code>, <code>set_pka</code>, the controls of a run in
+  <code>mdapy.simulation.controls</code>, and Monte Carlo in <code>mdapy.simulation.monte_carlo</code>:
+  <code>swap_monte_carlo</code>, <code>find_events</code>, <code>kinetic_monte_carlo</code>.</li>
 <li><strong>Properties of materials</strong> are functions in <code>mdapy.properties</code>, grouped by what
   they give, whatever the method: <code>defects</code>, <code>elastic</code>, <code>phonons</code>, <code>transport</code>,
   <code>thermodynamics</code>, <code>electronic</code> and <code>magnetism</code>, such as

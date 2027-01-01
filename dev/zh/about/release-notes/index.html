@@ -3633,6 +3633,13 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>The <a href="../../getting-started/assistants/">skill for AI assistants</a> covers the features added since it
+  was written, such as experiment images, Monte Carlo, orbital-free DFT, real-time TDDFT and positron
+  lifetimes.</li>
+<li>The Monte Carlo functions <code>swap_monte_carlo</code>, <code>find_events</code> and <code>kinetic_monte_carlo</code>, and their
+  results <code>SwapMonteCarloResult</code>, <code>EventCatalog</code> and <code>KineticMonteCarloResult</code>, are now in
+  <a href="../../simulation/monte-carlo/"><code>mdapy.simulation.monte_carlo</code></a> and no longer in
+  <code>mdapy.simulation</code>.</li>
 <li>New: <a href="../../analysis/atom-probe/">atom probe tomography</a> in <code>mdapy.analysis.atom_probe</code>. <code>cut_tip</code>
   cuts a tip out of a crystal or an alloy, and <code>evaporate</code> lets its atoms leave in the order of their
   fields and computes where the ions hit the detector, with <code>Lateral</code> or <code>RollUp</code> energies if you like.
@@ -4285,7 +4292,7 @@ corrections. New since 2.4.0a2:</p>
   every so many steps, at the temperature of the thermostat or one of their own. The two
   atoms take their velocities along, so that the kinetic energy and the momentum stay.
   In MDAPY's dynamics, on the processor and on the GPU.</li>
-<li>New: <code>mdapy.simulation.swap_monte_carlo</code>, the <a href="../../simulation/swap-monte-carlo/">Monte Carlo of swaps</a>
+<li>New: <code>mdapy.simulation.monte_carlo.swap_monte_carlo</code>, the <a href="../../simulation/swap-monte-carlo/">Monte Carlo of swaps</a>
   of atoms of different elements, which brings the order of an alloy to equilibrium at a
   temperature and at constant composition, with an EAM potential on the processor
   or on the GPU. Swaps far enough apart are decided at once, with the same result on any number
@@ -5035,7 +5042,7 @@ details may still change before 2.4.0.</p>
   same run as MDAPY's EAM of the same file, to the rounding of the forces. What the
   LAMMPS engine refuses says how to get it. See
   <a href="../../simulation/in-lammps/#a-lammps-potential-in-mdapys-dynamics">A LAMMPS potential in MDAPY's dynamics</a>.</li>
-<li><code>find_events</code> and <code>kinetic_monte_carlo</code> in <code>mdapy.simulation</code>: adaptive kinetic Monte
+<li><code>find_events</code> and <code>kinetic_monte_carlo</code> in <code>mdapy.simulation.monte_carlo</code>: adaptive kinetic Monte
   Carlo. Dimer searches from random pushes near chosen centres find the events out of a
   state, each joined to the state and a product, until the events found reach the
   confidence of EON; the walk draws one relevant event by its rate in harmonic transition

@@ -1150,8 +1150,6 @@
       
         
       
-        
-      
     
     
     
@@ -1576,6 +1574,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1594,14 +1596,14 @@
   
   
   
-    <a href="swap-monte-carlo/" class="md-nav__link">
+    <a href="monte-carlo/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Sampling equilibrium
+    Monte Carlo
   
 
     
@@ -2185,10 +2187,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#sampling-equilibrium" class="md-nav__link">
+  <a href="#monte-carlo" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sampling equilibrium
+        Monte Carlo
       
     </span>
   </a>
@@ -2278,7 +2280,7 @@ program and bring the trajectories to the <a href="../analysis/">analysis</a>.</
 <li>
 <p><a href="#relaxation-paths-and-rates"><img alt="The energy along the path of a vacancy hop, over its barrier" src="images/neb.png" /></a></p>
 <p><strong><a href="#relaxation-paths-and-rates">Relaxation, paths and rates</a></strong></p>
-<p>Relax a structure, find saddle points and barriers, and follow rare events.</p>
+<p>Relax a structure, and find paths, saddle points, barriers and rates.</p>
 </li>
 <li>
 <p><a href="#running-molecular-dynamics"><img alt="Half of a copper cluster at 300, 900 and 1500 K, colored by structure" src="../examples/images/cluster-melting-atoms.png" /></a></p>
@@ -2308,9 +2310,10 @@ the way.</p>
 particles.</p>
 </li>
 <li>
-<p><a href="#sampling-equilibrium"><img alt="The chemical order of an alloy against temperature, heated and cooled" src="images/swap-monte-carlo.png" /></a></p>
-<p><strong><a href="#sampling-equilibrium">Sampling equilibrium</a></strong></p>
-<p>Find the chemical order of an alloy, or sample a small system that has several states.</p>
+<p><a href="#monte-carlo"><img alt="The chemical order of an alloy against temperature, heated and cooled" src="images/swap-monte-carlo.png" /></a></p>
+<p><strong><a href="#monte-carlo">Monte Carlo</a></strong></p>
+<p>Find the chemical order of an alloy, follow rare events over long times, or sample a small
+system that has several states.</p>
 </li>
 </ul>
 </div>
@@ -2370,9 +2373,6 @@ particles.</p>
   when you do not know the final state. <code>dimer</code> · <em>processor · forces on the GPU</em></li>
 <li><strong><a href="transition-rates/">Rates from transition state theory</a></strong> Compute how often an event
   happens from its barrier and the vibrations. <code>vineyard_rate</code></li>
-<li><strong><a href="kinetic-monte-carlo/">Kinetic Monte Carlo</a></strong> Find the events that lead out of a
-  state, and follow them from state to state over long times. <code>find_events</code>,
-  <code>kinetic_monte_carlo</code> · <em>processor · forces on the GPU</em></li>
 </ul>
 </div>
 <h2 id="running-molecular-dynamics">Running molecular dynamics<a class="headerlink" href="#running-molecular-dynamics" title="Permanent link">&para;</a></h2>
@@ -2461,12 +2461,17 @@ particles.</p>
   quantum particles. <code>beads</code> · <em>processor · forces on the GPU</em></li>
 </ul>
 </div>
-<h2 id="sampling-equilibrium">Sampling equilibrium<a class="headerlink" href="#sampling-equilibrium" title="Permanent link">&para;</a></h2>
+<h2 id="monte-carlo">Monte Carlo<a class="headerlink" href="#monte-carlo" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
+<li><strong><a href="monte-carlo/">Overview of Monte Carlo</a></strong> Which function answers which question, and
+  which method gives a time.</li>
 <li><strong><a href="swap-monte-carlo/">Monte Carlo swaps of atoms</a></strong> Find the chemical order of an alloy
   with an EAM, a NEP or a MIRAP potential, alone or during molecular dynamics.
   <code>swap_monte_carlo</code>, <code>SwapAtoms</code> · <em>processor · GPU</em></li>
+<li><strong><a href="kinetic-monte-carlo/">Kinetic Monte Carlo</a></strong> Find the events that lead out of a
+  state, and follow them from state to state over long times. <code>find_events</code>,
+  <code>kinetic_monte_carlo</code> · <em>processor · forces on the GPU</em></li>
 <li><strong><a href="parallel-tempering/">Parallel tempering</a></strong> Sample a small system with barriers
   between its states by simulating it at many temperatures at once. <code>ParallelTempering</code> ·
   <em>processor · GPU</em></li>

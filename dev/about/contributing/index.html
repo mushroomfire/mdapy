@@ -2543,7 +2543,7 @@ module from the wheel that the build creates:</p>
 </table>
 <h2 id="compiled-code">Compiled code<a class="headerlink" href="#compiled-code" title="Permanent link">&para;</a></h2>
 <ul>
-<li>MDAPY uses C++17. All compiled code goes into the single extension module <code>mdapy._core</code>, and
+<li>MDAPY uses C++20. All compiled code goes into the single extension module <code>mdapy._core</code>, and
   each area registers a submodule from <code>src/cpp/bindings/</code>. The <a href="#the-gpu-part">GPU part</a> is a
   package of its own.</li>
 <li>Kernels never create threads or use OpenMP. They call <code>mdapy::parallel_for</code> or

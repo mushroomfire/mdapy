@@ -2432,7 +2432,7 @@
 </table>
 <h2 id="compiled-code">编译代码<a class="headerlink" href="#compiled-code" title="Permanent link">&para;</a></h2>
 <ul>
-<li>MDAPY 使用 C++17。所有编译代码都放在一个扩展模块 <code>mdapy._core</code> 中，每个领域从 <code>src/cpp/bindings/</code> 注册一个子模块。<a href="#the-gpu-part">GPU 部分</a>是单独的包。</li>
+<li>MDAPY 使用 C++20。所有编译代码都放在一个扩展模块 <code>mdapy._core</code> 中，每个领域从 <code>src/cpp/bindings/</code> 注册一个子模块。<a href="#the-gpu-part">GPU 部分</a>是单独的包。</li>
 <li>计算内核从不自己创建线程，也不使用 OpenMP。它们调用 <code>mdapy::parallel_for</code> 或 <code>mdapy::parallel_reduce</code>。</li>
 <li>从 Python 调用的计算内核通过 <code>mdapy::bindings::run_released</code> 运行，它释放 GIL，并支持 <code>progress</code> 和 <code>cancel</code>。</li>
 <li>代码用 <code>-Wall -Wextra -Wpedantic -Wshadow</code> 编译时不能有警告。除 Windows 以外，CI 把警告当作错误。</li>
@@ -2460,7 +2460,7 @@
 <li>不可变的对象（<code>System</code>、<code>Box</code>、<code>Topology</code>）不接受新的属性，<code>copy.copy</code> 和 <code>copy.deepcopy</code> 返回对象本身。</li>
 <li>提交信息用简短的英文句子说明改动。</li>
 </ul>
-<!-- translated from 3dee6ca7804b -->
+<!-- translated from ee9a480f61cd -->
 
 
 

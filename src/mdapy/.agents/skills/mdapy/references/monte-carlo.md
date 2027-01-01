@@ -7,6 +7,8 @@ molecular dynamics does not cross. Overview: `simulation/monte-carlo.md`.
 |---|---|---|---|
 | equilibrium arrangement of the elements on fixed positions | `mdapy.simulation.monte_carlo.swap_monte_carlo` | processor, GPU; `EAM`, `NEP`, `MIRAP` without message layers | `simulation/swap-monte-carlo.md` |
 | the same while the atoms move and the box expands | `mdapy.simulation.controls.SwapAtoms` | as above, in molecular dynamics | `simulation/swap-monte-carlo.md` |
+| relax and mix at a temperature, moves drawn towards the forces | `mdapy.simulation.monte_carlo.force_bias_monte_carlo` | processor, GPU; any calculator without moments | `simulation/force-bias.md` |
+| the same between the steps, as between arrivals on a film | `mdapy.simulation.controls.ForceBias` | as above, many processes too, in molecular dynamics | `simulation/force-bias.md` |
 | events out of a state, with barriers | `mdapy.simulation.monte_carlo.find_events` | processor, GPU potential; any calculator | `simulation/kinetic-monte-carlo.md` |
 | long times of rare jumps | `mdapy.simulation.monte_carlo.kinetic_monte_carlo` | as above | `simulation/kinetic-monte-carlo.md` |
 | replica exchange | `mdapy.simulation.ParallelTempering`, `mdapy.simulation.temperature_ladder` | processor, GPU potential, many processes; any calculator | `simulation/parallel-tempering.md` |
@@ -15,9 +17,12 @@ molecular dynamics does not cross. Overview: `simulation/monte-carlo.md`.
 | rate of an event (harmonic) | `mdapy.properties.transport.vineyard_rate` | any calculator | `simulation/transition-rates.md` |
 
 - Only kinetic Monte Carlo gives a time. Swaps, also between neighbors (`max_distance`), reach
-  equilibrium on a way that is no path in time: never read swaps as seconds.
+  equilibrium on a way that is no path in time: never read swaps or moves as seconds.
 - `swaps` counts swaps drawn; in large systems some are dropped, and `attempted` is the number
   computed.
+- Force-bias moves sample a temperature above the one given: try some values of `max_move` for a
+  few hundred moves and keep the largest whose `sampled_temperature` is acceptable. In copper at
+  300 K, 0.05 Å gives 316 K and 0.15 Å 470 K. During a relaxation the value means nothing.
 - `kinetic_monte_carlo` may miss an event that searches rarely find, whatever its confidence.
 - Parallel tempering needs more replicas as the system grows: tens to thousands of atoms.
 

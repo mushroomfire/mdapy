@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- New: [force-bias Monte Carlo](../simulation/force-bias.md). `force_bias_monte_carlo` in
+  `mdapy.simulation.monte_carlo` brings atoms to equilibrium at a temperature by random moves that
+  are drawn towards the forces, with any potential without magnetic moments, and returns a
+  `ForceBiasResult`. The control `ForceBias` makes the moves between the steps of molecular dynamics,
+  for example between the atoms that arrive on a film, on the processor, on many processes and on
+  GPUs. Both record the temperature that the moves sample, which tells whether they are too long.
 - New: [laser pulses](../dft/laser-pulses.md). `laser_excitation` in `mdapy.properties.electronic`
   computes the energy that a crystal absorbs from a femtosecond laser pulse, by time-dependent
   density-functional theory in real time on NVIDIA and AMD GPUs, with LDA, PBE or PBEsol, without

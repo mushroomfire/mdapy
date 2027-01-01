@@ -192,6 +192,7 @@ MDAPY 有自己的分子动力学（MD）引擎，它是为材料写的，适用
 
 - **[蒙特卡洛概览](monte-carlo.md)** 哪个函数回答哪类问题，哪种方法能给出时间。
 - **[蒙特卡洛交换原子](swap-monte-carlo.md)** 用蒙特卡洛（MC）交换原子，找出合金的化学有序，支持 EAM、NEP 和 MIRAP 势函数，可以单独做，也可以在 MD 中做。`swap_monte_carlo`、`SwapAtoms` · *CPU · GPU*
+- **[力偏置蒙特卡洛](force-bias.md)** 用偏向受力方向的随机移动，让结构在某个温度下弛豫、混合，可以单独做，也可以在 MD 中做。`force_bias_monte_carlo`、`ForceBias` · *CPU · GPU*
 - **[动力学蒙特卡洛](kinetic-monte-carlo.md)** 找出从一个状态出发会发生哪些事件，再一个状态接一个状态地走下去，模拟很长的时间。`find_events`、`kinetic_monte_carlo` · *CPU · 力在 GPU 上*
 - **[副本交换（并行回火）](parallel-tempering.md)** 小体系的各个状态之间有势垒时，同时在许多温度下模拟来采样。`ParallelTempering` · *CPU · GPU*
 
@@ -218,7 +219,7 @@ flowchart TB
     WL --> R
     WG --> R
     WC --> R
-    R["<b>md.run</b>(steps, …)，一次或多次：先平衡，再加载<br/><i>ensemble</i>：nve · nvt · npt · nph · nphug · msst<br/><i>controls</i>：Hold · Move · AddForce · Langevin · Deform<br/>Indenter · Wall · AdaptiveTimestep · Switch · ElectronicStopping<br/>TwoTemperature · SpinLangevin · SwapAtoms · Deposit<br/><i>记录</i>：thermo · 帧 · log · restart"]
+    R["<b>md.run</b>(steps, …)，一次或多次：先平衡，再加载<br/><i>ensemble</i>：nve · nvt · npt · nph · nphug · msst<br/><i>controls</i>：Hold · Move · AddForce · Langevin · Deform<br/>Indenter · Wall · AdaptiveTimestep · Switch · ElectronicStopping<br/>TwoTemperature · SpinLangevin · SwapAtoms · ForceBias · Deposit<br/><i>记录</i>：thermo · 帧 · log · restart"]
     R --> T["<b>md.thermo</b><br/>热力学状态表"]
     R --> F["<b>md.frames · md.system</b><br/>原子"]
     R --> L["<b>文件</b><br/>log · restart"]

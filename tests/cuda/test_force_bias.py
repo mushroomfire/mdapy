@@ -26,6 +26,8 @@ try:
 except RuntimeError:
     pytest.skip("no CUDA device", allow_module_level=True)
 
+from simulation import processes  # noqa: E402
+
 ELEMENTS = ["Cu", "Ni"]
 
 
@@ -107,3 +109,31 @@ def test_the_energy_of_both():
     print("energies", means)
     assert abs(a - b) < 4 * np.hypot(da, db)
     assert np.hypot(da, db) < 2e-3 * len(system)
+
+
+@pytest.mark.parametrize("size", [2, 4])
+def test_split_among_processes(monkeypatch, size):
+    """Each holds its atoms on the GPU, which they share here: the run of one."""
+    system = build_crystal("fcc", 3.615, elements="Cu", repeat=(9, 9, 9))
+    z = system["positions"][:, 2]
+    controls = [
+        Hold(z < 2.0),
+        ForceBias(every=10, moves=4, max_move=0.1, seed=3, mask=z > 4.0, name="mc"),
+    ]
+    monkeypatch.setenv("MDAPY_GPU_AWARE_MPI", "0")
+
+    def run(rank):
+        potential = EAM.zhou(["Cu"], device="cuda", precision="double")
+        with MolecularDynamics(system, potential, timestep=0.002) as md:
+            md.velocities(300, seed=1)
+            md.run(40, thermo=10, ensemble="nvt", temperature=300, controls=controls)
+            return md.system, md.thermo
+
+    one, thermo = run(None)
+    for other, records in processes.run(size, run, monkeypatch):
+        assert gap(one, other) < 1e-8
+        np.testing.assert_allclose(one["velocities"], other["velocities"], atol=1e-7)
+        for name in ("mc_energy", "mc_sampled_temperature"):
+            np.testing.assert_allclose(
+                records[name].to_numpy(), thermo[name].to_numpy(), rtol=1e-8, atol=1e-8
+            )

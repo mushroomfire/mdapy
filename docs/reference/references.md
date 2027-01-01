@@ -107,6 +107,11 @@ hyperfine calculations through perturbative core-level polarization, *Phys. Rev.
 [doi:10.1103/PhysRevB.76.035124](https://doi.org/10.1103/PhysRevB.76.035124)
 { #bahramy2007 }
 
+**Bal and Neyts (2014).** K. M. Bal and E. C. Neyts, On the time scale associated with
+Monte Carlo simulations, *J. Chem. Phys.* **141**, 204104 (2014).
+[doi:10.1063/1.4902136](https://doi.org/10.1063/1.4902136)
+{ #bal2014 }
+
 **Barbiellini et al. (1995).** B. Barbiellini, M. J. Puska, T. Torsti and R. M.
 Nieminen, Gradient correction for positron states in solids, *Phys. Rev. B* **51**, 7341
 (1995).
@@ -1421,6 +1426,12 @@ and S. L. Dudarev, Simulated TEM imaging of a heavily irradiated metal, *Acta Ma
 metals at high electronic temperatures, *Phys. Rev. B* **102**, 064302 (2020).
 [doi:10.1103/PhysRevB.102.064302](https://doi.org/10.1103/PhysRevB.102.064302)
 { #medvedev2020 }
+
+**Mees et al. (2012).** M. J. Mees, G. Pourtois, E. C. Neyts, B. J. Thijsse and A.
+Stesmans, Uniform-acceptance force-bias Monte Carlo method with time scale to study
+solid-state diffusion, *Phys. Rev. B* **85**, 134301 (2012).
+[doi:10.1103/PhysRevB.85.134301](https://doi.org/10.1103/PhysRevB.85.134301)
+{ #mees2012 }
 
 **Meija et al. (2016).** J. Meija et al., Atomic weights of the elements 2013
 (IUPAC Technical Report), *Pure Appl. Chem.* **88**, 265 (2016).

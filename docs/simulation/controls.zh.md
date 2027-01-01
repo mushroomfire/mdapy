@@ -81,9 +81,10 @@ with plot.style():
 | `TwoTemperature(cells, heat_capacity, conductivity, coupling, *, temperature=None, density=None, mask=None, seed=None)` | 让电子有自己的温度。电子分布在一套网格上，在格子之间导热，并与原子交换热量，见[双温模型](two-temperature.md) |
 | `SpinLangevin(temperature, damping, *, longitudinal=None, precession=True, seed=None)` | 磁矩的热浴，用于 `SpinHamiltonian` 或磁性模型的磁矩，由阻尼和给定温度下的随机场组成，见[自旋-晶格 MD](spin-lattice.md) |
 | `SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, max_distance=None, seed=None, name=None)` | 蒙特卡洛交换原子：每隔 `every` 步，让不同元素的原子尝试交换位置，由能量的变化决定是否接受，见[蒙特卡洛交换原子](swap-monte-carlo.md#swaps-in-molecular-dynamics) |
+| `ForceBias(*, every, moves, max_move, temperature=None, mask=None, seed=None, name=None)` | 力偏置蒙特卡洛：每隔 `every` 步，所有原子随机移动 `moves` 次，移动偏向受力的方向，见[力偏置蒙特卡洛](force-bias.md#between-the-steps-of-molecular-dynamics) |
 | `Deposit(elements, *, every, energy, atoms=1, angle=0.0, azimuth=None, position=None, seed=None, name=None)` | 每隔 `every` 步让原子飞向表面，并移除离开表面的原子，见[沉积](deposition.md) |
 
-这些控制项都能用于 MDAPY 自带的分子动力学，在 CPU 和 [GPU](gpu.md) 上都可以。`Switch`、`SpinLangevin`、`SwapAtoms` 和 `Deposit` 不能在 LAMMPS 中使用。
+这些控制项都能用于 MDAPY 自带的分子动力学，在 CPU 和 [GPU](gpu.md) 上都可以。`Switch`、`SpinLangevin`、`SwapAtoms`、`ForceBias` 和 `Deposit` 不能在 LAMMPS 中使用。
 
 上面四个作用于原子组的控制项，参数如下：
 

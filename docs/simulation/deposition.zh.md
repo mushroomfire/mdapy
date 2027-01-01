@@ -80,7 +80,7 @@ render(film, "images/deposition.png", color=colors, view=(1.0, 2.0, -0.6),
 
 ## 模拟没有包括什么 { #what-the-simulation-leaves-out }
 
-- **真实的生长速率。** 这里 90 ps 长出两层，相当于 4 m/s。实验中薄膜的生长速率是 0.1 到 10 nm/s，至少慢一亿倍。模拟中的原子落下后能找到一个位置，但来不及扩散，下一批原子就到了。[交换原子](#an-alloy-film)可以弥补其中一部分：它会重新排布元素，但不能说明这需要多长时间。
+- **真实的生长速率。** 这里 90 ps 长出两层，相当于 4 m/s。实验中薄膜的生长速率是 0.1 到 10 nm/s，至少慢一亿倍。模拟中的原子落下后能找到一个位置，但来不及扩散，下一批原子就到了。[交换原子](#an-alloy-film)可以弥补其中一部分：它会重新排布元素，但不能说明这需要多长时间。在前后两个原子到达之间用[力偏置蒙特卡洛](force-bias.md#between-the-steps-of-molecular-dynamics)可以让位置弛豫，同样没有时间。
 - **薄膜的真实温度。** 每个原子把自己的动能和结合能带到表面，在铜中约为 3.5 eV，这些热量全都要往下流到热浴。所以在模拟的沉积速率下，薄膜顶部比热浴热。薄膜越厚，温差越大；导热差的材料，例如金属玻璃，温差也更大。想知道影响有多大，可以比较两种沉积速率。也可以把很长的沉积分成几段模拟，每段都给已经长出的原子加一个 `Langevin`。一段模拟的掩码，对应它开始时的原子，共 `len(md.system)` 个。
 - **电荷。** 离子当作中性原子处理。
 
@@ -204,7 +204,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 - **盒子**沿两个垂直于 z 的矢量必须是周期的，沿第三个矢量必须是开放的。
 - **平面**与薄膜最高原子的距离，应当始终大于势函数的截断半径。新原子出发时，与其他所有原子的距离都大于截断半径。如果抽到的位置离某个原子太近，MDAPY 会重新抽取。平面离粗糙的薄膜很近时，就只剩薄膜低谷上方的位置可用；连续抽 100 次都不成功，模拟就会停止，并抛出 `CalculationFailed`。薄膜中的原子如果升到平面以上，也同样会移除。
 - **各层的安排。** 最底层要固定，否则到达的原子的动量会把整块晶体往下推。热浴要放在撞击影响不到的深度，以免减慢受撞击的原子。`Deposit` 只能与 `ensemble="nve"` 一起使用，因为作用在所有原子上的恒温器或恒压器，也会减慢飞行中的原子。
-- **新原子**不属于这段模拟中的任何 `Hold`、`Move`、`AddForce` 或 `Langevin`。`ElectronicStopping` 对它们起作用，`SwapAtoms` 也可能交换它们，无论掩码是什么。
+- **新原子**不属于这段模拟中的任何 `Hold`、`Move`、`AddForce` 或 `Langevin`。`ElectronicStopping` 对它们起作用，`SwapAtoms` 也可能交换它们，`ForceBias` 也会移动它们，无论掩码是什么。
 - **开销。** 每次有原子到达，MDAPY 都要重建一次近邻列表，并多算一次力。无论一次到达多少个原子（`atoms`），这在 CPU 上都相当于两三步的时间，在 GPU 上相当于三到六步。
 
 ## 结果 { #results }
@@ -220,7 +220,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 | `<name>_left` | int64 | | 这段模拟开始以来移除的原子数 |
 | `<name>_energy` | float64 | eV | 原子的到达和离开所增加的能量：到达的原子的动能和势能，减去移除的原子的动能和势能 |
 
-`<name>_energy` 可以用来检查时间步长。没有热浴时，`total_energy` 减去 `<name>_energy` 应当保持不变，只剩时间步长的误差。有热浴时，还要减去每个设了名称的 `Langevin` 的 `<name>_energy`；使用 `ElectronicStopping` 时，要加上 `electronic_loss`。
+`<name>_energy` 可以用来检查时间步长。没有热浴时，`total_energy` 减去 `<name>_energy` 应当保持不变，只剩时间步长的误差。有热浴时，还要减去每个设了名称的 `Langevin` 和 `ForceBias` 的 `<name>_energy`；使用 `ElectronicStopping` 时，要加上 `electronic_loss`。
 
 `md.departed` 是一个 `polars.DataFrame`，列出所有各段模拟中移除的原子：
 

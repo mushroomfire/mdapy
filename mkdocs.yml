@@ -208,6 +208,7 @@ plugins:
             Spins and quantum nuclei: 自旋与量子原子核
             Spin-lattice MD: 自旋-晶格 MD
             Path integrals: 路径积分
+            Force-bias Monte Carlo: 力偏置蒙特卡洛
             Monte Carlo: 蒙特卡洛
             Monte Carlo swaps of atoms: 蒙特卡洛交换原子
             Parallel tempering: 副本交换（并行回火）
@@ -866,6 +867,7 @@ nav:
       - Monte Carlo:
           - Overview: simulation/monte-carlo.md
           - Monte Carlo swaps of atoms: simulation/swap-monte-carlo.md
+          - Force-bias Monte Carlo: simulation/force-bias.md
           - Kinetic Monte Carlo: simulation/kinetic-monte-carlo.md
           - Parallel tempering: simulation/parallel-tempering.md
   - Properties:

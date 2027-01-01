@@ -30,8 +30,8 @@ from mdapy.errors import (
     MissingProperty,
 )
 from mdapy.neighbor import NeighborList
-from mdapy.simulation import swap_monte_carlo
-from mdapy.simulation._swap import _Swaps
+from mdapy.simulation.monte_carlo import swap_monte_carlo
+from mdapy.simulation.monte_carlo._swap import _Swaps
 from mdapy.units import BOLTZMANN
 
 from calculators.eam_files import write_setfl

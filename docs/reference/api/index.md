@@ -23,6 +23,7 @@ import mdapy as mp
 - [Potentials](calculators.md): `mdapy.calculators`
 - [Simulation](simulation.md): `mdapy.simulation`, energy minimization, minimum energy
   paths and molecular dynamics, and `mdapy.simulation.controls`
+- [Monte Carlo](monte-carlo.md): `mdapy.simulation.monte_carlo`
 
 ## DFT
 

@@ -47,29 +47,6 @@ near = CoordinationNumber(cutoff=3.1).compute(hot, neighbors=nl)
 A cutoff that counts nearest neighbors goes at the first minimum of g(r): look at the RDF
 rather than guess it.
 
-## Atom probe tomography
-
-`mdapy.analysis.atom_probe` (page `analysis/atom-probe.md`) turns a structure into what the
-instrument would give. `evaporate` runs on the processor or, with `device="cuda"`, on NVIDIA
-and AMD GPUs; the rest on the processor.
-
-- `cut_tip`: a needle with its axis along a crystal direction, as the input of `evaporate`.
-- `evaporate`: atoms leave one by one, in the order of field over evaporation field, and fly
-  to the detector; `emission=Lateral(...)` or `RollUp(...)` starts them with an energy.
-- `DetectorHits`: its result, or measured hits put in by hand; `.map()` counts them.
-- `reconstruct`: hits back to positions. `degrade`: only the losses and the noise, on any
-  structure, for the question whether order or clusters survive the measurement.
-
-- Measured files: `mdapy.io.read("run.pos")` or `"run.epos"` gives the ions with
-  `mass_to_charge` (Da), an ePOS file also `detector_x`, `detector_y` (mm), `voltage` and
-  `pulse_voltage` (kV). They have no elements: `read_ranges("run.rrng")` (or `.rng`) and
-  `Ranges.atoms(ions)` add them. Ions outside the ranges are left out, and the atoms of a
-  molecular ion share one place, so drop duplicates before an analysis of distances.
-
-The voltage and the image compression are not predictions: they depend on the whole needle
-and the electrode, which the model leaves out. Take the compression from the poles of the map.
-The evaporation fields are the user's; MDAPY has no table.
-
 ## Trajectories
 
 ```python
@@ -123,3 +100,30 @@ with plot.style():  # everything, saving too, inside the with
 Results have no `.plot()`: the function for a result is in `mdapy.visualization.plot`, such as
 `plot.msd`, `plot.band_structure`, `plot.stacking_fault`; the list is
 `analysis/visualization/plots.md`. Rendering needs no display.
+
+## More analyses
+
+Scattering, microscope images, atom probe: [experiments.md](experiments.md). Pictures, fitting:
+[tools.md](tools.md). All run on the processor unless their page says otherwise.
+
+- Structure (`mdapy.identify`): `AcklandJonesAnalysis`, `CentroSymmetryParameter`,
+  `CommonNeighborParameter`, `ChillPlus` (ice, water). Pages `analysis/ackland-jones.md`,
+  `analysis/csp.md`, `analysis/chill-plus.md`.
+- Bonds, order, disorder: `BondAngleDistribution`, `BondLengthDistribution`,
+  `BondOrientationalCorrelation`, `EntropyFingerprint`, `SublatticeOrder`, `SpaceGroup`,
+  `RingStatistics`, `ChemicalSpecies`, `ClusterAnalysis` (`CrystalClusters`),
+  `VoronoiConnections`. Pages `analysis/rings.md`, `analysis/species.md`,
+  `analysis/space-group.md`, `analysis/clusters.md`.
+- Surfaces, volumes: `SurfaceMesh` (`SurfaceRegions`), `TriangleMesh`, `isosurface`,
+  `CoordinationPolyhedra`. Pages `analysis/surface-mesh.md`,
+  `analysis/visualization/polyhedra.md`.
+- Defects and strain: `ElasticStrain`, `NyeTensor`, `DifferentialDisplacement`, `disregistry`,
+  `read_dislocations`; the lines of `DislocationAnalysis` are `DislocationLine`. Pages `analysis/elastic-strain.md`, `analysis/dislocation-cores.md`.
+- Trajectories: `SelfVanHove`, `LindemannIndex`, `AtomicVibrations`,
+  `VelocityAutocorrelation` (vibrational DOS), `TimeAverage`, `FrameDifference`,
+  `AtomicTemperature`, `trajectory_lines`. Pages `analysis/van-hove.md`,
+  `analysis/velocity-autocorrelation.md`, `analysis/time-average.md`.
+- Columns: `SpatialBinning`, `SpatialCorrelation`, `Histogram`, `reduce` (pages
+  `analysis/spatial-binning.md`, `analysis/histogram.md`); `OPERATIONS`, `REDUCTIONS`,
+  `LATTICES` list the choices.
+- A result is returned by its analysis, as `WignerSeitzResult` by `WignerSeitz`.

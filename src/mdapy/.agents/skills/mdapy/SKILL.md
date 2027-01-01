@@ -3,11 +3,11 @@ name: mdapy
 description: >-
   Correct use of the Python package mdapy 2.x (MDAPY) for atomistic simulation in
   materials science: read and write LAMMPS, VASP, XYZ and CIF files; build crystals,
-  alloys, polycrystals and dislocations; compute plane-wave DFT; train and check
-  machine-learned potentials; run molecular dynamics, minimization and NEB with EAM, NEP,
-  MIRAP, LAMMPS or other potentials; compute defect energies, elastic constants, phonons
-  and free energies; analyse structures and trajectories (CNA, PTM, RDF, MSD,
-  dislocations, Voronoi); render atoms and plot. Use it whenever code imports mdapy or the user
+  alloys, polycrystals and dislocations; plane-wave and orbital-free DFT, real-time TDDFT;
+  train and check machine-learned potentials; molecular dynamics, NEB and Monte Carlo with
+  EAM, NEP, MIRAP, LAMMPS or other potentials; defects, elastic constants, phonons, heat
+  transport, free energies, positron lifetimes; analyse structures and trajectories (CNA, PTM,
+  RDF, dislocations); simulate microscope images and diffraction; render and plot. Use it whenever code imports mdapy or the user
   mentions MDAPY. The API of 2.x has nothing in common with 1.x, so code recalled from
   1.x does not run.
 license: MPL-2.0
@@ -15,8 +15,9 @@ license: MPL-2.0
 
 # MDAPY 2.x
 
-MDAPY builds, simulates and analyses systems of atoms from Python. This skill comes with
-the installed version. **Do not write `mdapy` calls from memory**: most of what was
+MDAPY builds, simulates and analyses systems of atoms from Python: DFT (plane-wave,
+orbital-free, real-time TDDFT), potentials, molecular dynamics, Monte Carlo, properties such
+as positron lifetimes, and experiment images. This skill comes with the installed version. **Do not write `mdapy` calls from memory**: most of what was
 published before 2.0 (`mp.System("file.dump")`, `system.cal_*`, `system.data`) is gone.
 
 ## The ideas everything rests on
@@ -105,9 +106,10 @@ marked with a file, read that file first: it holds what goes wrong there.
 | vacancies, slab | `mdapy.build.add_vacancies`, `mdapy.build.add_vacuum` | `structures/build/defects.md` |
 | supercell, wrap, cut | `mdapy.transform.replicate`, `mdapy.transform.wrap`, `mdapy.transform.slice` | `structures/build/transform.md` |
 | ASE, pymatgen, OVITO | `mdapy.interop.to_ase`, `mdapy.interop.from_ase` | `structures/interop/ase.md` |
-| **DFT**, on a GPU ([references/dft.md](references/dft.md)) | | |
+| **DFT**, on a GPU ([references/dft.md](references/dft.md), [references/electrons.md](references/electrons.md)) | | |
 | energy, forces, stress | `mdapy.calculators.DFT` | `dft/dft.md` |
 | bands, density of states | `mdapy.properties.electronic.electronic_structure` | `dft/electronic-structure.md` |
+| orbital-free (processor too); laser pulse | `mdapy.calculators.OrbitalFreeDFT`, `mdapy.properties.electronic.laser_excitation` | `dft/orbital-free.md` |
 | **Machine-learned potentials** ([references/mlip.md](references/mlip.md)) | | |
 | use one | `mdapy.calculators.MIRAP`, `mdapy.calculators.NEP` | `simulation/potentials/mirap.md` |
 | make, check frames | `mdapy.mlip.perturb`, `mdapy.mlip.check_frames` | `mlip/index.md` |
@@ -119,6 +121,7 @@ marked with a file, read that file first: it holds what goes wrong there.
 | tension, shear | `mdapy.simulation.controls.Deform` | `simulation/deformation.md` |
 | hold, push, indent | `mdapy.simulation.controls` | `simulation/controls.md` |
 | migration barrier | `mdapy.simulation.neb` | `simulation/neb.md` |
+| swaps, events, kinetic Monte Carlo, tempering ([references/monte-carlo.md](references/monte-carlo.md)) | `mdapy.simulation.monte_carlo`, `mdapy.simulation.ParallelTempering` | `simulation/monte-carlo.md` |
 | **Properties** ([references/properties.md](references/properties.md)) | | |
 | vacancy, surface, stacking fault | `mdapy.properties.defects.vacancy_formation_energy`, `mdapy.properties.defects.surface_energy`, `mdapy.properties.defects.stacking_fault_energy` | `properties/defect-energies.md` |
 | elastic constants at 0 K, at T | `mdapy.properties.elastic.elastic_constants`, `mdapy.properties.elastic.md_elastic_constants` | `properties/elastic-constants.md` |
@@ -128,6 +131,10 @@ marked with a file, read that file first: it holds what goes wrong there.
 | melting point; free energy | `mdapy.properties.thermodynamics.melting_point`, `mdapy.properties.thermodynamics.free_energy` | `properties/melting-point.md` |
 | thermal conductivity | `mdapy.properties.transport.thermal_conductivity`, `mdapy.properties.transport.green_kubo` | `properties/index.md` |
 | viscosity of a liquid | `mdapy.properties.transport.viscosity` | `properties/viscosity.md` |
+| anharmonic phonons, line shapes ([references/phonons.md](references/phonons.md)) | `mdapy.properties.phonons` | `properties/phonon-line-shapes.md` |
+| **Experiment images** ([references/experiments.md](references/experiments.md)) | | |
+| TEM, STEM, diffraction; positrons | `mdapy.analysis.microscopy`, `mdapy.analysis.PowderDiffraction`, `mdapy.properties.defects.positron_lifetime` | `analysis/electron-microscopy.md` |
+| atom probe, its files | `mdapy.analysis.atom_probe` | `analysis/atom-probe.md` |
 | **Analysis** ([references/analysis.md](references/analysis.md)) | | |
 | fcc, bcc, hcp atoms | `mdapy.identify.CommonNeighborAnalysis` | `analysis/cna.md` |
 | the same in hot or strained crystals | `mdapy.identify.PolyhedralTemplateMatching` | `analysis/ptm.md` |
@@ -138,9 +145,9 @@ marked with a file, read that file first: it holds what goes wrong there.
 | Voronoi volumes | `mdapy.analysis.VoronoiAnalysis` | `analysis/voronoi.md` |
 | short-range order | `mdapy.analysis.WarrenCowley` | `analysis/warren-cowley.md` |
 | atomic strain; vacancies of a cascade | `mdapy.analysis.AtomicStrain`, `mdapy.analysis.WignerSeitz` | `analysis/atomic-strain.md` |
-| atom probe: hits, reconstruction, losses, POS and ePOS files | `mdapy.analysis.atom_probe.evaporate`, `mdapy.analysis.atom_probe.reconstruct`, `mdapy.analysis.atom_probe.read_ranges` | `analysis/atom-probe.md` |
 | some 50 more | | `analysis/index.md` |
 | picture; figure | `mdapy.visualization.render`, `mdapy.visualization.plot` | `analysis/visualization/plots.md` |
+| fit, movies, ASE, errors ([references/tools.md](references/tools.md)) | `mdapy.fitting`, `mdapy.interop` | `analysis/fitting/curve-fitting.md` |
 
 If a function above does the task, use it rather than writing the loop yourself: it
 handles periodic images, relaxation and units.

@@ -64,3 +64,22 @@ AMD, with the GPU part of MDAPY; the result has `.model`, the file for `MIRAP(..
   dynamics at the highest temperature of interest.
 - Outside its training data a model gives numbers without a warning. `committee`, `novelty`, and
   `ActiveSet` for a MIRAP model and its training frames: `mlip/uncertainty.md`.
+
+## Choosing and covering frames
+
+| What | Function (`mdapy.mlip`) | Page |
+|---|---|---|
+| new structures without a model or DFT | `generate_structures`, giving `GeneratedStructures` | `mlip/generation.md` |
+| atomic descriptors | `SOAP`, `QUESTS`, `structure_descriptors` | `mlip/soap.md`, `mlip/coverage.md` |
+| how much a set covers | `entropy`, `information_gain` | `mlip/coverage.md` |
+| pick frames to label | `farthest_point_sampling`, `principal_components` | `mlip/selection.md` |
+| errors of a NEP model from the output of GPUMD | `read_gpumd`, giving `Predictions` | `mlip/errors.md` |
+| loop on a cluster | `ActiveLearning`, `Slurm` | `mlip/active-learning.md` |
+| extrapolation grades of frames | `ActiveSet`, giving `Grades` | `mlip/uncertainty.md` |
+
+`mlip.Validation` compares, for each model, the quantities of `mdapy.mlip.checks`: `frames`,
+`equation_of_state`, `elastic`, `phonons`, `quasi_harmonic`, `vacancy`, `vacancy_migration`,
+`interstitial`, `surface`, `stacking_fault`, `grain_boundary`, `formation`, `swap`,
+`phase_order`, `compression`, `approach`, `dynamics`, `melting_point`, `hugoniot`; `Check` and
+`Quantity` make your own (`mlip/validation.md`). The sets `METALS`, `ALLOYS`, `SEMICONDUCTORS`
+list usual checks.

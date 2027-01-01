@@ -1945,7 +1945,7 @@ class _Native:
                     "mask of the SwapAtoms"
                 )
         # now: the swaps of a film wait for two elements
-        from mdapy.simulation._swap import _check_potential
+        from mdapy.simulation.monte_carlo._swap import _check_potential
 
         _check_potential(self.__calculator, control.max_distance)
         self.__swap_seed, drawn = self.__stream(_SWAP_STREAM, control.seed)
@@ -1958,7 +1958,7 @@ class _Native:
     def __make_swaps(self) -> None:
         """The swaps of the atoms there are now, going on with the draws; none
         while a Deposit has not brought two elements that trade places."""
-        from mdapy.simulation._swap import _Swaps
+        from mdapy.simulation.monte_carlo._swap import _Swaps
 
         control, mask = self.__swapping, self.__swap_mask
         if self.__swaps is not None:
@@ -1986,7 +1986,7 @@ class _Native:
     def __swap(self, step: int, full: bool) -> None:
         """Swaps of the atoms where they are, at the end of a step, when the
         velocities are those of the positions; then the forces again."""
-        from mdapy.simulation._swap import _traded
+        from mdapy.simulation.monte_carlo._swap import _traded
 
         control = self.__swapping
         if control.temperature is None:

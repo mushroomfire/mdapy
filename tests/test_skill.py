@@ -26,6 +26,7 @@ import mdapy as mp
 from mdapy.analysis import RadialDistributionFunction
 from mdapy.build import build_crystal
 from mdapy.calculators import EAM
+from mdapy.core import Result
 from mdapy.errors import MdapyError
 from mdapy.identify import CommonNeighborAnalysis
 from mdapy.io import read, write
@@ -45,11 +46,13 @@ MODULES = [
     *(
         f"mdapy.{name}"
         for name in (
-            "io build transform identify analysis analysis.atom_probe neighbor "
-            "calculators simulation simulation.controls properties.defects "
-            "properties.elastic properties.electronic properties.phonons "
-            "properties.transport properties.thermodynamics mlip fitting "
-            "visualization interop"
+            "io build transform identify analysis analysis.atom_probe "
+            "analysis.microscopy neighbor core calculators calculators.testing "
+            "elements simulation simulation.controls simulation.monte_carlo "
+            "properties.defects properties.elastic properties.electronic "
+            "properties.magnetism properties.phonons properties.transport "
+            "properties.thermodynamics mlip mlip.checks fitting visualization "
+            "interop"
         ).split()
     ),
 ]
@@ -180,6 +183,33 @@ def test_the_pages_the_skill_names_exist(path):
     assert [link for link in links if not (path.parent / link).exists()] == []
     for page in re.findall(r"io/mdapy/latest/([\w/-]+)/", text):
         assert (DOCS / f"{page}.md").exists(), page
+
+
+# functions and classes that need no mention, each with the reason; the classes of
+# results are exempt by the rule of the test
+UNNAMED: tuple[str, ...] = ()
+
+
+def test_the_skill_names_every_function_and_class():
+    # a name counts only in code, as many are words of English too; the classes of
+    # results, which the function that returns them stands for, are exempt
+    code = []
+    for path in FILES:
+        text = path.read_text(encoding="utf-8")
+        code += [c for _, c in BLOCK.findall(text)] + code_spans(path)
+    named = set(re.findall(r"\w+", " ".join(code))) | set(UNNAMED)
+    missing = []
+    for module in map(importlib.import_module, MODULES):
+        for name in getattr(module, "__all__", ()):
+            thing = getattr(module, name)
+            result = inspect.isclass(thing) and issubclass(thing, Result)
+            if (inspect.isclass(thing) or inspect.isroutine(thing)) and not result:
+                if name not in named:
+                    missing.append(f"{module.__name__}.{name}")
+    assert not missing, (
+        f"not named in the skill {SKILL.relative_to(ROOT)}; add each to the "
+        f"reference file of its topic: {', '.join(missing)}"
+    )
 
 
 def test_every_reference_of_the_skill_is_linked():

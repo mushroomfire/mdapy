@@ -126,6 +126,8 @@ fixed.fractions["Ag"], fixed.measured_chemical_potentials["Ag"]  # 0.22 和 0.39
 
 位置固定时，原子分数几乎相同，银的化学势却低 0.17 eV，所以这样的晶体会溶解过多的银。
 
+要计算两相平衡时的成分，以及它们随温度的变化，请用 [`alloy_free_energy` 和 `follow_phase_boundary`](../properties/alloy-phase-boundaries.md)，它们会自动进行这种元素改变的模拟。
+
 `ChangeElements(*, every, changes, chemical_potentials, fractions=None, stiffness=None, temperature=None, mask=None, seed=None, name=None)`：
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
@@ -253,4 +255,4 @@ $U$ 是势能，$n_X$ 是元素 $X$ 的原子数，$m_X$ 是它的质量。最�
 !!! quote "请引用"
     [Metropolis 等 (1953)](../reference/references.md#metropolis1953)；约束原子分数，或者在分子动力学中改变元素时，还有 [Sadigh 等 (2012)](../reference/references.md#sadigh2012)。
 
-<!-- translated from 1cba1ef8ebe5 -->
+<!-- translated from 74d033a9bfbf -->

@@ -181,6 +181,10 @@ fixed.fractions["Ag"], fixed.measured_chemical_potentials["Ag"]  # 0.22 and 0.39
 On fixed places the chemical potential of silver is 0.17 eV lower at nearly the same fraction, so
 such a crystal would dissolve far too much silver.
 
+To find the compositions of two phases in equilibrium and how they change with the temperature, use
+[`alloy_free_energy` and `follow_phase_boundary`](../properties/alloy-phase-boundaries.md), which run
+these changes for you.
+
 `ChangeElements(*, every, changes, chemical_potentials, fractions=None, stiffness=None, temperature=None, mask=None, seed=None, name=None)`:
 
 | Name | Type | Default | Unit | Meaning |

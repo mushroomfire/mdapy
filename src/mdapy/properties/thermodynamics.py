@@ -5,11 +5,18 @@
 
 """Thermodynamics: free energies, in the quasi-harmonic approximation or by
 thermodynamic integration, melting points, chemical potentials of alloys, of dissolved atoms and of
-gases, phase diagrams and the Hugoniot of shocks.
+gases, phases of alloys in equilibrium, phase diagrams and the Hugoniot of shocks.
 
 >>> from mdapy.properties.thermodynamics import quasi_harmonic
 """
 
+from mdapy.properties._alloy_phases import (
+    AlloyCoexistence,
+    AlloyFreeEnergy,
+    AlloyPhaseBoundary,
+    alloy_free_energy,
+    follow_phase_boundary,
+)
 from mdapy.properties._free_energy import (
     FreeEnergyResult,
     PhaseCoexistence,
@@ -45,6 +52,9 @@ from mdapy.properties._virtual_change import (
 )
 
 __all__ = [
+    "AlloyCoexistence",
+    "AlloyFreeEnergy",
+    "AlloyPhaseBoundary",
     "BinaryPhaseDiagram",
     "ChemicalPotentialDifference",
     "FreeEnergyResult",
@@ -58,8 +68,10 @@ __all__ = [
     "SheetQuasiHarmonicResult",
     "ShockHugoniot",
     "TieLine",
+    "alloy_free_energy",
     "binary_phase_diagram",
     "chemical_potential_difference",
+    "follow_phase_boundary",
     "free_energy",
     "gas_chemical_potential",
     "insertion_chemical_potential",

@@ -148,6 +148,8 @@ the top of the page finds any name.
 | trials (grand canonical Monte Carlo) | the random places at which an atom is tried in a round, their number drawn from the Poisson distribution with the mean `trials` |
 | insertion (method of Widom) | one more atom tried at random places of a configuration: the change of the energy is computed and nothing is changed; its average gives the chemical potential; `insertion_chemical_potential` |
 | virtual change (of element) | an atom of one element tried as another in a configuration: the change of the energy is computed and nothing is changed; `chemical_potential_difference` |
+| phase boundary of an alloy | the fractions of two phases in equilibrium against the temperature: `AlloyPhaseBoundary`, from `follow_phase_boundary`. `PhaseBoundary` is that of one element, in pressure and temperature |
+| unlike (of an `AlloyFreeEnergy`) | the fraction of atoms next to a perfect crystal that are of another element than in it, at most 1 %, from which its free energy is corrected |
 | excess (of a chemical potential difference) | the chemical potential of one element minus that of another without the term of ideal mixing, k<sub>B</sub>T ln(x / (1 − x)), finite also in a pure crystal: `ChemicalPotentialDifference.excess` |
 | deposition | atoms that arrive at a surface during a run of molecular dynamics, and those that leave it taken out: a film that grows from a vapour, sputtering, implantation; `Deposit` |
 | `departed` | of `MolecularDynamics`: the atoms that `Deposit` controls took out, a table of `id`, `element`, `step`, `positions` and `velocities`; see [Deposition](../simulation/deposition.md#results) |

@@ -1156,6 +1156,11 @@ spin-polarised calculations, *J. Phys. C: Solid State Phys.* **10**, 3107 (1977)
 [doi:10.1088/0022-3719/10/16/019](https://doi.org/10.1088/0022-3719/10/16/019)
 { #koelling1977 }
 
+**Kofke (1993).** D. A. Kofke, Direct evaluation of phase coexistence by molecular simulation
+via integration along the saturation line, *J. Chem. Phys.* **98**, 4149 (1993).
+[doi:10.1063/1.465023](https://doi.org/10.1063/1.465023)
+{ #kofke1993 }
+
 **Komsa et al. (2012).** H.-P. Komsa, T. T. Rantala and A. Pasquarello, Finite-size
 supercell correction schemes for charged defect calculations, *Phys. Rev. B* **86**,
 045112 (2012).
@@ -2225,6 +2230,12 @@ nonradiative capture coefficients from first principles, *Comput. Phys. Commun.*
 108056 (2021).
 [doi:10.1016/j.cpc.2021.108056](https://doi.org/10.1016/j.cpc.2021.108056)
 { #turiansky2021 }
+
+**van de Walle and Asta (2002).** A. van de Walle and M. Asta, Self-driven lattice-model
+Monte Carlo simulations of alloy thermodynamic properties and phase diagrams, *Modelling
+Simul. Mater. Sci. Eng.* **10**, 521 (2002).
+[doi:10.1088/0965-0393/10/5/304](https://doi.org/10.1088/0965-0393/10/5/304)
+{ #vandewalle2002asta }
 
 **van de Walle and Ceder (2002).** A. van de Walle and G. Ceder, The effect of
 lattice vibrations on substitutional alloy thermodynamics, *Rev. Mod. Phys.* **74**,

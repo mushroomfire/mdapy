@@ -2015,6 +2015,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#chemical-potentials-by-insertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chemical potentials by insertion
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Chemical potentials by insertion">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.thermodynamics.insertion_chemical_potential" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        insertion_chemical_potential
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.thermodynamics.InsertionChemicalPotential" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        InsertionChemicalPotential
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.thermodynamics.gas_chemical_potential" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        gas_chemical_potential
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#melting-point" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2752,6 +2802,56 @@
     <span class="md-ellipsis">
       
         ChemicalPotentialDifference
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chemical-potentials-by-insertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chemical potentials by insertion
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Chemical potentials by insertion">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.thermodynamics.insertion_chemical_potential" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        insertion_chemical_potential
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.thermodynamics.InsertionChemicalPotential" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        InsertionChemicalPotential
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.thermodynamics.gas_chemical_potential" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        gas_chemical_potential
       
     </span>
   </a>
@@ -4962,6 +5062,590 @@ becomes B, in each frame.</p>
 
 
   </div>
+
+    </div>
+
+</div><h2 id="chemical-potentials-by-insertion">Chemical potentials by insertion<a class="headerlink" href="#chemical-potentials-by-insertion" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.thermodynamics.insertion_chemical_potential" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">insertion_chemical_potential</span>
+
+
+<a href="#mdapy.properties.thermodynamics.insertion_chemical_potential" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">insertion_chemical_potential</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="n">element</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">trials</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">min_distance</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">blocks</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>The chemical potential of an element in a system in equilibrium, by the
+method of Widom: in each configuration one more atom is tried at random points,
+and nothing is changed.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>frames</code>
+            </td>
+            <td>
+                  <code>iterable of System</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Configurations in equilibrium at the temperature, of one composition, with
+atoms of the element or without, for example from
+<code>MolecularDynamics.iterate</code>, at constant volume or pressure. They are read
+one after the other.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>calculator</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Calculator (mdapy.calculators._base.Calculator)" href="../../calculators/#mdapy.calculators.Calculator">Calculator</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The potential of the configurations. With an EAM, a NEP or a MIRAP without
+message layers and experts only the surroundings of an atom are computed;
+with any other the energy of the whole system for each.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>element</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The element inserted, such as <code>"H"</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperature</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The temperature in K, positive.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>trials</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The number of insertions tried in each frame. Default as many as there are
+atoms, at least 100.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>min_distance</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>An insertion closer than this to an atom, in Å, counts as one of infinite
+energy, at most the cutoff of the potential. The larger, the less is
+computed, but it must be below the distances that a dissolved atom has.
+Default 1.0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>blocks</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Blocks of frames that follow each other for the error, at least 2. Default
+10, at most one a frame.</p>
+              </div>
+            </td>
+            <td>
+                  <code>10</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>seed</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Seed of the random points, not negative. Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InsertionChemicalPotential
+
+
+  
+      dataclass
+   (mdapy.properties._insertion.InsertionChemicalPotential)" href="#mdapy.properties.thermodynamics.InsertionChemicalPotential">InsertionChemicalPotential</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The chemical potential, the free energy of solution, their error, and the
+changes of the energy.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For an element that the potential does not have, no frames, frames of
+different compositions, a potential with magnetic moments, or invalid
+options.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="MissingProperty (mdapy.errors.MissingProperty)" href="../../utilities/#mdapy.errors.MissingProperty">MissingProperty</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a frame has no elements.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If no insertion has a finite energy.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.thermodynamics.InsertionChemicalPotential" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">InsertionChemicalPotential</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.thermodynamics.InsertionChemicalPotential" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">InsertionChemicalPotential</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">atoms</span><span class="p">,</span> <span class="n">chemical_potential</span><span class="p">,</span> <span class="n">excess</span><span class="p">,</span> <span class="n">error</span><span class="p">,</span> <span class="n">effective</span><span class="p">,</span> <span class="n">changes</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The outcome of <code>insertion_chemical_potential</code>.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.InsertionChemicalPotential.element">element</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The element inserted.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.InsertionChemicalPotential.temperature">temperature</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The temperature in K.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.InsertionChemicalPotential.atoms">atoms</span></code></td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The number of its atoms in the frames, n.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.InsertionChemicalPotential.chemical_potential">chemical_potential</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The whole chemical potential in eV, of n + 1 atoms of the element, as
+<code>grand_canonical_monte_carlo</code> and <code>ExchangeAtoms</code> take it.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.InsertionChemicalPotential.excess">excess</span></code></td>
+            <td>
+                  <code>float64 or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The chemical potential in eV without kT ln((n + 1) / N), N the number of the
+other atoms: the free energy of solution. Where the atoms of the element do
+not feel each other, the chemical potential at another number of them is
+<code>excess</code> plus kT times the logarithm of their number over N. None without
+other atoms.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.InsertionChemicalPotential.error">error</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The standard error of both in eV; NaN from a single frame.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.InsertionChemicalPotential.effective">effective</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>About how many of the insertions carry the average.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.InsertionChemicalPotential.changes">changes</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(F, T) float64, the change of the energy in eV by each insertion, in each
+frame; infinite where it is closer than <code>min_distance</code> to an atom.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.thermodynamics.gas_chemical_potential" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">gas_chemical_potential</span>
+
+
+<a href="#mdapy.properties.thermodynamics.gas_chemical_potential" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">gas_chemical_potential</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">pressure</span><span class="p">,</span> <span class="n">energy</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">zero_point</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>The chemical potential of an atom in equilibrium with an ideal gas, such as
+that of hydrogen with H2: half that of the molecule, whose vibrations and
+rotations are those measured.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>gas</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"H2"</code>, <code>"N2"</code>, <code>"O2"</code>, <code>"He"</code>, <code>"Ne"</code> or <code>"Ar"</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperature</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Temperature in K, positive.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>pressure</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Pressure in GPa, positive; 1 bar is 1e-4. At high pressures a real gas
+departs from the ideal one.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>energy</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The energy in eV of one molecule at rest at its minimum, or of a single atom,
+alone in the potential of the simulation, whose zero the result has.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>zero_point</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the energy of the zero-point vibration of the molecule is in.
+Default True, also for a gas in equilibrium with classical atoms; False
+where energies without any zero point are compared.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The chemical potential in eV per atom, for <code>grand_canonical_monte_carlo</code>
+and <code>ExchangeAtoms</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a gas that is not known or values that are not positive or finite.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
 
     </div>
 

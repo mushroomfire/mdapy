@@ -1791,6 +1791,8 @@
       
         
       
+        
+      
     
     
     
@@ -2459,6 +2461,10 @@
 <td>没有。它需要 MDAPY 的 <code>EAM</code>、<code>NEP</code> 或 <code>MIRAP</code>。LAMMPS 有自己的 <code>fix atom/swap</code>，可以用 <code>md.command</code> 定义</td>
 </tr>
 <tr>
+<td><a href="../grand-canonical-monte-carlo/#in-molecular-dynamics"><code>ExchangeAtoms</code></a></td>
+<td>没有，它需要 MDAPY 的 <code>EAM</code>、<code>NEP</code> 或 <code>MIRAP</code>。LAMMPS 有自己的 <code>fix gcmc</code>，可以用 <code>md.command</code> 定义。在 stable_30Sep2026 中，它移除原子时不减去零密度处的嵌入能：用一个这部分能量为 5.4 eV 的 EAM 势，我们得到 51 个原子，而不是 6 个</td>
+</tr>
+<tr>
 <td><a href="../force-bias/#between-the-steps-of-molecular-dynamics"><code>ForceBias</code></a></td>
 <td>没有，请用 <code>engine="mdapy"</code>，或者用 <code>md.command</code> 定义 LAMMPS 自己的 <code>fix tfmc</code></td>
 </tr>
@@ -2562,7 +2568,7 @@
 </tbody>
 </table>
 <p>其他错误见<a href="../running/#errors">运行分子动力学</a>。</p>
-<!-- translated from ceeaa4413cf2 -->
+<!-- translated from 57ce1971e7bb -->
 
 
 

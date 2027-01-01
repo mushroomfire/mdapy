@@ -1634,6 +1634,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#grand-canonical-monte-carlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Grand canonical Monte Carlo
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Grand canonical Monte Carlo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.monte_carlo.grand_canonical_monte_carlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        grand_canonical_monte_carlo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.monte_carlo.GrandCanonicalMonteCarloResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GrandCanonicalMonteCarloResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#kinetic-monte-carlo" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2298,6 +2337,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#grand-canonical-monte-carlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Grand canonical Monte Carlo
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Grand canonical Monte Carlo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.monte_carlo.grand_canonical_monte_carlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        grand_canonical_monte_carlo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.monte_carlo.GrandCanonicalMonteCarloResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GrandCanonicalMonteCarloResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#kinetic-monte-carlo" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2497,8 +2575,8 @@
 
 <h1 id="monte-carlo">Monte Carlo<a class="headerlink" href="#monte-carlo" title="Permanent link">&para;</a></h1>
 <p><code>from mdapy.simulation.monte_carlo import ...</code></p>
-<p>Parallel tempering and the controls <code>SwapAtoms</code>, <code>ChangeElements</code> and <code>ForceBias</code> of molecular
-dynamics are on the page of the <a href="../simulation/">simulations</a>.</p>
+<p>Parallel tempering and the controls <code>SwapAtoms</code>, <code>ChangeElements</code>, <code>ExchangeAtoms</code> and
+<code>ForceBias</code> of molecular dynamics are on the page of the <a href="../simulation/">simulations</a>.</p>
 <h2 id="force-bias-monte-carlo">Force-bias Monte Carlo<a class="headerlink" href="#force-bias-monte-carlo" title="Permanent link">&para;</a></h2>
 
 
@@ -2872,6 +2950,548 @@ last: <code>moves</code> (int64), <code>energy</code> (float64, eV) and
 of a solid near equilibrium feel the forces that these feel. The
 part above the temperature given is the error of the length of the
 moves. During a relaxation it tells nothing.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="grand-canonical-monte-carlo">Grand canonical Monte Carlo<a class="headerlink" href="#grand-canonical-monte-carlo" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.simulation.monte_carlo.grand_canonical_monte_carlo" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">grand_canonical_monte_carlo</span>
+
+
+<a href="#mdapy.simulation.monte_carlo.grand_canonical_monte_carlo" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">grand_canonical_monte_carlo</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">element</span><span class="p">,</span> <span class="n">chemical_potential</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">rounds</span><span class="p">,</span> <span class="n">trials</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">min_distance</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">equilibration</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">record_every</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Grand canonical Monte Carlo: atoms of one element come and go at a given
+chemical potential, and every other atom stays at its place. To let the others
+move, <code>ExchangeAtoms</code> does the same between the steps of molecular dynamics.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>system</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms, with an <code>element</code> column; those of <code>element</code> may go. Without
+<code>velocities</code> or with; other columns than <code>id</code>, <code>type</code>, <code>mass</code>,
+<code>movable</code> and <code>image</code> have no value for an atom that comes and are
+refused.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>calculator</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Calculator (mdapy.calculators._base.Calculator)" href="../calculators/#mdapy.calculators.Calculator">Calculator</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The potential. With an EAM, a NEP or a MIRAP without message layers and
+experts many atoms come and go at once; with any other, such as
+<code>LennardJones</code> or an <code>Overlay</code>, one after the other, each with an
+energy of the whole system. Not one with magnetic moments.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>element</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The element that comes and goes, such as <code>"H"</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>chemical_potential</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Its chemical potential in eV: the whole one, with the part of the momenta,
+and with the zero of the energy that the potential has, in which an atom
+alone may have an energy of its own. That of a gas is
+<code>gas_chemical_potential</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperature</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Temperature in K, positive.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>rounds</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of rounds: in each, atoms are tried at random points of the box and
+every atom of <code>element</code> is tried to leave.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>trials</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Mean number of the random points of a round. More of them exchange more
+atoms in a round, which takes longer. Default as many as there are atoms at
+the start.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>min_distance</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>An atom closer than this to another neither comes nor goes, in Å, at most
+the cutoff of the potential. The larger it is, the less is computed, but it
+must be below any distance that atoms of <code>element</code> have in equilibrium.
+Default 1.0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>equilibration</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of rounds at the start that the averages of the result leave out,
+less than <code>rounds</code>. Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>record_every</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Records the number of atoms and the energy every this many rounds.
+Default 1.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>seed</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Seed of the random numbers, not negative: the same seed, the same atoms,
+for any number of threads. Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>log</code>
+            </td>
+            <td>
+                  <code>(<span title="str">str</span>, PathLike or stream)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Writes each record to this file, which it overwrites, or to this stream.
+Default None, writing none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>progress</code>
+            </td>
+            <td>
+                  <code><span title="callable">callable</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Called as <code>progress(done, total)</code> with the rounds done.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cancel</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CancelToken (mdapy.core.threads.CancelToken)" href="../utilities/#mdapy.CancelToken">CancelToken</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Stops the run, which raises <code>mdapy.errors.Cancelled</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="GrandCanonicalMonteCarloResult
+
+
+  
+      dataclass
+   (mdapy.simulation.monte_carlo._exchange.GrandCanonicalMonteCarloResult)" href="#mdapy.simulation.monte_carlo.GrandCanonicalMonteCarloResult">GrandCanonicalMonteCarloResult</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms at the end, the records, and the mean number of atoms.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For invalid options, an element that the potential does not have, columns
+that an atom that comes has no value for, or a potential with magnetic
+moments.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="MissingProperty (mdapy.errors.MissingProperty)" href="../utilities/#mdapy.errors.MissingProperty">MissingProperty</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the system has no elements.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the energy is not finite.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Cancelled (mdapy.errors.Cancelled)" href="../utilities/#mdapy.errors.Cancelled">Cancelled</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If cancelled.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.simulation.monte_carlo.GrandCanonicalMonteCarloResult" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">GrandCanonicalMonteCarloResult</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.simulation.monte_carlo.GrandCanonicalMonteCarloResult" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">GrandCanonicalMonteCarloResult</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">records</span><span class="p">,</span> <span class="n">element</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">chemical_potential</span><span class="p">,</span> <span class="n">atoms</span><span class="p">,</span> <span class="n">atoms_error</span><span class="p">,</span> <span class="n">insertion_acceptance</span><span class="p">,</span> <span class="n">removal_acceptance</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The outcome of <code>grand_canonical_monte_carlo</code>.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.GrandCanonicalMonteCarloResult.system">system</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms after the last round, those that came last, with <code>energy</code> in
+<code>info</code>. Atoms that came have the mass, the type, a new <code>id</code> and, where
+the system has them, velocities drawn at the temperature.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.GrandCanonicalMonteCarloResult.records">records</span></code></td>
+            <td>
+                  <code>DataFrame</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The start and then one row every <code>record_every</code> rounds: <code>round</code> and
+<code>n</code>, the atoms of the element, <code>inserted</code> and <code>removed</code>, those that
+came and went so far (all int64), and <code>energy</code> (float64, eV).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.GrandCanonicalMonteCarloResult.element">element</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The element that comes and goes.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.GrandCanonicalMonteCarloResult.temperature">temperature</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The temperature in K.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.GrandCanonicalMonteCarloResult.chemical_potential">chemical_potential</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The chemical potential in eV.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.GrandCanonicalMonteCarloResult.atoms">atoms</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The mean number of atoms of the element over the records after
+<code>equilibration</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.GrandCanonicalMonteCarloResult.atoms_error">atoms_error</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Its standard error, from ten blocks of records that follow each other;
+NaN with fewer than ten.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.GrandCanonicalMonteCarloResult.insertion_acceptance">insertion_acceptance</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms that came over the trial points, of all rounds.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.GrandCanonicalMonteCarloResult.removal_acceptance">removal_acceptance</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms that went over those tried, of all rounds: about the share of
+the atoms of the element that a round exchanges. NaN without any.</p>
               </div>
             </td>
           </tr>

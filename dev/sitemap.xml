@@ -1380,6 +1380,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/properties/hnemd/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/properties/insertion/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/properties/insertion/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/properties/insertion/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/properties/luminescence/</loc>
         <lastmod>2027-01-01</lastmod>
         <changefreq>daily</changefreq>
@@ -1861,6 +1868,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/simulation/gpu/"/>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/simulation/gpu/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/simulation/grand-canonical-monte-carlo/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/simulation/grand-canonical-monte-carlo/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/simulation/grand-canonical-monte-carlo/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/simulation/hugoniostat/</loc>
@@ -3753,6 +3767,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devproperties/hnemd/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/properties/insertion/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/properties/insertion/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devproperties/insertion/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/properties/luminescence/</loc>
         <lastmod>2027-01-01</lastmod>
         <changefreq>daily</changefreq>
@@ -4234,6 +4255,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/simulation/gpu/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devsimulation/gpu/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/simulation/grand-canonical-monte-carlo/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/simulation/grand-canonical-monte-carlo/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devsimulation/grand-canonical-monte-carlo/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/simulation/hugoniostat/</loc>

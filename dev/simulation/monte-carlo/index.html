@@ -1584,6 +1584,8 @@
       
         
       
+        
+      
     
     
     
@@ -1738,6 +1740,34 @@
     
   
     Monte Carlo of magnetic moments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../grand-canonical-monte-carlo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grand canonical Monte Carlo
   
 
     
@@ -2334,6 +2364,11 @@ ordering of an alloy by diffusion or a jump over a high barrier.</p>
 <td><a href="../semi-grand-monte-carlo/">Monte Carlo changes of element</a></td>
 </tr>
 <tr>
+<td>How many atoms dissolve in a metal or stick to a surface at a given gas pressure?</td>
+<td><code>grand_canonical_monte_carlo</code>, <code>ExchangeAtoms</code></td>
+<td><a href="../grand-canonical-monte-carlo/">Grand canonical Monte Carlo</a></td>
+</tr>
+<tr>
 <td>What is the chemical potential inside a miscibility gap?</td>
 <td>the same with <code>fractions</code></td>
 <td><a href="../semi-grand-monte-carlo/#holding-the-fraction">Holding the fraction</a></td>
@@ -2370,15 +2405,15 @@ ordering of an alloy by diffusion or a jump over a high barrier.</p>
 </tr>
 </tbody>
 </table>
-<p><code>swap_monte_carlo</code>, <code>semi_grand_monte_carlo</code>, <code>spin_monte_carlo</code>, <code>force_bias_monte_carlo</code>,
-<code>find_events</code> and <code>kinetic_monte_carlo</code> are in <code>mdapy.simulation.monte_carlo</code>. <code>SwapAtoms</code>,
-<code>ChangeElements</code> and <code>ForceBias</code> are <a href="../controls/">controls</a> of molecular dynamics, in
-<code>mdapy.simulation.controls</code>, and <code>ParallelTempering</code> and <code>temperature_ladder</code> are in
-<code>mdapy.simulation</code>.</p>
+<p><code>swap_monte_carlo</code>, <code>semi_grand_monte_carlo</code>, <code>grand_canonical_monte_carlo</code>, <code>spin_monte_carlo</code>,
+<code>force_bias_monte_carlo</code>, <code>find_events</code> and <code>kinetic_monte_carlo</code> are in
+<code>mdapy.simulation.monte_carlo</code>. <code>SwapAtoms</code>, <code>ChangeElements</code>, <code>ExchangeAtoms</code> and <code>ForceBias</code> are
+<a href="../controls/">controls</a> of molecular dynamics, in <code>mdapy.simulation.controls</code>, and
+<code>ParallelTempering</code> and <code>temperature_ladder</code> are in <code>mdapy.simulation</code>.</p>
 <p>Of these methods, only kinetic Monte Carlo gives a time, because it draws each event according
-to its rate. Swaps of atoms, also those of neighbors, changes of element, moves of magnetic moments
-and the moves of force-bias Monte Carlo lead to equilibrium on a way that is not a path in time. In
-parallel tempering the replicas change their temperatures, so their
+to its rate. Swaps of atoms, also those of neighbors, changes of element, atoms that come and go,
+moves of magnetic moments and the moves of force-bias Monte Carlo lead to equilibrium on a way that
+is not a path in time. In parallel tempering the replicas change their temperatures, so their
 trajectories are not the motion of the system at one temperature.</p>
 
 

@@ -1830,6 +1830,8 @@
       
         
       
+        
+      
     
     
     
@@ -2520,7 +2522,7 @@
 <p>如果每个模拟要用几个进程，就传入一组进程的通信器。例如，<code>MPI.COMM_WORLD.Split(world.rank // 4)</code> 把每四个进程分成一组。</p>
 <p><code>minimize</code>、<code>neb</code> 和 <a href="../potentials/lammps/">LAMMPS 计算器</a>也接受 <code>comm</code>。对 LAMMPS 计算器来说，它指定 LAMMPS 在哪些进程上计算，所以用 <code>MPI.COMM_SELF</code> 时，每个进程都有自己的 LAMMPS。<code>neb</code> 把像点分给各个进程，每个进程计算自己的像点，因此不接受在多个进程上运行的 LAMMPS 计算器。如果给 <code>neb</code> 本身设 <code>comm=MPI.COMM_SELF</code> 就可以，这时所有进程一起计算每个像点。</p>
 <h2 id="what-it-runs">能运行什么<a class="headerlink" href="#what-it-runs" title="Permanent link">&para;</a></h2>
-<p>所有系综都可以在多个进程上运行。<a href="../controls/">控制项</a>中只有 <code>SwapAtoms</code>、<code>ChangeElements</code> 和 <code>SpinLangevin</code> 不行，它们只能在一个进程上运行；凡是带<a href="../spin-lattice/">磁矩</a>的模拟也是如此。</p>
+<p>所有系综都可以在多个进程上运行。<a href="../controls/">控制项</a>中只有 <code>SwapAtoms</code>、<code>ChangeElements</code>、<code>ExchangeAtoms</code> 和 <code>SpinLangevin</code> 不行，它们只能在一个进程上运行；凡是带<a href="../spin-lattice/">磁矩</a>的模拟也是如此。</p>
 <p>支持的势函数有：</p>
 <ul>
 <li><a href="../potentials/eam/">EAM</a>、<a href="../potentials/adp/">ADP</a>、<a href="../potentials/meam/">MEAM</a>、<a href="../potentials/tersoff/">Tersoff</a>、<a href="../potentials/stillinger-weber/">Stillinger–Weber</a> 和<a href="../potentials/pair-potentials/">对势</a>；</li>
@@ -2618,10 +2620,10 @@
 <ul>
 <li>盒子收缩到了这样薄；</li>
 <li><code>Switch</code> 换成的势函数作用距离太长，盒子容纳不下；</li>
-<li>用了 <code>SwapAtoms</code> 或 <code>ChangeElements</code>，或者在每个进程各用一块 GPU 时用了 <code>Deposit</code>；</li>
+<li>用了 <code>SwapAtoms</code>、<code>ChangeElements</code> 或 <code>ExchangeAtoms</code>，或者在每个进程各用一块 GPU 时用了 <code>Deposit</code>；</li>
 <li>某个原子在两次重建近邻列表之间移动超过一个区块。这说明时间步长太大了。</li>
 </ul>
-<!-- translated from 1a231d89a408 -->
+<!-- translated from 02d9fb2e2376 -->
 
 
 

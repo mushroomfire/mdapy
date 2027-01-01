@@ -1756,6 +1756,8 @@
       
         
       
+        
+      
     
     
     
@@ -2439,6 +2441,10 @@ the force at a single step, so the vibrations of the atoms scatter it.</em></p>
 <td>Monte Carlo changes of element: every <code>every</code> steps, atoms try to become of another element at given chemical potentials, so the composition changes. See <a href="../semi-grand-monte-carlo/#changes-in-molecular-dynamics">Monte Carlo changes of element</a></td>
 </tr>
 <tr>
+<td><code>ExchangeAtoms(element, *, every, chemical_potential, trials=None, min_distance=1.0, temperature=None, seed=None, name=None)</code></td>
+<td>grand canonical Monte Carlo: every <code>every</code> steps, atoms of one element appear at random places and others disappear, at a given chemical potential. See <a href="../grand-canonical-monte-carlo/#in-molecular-dynamics">Grand canonical Monte Carlo</a></td>
+</tr>
+<tr>
 <td><code>ForceBias(*, every, moves, max_move, temperature=None, mask=None, seed=None, name=None)</code></td>
 <td>force-bias Monte Carlo: every <code>every</code> steps, all atoms make <code>moves</code> random moves drawn towards the forces on them. See <a href="../force-bias/#between-the-steps-of-molecular-dynamics">Force-bias Monte Carlo</a></td>
 </tr>
@@ -2449,7 +2455,8 @@ the force at a single step, so the vibrations of the atoms scatter it.</em></p>
 </tbody>
 </table>
 <p>All of them work in MDAPY's own dynamics, on the processor and on the <a href="../gpu/">GPU</a>.
-<code>Switch</code>, <code>SpinLangevin</code>, <code>SwapAtoms</code>, <code>ChangeElements</code>, <code>ForceBias</code> and <code>Deposit</code> do not work in LAMMPS.</p>
+<code>Switch</code>, <code>SpinLangevin</code>, <code>SwapAtoms</code>, <code>ChangeElements</code>, <code>ExchangeAtoms</code>, <code>ForceBias</code> and <code>Deposit</code> do
+not work in LAMMPS.</p>
 <p>The parameters of the four controls for groups are:</p>
 <table>
 <thead>
@@ -2563,8 +2570,8 @@ them in this order:</p>
    electrons conduct heat.</li>
 </ol>
 <p>A <a href="../deposition/"><code>Deposit</code></a> acts before all this, and there a <code>Switch</code> also sets its λ.
-<code>SwapAtoms</code>, <code>ChangeElements</code>, <code>ForceBias</code>, <code>Deform</code> and <code>AdaptiveTimestep</code> act at the end of the step, in this
-order. The <a href="../ensembles/#how-mdapy-integrates">diagram</a> shows the whole step.</p>
+<code>SwapAtoms</code>, <code>ChangeElements</code>, <code>ExchangeAtoms</code>, <code>ForceBias</code>, <code>Deform</code> and <code>AdaptiveTimestep</code> act at the
+end of the step, in this order. The <a href="../ensembles/#how-mdapy-integrates">diagram</a> shows the whole step.</p>
 <p><strong>In LAMMPS.</strong> <code>Hold</code> becomes <code>fix setforce</code> with <code>velocity set</code>, <code>Move</code> becomes
 <code>fix move linear</code>, <code>AddForce</code> becomes <code>fix addforce</code> and <code>Langevin</code> becomes <code>fix langevin</code>.
 The fix of the ensemble acts on the atoms that move freely, and its temperature counts the

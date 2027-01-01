@@ -1795,6 +1795,8 @@
       
         
       
+        
+      
     
     
     
@@ -2504,6 +2506,12 @@ in the rows of the other runs.</p>
 <td>int64</td>
 <td></td>
 <td>with a <a href="../deposition/#results"><code>Deposit</code></a>, the number of atoms. With a named one, also the numbers of atoms that have arrived and that have been removed since the run began; its <code>&lt;name&gt;_energy</code> is the energy that both added</td>
+</tr>
+<tr>
+<td><code>atoms</code>, <code>&lt;name&gt;_n</code>, <code>&lt;name&gt;_inserted</code>, <code>&lt;name&gt;_removed</code></td>
+<td>int64</td>
+<td></td>
+<td>with an <a href="../grand-canonical-monte-carlo/#in-molecular-dynamics"><code>ExchangeAtoms</code></a>, the number of atoms. With a named one, also the number of atoms of its element, and the numbers of atoms that came and went since the run began; its <code>&lt;name&gt;_energy</code> is the energy that they added</td>
 </tr>
 <tr>
 <td><code>&lt;name&gt;_lambda</code></td>

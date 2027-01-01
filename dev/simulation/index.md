@@ -261,6 +261,9 @@ The page of each feature says more, for example whether it runs on many processe
 - **[Monte Carlo of magnetic moments](spin-monte-carlo.md)** Compute the magnetization, the
   susceptibility and the Curie temperature of a magnet from its exchange interactions, and its
   anisotropy at a temperature. `spin_monte_carlo` · *processor · GPU*
+- **[Grand canonical Monte Carlo](grand-canonical-monte-carlo.md)** Let the atoms of one element come
+  and go at a given chemical potential, such as that of a gas, on a rigid host or during molecular
+  dynamics. `grand_canonical_monte_carlo`, `ExchangeAtoms` · *processor · GPU*
 - **[Force-bias Monte Carlo](force-bias.md)** Relax and mix a structure at a temperature by
   random moves drawn towards the forces, alone or during molecular dynamics.
   `force_bias_monte_carlo`, `ForceBias` · *processor · GPU*
@@ -294,7 +297,7 @@ flowchart TB
     WL --> R
     WG --> R
     WC --> R
-    R["<b>md.run</b>(steps, …), once or many times: equilibrate, then load<br/><i>ensemble</i>: nve · nvt · npt · nph · nphug · msst<br/><i>controls</i>: Hold · Move · AddForce · Langevin · Deform<br/>Indenter · Wall · AdaptiveTimestep · Switch · ElectronicStopping<br/>TwoTemperature · SpinLangevin · SwapAtoms · ChangeElements<br/>ForceBias · Deposit<br/><i>records</i>: thermo · frames · log · restart"]
+    R["<b>md.run</b>(steps, …), once or many times: equilibrate, then load<br/><i>ensemble</i>: nve · nvt · npt · nph · nphug · msst<br/><i>controls</i>: Hold · Move · AddForce · Langevin · Deform<br/>Indenter · Wall · AdaptiveTimestep · Switch · ElectronicStopping<br/>TwoTemperature · SpinLangevin · SwapAtoms · ChangeElements<br/>ExchangeAtoms · ForceBias · Deposit<br/><i>records</i>: thermo · frames · log · restart"]
     R --> T["<b>md.thermo</b><br/>a table of the state"]
     R --> F["<b>md.frames · md.system</b><br/>the atoms"]
     R --> L["<b>files</b><br/>log · restart"]

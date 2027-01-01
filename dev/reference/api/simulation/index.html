@@ -2381,6 +2381,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.simulation.controls.ExchangeAtoms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ExchangeAtoms
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.simulation.controls.ForceBias" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3695,6 +3706,17 @@
         
       </ul>
     </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.controls.ExchangeAtoms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ExchangeAtoms
+      
+    </span>
+  </a>
   
 </li>
         
@@ -5948,8 +5970,12 @@ mean; the same of the changes of a named <code>ChangeElements</code>, with
 elements, and <code>&lt;name&gt;_mu_&lt;element&gt;</code> (eV), the chemical potential that
 acts on each constrained one; <code>&lt;name&gt;_energy</code> (eV) and
 <code>&lt;name&gt;_sampled_temperature</code> (K) of a named <code>ForceBias</code>, the energy its
-moves added since its run began and the temperature they sampled; with a <code>Deposit</code> atoms (int64), their number, and of a named
-one <code>&lt;name&gt;_arrived</code>, <code>&lt;name&gt;_left</code> (int64) and
+moves added since its run began and the temperature they sampled; with a
+<code>Deposit</code> or an <code>ExchangeAtoms</code> <code>atoms</code> (int64), their number; of a
+named <code>ExchangeAtoms</code> <code>&lt;name&gt;_n</code>, the atoms of its element,
+<code>&lt;name&gt;_inserted</code> and <code>&lt;name&gt;_removed</code> (int64), those that came and went
+since its run began, and <code>&lt;name&gt;_energy</code> (eV), what they added; of a named
+<code>Deposit</code> <code>&lt;name&gt;_arrived</code>, <code>&lt;name&gt;_left</code> (int64) and
 <code>&lt;name&gt;_energy</code> (eV), the atoms that arrived and those taken out
 since its run began and the energy both added; with magnetic moments
 that move, magnetization ((3,) Bohr magnetons, the mean magnetic
@@ -6824,12 +6850,12 @@ None, keeping none.</p>
             <td>
               <div class="doc-md-description">
                 <p>Hold, Move, AddForce, Langevin, Deform, AdaptiveTimestep,
-SwapAtoms, ChangeElements or ForceBias: what is done to groups of
+SwapAtoms, ChangeElements, ExchangeAtoms or ForceBias: what is done to groups of
 atoms, the box or the time step during the run: atoms held, moved at a
 velocity, pushed, or kept at a temperature, the box deformed at
 constant rates, the time step set by the fastest atom, atoms of
 different elements that trade places, or atoms that change their
-element, by Monte Carlo, atoms moved by force-bias Monte Carlo. Held and moved atoms take no part in the
+element, or come and go, by Monte Carlo, atoms moved by force-bias Monte Carlo. Held and moved atoms take no part in the
 thermostat, and the temperature counts the directions that move
 freely; moved atoms not with a barostat, nor held ones in LAMMPS,
 neither with a deformation, baths not with the thermostat of "nvt"
@@ -7274,12 +7300,12 @@ the start and the end. Default 100.</p>
             <td>
               <div class="doc-md-description">
                 <p>Hold, Move, AddForce, Langevin, Deform, AdaptiveTimestep,
-SwapAtoms, ChangeElements or ForceBias: what is done to groups of
+SwapAtoms, ChangeElements, ExchangeAtoms or ForceBias: what is done to groups of
 atoms, the box or the time step during the run: atoms held, moved at a
 velocity, pushed, or kept at a temperature, the box deformed at
 constant rates, the time step set by the fastest atom, atoms of
 different elements that trade places, or atoms that change their
-element, by Monte Carlo, atoms moved by force-bias Monte Carlo. Held and moved atoms take no part in the
+element, or come and go, by Monte Carlo, atoms moved by force-bias Monte Carlo. Held and moved atoms take no part in the
 thermostat, and the temperature counts the directions that move
 freely; moved atoms not with a barostat, nor held ones in LAMMPS,
 neither with a deformation, baths not with the thermostat of "nvt"
@@ -11873,6 +11899,219 @@ none.</p>
 
 
 
+<h3 id="mdapy.simulation.controls.ExchangeAtoms" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">ExchangeAtoms</span>
+
+
+<a href="#mdapy.simulation.controls.ExchangeAtoms" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ExchangeAtoms</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">every</span><span class="p">,</span> <span class="n">chemical_potential</span><span class="p">,</span> <span class="n">trials</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">min_distance</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Grand canonical Monte Carlo during a run: every so many steps, atoms of one
+element come and go at a given chemical potential, as
+<code>mdapy.simulation.monte_carlo.grand_canonical_monte_carlo</code> lets them, and the
+dynamics moves them and relaxes the others between: hydrogen in a metal,
+segregation, adsorption. The velocities are those of the temperature for the
+atoms that come, and a total momentum of zero stays; the forces are computed
+again. For an EAM, a NEP or a MIRAP potential, in MDAPY's dynamics, in any
+ensemble with a temperature.</p>
+<p><code>thermo</code> records <code>atoms</code> (int64), the number of all atoms. The atoms that come
+are in no group of the run; those held or moved do not go.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>element</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The element that comes and goes, such as <code>"H"</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>every</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Steps between the rounds, positive: one is done at the end of a step, first
+after <code>every</code> steps of the run.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>chemical_potential</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The chemical potential of the element in eV: the whole one, with the part of
+the momenta, and with the zero of the energy that the potential has, in
+which an atom alone may have an energy of its own. That of a gas is
+<code>gas_chemical_potential</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>trials</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Mean number of random points at which an atom is tried in a round; every atom
+of the element is tried to leave. Default as many as there are atoms at the
+start of the run.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>min_distance</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>An atom closer than this to another neither comes nor goes, in Å, at most
+the cutoff of the potential. Default 1.0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperature</code>
+            </td>
+            <td>
+                  <code>float64 or (float64, float64)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Temperature of the rounds in K, positive, or its values at the start and the
+end of the run. Default None, that of the thermostat of "nvt" or "npt" at the
+step; "nve" and "nph" need one.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>seed</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Seed of the random numbers, positive; unpredictable when None. The runs of
+one MolecularDynamics with a seed draw one sequence of random numbers, each
+run going on where the last with that seed stopped.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>name</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>With a name, <code>thermo</code> records <code>&lt;name&gt;_n</code> (int64), the atoms of the
+element, <code>&lt;name&gt;_inserted</code> and <code>&lt;name&gt;_removed</code> (int64), those that came
+and went since the run began, and <code>&lt;name&gt;_energy</code>, the potential energy
+they added in eV. Default None, recording none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
 <h3 id="mdapy.simulation.controls.ForceBias" class="doc doc-heading">
             <span class="doc doc-object-name doc-class-name">ForceBias</span>
 
@@ -11948,7 +12187,7 @@ computation of the forces.</p>
               <div class="doc-md-description">
                 <p>The longest move along an axis of the lightest atom in Å, positive,
 among the atoms at the start of the run and the elements that a
-<code>Deposit</code> or a <code>ChangeElements</code> may bring.
+<code>Deposit</code>, a <code>ChangeElements</code> or an <code>ExchangeAtoms</code> may bring.
 That of an atom of mass m is shorter by the fourth root of the ratio
 of the masses.</p>
               </div>

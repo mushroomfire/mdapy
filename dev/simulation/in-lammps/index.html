@@ -1789,6 +1789,8 @@
       
         
       
+        
+      
     
     
     
@@ -2460,6 +2462,10 @@ directly. <a href="../../examples/mpi/">LAMMPS on many processes with MPI</a> us
 <tr>
 <td><a href="../swap-monte-carlo/#swaps-in-molecular-dynamics"><code>SwapAtoms</code></a></td>
 <td>none. It needs an <code>EAM</code>, a <code>NEP</code> or a <code>MIRAP</code> of MDAPY. LAMMPS has its own <code>fix atom/swap</code>, which you can define with <code>md.command</code></td>
+</tr>
+<tr>
+<td><a href="../grand-canonical-monte-carlo/#in-molecular-dynamics"><code>ExchangeAtoms</code></a></td>
+<td>none. It needs an <code>EAM</code>, a <code>NEP</code> or a <code>MIRAP</code> of MDAPY. LAMMPS has its own <code>fix gcmc</code>, which you can define with <code>md.command</code>. In stable_30Sep2026 it does not subtract the embedding energy at zero density when it removes an atom: for an EAM potential where this energy is 5.4 eV we found 51 atoms instead of 6</td>
 </tr>
 <tr>
 <td><a href="../force-bias/#between-the-steps-of-molecular-dynamics"><code>ForceBias</code></a></td>

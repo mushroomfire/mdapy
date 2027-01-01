@@ -2371,7 +2371,7 @@ the top of the page finds any name.</p>
 </tr>
 <tr>
 <td>controls</td>
-<td>of a run of molecular dynamics: <code>Hold</code>, <code>Move</code>, <code>AddForce</code> and <code>Langevin</code>, what is done to groups of atoms during the run, <code>Deform</code>, what is done to the box, <code>AdaptiveTimestep</code>, how long the steps are, <code>Switch</code>, the potential turned into another, <code>Wall</code>, flat walls that reflect the atoms, <code>Indenter</code>, indenters that push them, <code>ElectronicStopping</code>, the friction of the electrons on the fast atoms, <code>TwoTemperature</code>, the electrons of a two-temperature model, <code>SpinLangevin</code>, the bath of magnetic moments, <code>SwapAtoms</code>, atoms of different elements that trade places, <code>ChangeElements</code>, atoms that become of another element, and <code>Deposit</code>, the atoms that arrive at a surface, given by <code>controls</code> of <code>run</code> or <code>iterate</code></td>
+<td>of a run of molecular dynamics: <code>Hold</code>, <code>Move</code>, <code>AddForce</code> and <code>Langevin</code>, what is done to groups of atoms during the run, <code>Deform</code>, what is done to the box, <code>AdaptiveTimestep</code>, how long the steps are, <code>Switch</code>, the potential turned into another, <code>Wall</code>, flat walls that reflect the atoms, <code>Indenter</code>, indenters that push them, <code>ElectronicStopping</code>, the friction of the electrons on the fast atoms, <code>TwoTemperature</code>, the electrons of a two-temperature model, <code>SpinLangevin</code>, the bath of magnetic moments, <code>SwapAtoms</code>, atoms of different elements that trade places, <code>ChangeElements</code>, atoms that become of another element, <code>ExchangeAtoms</code>, atoms of one element that come and go, and <code>Deposit</code>, the atoms that arrive at a surface, given by <code>controls</code> of <code>run</code> or <code>iterate</code></td>
 </tr>
 <tr>
 <td>wall</td>
@@ -2600,6 +2600,18 @@ the top of the page finds any name.</p>
 <tr>
 <td>sampled temperature</td>
 <td>of force-bias Monte Carlo: the temperature at which atoms of a solid near equilibrium feel the forces that were found; the part above the temperature given is the error of the length of the moves; <code>sampled_temperature</code></td>
+</tr>
+<tr>
+<td>grand canonical ensemble</td>
+<td>the chemical potential of an element is given and the number of its atoms fluctuates: atoms appear and disappear until they are in equilibrium with a reservoir, such as a gas; <code>grand_canonical_monte_carlo</code>, and <code>ExchangeAtoms</code> during molecular dynamics</td>
+</tr>
+<tr>
+<td>trials (grand canonical Monte Carlo)</td>
+<td>the random places at which an atom is tried in a round, their number drawn from the Poisson distribution with the mean <code>trials</code></td>
+</tr>
+<tr>
+<td>insertion (method of Widom)</td>
+<td>one more atom tried at random places of a configuration: the change of the energy is computed and nothing is changed; its average gives the chemical potential; <code>insertion_chemical_potential</code></td>
 </tr>
 <tr>
 <td>virtual change (of element)</td>
@@ -4786,8 +4798,9 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
   <code>minimize</code>, <code>neb</code>, <code>dimer</code>, <code>ParallelTempering</code>, <code>temperature_ladder</code>,
   <code>thermal_velocities</code>, <code>set_pka</code>, the controls of a run in
   <code>mdapy.simulation.controls</code>, and Monte Carlo in <code>mdapy.simulation.monte_carlo</code>:
-  <code>swap_monte_carlo</code>, <code>semi_grand_monte_carlo</code>, <code>spin_monte_carlo</code>,
-  <code>find_events</code>, <code>kinetic_monte_carlo</code>.</li>
+  <code>swap_monte_carlo</code>, <code>semi_grand_monte_carlo</code>,
+  <code>grand_canonical_monte_carlo</code>, <code>spin_monte_carlo</code>, <code>find_events</code>,
+  <code>kinetic_monte_carlo</code>.</li>
 <li><strong>Properties of materials</strong> are functions in <code>mdapy.properties</code>, grouped by what
   they give, whatever the method: <code>defects</code>, <code>elastic</code>, <code>phonons</code>, <code>transport</code>,
   <code>thermodynamics</code>, <code>electronic</code> and <code>magnetism</code>, such as

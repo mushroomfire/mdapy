@@ -1797,6 +1797,8 @@
       
         
       
+        
+      
     
     
     
@@ -2504,6 +2506,12 @@
 <td>使用 <a href="../deposition/#results"><code>Deposit</code></a> 时的原子数。如果设了名称，还记录这段模拟开始以来到达和移除的原子数；它的 <code>&lt;name&gt;_energy</code> 是两者合起来增加的能量</td>
 </tr>
 <tr>
+<td><code>atoms</code>、<code>&lt;name&gt;_n</code>、<code>&lt;name&gt;_inserted</code>、<code>&lt;name&gt;_removed</code></td>
+<td>int64</td>
+<td></td>
+<td>使用 <a href="../grand-canonical-monte-carlo/#in-molecular-dynamics"><code>ExchangeAtoms</code></a> 时的原子总数。设了名称时，还有它那种元素的原子数，以及这段模拟开始以来出现和消失的原子数；它的 <code>&lt;name&gt;_energy</code> 是这些原子增加的势能</td>
+</tr>
+<tr>
 <td><code>&lt;name&gt;_lambda</code></td>
 <td>float64</td>
 <td></td>
@@ -2594,7 +2602,7 @@
 <li>还在读取 <code>iterate</code> 的帧时，调用 <code>run</code>、<code>iterate</code>、<code>velocities</code> 或 <code>command</code> 会抛出 <code>InvalidParameter</code>。</li>
 </ul>
 <p><code>run</code> 的错误见<a href="../running/#errors">运行分子动力学</a>。</p>
-<!-- translated from d37ef27698e6 -->
+<!-- translated from e268608db708 -->
 
 
 

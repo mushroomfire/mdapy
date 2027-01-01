@@ -1828,6 +1828,8 @@
       
         
       
+        
+      
     
     
     
@@ -2550,8 +2552,8 @@ each process computes its own images. It therefore refuses a LAMMPS calculator t
 several processes, unless <code>neb</code> itself has <code>comm=MPI.COMM_SELF</code>. All the processes then
 compute each image together.</p>
 <h2 id="what-it-runs">What it runs<a class="headerlink" href="#what-it-runs" title="Permanent link">&para;</a></h2>
-<p>The splitting works with all ensembles, and with all <a href="../controls/">controls</a> except three:
-<code>SwapAtoms</code>, <code>ChangeElements</code> and <code>SpinLangevin</code> run on one process, as do simulations with <a href="../spin-lattice/">magnetic
+<p>The splitting works with all ensembles, and with all <a href="../controls/">controls</a> except four:
+<code>SwapAtoms</code>, <code>ChangeElements</code>, <code>ExchangeAtoms</code> and <code>SpinLangevin</code> run on one process, as do simulations with <a href="../spin-lattice/">magnetic
 moments</a> in general.</p>
 <p>It works with these potentials:</p>
 <ul>
@@ -2716,7 +2718,7 @@ are more processes than GPUs and every GPU has some.</p>
 <ul>
 <li>the box shrinks until it is that thin;</li>
 <li>a <code>Switch</code> turns to a potential with a longer reach than the box allows;</li>
-<li>it has a <code>SwapAtoms</code> or a <code>ChangeElements</code>, or a <code>Deposit</code> with a GPU for each process;</li>
+<li>it has a <code>SwapAtoms</code>, a <code>ChangeElements</code> or an <code>ExchangeAtoms</code>, or a <code>Deposit</code> with a GPU for each process;</li>
 <li>an atom moves farther than one brick between two builds of the neighbor lists. This is a
   sign that the time step is far too long.</li>
 </ul>

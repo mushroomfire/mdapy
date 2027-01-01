@@ -257,6 +257,7 @@ it first. The links below are the Markdown of the pages.
 - [Monte Carlo swaps of atoms](https://mushroomfire.github.io/mdapy/dev/simulation/swap-monte-carlo.md): Which elements sit next to each other in an alloy depends on the temperature.
 - [Monte Carlo changes of element](https://mushroomfire.github.io/mdapy/dev/simulation/semi-grand-monte-carlo.md): How much of one metal does another dissolve, and where does an alloy separate into two?
 - [Monte Carlo of magnetic moments](https://mushroomfire.github.io/mdapy/dev/simulation/spin-monte-carlo.md): At which temperature does a magnet lose its order, and how does its anisotropy weaken on the way?
+- [Grand canonical Monte Carlo](https://mushroomfire.github.io/mdapy/dev/simulation/grand-canonical-monte-carlo.md): How many atoms of a gas stick to a surface at a given pressure, and how much hydrogen dissolves in a metal with defects?
 - [Force-bias Monte Carlo](https://mushroomfire.github.io/mdapy/dev/simulation/force-bias.md): Force-bias Monte Carlo moves all atoms at once, each by a random distance that is more likely to point along the force on it than against it.
 - [Kinetic Monte Carlo](https://mushroomfire.github.io/mdapy/dev/simulation/kinetic-monte-carlo.md): Molecular dynamics reaches nanoseconds.
 - [Parallel tempering](https://mushroomfire.github.io/mdapy/dev/simulation/parallel-tempering.md): A cluster, a small alloy or a defect may have several states with high barriers between them.
@@ -312,6 +313,7 @@ it first. The links below are the Markdown of the pages.
 - [Quasi-harmonic approximation](https://mushroomfire.github.io/mdapy/dev/properties/quasi-harmonic.md): How much does a crystal expand on heating, and how do its bulk modulus and heat capacity change?
 - [Free energy](https://mushroomfire.github.io/mdapy/dev/properties/free-energy.md): `free_energy` computes the free energy per atom of a solid or a liquid from molecular dynamics.
 - [Chemical potential differences](https://mushroomfire.github.io/mdapy/dev/properties/chemical-potential.md): To place an alloy in a phase diagram you need its free energy, with the effect of short-range order.
+- [Chemical potentials by insertion](https://mushroomfire.github.io/mdapy/dev/properties/insertion.md): How much hydrogen does a metal take up from the gas around it, or how much helium a liquid?
 - [Melting point](https://mushroomfire.github.io/mdapy/dev/properties/melting-point.md): `melting_point` computes the melting point of a crystal with the two-phase method.
 - [Hugoniot of a shock](https://mushroomfire.github.io/mdapy/dev/properties/shock-hugoniot.md): `shock_hugoniot` finds the states that a shock can produce in a material: the pressure, the temperature and the velocities of the shock at each density.
 - [Phase diagrams of two elements](https://mushroomfire.github.io/mdapy/dev/properties/phase-diagram.md): `binary_phase_diagram` shows which phases of an alloy of two elements are stable at each composition and temperature.

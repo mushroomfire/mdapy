@@ -418,6 +418,7 @@ ManyK::Sums ManyK::measure(const Complex* padded, bool forces, bool momentum) {
     }
     const std::vector<int>& atoms = h_.atom_blocks();
     if (forces) out.forces.assign(3 * (atoms.size() / 2), 0.0);
+    if (momentum) out.motion.assign(3 * (atoms.size() / 2), 0.0);
     if (projectors_ == 0) return out;
     const std::size_t np = static_cast<std::size_t>(projectors_);
     const int nn = static_cast<int>(g.waves), count = static_cast<int>(rows());
@@ -451,6 +452,10 @@ ManyK::Sums ManyK::measure(const Complex* padded, bool forces, bool momentum) {
         project(slopes_.data() + d * static_cast<std::size_t>(each) * rows(), padded, derived_);
         pairs(derived_.data());
         for (const Complex& t : total) out.momentum[d] += 2.0 * t.x;
+        // the projectors are those at k+G+A-v
+        for (std::size_t a = 0; 2 * a < atoms.size(); ++a)
+            for (int j = atoms[2 * a]; j < atoms[2 * a] + atoms[2 * a + 1]; ++j)
+                out.motion[3 * a + d] -= 2.0 * total[static_cast<std::size_t>(j)].x;
     }
     for (std::size_t d = 0; forces && d < 3; ++d) {
         moved_.reserve(g.waves * all);

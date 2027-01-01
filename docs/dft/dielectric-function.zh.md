@@ -76,7 +76,7 @@ with plot.style():
 
 只有当 x、y、z 是张量的主轴时，后三项才有定义。如果有非对角元大于对角元的 1e-3，它们抛出 `InvalidParameter`。这时应旋转晶体。
 
-这些结果可以用于[双温模型](../simulation/two-temperature.md)中被激光加热的薄膜。在激光的光子能量处，薄膜吸收脉冲能量的比例为 1 − `reflectivity`，吸收深度为 1/`absorption`。设置 `electron_temperature` 可以得到热电子情况下的这两个值。
+这些结果可以用于[双温模型](../simulation/two-temperature.md)中被激光加热的薄膜。在激光的光子能量处，薄膜吸收脉冲能量的比例为 1 − `reflectivity`，吸收深度为 1/`absorption`。设置 `electron_temperature` 可以得到热电子情况下的这两个值。电场很强，或者需要考虑电子之间的相互响应时，请使用[实时 TDDFT](laser-pulses.md)。
 
 ## 网格 { #the-mesh }
 
@@ -173,4 +173,4 @@ $$
 
 虚部在间隔 0.01 eV 的点上计算，点与点之间为线性。不设置 `sigma` 时，每个点的值是在线性四面体中对 $\varepsilon_{mn}$ 等值面的积分（[Blöchl 等 1994](../reference/references.md#blochl1994)，不含其中的修正）。在每个四面体内，$(f_n - f_m)\, v^a v^b$ 是线性的，积分结果再除以 $\omega^2$。费米面上的积分用同样的方法计算。实部是对这个分段线性虚部的严格 Kramers-Kronig 积分。对称性等价的波矢只求解一个，再把它的张量旋转到其他波矢。
 
-<!-- translated from 831cbfb42834 -->
+<!-- translated from 477c1e7df030 -->

@@ -95,7 +95,8 @@ Rotate the crystal in this case.
 You can use the results for a film heated by a laser in the [two-temperature
 model](../simulation/two-temperature.md). At the photon energy of the laser, the film
 absorbs the fraction 1 − `reflectivity` of the pulse over a depth of 1/`absorption`. With
-`electron_temperature`, you get both values for hot electrons.
+`electron_temperature`, you get both values for hot electrons. For a strong field, and with
+the response of the electrons to each other, use [TDDFT in real time](laser-pulses.md).
 
 ## The mesh
 

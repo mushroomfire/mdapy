@@ -59,3 +59,7 @@
 ::: mdapy.properties.electronic.LaserPulse
 
 ::: mdapy.properties.electronic.LaserExcitation
+
+::: mdapy.properties.electronic.kick_spectrum
+
+::: mdapy.properties.electronic.KickSpectrum

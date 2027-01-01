@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- New: [laser pulses](../dft/laser-pulses.md). `laser_excitation` in `mdapy.properties.electronic`
+  computes the energy that a crystal absorbs from a femtosecond laser pulse, by time-dependent
+  density-functional theory in real time on NVIDIA and AMD GPUs, with LDA, PBE or PBEsol, without
+  spin or with collinear moments, and with electrons that are hot at the start. A `LaserPulse` is
+  linear, circular or elliptic, or comes from any vector potential. The `LaserExcitation` holds the
+  energy, the work of the field, the electric current and the number of excited electrons at each
+  step. The atoms stay at rest or move.
+- New: `kick_spectrum` computes the dielectric function from the current after a sudden kick, with
+  the response of the electrons to each other, as a `KickSpectrum`.
 - The [skill for AI assistants](../getting-started/assistants.md) covers the features added since it
   was written, such as experiment images, Monte Carlo, orbital-free DFT, real-time TDDFT and positron
   lifetimes.
@@ -14,12 +23,6 @@
   fields and computes where the ions hit the detector, with `Lateral` or `RollUp` energies if you like.
   `reconstruct` builds the volume back from these or from measured `DetectorHits`, and `degrade` applies
   the loss and the noise of an instrument to any structure.
-- New: `laser_excitation` in `mdapy.properties.electronic` computes the energy that a crystal absorbs
-  from a femtosecond laser pulse, by time-dependent density-functional theory in real time on NVIDIA
-  and AMD GPUs, with LDA, PBE or PBEsol, without spin or with collinear moments, and with electrons
-  that are hot at the start. A `LaserPulse` is linear, circular or elliptic, or comes from any vector
-  potential. The `LaserExcitation` holds the energy, the work of the field, the electric current and
-  the number of excited electrons at each step. The atoms stay at rest.
 - [Swap Monte Carlo](../simulation/swap-monte-carlo.md#on-the-gpu) with a
   [`MIRAP`](../simulation/potentials/mirap.md) on the GPU takes the precision of the potential,
   mixed by default; before it was always double. In 442,368 atoms of CrCoNi an NVIDIA V100 attempts

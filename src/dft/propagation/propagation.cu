@@ -287,22 +287,10 @@ Propagation::Propagation(PropagationInput input, std::vector<DeviceArray<Complex
     if (bands_.size() != rows || occupations_.size() != rows)
         throw std::invalid_argument("the bands and the occupations of every spin and k-point");
     if (!(input_.tolerance > 0.0)) throw std::invalid_argument("a tolerance above zero");
-    for (const Vec3& v : input_.velocities) moving_ = moving_ || v != Vec3{};
-    if (moving_ && symmetrizer_.active()) throw std::invalid_argument("moving atoms without the symmetry of the crystal");
     const double full = input_.spins == 1 ? 2.0 : 1.0;
     weights_.resize(rows);
     for (std::size_t r = 0; r < rows; ++r)
         for (const double f : occupations_[r]) weights_[r].push_back(full * input_.weights[k_of(r)] * f);
-    // the core charge moves with an atom that has one
-    if (ions_.has_core()) {
-        const std::size_t n = pot_.sphere().size();
-        for (std::size_t i = 0; i < input_.atoms.size(); ++i) {
-            const Vec3& v = input_.velocities[i];
-            if (v[0] == 0.0 && v[1] == 0.0 && v[2] == 0.0) continue;
-            const double* c = input_.core_factors.data() + static_cast<std::size_t>(input_.atoms[i].species) * n;
-            core_moves_ = core_moves_ || std::any_of(c, c + n, [](double x) { return x != 0.0; });
-        }
-    }
     low_.assign(rows, 0.0);
     high_.assign(rows, 0.0);
     hxc_.resize(3);
@@ -310,16 +298,7 @@ Propagation::Propagation(PropagationInput input, std::vector<DeviceArray<Complex
     local_.resize(points_);
     veff_.resize(points_);
     rho_.resize(static_cast<std::size_t>(input_.spins) * points_);
-    if (input_.carried) {
-        std::vector<Vec3> cartesian;
-        for (const Vec3& v : input_.velocities) {
-            Vec3 x{0.0, 0.0, 0.0};
-            for (std::size_t d = 0; d < 3; ++d)
-                for (std::size_t i = 0; i < 3; ++i) x[d] += v[i] * input_.lattice.a[i][d];
-            cartesian.push_back(x);
-        }
-        h_.set_velocities(cartesian);
-    }
+    take_velocities();
     place(0.0, true);
     std::vector<std::size_t> waves(rows), counts(rows);
     std::size_t most = 0;  // of all k-points, those of other processes too: all of a group work alike
@@ -355,12 +334,45 @@ Propagation::Propagation(PropagationInput input, std::vector<DeviceArray<Complex
     known_ = 1;
 }
 
+void Propagation::take_velocities() {
+    moving_ = std::any_of(input_.velocities.begin(), input_.velocities.end(), [](const Vec3& v) { return v != Vec3{}; });
+    if (moving_ && symmetrizer_.active()) throw std::invalid_argument("moving atoms without the symmetry of the crystal");
+    if (moving_ && input_.frozen) throw std::invalid_argument("independent electrons for atoms at rest");
+    // the core charge moves with an atom that has one
+    core_moves_ = false;
+    const std::size_t n = pot_.sphere().size();
+    for (std::size_t i = 0; ions_.has_core() && i < input_.atoms.size(); ++i) {
+        if (input_.velocities[i] == Vec3{}) continue;
+        const double* c = input_.core_factors.data() + static_cast<std::size_t>(input_.atoms[i].species) * n;
+        core_moves_ = core_moves_ || std::any_of(c, c + n, [](double x) { return x != 0.0; });
+    }
+    if (!input_.carried) return;
+    std::vector<Vec3> cartesian;
+    for (const Vec3& v : input_.velocities) {
+        Vec3 x{0.0, 0.0, 0.0};
+        for (std::size_t d = 0; d < 3; ++d)
+            for (std::size_t i = 0; i < 3; ++i) x[d] += v[i] * input_.lattice.a[i][d];
+        cartesian.push_back(x);
+    }
+    h_.set_velocities(cartesian);
+}
+
+void Propagation::set_velocities(const std::vector<Vec3>& velocities) {
+    if (velocities.size() != input_.atoms.size()) throw std::invalid_argument("a velocity of every atom");
+    place(time_, true);  // where the atoms stay if they are at rest from now on
+    const auto x = positions(time_);
+    for (std::size_t i = 0; i < x.size(); ++i) input_.atoms[i].position = x[i];
+    turned_ = time_;
+    input_.velocities = velocities;
+    take_velocities();
+}
+
 std::vector<Vec3> Propagation::positions(double time) const {
     std::vector<Vec3> out;
     for (std::size_t i = 0; i < input_.atoms.size(); ++i) {
         Vec3 x = input_.atoms[i].position;
         for (std::size_t d = 0; d < 3; ++d) {
-            x[d] += time * input_.velocities[i][d];
+            x[d] += (time - turned_) * input_.velocities[i][d];
             x[d] -= std::floor(x[d]);
         }
         out.push_back(x);
@@ -545,7 +557,7 @@ void Propagation::advance(double dt, int corrections, const Vec3& middle_a, cons
     last_dt_ = dt;
     applications_ = 0;
     const bool guessed = known_ < 3;
-    const int passes = 1 + (guessed ? std::max(corrections, kFirst) : corrections);
+    const int passes = input_.frozen ? 1 : 1 + (guessed ? std::max(corrections, kFirst) : corrections);
     std::vector<DeviceArray<Complex>> start(passes > 1 ? bands_.size() : 0);
     for (std::size_t r = 0; r < start.size(); ++r) copy_bands(start[r], bands_[r]);
     const bool bounds = steps_ % kBounded == 0 || left_bounds(middle_a);
@@ -585,14 +597,15 @@ void Propagation::advance(double dt, int corrections, const Vec3& middle_a, cons
             exponential(r, dt);
         }
         place(end, true);
-        potential_of_bands(after);
+        if (!input_.frozen) potential_of_bands(after);
     }
+    time_ = end;
+    a_ = end_a;
+    if (input_.frozen) return;
     std::swap(hxc_[2], hxc_[1]);
     std::swap(hxc_[1], hxc_[0]);
     std::swap(hxc_[0], after);
     known_ = std::min(known_ + 1, 3);
-    time_ = end;
-    a_ = end_a;
 }
 
 double Propagation::excited(std::size_t row, const Complex* start) {
@@ -652,18 +665,19 @@ void Propagation::add_local_forces(std::vector<double>& forces) {
     for (std::size_t i = 0; i < forces.size(); ++i) forces[i] += local[i] + ions_sum_.forces[i];
 }
 
-double Propagation::measure_together(PropagationEnergies& out, bool forces, bool momentum) {
+double Propagation::measure_together(PropagationEnergies& out, bool forces, bool momentum, bool motion) {
     double sum = 0.0;  // of the kinetic energy and that of the projectors
     for (std::size_t g = 0; g < groups_.size(); ++g) {
-        many_->prepare(g, a_, momentum);
+        many_->prepare(g, a_, momentum || motion);
         padded_.reserve(many_->waves() * many_->columns());
         many_->load(bands_of(groups_[g]), padded_.data());
-        const ManyK::Sums s = many_->measure(padded_.data(), forces, momentum);
+        const ManyK::Sums s = many_->measure(padded_.data(), forces, momentum || motion);
         sum += s.kinetic + s.nonlocal;
         out.electrons += s.electrons;
         out.norm_error = std::max(out.norm_error, s.norm_error);
         for (std::size_t d = 0; momentum && d < 3; ++d) out.momentum[d] += s.momentum[d];
         for (std::size_t i = 0; i < s.forces.size(); ++i) out.forces[i] += s.forces[i];
+        for (std::size_t i = 0; motion && i < out.motion.size(); ++i) out.motion[i] += s.motion[i];
     }
     return sum;
 }
@@ -683,18 +697,21 @@ double Propagation::local_energy() {
     return sum * input_.lattice.volume / static_cast<double>(points_);
 }
 
-PropagationEnergies Propagation::measure(bool forces, bool momentum) {
+PropagationEnergies Propagation::measure(bool forces, bool momentum, bool motion) {
     MDAPY_SPAN("measure");
     PropagationEnergies out;
     const std::size_t atoms = input_.atoms.size();
     out.forces.assign(3 * atoms, 0.0);
+    // what the projectors do not carry does not enter the energy
+    if (motion) out.motion.assign(3 * atoms, 0.0);
+    motion = motion && input_.carried;
     place(time_, false);
     const double* hxc[3] = {hxc_[0].data(), nullptr, nullptr};
     const double factors[3] = {1.0, 0.0, 0.0};
     double band = 0.0;
     // the energy of the bands, or that without V_Hxc and V_loc, for which no
     // matrix is needed
-    if (together()) band = measure_together(out, forces, momentum);
+    if (together()) band = measure_together(out, forces, momentum, motion);
     h_.set_vector_potential(a_);
     for (std::size_t r = 0; !together() && r < bands_.size(); ++r) {
         const int count = static_cast<int>(occupations_[r].size());
@@ -715,6 +732,7 @@ PropagationEnergies Propagation::measure(bool forces, bool momentum) {
                 out.norm_error = std::max(out.norm_error, std::fabs(sums[b][1] - 1.0));
             }
             if (forces) h_.nonlocal_forces(psi, m, weights_[r].data() + first, out.forces);
+            if (motion) h_.add_motion(psi, m, weights_[r].data() + first, out.motion);
             for (std::size_t d = 0; momentum && d < 3; ++d) {
                 h_.apply_velocity(psi, work_.data(), m, static_cast<int>(d));
                 const auto p = column_sums(n, m, psi, work_.data());
@@ -727,6 +745,8 @@ PropagationEnergies Propagation::measure(bool forces, bool momentum) {
         std::vector<double> all{band, out.electrons};
         all.insert(all.end(), out.momentum.begin(), out.momentum.end());
         all.insert(all.end(), out.forces.begin(), out.forces.end());
+        const std::size_t moved = all.size();
+        all.insert(all.end(), out.motion.begin(), out.motion.end());
         const std::size_t errors = all.size();
         all.resize(errors + static_cast<std::size_t>(group_.size()), 0.0);
         all[errors + static_cast<std::size_t>(group_.rank())] = out.norm_error;
@@ -734,7 +754,8 @@ PropagationEnergies Propagation::measure(bool forces, bool momentum) {
         band = all[0];
         out.electrons = all[1];
         std::copy(all.begin() + 2, all.begin() + 5, out.momentum.begin());
-        std::copy(all.begin() + 5, all.begin() + static_cast<std::ptrdiff_t>(errors), out.forces.begin());
+        std::copy_n(all.begin() + 5, out.forces.size(), out.forces.begin());
+        std::copy_n(all.begin() + static_cast<std::ptrdiff_t>(moved), out.motion.size(), out.motion.begin());
         out.norm_error = *std::max_element(all.begin() + static_cast<std::ptrdiff_t>(errors), all.end());
     }
     if (!(out.norm_error < kBroken))

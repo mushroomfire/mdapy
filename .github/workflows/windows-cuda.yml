@@ -16,15 +16,29 @@ jobs:
           cuda: '12.9.1'
           method: network
           sub-packages: '["nvcc", "cudart", "thrust", "visual_studio_integration", "cublas", "cublas_dev", "cufft", "cufft_dev", "cusolver", "cusolver_dev", "cusparse", "cusparse_dev", "nvjitlink"]'
+      # Ninja compiles the kernels side by side; the generator of Visual Studio
+      # compiles CUDA files one after the other. Ninja takes the compiler from
+      # the environment.
+      - name: The environment of the compiler
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set" | ForEach-Object {
+            if ($_ -match '^([^=]+)=(.*)$' -and [Environment]::GetEnvironmentVariable($Matches[1]) -cne $Matches[2]) {
+              "$($Matches[1])=$($Matches[2])" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+            }
+          }
       - uses: pypa/cibuildwheel@v4.3
         with:
           package-dir: cuda12
         env:
+          CMAKE_GENERATOR: Ninja
           CIBW_BUILD: "cp311-win_amd64 cp312-win_amd64"
           CIBW_ARCHS: AMD64
           # A PR checks both Python ABIs on one architecture. Releases use
           # the complete architecture list in cuda12/pyproject.toml.
-          CIBW_CONFIG_SETTINGS: ${{ github.event_name == 'pull_request' && 'cmake.define.CMAKE_CUDA_ARCHITECTURES=89-real' || '' }}
+          # Both share a build directory: the kernels do not depend on Python.
+          CIBW_CONFIG_SETTINGS: ${{ github.event_name == 'pull_request' && 'build-dir=build/wheel cmake.define.CMAKE_CUDA_ARCHITECTURES=89-real' || 'build-dir=build/wheel' }}
           CIBW_TEST_REQUIRES: nvidia-cublas-cu12 nvidia-cufft-cu12 nvidia-cusolver-cu12
           CIBW_TEST_COMMAND: python -I {package}/check_import.py nvidia
       - uses: actions/upload-artifact@v4

@@ -14,7 +14,15 @@ import math
 import numpy as np
 import pytest
 
-from mdapy.calculators import EAM, LAMMPS, MIRAP, LennardJones, Overlay, SpinHamiltonian
+from mdapy.calculators import (
+    EAM,
+    LAMMPS,
+    MIRAP,
+    LennardJones,
+    Overlay,
+    SpinHamiltonian,
+    _gpu,
+)
 from mdapy.core.threads import num_threads
 from mdapy.errors import InvalidParameter
 from mdapy.simulation import MolecularDynamics, ParallelTempering, _integrator
@@ -464,3 +472,49 @@ def test_refused_in_lammps():
     with dynamics(alloy().drop("mass"), lj) as md:
         with pytest.raises(InvalidParameter, match="sgcmc"):
             md.run(1, ensemble="nve", controls=[changes])
+
+
+def test_what_the_gpu_part_is_given(monkeypatch):
+    """The atoms go to the chain of swaps that holds them, the species and the mask
+    to the changes, which begin anew with them; the rest is that of the changes."""
+    calls = []
+
+    class Chain:
+        energy = "the energy of the chain"
+
+        def place(self, *given):
+            calls.append(("place", *given))
+
+        def place_atoms(self, *given):
+            calls.append(("place_atoms", *given))
+
+    class ChangeChain:
+        size, numbers, members = 64, [3, 5], [0, 1]
+
+        def __init__(self, chain, indices):
+            calls.append(("made", chain, indices))
+
+        def run(self):
+            return "changed"
+
+        def start(self, *given):
+            calls.append(("start", *given))
+
+    part = type("Part", (), {"ChangeChain": ChangeChain})
+    monkeypatch.setattr(_gpu, "cuda", lambda: part)
+    chain = Chain()
+    changes = _gpu.Changes(chain, (0, 1))
+    changes.place("species", "pairs", "mask")
+    changes.place_atoms("atoms", "list", ("box", "origin"), "species", None)
+    assert calls == [
+        ("made", chain, [0, 1]),
+        ("place", "species", "pairs", "mask"),
+        ("start", "species", "mask"),
+        ("place_atoms", "atoms", "list", "box", "origin", "species", None),
+        ("start", "species", None),
+    ]
+    assert changes.energy == chain.energy and changes.run() == "changed"
+    assert changes.size == 64
+    changes.size = 32
+    assert changes.size == 32
+    assert changes.numbers == [3, 5] and changes.members == [0, 1]

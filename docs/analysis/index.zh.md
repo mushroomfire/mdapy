@@ -131,6 +131,7 @@ hide:
 - **[全散射](total-scattering.md)** 计算 X 射线或中子实验测得的 S(q) 和 G(r)。
 - **[漫散射](diffuse-scattering.md)** 计算 Bragg 峰之间和峰周围的强度。
 - **[粉末衍射](powder-diffraction.md)** 计算 X 射线或中子的粉末衍射图。
+- **[X 射线探测器图像](xray-detector.md)** 计算平板探测器在 X 射线束中记录的图像：Laue 斑点、粉末环和层错产生的条纹。
 - **[电子衍射](electron-diffraction.md)** 计算沿某个晶带轴的选区衍射花样。
 - **[透射电子显微术](electron-microscopy.md)** 计算高分辨像，以及包含多次散射的衍射花样。
 - **[扫描透射电子显微术](scanning-microscopy.md)** 计算聚焦探针扫描得到的 HAADF、ABF 和相位像，以及 4D-STEM 数据。
@@ -283,4 +284,4 @@ rdf = RadialDistributionFunction(cutoff=6.0).compute(system, neighbors=nl)
 - 体系缺少分析需要的列时，抛出 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)；
 - 取消计算时，抛出 [`Cancelled`](../reference/api/utilities.md#mdapy.errors.Cancelled)。
 
-<!-- translated from c491594f4ef3 -->
+<!-- translated from f6278a083523 -->

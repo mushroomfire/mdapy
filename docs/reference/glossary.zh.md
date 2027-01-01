@@ -410,6 +410,8 @@
 | 部分强度（partial intensity） | 元素 s 和 t 原子振幅的 Re(A<sub>s</sub> A<sub>t</sub>\*)；任意权重将它们相加即 q 和 −q 的强度；`DiffuseScatteringResult.partial` |
 | 粉末剖面（powder profile） | 原点周围倒易空间立方体内的强度对方向平均：Bragg 峰之间的球壳上平均值，以及 h² + k² + l² 相同的每族 Bragg 峰之和；`PowderProfile`，来自 `DiffuseScatteringResult.powder` |
 | 非均匀快速 Fourier 变换、NUFFT（non-uniform fast Fourier transform） | 任意位置原子在盒子整数模式上的求和：用核函数把它们铺到细网格上再对网格做快速 Fourier 变换，在给定容差内；`method="nufft"` |
+| Laue 图像（Laue picture） | 单晶在宽能带 X 射线束中产生的斑点图，每个反射各自取用满足条件的能量；带 `spectrum` 的 `XrayBeam`。见[X 射线探测器图像](../analysis/xray-detector.md) |
+| 渐变权重（taper） | 原子的平滑权重，在盒子的周期性端面上为零，用来去掉这些端面在图像中造成的条纹；`DetectorDiffraction` 的 `taper` |
 | 电子衍射、SAED（electron diffraction, SAED） | 选区电子衍射：透射电子显微镜的电子在屏上形成的斑点或环，即 Ewald 球上的倒格矢；`ElectronDiffraction` |
 | Ewald 球（Ewald sphere） | 过倒易空间原点、半径 1/λ、球心沿晶带轴在 1/λ 处的球面，位于其上的矢量散射波长为 λ 的束流 |
 | 晶带轴（zone axis） | 电子束穿过晶体的方向，沿它的晶面产生图中的斑点；以晶胞的 [uvw] 表示 |
@@ -653,4 +655,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from fa14556c8b01 -->
+<!-- translated from fb7b0c1f64d7 -->

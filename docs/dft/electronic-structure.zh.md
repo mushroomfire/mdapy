@@ -158,7 +158,7 @@ with plot.style():
 | `dielectric` | 网格的要求与 `dos` 相同；[响应计算](dielectric.md)尚不支持的设置，例如 HSE06 或 DFT+U；[带电晶胞](charged-cells.md#what-is-refused)或固定总磁矩 | 晶体是金属，能带没有全满或全空；自洽计算无法进一步收敛到响应计算所需的精度；有能带或响应不收敛 |
 | `phonons` | 超胞或网格不是一个或三个正整数；盒子不是在每个方向都有周期性；有原子没有质量；金属使用了 `smearing="fixed"`；[响应计算](dfpt.md)尚不支持的设置；带电晶胞或固定总磁矩 | 自洽计算无法进一步收敛到响应计算所需的精度；有能带或响应不收敛 |
 
-其他方法的错误列在各自的页面：[`cohp`](bonding.md#errors)、[`stm` 和 `local_dos`](stm.md#errors)、[`hyperfine`](hyperfine.md#errors)、[`field_gradients`](field-gradients.md#errors)、[`zero_field_splitting`](zero-field-splitting.md#errors)、[`dielectric_function`](dielectric-function.md#errors)、[`energy_loss`](energy-loss.md#errors)、[`hessian`](hessian-labels.md#errors)、[`electron_phonon`](electron-phonon.md#errors)、[`rpa`](rpa.md#errors) 和 [`magnetic_anisotropy`](magnetic-anisotropy.md#errors)。多个进程共同计算时，所有进程都会抛出错误。
+其他方法的错误列在各自的页面：[`cohp`](bonding.md#errors)、[`stm` 和 `local_dos`](stm.md#errors)、[`hyperfine`](hyperfine.md#errors)、[`field_gradients`](field-gradients.md#errors)、[`zero_field_splitting`](zero-field-splitting.md#errors)、[`dielectric_function`](dielectric-function.md#errors)、[`energy_loss`](energy-loss.md#errors)、[`hessian`](hessian-labels.md#errors)、[`electron_phonon`](electron-phonon.md#errors)、[`rpa`](rpa.md#errors)、[`gw`](gw.md#errors) 和 [`magnetic_anisotropy`](magnetic-anisotropy.md#errors)。多个进程共同计算时，所有进程都会抛出错误。
 
 某些设置只能用于一部分方法，用在其他方法上时会抛出 `InvalidParameter`。每个方法的页面都列出了这些设置。下面两类计算的限制尤其多：
 

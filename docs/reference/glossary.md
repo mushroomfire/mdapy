@@ -104,6 +104,11 @@ the top of the page finds any name.
 | BZP barostat | the Langevin barostat of Bussi, Zykova-Timan and Parrinello: the rate of the box, of a mass set by `barostat_damping`, pushed by the pressure and damped with noise; with beads it scales the centroids and the box by the centroid-virial pressure, as LAMMPS's `fix pimd/langevin` with `barostat BZP` |
 | centroid-virial estimator | the kinetic energy of quantum nuclei from the forces on the beads and their distances from the centroids, 3Nk_BT/2 − Σ(q−q_c)·F/2P; `kinetic_energy` of path integrals |
 | primary knock-on atom, PKA | the atom a neutron or an ion strikes first, which starts a cascade of collisions in the crystal; `set_pka` gives one atom its energy |
+| cluster dynamics, rate theory | of `cluster_dynamics`: the equations for how many clusters of each number of vacancies or interstitials a crystal contains, in time, without the places of the clusters |
+| dpa, displacements per atom | the dose of an irradiation: how often each atom was knocked off its site on average; `dose_rate` of a `Stage` is the dpa in a second |
+| swelling | of `RateTheoryResult`: the volume of the voids over the volume of the crystal |
+| bias (of dislocations) | dislocations absorb interstitials somewhat better than vacancies, so that vacancies are left for voids; the ratio of the two numbers in `dislocation_efficiency` |
+| sink strength | k² in 1/Å², where a sink absorbs D k² c of the defects in a second, D their diffusion coefficient and c their mean concentration: for dislocations the efficiency times the density |
 | indenter | of `Indenter`: a sphere, a cylinder or the region beyond a plane that pushes the atoms inside it out with a force K d², d how far inside, as LAMMPS's `fix indent`; the force of the atoms on it is the load of an indentation |
 | Hugoniot | the states a steady shock wave can leave behind it from a reference state of energy E₀, volume V₀ and pressure P₀: those with E − E₀ = ½(P + P₀)(V₀ − V) |
 | `shock_hugoniot` | the Hugoniot from finished runs at constant volume and temperature: at each volume the temperature between the runs where the internal energy is that of the Hugoniot, as `ShockHugoniot`. See [Hugoniot of a shock](../properties/shock-hugoniot.md) |
@@ -683,7 +688,8 @@ Boolean options are named positively, for example `include_self=True`.
   `mdapy.simulation.controls`, and Monte Carlo in `mdapy.simulation.monte_carlo`:
   `swap_monte_carlo`, `semi_grand_monte_carlo`,
   `grand_canonical_monte_carlo`, `spin_monte_carlo`, `find_events`,
-  `kinetic_monte_carlo`.
+  `kinetic_monte_carlo`. The rate theory of radiation damage, `cluster_dynamics`, is in
+  `mdapy.simulation.rate_theory`.
 - **Properties of materials** are functions in `mdapy.properties`, grouped by what
   they give, whatever the method: `defects`, `elastic`, `phonons`, `transport`,
   `thermodynamics`, `electronic` and `magnetism`, such as

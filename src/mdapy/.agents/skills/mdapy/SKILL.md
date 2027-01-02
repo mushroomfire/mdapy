@@ -121,7 +121,7 @@ marked with a file, read that file first: it holds what goes wrong there.
 | tension, shear | `mdapy.simulation.controls.Deform` | `simulation/deformation.md` |
 | hold, push, indent | `mdapy.simulation.controls` | `simulation/controls.md` |
 | migration barrier | `mdapy.simulation.neb` | `simulation/neb.md` |
-| swaps, events, kinetic Monte Carlo, tempering ([references/monte-carlo.md](references/monte-carlo.md)) | `mdapy.simulation.monte_carlo`, `mdapy.simulation.ParallelTempering` | `simulation/monte-carlo.md` |
+| swaps, events, kinetic Monte Carlo, tempering, radiation damage ([references/monte-carlo.md](references/monte-carlo.md)) | `mdapy.simulation.monte_carlo`, `mdapy.simulation.ParallelTempering` | `simulation/monte-carlo.md` |
 | **Properties** ([references/properties.md](references/properties.md)) | | |
 | vacancy, surface, stacking fault | `mdapy.properties.defects.vacancy_formation_energy`, `mdapy.properties.defects.surface_energy`, `mdapy.properties.defects.stacking_fault_energy` | `properties/defect-energies.md` |
 | elastic constants at 0 K, at T | `mdapy.properties.elastic.elastic_constants`, `mdapy.properties.elastic.md_elastic_constants` | `properties/elastic-constants.md` |

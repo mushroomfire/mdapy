@@ -24,6 +24,8 @@ import mdapy as mp
 - [Simulation](simulation.md): `mdapy.simulation`, energy minimization, minimum energy
   paths and molecular dynamics, and `mdapy.simulation.controls`
 - [Monte Carlo](monte-carlo.md): `mdapy.simulation.monte_carlo`
+- [Rate theory](rate-theory.md): `mdapy.simulation.rate_theory`, cluster dynamics of radiation
+  defects
 
 ## DFT
 

@@ -25,6 +25,7 @@
 #include "calculators/mirap.h"
 #include "calculators/nep.h"
 #include "calculators/pair.h"
+#include "calculators/spin_bonds.h"
 #include "calculators/stillinger_weber.h"
 #include "calculators/tersoff.h"
 #include "cuda/out_of_memory.h"
@@ -173,6 +174,13 @@ public:
     // the rates (n,) in rad/(ps eV) at which a pull turns each
     // (calculators/spin.h), which the sweeps of a SpinModel turn.
     void set_spins(const double* directions, const double* sizes, const double* rates);
+    // The terms of a SpinHamiltonian that each atom has of its own, kept with
+    // the atoms as they are sorted: the anisotropy K (n,) in eV and its unit
+    // axis (n, 3), and, for atoms at rest, the bonds of the moments, those of
+    // a full list of the processor in the caller's order, of which table holds
+    // kinds tensors; null for none.
+    void set_spin_terms(const double* anisotropy, const double* axes,
+                        const calculators::SpinBonds* bonds, std::int64_t kinds);
     void get_spins(double* directions) const;        // (n, 3)
     void get_spin_sizes(double* sizes) const;        // (n,)
     // The fields on the moments that SpinModel::fields computed last, (n, 3)
@@ -646,6 +654,11 @@ struct SpinParameters {
     // the energy of the size m of a moment, landau[0] m² + landau[1] m⁴ +
     // landau[2] m⁶
     double landau[3] = {0.0, 0.0, 0.0};
+    // whether pairs have an exchange by their distance, and whether the atoms
+    // have terms of their own (Atoms::set_spin_terms): bonds, whose exchange
+    // is added, and the anisotropy of each, in place of the one here
+    bool by_distance = true;
+    bool of_atoms = false;
 };
 
 // Its potential, of the moments the atoms hold (Atoms::set_spins), and the

@@ -93,6 +93,7 @@ with plot.style():
 | `structure_factor(result, *, ax=None)` | S(q) |
 | `warren_cowley(result, *, ax=None, shell=None, vmin=-2.0, vmax=1.0, cmap="GnBu")` | [Warren–Cowley 参数](../warren-cowley.md)的彩色矩阵，数值写在其中，中心元素沿 x，它的近邻沿 y。`shell` 从几个壳层中选一个。无法确定的值显示为 – |
 | `bond_angles(result, *, ax=None)` | 键角的密度 |
+| `fine_structure(result, *, ax=None, weight=2)` | [吸收边的精细结构](../exafs.md)乘以 k 的 `weight` 次方，或其变换的模 |
 | `structure_counts(result, *, ax=None)` | 每种结构类型的原子数，用该类型的颜色 |
 | `differential_displacement(result, *, component="screw", scale=1/3, ax=None, color=None)` | 沿位错线看去，位错芯的[微分位移](../dislocation-cores.md)。原子列沿位错线的位置越高，颜色越浅。两个近邻之间的箭头在它们的位移为 Burgers 矢量的 `scale` 倍时正好连接两者。`component="edge"` 画出刃型分量 |
 | `disregistry(result, *, ax=None, **options)` | [位错芯](../dislocation-cores.md)沿 Burgers 矢量的错排量除以该矢量的长度，对横穿位错线的位置 |
@@ -173,4 +174,4 @@ with plot.style():
 - `elastic_surface`：matplotlib 不认识色图，或者坐标轴不是三维的；
 - `elastic_section`：`normal` 不是三个有限数，或者为零。
 
-<!-- translated from 12e06a341c5e -->
+<!-- translated from b0eb2284a3c3 -->

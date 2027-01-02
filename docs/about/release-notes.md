@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New: [EXAFS](../analysis/exafs.md). `EXAFS` in `mdapy.analysis.xray` computes the fine structure
+  above an X-ray absorption edge from a structure or the frames of a simulation, with single scattering
+  by all atoms and multiple scattering over two and three atoms. Its `EXAFSResult` has the parts of each
+  element, `transform` returns the Fourier transform as an `EXAFSTransform`, and
+  `plot.fine_structure` draws both.
 - New: [spin waves](../properties/spin-waves.md). `spin_waves` in `mdapy.properties.magnetism`
   computes the magnons of a `SpinHamiltonian` in linear spin-wave theory, for ferromagnets,
   antiferromagnets, canted structures and spirals, with the Dzyaloshinskii–Moriya interaction,
@@ -15,6 +20,12 @@
   density follows from the density of the electrons, so surfaces, expanded crystals and atoms need
   no `reference_density`. For aluminum the page compares it with Kohn-Sham DFT: the energies of
   expanded crystals are much better than with `"wt"`, the vacancy and the surface are not.
+- New: [cluster dynamics of radiation defects](../simulation/cluster-dynamics.md) in
+  `mdapy.simulation.rate_theory`. `cluster_dynamics` computes how vacancies and interstitials gather in
+  voids and dislocation loops during irradiation and annealing, over hours and years, as a
+  `RateTheoryResult` with densities, sizes and the swelling. `DefectClusters` describes the clusters by
+  their energies, continued to large sizes by `capillary_law` or `loop_law`, and `Stage` the
+  temperature and the dose rate. It runs on the processor.
 - New: [phase boundaries of alloys](../properties/alloy-phase-boundaries.md) in
   `mdapy.properties.thermodynamics`. `alloy_free_energy` computes the free energy of a phase of two
   elements against its composition, as an `AlloyFreeEnergy`, and its `crossing` with another phase
@@ -29,7 +40,11 @@
 - [`SpinHamiltonian`](../simulation/spin-lattice.md#parameters) takes the exchange also as an
   `Exchange`, or bond by bond as numbers or 3 × 3 tensors, for each pair of types if you like. `dmi` adds
   the Dzyaloshinskii–Moriya interaction of bonds, and `anisotropy` and `axis` take a value for each
-  type. Molecular dynamics does not move moments with these new terms yet.
+  type. [Molecular dynamics](../simulation/spin-lattice.md#bond-by-bond) moves the moments with all of
+  these terms, on the processor and on the GPU.
+- Fixed: in a box so thin that an atom is its own neighbor, the exchange of the atom with its image
+  turned its moment in molecular dynamics, although this energy does not change, and the spin
+  temperature counted it.
 - New in `mdapy.properties.magnetism`: `binder_crossing` finds the Curie temperature where the Binder
   cumulants of two box sizes cross, as a `BinderCrossing`, and `sample_magnetization` runs the
   simulations for it.

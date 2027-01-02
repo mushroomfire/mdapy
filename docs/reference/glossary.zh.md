@@ -102,6 +102,11 @@
 | BZP 恒压器（BZP barostat） | Bussi、Zykova-Timan 和 Parrinello 的 Langevin 恒压器：盒子的变化速率（质量由 `barostat_damping` 设定）受压强推动并带噪声阻尼；有珠子时按质心维里压强缩放质心和盒子，与带 `barostat BZP` 的 LAMMPS `fix pimd/langevin` 相同 |
 | 质心维里估计量（centroid-virial estimator） | 由珠子上的力及其相对质心的距离得到的量子原子核动能 3Nk_BT/2 − Σ(q−q_c)·F/2P；路径积分的 `kinetic_energy` |
 | 初级离位原子、PKA（primary knock-on atom） | 中子或离子首先撞击的原子，它引发晶体中的级联碰撞；`set_pka` 给一个原子赋予其能量 |
+| 团簇动力学、速率理论（cluster dynamics, rate theory） | `cluster_dynamics` 所用的方法：列出方程，计算晶体中含不同数目空位或间隙原子的团簇各有多少、怎样随时间变化，不考虑团簇的位置 |
+| dpa（displacements per atom） | 辐照剂量：平均每个原子被撞离格点的次数；`Stage` 的 `dose_rate` 是每秒的 dpa |
+| 肿胀（swelling） | `RateTheoryResult` 中空洞的体积与晶体体积之比 |
+| （位错的）偏向（bias） | 位错吸收间隙原子比吸收空位略强，因此有空位剩下来形成空洞；即 `dislocation_efficiency` 两个数之比 |
+| 阱强度（sink strength） | k²，单位 1/Å²：阱每秒吸收 D k² c 的缺陷，D 是缺陷的扩散系数，c 是平均浓度；位错的阱强度等于吸收效率乘以位错密度 |
 | 压头（indenter） | `Indenter` 的压头：以力 K d²（d 为深入距离）把内部原子推出去的球、圆柱或平面以外的区域，与 LAMMPS 的 `fix indent` 相同；原子对它的力即压痕载荷 |
 | Hugoniot 曲线 | 从能量 E₀、体积 V₀、压强 P₀ 的参考状态出发，定常冲击波后方可能达到的状态：满足 E − E₀ = ½(P + P₀)(V₀ − V) 的状态 |
 | `shock_hugoniot` | 由已完成的定容定温运行得到的 Hugoniot 曲线：在每个体积下取运行之间使内能等于 Hugoniot 值的温度，返回 `ShockHugoniot`。见[冲击的 Hugoniot 曲线](../properties/shock-hugoniot.md) |
@@ -435,6 +440,9 @@
 | 粉末剖面（powder profile） | 原点周围倒易空间立方体内的强度对方向平均：Bragg 峰之间的球壳上平均值，以及 h² + k² + l² 相同的每族 Bragg 峰之和；`PowderProfile`，来自 `DiffuseScatteringResult.powder` |
 | 非均匀快速 Fourier 变换、NUFFT（non-uniform fast Fourier transform） | 任意位置原子在盒子整数模式上的求和：用核函数把它们铺到细网格上再对网格做快速 Fourier 变换，在给定容差内；`method="nufft"` |
 | Laue 图像（Laue picture） | 单晶在宽能带 X 射线束中产生的斑点图，每个反射各自取用满足条件的能量；带 `spectrum` 的 `XrayBeam`。见[X 射线探测器图像](../analysis/xray-detector.md) |
+| 扩展 X 射线吸收精细结构（EXAFS） | 吸收边以上吸收系数的振荡，来自近邻把电子波散射回吸收原子；`EXAFS`。见 [EXAFS](../analysis/exafs.md) |
+| 多重散射（multiple scattering，EXAFS） | 电子先后经两个或更多原子散射再返回的路径；`EXAFS` 的 `multiple_scattering` |
+| S0² | 其他电子对空穴的响应使 EXAFS 减弱的常数因子，通常为 0.7 到 1；`EXAFS` 的 `amplitude` |
 | 渐变权重（taper） | 原子的平滑权重，在盒子的周期性端面上为零，用来去掉这些端面在图像中造成的条纹；`DetectorDiffraction` 的 `taper` |
 | 电子衍射、SAED（electron diffraction, SAED） | 选区电子衍射：透射电子显微镜的电子在屏上形成的斑点或环，即 Ewald 球上的倒格矢；`ElectronDiffraction` |
 | Ewald 球（Ewald sphere） | 过倒易空间原点、半径 1/λ、球心沿晶带轴在 1/λ 处的球面，位于其上的矢量散射波长为 λ 的束流 |
@@ -674,10 +682,10 @@
 - **构建结构**用 `build_*` 函数。
 - **读写**用 `read`、`write` 和 `read_trajectory`。
 - 与其他软件包的**转换**位于 `mdapy.interop`，是 `to_*` 和 `from_*` 函数。
-- **运行模拟**位于 `mdapy.simulation`：`MolecularDynamics`、`minimize`、`neb`、`dimer`、`ParallelTempering`、`temperature_ladder`、`thermal_velocities`、`set_pka`，`mdapy.simulation.controls` 中一次运行的控制项，以及 `mdapy.simulation.monte_carlo` 中的蒙特卡洛：`swap_monte_carlo`、`semi_grand_monte_carlo`、`grand_canonical_monte_carlo`、`spin_monte_carlo`、`find_events`、`kinetic_monte_carlo`。
+- **运行模拟**位于 `mdapy.simulation`：`MolecularDynamics`、`minimize`、`neb`、`dimer`、`ParallelTempering`、`temperature_ladder`、`thermal_velocities`、`set_pka`，`mdapy.simulation.controls` 中一次运行的控制项，以及 `mdapy.simulation.monte_carlo` 中的蒙特卡洛：`swap_monte_carlo`、`semi_grand_monte_carlo`、`grand_canonical_monte_carlo`、`spin_monte_carlo`、`find_events`、`kinetic_monte_carlo`。辐照损伤的速率理论 `cluster_dynamics` 位于 `mdapy.simulation.rate_theory`。
 - **材料性质**是 `mdapy.properties` 中的函数，按给出的结果分组，与方法无关：`defects`、`elastic`、`phonons`、`transport`、`thermodynamics`、`electronic` 和 `magnetism`，如 `mdapy.properties.elastic.elastic_constants`。
 - `get_*` 只读取一个值；从不启动计算。
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 8b3bf55d2c85 -->
+<!-- translated from 1f8056afd450 -->

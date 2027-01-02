@@ -104,6 +104,11 @@ the top of the page finds any name.
 | BZP barostat | the Langevin barostat of Bussi, Zykova-Timan and Parrinello: the rate of the box, of a mass set by `barostat_damping`, pushed by the pressure and damped with noise; with beads it scales the centroids and the box by the centroid-virial pressure, as LAMMPS's `fix pimd/langevin` with `barostat BZP` |
 | centroid-virial estimator | the kinetic energy of quantum nuclei from the forces on the beads and their distances from the centroids, 3Nk_BT/2 − Σ(q−q_c)·F/2P; `kinetic_energy` of path integrals |
 | primary knock-on atom, PKA | the atom a neutron or an ion strikes first, which starts a cascade of collisions in the crystal; `set_pka` gives one atom its energy |
+| cluster dynamics, rate theory | of `cluster_dynamics`: the equations for how many clusters of each number of vacancies or interstitials a crystal contains, in time, without the places of the clusters |
+| dpa, displacements per atom | the dose of an irradiation: how often each atom was knocked off its site on average; `dose_rate` of a `Stage` is the dpa in a second |
+| swelling | of `RateTheoryResult`: the volume of the voids over the volume of the crystal |
+| bias (of dislocations) | dislocations absorb interstitials somewhat better than vacancies, so that vacancies are left for voids; the ratio of the two numbers in `dislocation_efficiency` |
+| sink strength | k² in 1/Å², where a sink absorbs D k² c of the defects in a second, D their diffusion coefficient and c their mean concentration: for dislocations the efficiency times the density |
 | indenter | of `Indenter`: a sphere, a cylinder or the region beyond a plane that pushes the atoms inside it out with a force K d², d how far inside, as LAMMPS's `fix indent`; the force of the atoms on it is the load of an indentation |
 | Hugoniot | the states a steady shock wave can leave behind it from a reference state of energy E₀, volume V₀ and pressure P₀: those with E − E₀ = ½(P + P₀)(V₀ − V) |
 | `shock_hugoniot` | the Hugoniot from finished runs at constant volume and temperature: at each volume the temperature between the runs where the internal energy is that of the Hugoniot, as `ShockHugoniot`. See [Hugoniot of a shock](../properties/shock-hugoniot.md) |
@@ -437,6 +442,9 @@ the top of the page finds any name.
 | powder profile | the intensity of a cube of reciprocal space around the origin averaged over the directions: its mean on spherical shells between the Bragg peaks and its sum over each family of Bragg peaks of the same h² + k² + l²; `PowderProfile`, from `DiffuseScatteringResult.powder` |
 | non-uniform fast Fourier transform, NUFFT | the sums over atoms anywhere at the integer modes of a box, by spreading them onto a fine grid with a kernel and a fast Fourier transform of the grid, within a tolerance; `method="nufft"` |
 | Laue picture | the spots that a single crystal makes in a beam with a wide band of energies, each reflection taking the energy it needs; `XrayBeam` with a `spectrum`. See [X-ray detector images](../analysis/xray-detector.md) |
+| EXAFS | extended X-ray absorption fine structure: the oscillations of the absorption above an edge, by the waves of the electron that the neighbors scatter back to its atom; `EXAFS`. See [EXAFS](../analysis/exafs.md) |
+| multiple scattering (EXAFS) | paths of the electron over two or more atoms before it returns; `multiple_scattering` of `EXAFS` |
+| S0² | the constant factor, usually 0.7 to 1, by which the reaction of the other electrons to the hole weakens EXAFS; `amplitude` of `EXAFS` |
 | taper | the smooth weight of the atoms, zero at the periodic faces of the box, that removes the streaks of these faces from a picture; `taper` of `DetectorDiffraction` |
 | electron diffraction, SAED | selected area electron diffraction: the spots or rings that the electrons of a transmission electron microscope make on its screen, the reciprocal lattice vectors on the Ewald sphere; `ElectronDiffraction` |
 | Ewald sphere | the sphere of radius 1/λ through the origin of reciprocal space, centered 1/λ along the zone axis, on which the vectors lie that scatter a beam of wavelength λ |
@@ -689,7 +697,8 @@ Boolean options are named positively, for example `include_self=True`.
   `mdapy.simulation.controls`, and Monte Carlo in `mdapy.simulation.monte_carlo`:
   `swap_monte_carlo`, `semi_grand_monte_carlo`,
   `grand_canonical_monte_carlo`, `spin_monte_carlo`, `find_events`,
-  `kinetic_monte_carlo`.
+  `kinetic_monte_carlo`. The rate theory of radiation damage, `cluster_dynamics`, is in
+  `mdapy.simulation.rate_theory`.
 - **Properties of materials** are functions in `mdapy.properties`, grouped by what
   they give, whatever the method: `defects`, `elastic`, `phonons`, `transport`,
   `thermodynamics`, `electronic` and `magnetism`, such as

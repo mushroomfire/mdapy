@@ -24,6 +24,8 @@ import mdapy as mp
 - [Simulation](simulation.md): `mdapy.simulation`, energy minimization, minimum energy
   paths and molecular dynamics, and `mdapy.simulation.controls`
 - [Monte Carlo](monte-carlo.md): `mdapy.simulation.monte_carlo`
+- [Rate theory](rate-theory.md): `mdapy.simulation.rate_theory`, cluster dynamics of radiation
+  defects
 
 ## DFT
 
@@ -52,7 +54,7 @@ import mdapy as mp
 - [Structure identification](identification.md)
 - [Local order](local-order.md)
 - [Electron microscopy](microscopy.md): `mdapy.analysis.microscopy`
-- [X-ray detector images](xray.md): `mdapy.analysis.xray`
+- [X-ray images and EXAFS](xray.md): `mdapy.analysis.xray`
 - [Atom probe tomography](atom-probe.md): `mdapy.analysis.atom_probe`
 - [Defects and deformation](defects.md)
 - [Dynamics and trajectories](dynamics.md)

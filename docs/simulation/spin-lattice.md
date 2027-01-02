@@ -230,9 +230,27 @@ has is refused. With `offset`, −1 goes with J, and for a tensor with the mean 
     it writes the energy as $+\mathbf D_{ij} \cdot (\mathbf e_i \times \mathbf e_j)$, its **D** has the
     opposite sign. For a code with both, $\mathbf D_\mathrm{MDAPY} = -\mathbf D / 2$.
 
-!!! warning "Not in molecular dynamics yet"
-    Bonds, `dmi` and values for each type work in `compute` and in [`spin_monte_carlo`](spin-monte-carlo.md),
-    not in `MolecularDynamics`, which refuses them.
+In molecular dynamics, hold every atom with a [`Hold`](controls.md), so that the vectors of the pairs stay
+those of the bonds. The moments then move, here in a magnet with a Dzyaloshinskii–Moriya interaction:
+
+```python
+from mdapy.build import build_crystal
+from mdapy.simulation.controls import Hold
+
+a = 3.0  # Å
+magnet = build_crystal("sc", a, elements="Fe", repeat=(8, 4, 4))
+magnet = magnet.with_columns(magmoms=np.tile([0.6, 0.0, 2.1], (len(magnet), 1)))
+bonds = a * np.eye(3)  # along x, y and z
+chiral = SpinHamiltonian(
+    (bonds, [0.010, 0.010, 0.010]), 3.1, dmi=(bonds, 0.002 * np.eye(3)), anisotropy=5e-4
+)
+still = Hold(np.ones(len(magnet), dtype=bool))
+with MolecularDynamics(magnet, chiral, timestep=0.001) as md:
+    md.run(200, thermo=50, controls=[still, SpinLangevin(50, 0.05, seed=1)])
+```
+
+An `anisotropy` and an `axis` for each type also work while the atoms move, if the exchange is a curve. With
+bonds or `dmi`, the box must be thick enough that no atom is its own neighbor by a tensor.
 
 ### The bath of the moments
 
@@ -282,8 +300,8 @@ $$
 - The sum counts every pair twice, as is usual for the exchange of shells from spin spirals.
   With `offset=False` the −1 is left out. The last sum is the energy of `landau`. An atom
   whose moment is zero takes no part.
-- The exchange of shells exerts no forces on the atoms. Every atom must then be held by a
-  [`Hold`](controls.md), so only the moments move.
+- The exchange of shells and the terms of bonds exert no forces on the atoms. Every atom must
+  then be held by a [`Hold`](controls.md), so only the moments move.
 - The first vector of the box must be along x and the second in the xy plane, so that the
   axis and the field have the directions you gave.
 - The moments are classical. At low temperature they lose their order faster than the
@@ -382,7 +400,7 @@ which conserves the energy.
 | `InvalidParameter` | a parameter of `SpinHamiltonian` is invalid: `exchange` has none of its forms, a number is not finite, `d` or the cutoff is not positive, the distances of the shells are not positive and different, bonds are given twice, differ from their reverse or fit no pair of atoms, the axis is zero, or `landau` is not two or three numbers of which the last that is not 0 is positive |
 | `InvalidParameter` | a parameter of `SpinLangevin` is invalid: `damping` is negative, or 0 without `longitudinal`; `longitudinal` is not positive; the temperature is negative; `precession` is not a bool, or is `False` with `longitudinal` and a damping that is not 0 |
 | `InvalidParameter` | a run has a `SpinLangevin` although its potential computes no fields of the moments, or in the LAMMPS engine, or it has two of them |
-| `InvalidParameter` | an `Overlay` contains two `SpinHamiltonian`, the atoms move with the exchange of shells, the moments move with bonds, `dmi` or an anisotropy for each type, or the first vector of the box is not along x or the second not in the xy plane |
+| `InvalidParameter` | an `Overlay` contains two `SpinHamiltonian`, the atoms or the box move with the exchange of shells, bonds or `dmi`, the box is so thin that an atom is its own neighbor by a tensor, or the first vector of the box is not along x or the second not in the xy plane |
 | `InvalidParameter` | moments are combined with `beads`, many processes, `"msst"`, a [`Switch`](switching.md), a [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics), a [`Deposit`](deposition.md) or a heat field for the thermal conductivity |
 
 ## See also

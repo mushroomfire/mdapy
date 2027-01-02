@@ -38,6 +38,7 @@
 #include "analysis/diffraction_contrast.h"
 #include "analysis/multislice.h"
 #include "analysis/field_evaporation.h"
+#include "analysis/fine_structure.h"
 #include "analysis/positron.h"
 #include "analysis/nufft.h"
 #include "analysis/wave_modes.h"
@@ -76,6 +77,7 @@
 #include "neighbor/kd_tree.h"
 #include "neighbor/list_view.h"
 #include "orbital_free/host.h"
+#include "rate_theory/clusters.h"
 #include "visualization/render.h"
 
 namespace {
@@ -2524,6 +2526,141 @@ void spins_of_a_box() {
     }
 }
 
+void paths_of_an_electron() {
+    using Complex = std::complex<double>;
+    constexpr int momenta = 5, waves = 6, absorbers = 9;
+    std::mt19937_64 random(3);
+    std::uniform_real_distribution<double> number(-1.0, 1.0);
+    std::vector<mdapy::analysis::Vector3> positions;
+    std::vector<std::int64_t> starts{0};
+    for (int a = 0; a < absorbers; ++a) {
+        for (const int i : {-1, 0, 1}) {
+            for (const int j : {-1, 0, 1}) {
+                if (i == 0 && j == 0) continue;
+                const double x = 4.5 * i + 0.3 * number(random), y = 4.5 * j + 0.3 * number(random);
+                positions.push_back({x, y, 0.3 * number(random)});
+            }
+        }
+        starts.push_back(static_cast<std::int64_t>(positions.size()));
+    }
+    const std::vector<std::int32_t> kinds(positions.size(), 0);
+    std::vector<Complex> t, momentum, finals;
+    for (int s = 0; s < 2; ++s) {
+        for (int k = 0; k < momenta; ++k) {
+            for (int l = 0; l < waves; ++l) {
+                const double delta = 1.0 / (1.0 + l + s);
+                t.push_back(std::polar(std::sin(delta), delta));
+            }
+        }
+    }
+    std::vector<double> interpolation(momenta * momenta);
+    for (int k = 0; k < momenta; ++k) {
+        momentum.emplace_back(2.0 + k, 0.05);
+        finals.emplace_back(1.0, 0.0);
+        interpolation[static_cast<std::size_t>(k * (momenta + 1))] = 1.0;
+    }
+    const std::vector<int> ends{1}, probes{1, 3};
+    const mdapy::analysis::PathOptions options{.kinds = 2, .momenta = momenta, .waves = waves, .final_waves = ends,
+                                               .finals = finals, .t = t, .momentum = momentum, .probes = probes,
+                                               .longest = 11.0, .fade = 2.0, .weakest = 0.0, .bin = 0.004,
+                                               .blocks = 3, .fine = momentum, .interpolation = interpolation};
+    std::vector<std::int32_t> type(positions.size());
+    std::vector<std::int64_t> offsets{0};
+    std::vector<mdapy::index_t> neighbors;
+    std::vector<double> distances;
+    for (std::size_t i = 0; i < positions.size(); ++i) {
+        type[i] = static_cast<std::int32_t>(i % 2);
+        for (std::size_t j = 0; j < 20; ++j) {
+            neighbors.push_back(static_cast<mdapy::index_t>(j));
+            distances.push_back(2.0 + number(random));
+        }
+        offsets.push_back(static_cast<std::int64_t>(neighbors.size()));
+    }
+    mdapy::analysis::PathSums first;
+    mdapy::analysis::DistanceBins first_bins;
+    for (const int threads : kThreads) {
+        mdapy::set_num_threads(threads);
+        const auto sums = mdapy::analysis::scattering_paths(
+            {.starts = starts, .positions = positions, .kinds = kinds}, options, {});
+        const auto bins = mdapy::analysis::bin_distances<mdapy::index_t>(offsets, neighbors, distances, type, 2, 0.01,
+                                                                         290, {});
+        if (first.values.empty()) {
+            first = sums;
+            first_bins = bins;
+        }
+        check(sums.paths[0] > 0 && sums.paths[1] > 0, "there are paths over two and three atoms");
+        check(sums.values == first.values && sums.paths == first.paths, "the paths are the same for any thread count");
+        check(bins.counts == first_bins.counts && bins.places == first_bins.places,
+              "the bins of distances are the same for any thread count");
+    }
+}
+
+// Vacancies that gather in clusters of up to 40, two runs at the same time; another
+// thread cancels a third one.
+void clusters_in_time() {
+    using namespace mdapy::rate_theory;
+    std::vector<std::int64_t> sizes;
+    for (std::int64_t n = 40; n > 0; --n) sizes.push_back(-n);
+    const std::vector<std::int64_t> mobile{-1};
+    const Nodes nodes = reaction_nodes(sizes, sizes, mobile);
+    const std::size_t count = nodes.size.size();
+    const std::vector<double> absorption(count, 2.0), energy(count, 0.8), one{1.0}, pair{0.5},
+        barrier{0.6}, prefactor{1e13}, line{0.0}, production(sizes.size());
+    const std::vector<std::int32_t> mobile_class{0}, dimer{38};
+    const Sample sample{.low = sizes,
+                        .high = sizes,
+                        .mobile = mobile,
+                        .prefactor = prefactor,
+                        .barrier = barrier,
+                        .energy = one,
+                        .line = line,
+                        .node_mobile = nodes.mobile,
+                        .node_from = nodes.from,
+                        .node_to = nodes.to,
+                        .node_size = nodes.size,
+                        .node_weight = nodes.weight,
+                        .node_absorption = absorption,
+                        .node_energy = energy,
+                        .pair_first = mobile_class,
+                        .pair_second = mobile_class,
+                        .pair_to = dimer,
+                        .pair_first_absorption = one,
+                        .pair_second_absorption = one,
+                        .pair_energy = pair,
+                        .production = production};
+    const Stage stage{
+        .duration = 1.0, .first_temperature = 600, .last_temperature = 700, .dose_rate = 0};
+    const auto run = [&](std::vector<double>& state, const mdapy::Control& control) {
+        RateEquations equations(sample);
+        state.assign(2 * equations.classes(), 0.0);
+        state[2 * 39] = 1e-6;
+        Accounts accounts{};
+        const std::vector<double> times{1.0};
+        std::vector<double> saved(state.size() + kAccounts);
+        const Report report =
+            equations.run(stage, 1e-5, 100000, state, accounts, times, saved, control);
+        double content = accounts[4];
+        for (std::size_t k = 0; k < sizes.size(); ++k) {
+            content -= static_cast<double>(sizes[k]) * state[2 * k];
+        }
+        return report.outcome == Outcome::finished && std::abs(content / 1e-6 - 1) < 1e-10;
+    };
+    std::vector<double> first, second, third;
+    bool kept = false;
+    std::thread other([&] { kept = run(second, {}); });
+    check(run(first, {}), "the vacancies are kept");
+    other.join();
+    check(kept && first == second, "two runs at the same time agree");
+
+    mdapy::CancelToken token;
+    std::thread stopper([&] { token.cancel(); });
+    try {
+        run(third, {.cancel = &token, .monitor = {}});
+    } catch (const mdapy::Cancelled&) {
+    }
+    stopper.join();
+}
+
 }  // namespace
 
 int main() {
@@ -2535,6 +2672,8 @@ int main() {
     positron_states();
     field_evaporation();
     spins_of_a_box();
+    paths_of_an_electron();
+    clusters_in_time();
     idle_and_partial_pools();
     progress_cancellation_and_errors();
     nested_and_concurrent_regions();

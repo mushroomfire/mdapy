@@ -5,11 +5,23 @@
 
 #pragma once
 
+#include <memory>
 #include <vector>
 
+#include "calculators/spin_bonds.h"
 #include "cuda/device.cuh"
 
 namespace mdapy::cuda {
+
+// The bonds of the moments of atoms at rest (calculators/spin_bonds.h), of the
+// processor in the caller's order.
+struct SpinBondList {
+    std::vector<std::int64_t> offsets;
+    std::vector<index_t> neighbors;
+    std::vector<double> couplings;
+    std::vector<std::int32_t> kinds;
+    std::vector<double> table;
+};
 
 struct Atoms::Impl {
     std::int64_t n = 0;
@@ -49,6 +61,18 @@ struct Atoms::Impl {
     Buffer<double> spins;
     Buffer<double> spin_sizes;
     Buffer<double> spin_rates;
+    // The terms of each atom (Atoms::set_spin_terms): K and the axis, (n, 4),
+    // and the bonds, empty or null for none, those of copies of the atoms one
+    // after the other if there are more atoms than rows; on the device by the
+    // places of the atoms now, when placed.
+    Buffer<double> spin_axes;
+    std::shared_ptr<const SpinBondList> bond_list;
+    Buffer<std::int32_t> bond_counts, bond_kinds;
+    Buffer<index_t> bond_neighbors;
+    Buffer<double> bond_couplings, bond_table;
+    bool bonds_placed = false;
+    // The bonds on the device, without neighbors if there are none.
+    calculators::SpinBonds bonds();
     // Of moments that move all together (Potential::fields, turn_moments): the
     // field -dE/dm on each, (n, 3) eV per Bohr magneton, the moments at the
     // start of the turn, (n, 3), and the last middles found of the turn and

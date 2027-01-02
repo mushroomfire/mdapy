@@ -69,11 +69,13 @@ void run_released(Work&& work, nb::handle progress, const CancelToken* cancel) {
 void bind_analysis(nb::module_& m);
 void bind_build(nb::module_& m);
 void bind_core(nb::module_& m);
+void bind_fine_structure(nb::module_& m);
 void bind_identify(nb::module_& m);
 void bind_io(nb::module_& m);
 void bind_neighbor(nb::module_& m);
 void bind_calculators(nb::module_& m);
 void bind_orbital_free_host(nb::module_& m);
+void bind_rate_theory(nb::module_& m);
 void bind_testing(nb::module_& m);
 void bind_training(nb::module_& m);
 void bind_visualization(nb::module_& m);

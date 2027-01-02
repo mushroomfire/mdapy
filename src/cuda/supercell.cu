@@ -192,6 +192,15 @@ void Supercell::set_moments(const Atoms& atoms) {
     to_copies<<<blocks(b.n), kBlock>>>(b.n, s.n, 1, s.original(), a.spin_rates.data(),
                                        b.spin_rates.data());
     MDAPY_LAUNCHED();
+    if (a.spin_axes.size() != static_cast<std::size_t>(4 * a.n)) return;
+    b.spin_axes.resize(4 * size);
+    to_copies<<<blocks(b.n), kBlock>>>(b.n, s.n, 4, s.original(), a.spin_axes.data(),
+                                       b.spin_axes.data());
+    MDAPY_LAUNCHED();
+    if (b.bond_list != a.bond_list) {  // between the atoms of each copy: all turn alike
+        b.bond_list = a.bond_list;
+        b.bonds_placed = false;
+    }
 }
 
 void Supercell::fold(Atoms& atoms) const {

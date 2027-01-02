@@ -15,10 +15,9 @@ license: MPL-2.0
 
 # MDAPY 2.x
 
-MDAPY builds, simulates and analyses systems of atoms from Python: DFT (plane-wave,
-orbital-free, real-time TDDFT), potentials, molecular dynamics, Monte Carlo, properties such
-as positron lifetimes, and experiment images. This skill comes with the installed version. **Do not write `mdapy` calls from memory**: most of what was
-published before 2.0 (`mp.System("file.dump")`, `system.cal_*`, `system.data`) is gone.
+MDAPY builds, simulates and analyses systems of atoms from Python. This skill comes with the
+installed version. **Do not write `mdapy` calls from memory**: most of what was published
+before 2.0 (`mp.System("file.dump")`, `system.cal_*`, `system.data`) is gone.
 
 ## The ideas everything rests on
 
@@ -121,7 +120,7 @@ marked with a file, read that file first: it holds what goes wrong there.
 | tension, shear | `mdapy.simulation.controls.Deform` | `simulation/deformation.md` |
 | hold, push, indent | `mdapy.simulation.controls` | `simulation/controls.md` |
 | migration barrier | `mdapy.simulation.neb` | `simulation/neb.md` |
-| swaps, events, kinetic Monte Carlo, tempering ([references/monte-carlo.md](references/monte-carlo.md)) | `mdapy.simulation.monte_carlo`, `mdapy.simulation.ParallelTempering` | `simulation/monte-carlo.md` |
+| swaps, events, kinetic Monte Carlo, tempering, radiation damage ([references/monte-carlo.md](references/monte-carlo.md)) | `mdapy.simulation.monte_carlo`, `mdapy.simulation.ParallelTempering` | `simulation/monte-carlo.md` |
 | **Properties** ([references/properties.md](references/properties.md)) | | |
 | vacancy, surface, stacking fault | `mdapy.properties.defects.vacancy_formation_energy`, `mdapy.properties.defects.surface_energy`, `mdapy.properties.defects.stacking_fault_energy` | `properties/defect-energies.md` |
 | elastic constants at 0 K, at T | `mdapy.properties.elastic.elastic_constants`, `mdapy.properties.elastic.md_elastic_constants` | `properties/elastic-constants.md` |
@@ -210,9 +209,8 @@ reporting a number:
 2. The page gives the method, runnable examples, results and errors. Take `PAGE` from the
    table and the tag from `mdapy.__version__`:
    `https://raw.githubusercontent.com/mushroomfire/mdapy/vVERSION/docs/PAGE`. A version
-   that is not released yet has no tag and answers 404: put `master` in place of `vVERSION`,
-   `https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/PAGE`. On the site the same page is, for
-   example, `https://mushroomfire.github.io/mdapy/latest/analysis/rdf/`; keep `latest/`.
+   that is not released yet has no tag and answers 404: put `master` in place of `vVERSION`.
+   On the site the same page is, for example, `https://mushroomfire.github.io/mdapy/latest/analysis/rdf/`; keep `latest/`.
 3. All pages, one line each: `https://mushroomfire.github.io/mdapy/latest/llms.txt`.
    For a pre-release (`a`, `b` or `rc` in the version) put `dev/` in place of `latest/`.
    Whole studies: `examples/index.md`. Common calls on one page:

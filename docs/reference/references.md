@@ -839,6 +839,12 @@ transformations in metallic grain boundaries, *Nat. Commun.* **4**, 1899 (2013).
 [doi:10.1038/ncomms2919](https://doi.org/10.1038/ncomms2919)
 { #frolov2013 }
 
+**Golubov et al. (2001).** S. I. Golubov, A. M. Ovcharenko, A. V. Barashev and B. N. Singh,
+Grouping method for the approximate solution of a kinetic equation describing the evolution
+of point-defect clusters, *Philos. Mag. A* **81**, 643 (2001).
+[doi:10.1080/01418610108212164](https://doi.org/10.1080/01418610108212164)
+{ #golubov2001 }
+
 **Gonze and Lee (1997).** X. Gonze and C. Lee, Dynamical matrices, Born effective
 charges, dielectric permittivity tensors, and interatomic force constants from
 density-functional perturbation theory, *Phys. Rev. B* **55**, 10355 (1997).
@@ -1099,6 +1105,12 @@ Chem. Phys.* **15**, 16426 (2013).
 [doi:10.1039/c3cp52568f](https://doi.org/10.1039/c3cp52568f)
 { #jost2013 }
 
+**Jourdan et al. (2014).** T. Jourdan, G. Bencteux and G. Adjanor, Efficient simulation of
+kinetics of radiation induced defects: A cluster dynamics approach, *J. Nucl. Mater.*
+**444**, 298 (2014).
+[doi:10.1016/j.jnucmat.2013.10.009](https://doi.org/10.1016/j.jnucmat.2013.10.009)
+{ #jourdan2014 }
+
 **Kaplan et al. (2025).** A. D. Kaplan, R. Liu, J. Qi, T. W. Ko, B. Deng, J. Riebesell,
 G. Ceder, K. A. Persson and S. P. Ong, A foundational potential energy surface dataset
 for materials (2025).
@@ -1176,6 +1188,12 @@ spin-polarised calculations, *J. Phys. C: Solid State Phys.* **10**, 3107 (1977)
 via integration along the saturation line, *J. Chem. Phys.* **98**, 4149 (1993).
 [doi:10.1063/1.465023](https://doi.org/10.1063/1.465023)
 { #kofke1993 }
+
+**Kohnert, Wirth and Capolungo (2018).** A. A. Kohnert, B. D. Wirth and L. Capolungo,
+Modeling microstructural evolution in irradiated materials with cluster dynamics methods: A
+review, *Comput. Mater. Sci.* **149**, 442 (2018).
+[doi:10.1016/j.commatsci.2018.02.049](https://doi.org/10.1016/j.commatsci.2018.02.049)
+{ #kohnert2018 }
 
 **Komsa et al. (2012).** H.-P. Komsa, T. T. Rantala and A. Pasquarello, Finite-size
 supercell correction schemes for charged defect calculations, *Phys. Rev. B* **86**,
@@ -1835,6 +1853,11 @@ A method for tractable dynamical studies of single and double shock compression,
 *Phys. Rev. Lett.* **90**, 235503 (2003).
 [doi:10.1103/PhysRevLett.90.235503](https://doi.org/10.1103/PhysRevLett.90.235503)
 { #reed2003 }
+
+**Rehr and Albers (2000).** J. J. Rehr and R. C. Albers, Theoretical approaches to x-ray
+absorption fine structure, *Rev. Mod. Phys.* **72**, 621 (2000).
+[doi:10.1103/RevModPhys.72.621](https://doi.org/10.1103/RevModPhys.72.621)
+{ #rehr2000 }
 
 **Richard et al. (2020).** D. Richard et al., Predicting plasticity in disordered
 solids from structural indicators, *Phys. Rev. Mater.* **4**, 113609 (2020).

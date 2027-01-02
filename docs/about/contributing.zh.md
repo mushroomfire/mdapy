@@ -262,6 +262,7 @@ pip install lammps-build/lammps-*.whl
 | `render_d3d12.hlsl` 中指明的 Windows SDK 的 `dxc` | Windows 上编译好的着色器 |
 | [torchnep](https://github.com/mushroomfire/torchnep) 的测试数据，位于本仓库旁或 `MDAPY_TORCHNEP_DATA` 处 | NEP，对照参考值 |
 | 带 MPI 和 `REPLICA` 包构建的 LAMMPS，由 `MDAPY_LAMMPS_NEB` 启动，其中 `{n}` 为进程数，如 `mpirun -np {n} /path/to/lmp` | 微动弹性带，对照 LAMMPS 的 `neb`（它让每个像点在各自的分区中运行） |
+| FEFF8L，由 [feff85exafs](https://github.com/xraypy/feff85exafs) 构建，并用 `MDAPY_FEFF8L` 指明其脚本 `feff8l.sh` | EXAFS，与 FEFF8L 对比 |
 | Python 3.14 | zstd 压缩的文件 |
 | 德语或法语 locale | 在以逗号作小数点的 locale 下的数字 |
 | 带 DFT 的 GPU 部分（由 `cuda12/` 构建的 `mdapy_cuda12._dft`）、已安装 NVIDIA 的 cuBLAS、cuFFT 和 cuSOLVER（测试用它们与 MDAPY 的计算内核比较）和一块 NVIDIA GPU；或用 ROCm 从 `rocm6/` 构建的 `mdapy_rocm6._dft` 和一块 AMD GPU（见[下文](#the-gpu-part)） | 平面波 DFT |
@@ -308,4 +309,4 @@ MDAPY 从它的计算器所用的同一个 GPU 部分中取得 `_dft`（`src/mda
 - 不可变的对象（`System`、`Box`、`Topology`）不接受新的属性，`copy.copy` 和 `copy.deepcopy` 返回对象本身。
 - 提交信息用简短的英文句子说明改动。
 
-<!-- translated from 8fbc76b09b9a -->
+<!-- translated from b5a2d68056cd -->

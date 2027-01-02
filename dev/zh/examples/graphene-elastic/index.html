@@ -2302,7 +2302,7 @@
 <p>每个温度在一块 V100 上约需一小时。C11 的标准误差为 1 到 3 N/m，C12 为 0.6 到 2 N/m，C66 为 0.2 到 1.2 N/m。面外振动变化缓慢，因此需要长时间运行。</p>
 <h2 id="why-not-strains">为什么不用应变<a class="headerlink" href="#why-not-strains" title="Permanent link">&para;</a></h2>
 <p><code>method="strain"</code> 使用 +1 % 和 −1 % 应变下的平均应力。对薄片，这会给出错误的弹性常数，因为受压的薄片会起皱。它弯出平面而不是缩短，因此抵抗变形的能力比受拉时弱。</p>
-<p>100 K 时，同样的 512 个原子说明了这一点。沿 x 拉伸 1 % 使张力增加 3.4 N/m，而压缩 1 % 只使张力减小 2.4 N/m。原子高度的离散程度在拉伸时为 0.10 Å，未加应变时为 0.13 Å，压缩时为 0.48 Å。这种方法对两种响应取平均。在 100 K，它给出的 C11 沿 x 为 298 N/m，沿 y 为 247 N/m，而按石墨烯的对称性两者应相等。涨落方法给出的两者都是 349 N/m。因此，除非设置 <code>method="strain"</code>，<code>md_elastic_constants</code> 对薄片使用涨落方法。</p>
+<p>100 K 时，同样的 512 个原子说明了这一点。沿 x 拉伸 1 % 使张力增加 3.4 N/m，而压缩 1 % 只使张力减小 2.5 N/m。原子高度的离散程度在未加应变和拉伸时约为 0.1 Å，压缩时约为 0.5 Å。这种方法对两种响应取平均。在 100 K，它给出的 C11 沿 x 约为 300 N/m，沿 y 约为 250 N/m，而按石墨烯的对称性两者应相等。应变只取 ±0.2 % 时，同样的模拟给出的 C11 沿 x 为 349 N/m，沿 y 为 348 N/m；涨落方法给出的两者都是 349 N/m。因此，除非设置 <code>method="strain"</code>，<code>md_elastic_constants</code> 对薄片使用涨落方法。</p>
 <h2 id="molecular-dynamics-and-the-quasi-harmonic-approximation">分子动力学与准谐近似<a class="headerlink" href="#molecular-dynamics-and-the-quasi-harmonic-approximation" title="Permanent link">&para;</a></h2>
 <p>要公平地比较，两种方法必须包含相同的振动。因此，请把准谐近似的 <code>mesh</code> 设为 MD 中薄片的晶胞数。如下图所示，对 16 × 16 个晶胞，两者在 100 到 800 K 之间相差不超过 5 %。剩余的差别有两个原因：</p>
 <ul>
@@ -2419,7 +2419,7 @@
 <li><a href="../../simulation/potentials/nep/">NEP</a> 和<a href="../../simulation/gpu/">在 GPU 上</a>。</li>
 </ul>
 <p>下一篇（机器学习势与 DFT 部分）：<a href="../crconi/">CrCoNi 的机器学习势</a>。</p>
-<!-- translated from 3658e4e91b52 -->
+<!-- translated from cabb7c2f3244 -->
 
 
 

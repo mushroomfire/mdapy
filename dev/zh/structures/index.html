@@ -927,6 +927,16 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -980,6 +990,8 @@
   
     
     
+      
+        
       
         
       
@@ -2009,10 +2021,15 @@
 <li><strong><a href="build/defects/">点缺陷、层错与表面</a></strong> 加入空位、间隙原子和置换原子，让半个晶体滑移，或者加真空层。<code>add_vacancies</code>、<code>slip</code>、<code>add_vacuum</code></li>
 <li><strong><a href="build/slip-systems/">表面与滑移系</a></strong> 查表就能知道，要得到常见的表面和滑移系，晶体该怎样取向。</li>
 <li><strong><a href="build/dislocations/">位错</a></strong> 在晶体或圆柱里插入一根位错，或者搭建周期性的位错四极子。<code>insert_dislocation</code>、<code>dislocation_quadrupole</code></li>
+<li><strong><a href="build/loops-and-precipitates/">位错环、空洞与析出相</a></strong> 构建金属辐照和时效后出现的缺陷。<code>insert_dislocation_loop</code>、<code>insert_particle</code></li>
 <li><strong><a href="build/polycrystals/">多晶与孪晶</a></strong> 用晶粒填满周期盒子，或者搭建孪晶片层。<code>build_polycrystal</code>、<code>twin_lamellae</code></li>
 <li><strong><a href="build/grain-boundaries/">晶界</a></strong> 列出立方和六方晶体的重合位置晶界，并把它们搭建出来。<code>coincidence_boundaries</code>、<code>build_bicrystal</code></li>
 <li><strong><a href="build/graphene/">晶界上的石墨烯</a></strong> 沿多晶的晶界铺上石墨烯片。<code>add_graphene</code></li>
 <li><strong><a href="build/nanoparticles/">纳米颗粒与纳米线</a></strong> 从晶体中切出 Wulff 形状的颗粒和纳米线，或构建二十面体。<code>WulffShape</code>、<code>build_nanowire</code>、<code>build_icosahedron</code></li>
+<li><strong><a href="build/nanotubes/">纳米管</a></strong> 按手性指数把石墨烯或氮化硼卷成单壁纳米管。<code>build_nanotube</code></li>
+<li><strong><a href="build/matched-interfaces/">界面与扭转层</a></strong> 找出两种晶体，或者相互转过一个角度的两层材料都能放进去的公共晶胞，并搭建出来。<code>match_lattices</code>、<code>commensurate_twists</code>、<code>build_interface</code></li>
+<li><strong><a href="build/molecules/">填充分子</a></strong> 用水或其他分子填满盒子或盒子的一部分，也可以填在表面或溶质周围。<code>pack_molecules</code></li>
+<li><strong><a href="build/porous/">纳米多孔结构</a></strong> 在固体中挖出孔隙，得到脱合金金属那样的结构。<code>build_porous</code></li>
 </ul>
 </div>
 <h2 id="transforming">变换<a class="headerlink" href="#transforming" title="Permanent link">&para;</a></h2>
@@ -2021,6 +2038,7 @@
 <li><strong><a href="build/transform/">周期复制与镜像</a></strong> 复制盒子，把原子卷回盒内，或者还原原子穿过盒子边界的运动。<code>replicate</code>、<code>wrap</code>、<code>unwrap</code></li>
 <li><strong><a href="build/orthogonal-cell/">正交胞</a></strong> 把同一个晶体改用直角盒子来描述。<code>orthogonal_cell</code></li>
 <li><strong><a href="build/affine/">仿射变换</a></strong> 平移、旋转、剪切或缩放体系。<code>affine</code></li>
+<li><strong><a href="build/bending/">弯曲与扭转</a></strong> 把薄片弯到圆柱上，或者扭转纳米管和纳米线。<code>bend</code>、<code>twist</code></li>
 <li><strong><a href="build/slice/">切片</a></strong> 保留平面某一侧的原子，或者平面附近一层的原子。<code>slice</code></li>
 <li><strong><a href="build/combine/">合并原子体系</a></strong> 把一个体系的原子加到另一个体系里。<code>combine</code></li>
 <li><strong><a href="build/bonds/">创建化学键</a></strong> 按截断半径或共价半径，在相距很近的原子之间成键。<code>create_bonds</code></li>
@@ -2061,7 +2079,7 @@ flowchart LR
 <p>原子体系本身不会改变，每次操作都返回一个新的体系。它的表是一个 <a href="https://pola.rs">polars</a> DataFrame，各列是 NumPy 数组，所以 NumPy 和 polars 的代码都可以直接用。</p>
 <h2 id="what-comes-out">有了原子体系之后<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p>把体系交给<a href="../simulation/potentials/calculators/">计算器</a>或 <a href="../dft/">DFT</a>，可以计算它的能量和力；从它出发，可以做<a href="../simulation/minimize/">能量最小化</a>或<a href="../simulation/">分子动力学</a>模拟。还可以<a href="../analysis/">分析</a>它，画出它的<a href="../analysis/visualization/rendering/">图片</a>，或者写成其他程序能读的文件。</p>
-<!-- translated from 37ce15cd14aa -->
+<!-- translated from bf5bb3616a79 -->
 
 
 

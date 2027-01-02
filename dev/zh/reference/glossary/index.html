@@ -2160,6 +2160,14 @@
 <td>把位置 x 映射为 M x + t 的变换，M 为 (3, 3) 矩阵，t 为平移：旋转、剪切、缩放、平移或它们的组合；速度等矢量只受 M 作用。</td>
 </tr>
 <tr>
+<td>手性指数（chiral indices）</td>
+<td>纳米管的两个整数 (n, m)：圆周矢量是平直单层晶格矢量的组合 n a1 + m a2；n = m 为扶手椅型，m = 0 为锯齿型。见 <code>build_nanotube</code>。</td>
+</tr>
+<tr>
+<td>中性面（neutral plane）</td>
+<td>弯曲的薄片或平板中，沿弧方向的距离不变的面；<code>bend</code> 默认取厚度的正中间。</td>
+</tr>
+<tr>
 <td>选区（selection）</td>
 <td>体系中的一部分原子，以每原子一个值的布尔掩码或原子索引给出。</td>
 </tr>
@@ -2216,6 +2224,22 @@
 <td>晶粒尺寸沿一个方向变化的多晶，由 <code>gradient_seeds</code> 的种子点生成。</td>
 </tr>
 <tr>
+<td>分子填充（packing）</td>
+<td>分子放在随机位置、取随机取向，不同分子的任意两个原子之间的距离都不小于 <code>tolerance</code>：<code>pack_molecules</code>。见<a href="../../structures/build/molecules/">填充分子</a>。</td>
+</tr>
+<tr>
+<td>自由体积（free volume）</td>
+<td>区域中与已有的每个原子都相距至少 <code>tolerance</code> 的部分，<code>pack_molecules</code> 的 <code>density</code> 就是按它计算的。</td>
+</tr>
+<tr>
+<td>纳米多孔结构（nanoporous structure）</td>
+<td>固体与孔隙都贯穿整个样品的结构（双连续），例如脱合金之后的金属：<code>build_porous</code>。</td>
+</tr>
+<tr>
+<td>固体分数（solid fraction）</td>
+<td><code>build_porous</code> 保留的原子占原固体原子的比例。</td>
+</tr>
+<tr>
 <td>双晶（bicrystal）</td>
 <td>周期盒子中同一晶体的两个晶粒，之间有两个相同的晶界：<code>build_bicrystal</code>。见<a href="../../structures/build/grain-boundaries/">晶界</a>。</td>
 </tr>
@@ -2226,6 +2250,18 @@
 <tr>
 <td>倾转晶界与扭转晶界（tilt and twist boundary）</td>
 <td>旋转轴位于晶界面内或垂直于晶界面的晶界：<code>GrainBoundary.kind</code>；当晶界面在两个晶粒中属于同一 {hkl} 族时，倾转晶界是对称的。</td>
+</tr>
+<tr>
+<td>晶格匹配（lattice match）</td>
+<td>两种晶体的表面都能放进去的公共晶胞，为此要让其中的薄膜稍有应变，并在衬底上转过一个角度：<code>LatticeMatch</code>，由 <code>match_lattices</code> 找出。见<a href="../../structures/build/matched-interfaces/">界面与扭转层</a>。</td>
+</tr>
+<tr>
+<td>公度扭转（commensurate twist）</td>
+<td>石墨烯等材料的两个相同的层相互转过某个角度后，没有应变也有公共晶胞，这样的角度由 <code>commensurate_twists</code> 列出。</td>
+</tr>
+<tr>
+<td>终止面（termination）</td>
+<td>晶体在表面或界面处的最后一层原子面：<code>build_interface</code> 的 <code>terminations</code>。</td>
 </tr>
 <tr>
 <td>孪晶界（twin boundary）</td>
@@ -3647,6 +3683,14 @@
 <td>原子的矩阵，把到其近邻的矢量变为完美晶体中的矢量：弹性变形梯度的逆。</td>
 </tr>
 <tr>
+<td>棱柱位错环、滑移位错环、层错环（prismatic、glide、faulted loop）</td>
+<td>棱柱位错环的 Burgers 矢量指向环面以外，环内多出或缺少一层原子，也就是间隙原子环或空位环；滑移位错环的 Burgers 矢量在环面内；层错环内有层错，例如 fcc 中的 Frank 环 1/3⟨111⟩。三种都可以用 <code>insert_dislocation_loop</code> 构建。</td>
+</tr>
+<tr>
+<td>层错四面体（stacking-fault tetrahedron）</td>
+<td>fcc 晶体中的一种空位团簇：四个面都是层错，六条棱上各有一条压杆位错；<code>insert_stacking_fault_tetrahedron</code>。</td>
+</tr>
+<tr>
 <td>错排量（disregistry）</td>
 <td>位错滑移面上方原子面相对下方沿滑移面移动了多少：跨位错芯从 0 到 Burgers 矢量；<code>disregistry</code>。</td>
 </tr>
@@ -4857,6 +4901,11 @@
 <td><code>size</code>, <code>shift</code>, <code>rbt</code>, <code>delete</code></td>
 </tr>
 <tr>
+<td>界面处每种晶体的晶面层数、两种晶体之间的距离（Å）、真空厚度（Å）、薄膜承担的应变比例</td>
+<td><code>layers</code>, <code>gap</code>, <code>vacuum</code>, <code>film_share</code></td>
+<td><code>film_thickness</code>, <code>separation</code>, <code>distance</code>, <code>strain_ratio</code></td>
+</tr>
+<tr>
 <td>位置是否弛豫</td>
 <td><code>relax</code>（bool）</td>
 <td><code>relax_atoms</code>, <code>minimize</code></td>
@@ -4896,7 +4945,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 8edc4ec0c42b -->
+<!-- translated from d58674254327 -->
 
 
 

@@ -2160,6 +2160,14 @@ the top of the page finds any name.</p>
 <td>A map of positions x to M x + t, with a (3, 3) matrix M and a translation t: a rotation, shear, scaling or move, or a mix of them; vectors such as velocities turn with M alone.</td>
 </tr>
 <tr>
+<td>chiral indices</td>
+<td>The two integers (n, m) of a nanotube: its circumference is n a1 + m a2 in the lattice vectors of the flat layer; armchair for n = m, zigzag for m = 0. <code>build_nanotube</code>.</td>
+</tr>
+<tr>
+<td>neutral plane</td>
+<td>The plane of a bent sheet or slab whose distances along the arc do not change; <code>bend</code> takes it midway through the thickness by default.</td>
+</tr>
+<tr>
 <td>selection</td>
 <td>Some atoms of a system, given as a boolean mask of one value per atom or as their indices.</td>
 </tr>
@@ -2216,6 +2224,22 @@ the top of the page finds any name.</p>
 <td>A polycrystal whose grain size changes along one direction, from the seeds of <code>gradient_seeds</code>.</td>
 </tr>
 <tr>
+<td>packing</td>
+<td>Molecules placed at random positions and in random orientations, no two atoms of different molecules closer than a <code>tolerance</code>: <code>pack_molecules</code>. See <a href="../../structures/build/molecules/">Packing molecules</a>.</td>
+</tr>
+<tr>
+<td>free volume</td>
+<td>The part of a region at least a <code>tolerance</code> away from every atom already there, which the <code>density</code> of <code>pack_molecules</code> refers to.</td>
+</tr>
+<tr>
+<td>nanoporous structure</td>
+<td>A solid and pores that both run through the whole sample (bicontinuous), as after dealloying: <code>build_porous</code>.</td>
+</tr>
+<tr>
+<td>solid fraction</td>
+<td>The fraction of the atoms of the solid that <code>build_porous</code> keeps.</td>
+</tr>
+<tr>
 <td>bicrystal</td>
 <td>Two grains of one crystal in a periodic box, with two like boundaries between them: <code>build_bicrystal</code>. See <a href="../../structures/build/grain-boundaries/">Grain boundaries</a>.</td>
 </tr>
@@ -2226,6 +2250,18 @@ the top of the page finds any name.</p>
 <tr>
 <td>tilt and twist boundary</td>
 <td>A grain boundary with the rotation axis in its plane, or normal to it: <code>GrainBoundary.kind</code>; a tilt boundary is symmetric when its plane is of the same family {hkl} in both grains.</td>
+</tr>
+<tr>
+<td>lattice match</td>
+<td>A cell that fits the surfaces of two crystals when one of them, the film, is strained a little and turned on the other, the substrate: <code>LatticeMatch</code>, from <code>match_lattices</code>. See <a href="../../structures/build/matched-interfaces/">Interfaces and twisted layers</a>.</td>
+</tr>
+<tr>
+<td>commensurate twist</td>
+<td>An angle at which two equal layers, such as graphene, have a common cell without strain: <code>commensurate_twists</code>.</td>
+</tr>
+<tr>
+<td>termination</td>
+<td>The plane of atoms at which a crystal ends at a surface or an interface: <code>terminations</code> of <code>build_interface</code>.</td>
 </tr>
 <tr>
 <td>twin boundary</td>
@@ -3647,6 +3683,14 @@ the top of the page finds any name.</p>
 <td>Of an atom, the matrix that takes the vectors to its neighbors to those of the perfect crystal: the inverse of the elastic deformation gradient.</td>
 </tr>
 <tr>
+<td>prismatic loop, glide loop, faulted loop</td>
+<td>A dislocation loop whose Burgers vector leads out of its plane, so that it encloses a plane of interstitials or vacancies; one whose Burgers vector lies in its plane; and one that encloses a stacking fault, such as the Frank loop 1/3⟨111⟩ of fcc. <code>insert_dislocation_loop</code> builds all three.</td>
+</tr>
+<tr>
+<td>stacking-fault tetrahedron</td>
+<td>A cluster of vacancies in an fcc crystal: four faces of stacking fault with a stair-rod dislocation along each of the six edges; <code>insert_stacking_fault_tetrahedron</code>.</td>
+</tr>
+<tr>
 <td>disregistry</td>
 <td>How far the plane of atoms above the glide plane of a dislocation moved relative to that below, along the glide plane: from 0 to the Burgers vector across the core; <code>disregistry</code>.</td>
 </tr>
@@ -4856,6 +4900,11 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <td>thickness of each grain of a bicrystal (Å), shift of its second grain along the boundary (Å) and atoms removed there</td>
 <td><code>thickness</code>, <code>translation</code>, <code>removed</code></td>
 <td><code>size</code>, <code>shift</code>, <code>rbt</code>, <code>delete</code></td>
+</tr>
+<tr>
+<td>lattice planes of each crystal at an interface, distance between the crystals (Å), empty space (Å), and part of the strain that the film carries</td>
+<td><code>layers</code>, <code>gap</code>, <code>vacuum</code>, <code>film_share</code></td>
+<td><code>film_thickness</code>, <code>separation</code>, <code>distance</code>, <code>strain_ratio</code></td>
 </tr>
 <tr>
 <td>whether the positions relax</td>

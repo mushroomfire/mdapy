@@ -54,16 +54,22 @@ it first. The links below are the Markdown of the pages.
 - [Point defects, stacking faults and surfaces](https://mushroomfire.github.io/mdapy/dev/structures/build/defects.md): To calculate the energy of a vacancy, a stacking fault or a surface, you compare a crystal that contains it with a perfect one.
 - [Surfaces and slip systems](https://mushroomfire.github.io/mdapy/dev/structures/build/slip-systems.md): To study a surface or a slip plane, build a crystal whose z axis is normal to that plane.
 - [Dislocations](https://mushroomfire.github.io/mdapy/dev/structures/build/dislocations.md): MDAPY builds straight dislocations in four ways:
+- [Dislocation loops, voids and precipitates](https://mushroomfire.github.io/mdapy/dev/structures/build/loops-and-precipitates.md): Irradiation and aging fill a metal with small defects: loops of dislocation, voids, gas bubbles, stacking fault tetrahedra and precipitates.
 - [Polycrystals and twins](https://mushroomfire.github.io/mdapy/dev/structures/build/polycrystals.md): `build_polycrystal` fills a periodic box with grains.
 - [Grain boundaries](https://mushroomfire.github.io/mdapy/dev/structures/build/grain-boundaries.md): `build_bicrystal` builds a periodic box with two grains of a cubic or hexagonal crystal and a chosen boundary between them.
 - [Graphene on grain boundaries](https://mushroomfire.github.io/mdapy/dev/structures/build/graphene.md): `add_graphene` puts graphene on the grain boundaries of a polycrystal made by `build_polycrystal`.
 - [Nanoparticles and nanowires](https://mushroomfire.github.io/mdapy/dev/structures/build/nanoparticles.md): To simulate a nanoparticle or a nanowire you need a starting structure with the right shape.
+- [Nanotubes](https://mushroomfire.github.io/mdapy/dev/structures/build/nanotubes.md): `build_nanotube` rolls a honeycomb layer, such as graphene or boron nitride, into a single-walled tube.
+- [Interfaces and twisted layers](https://mushroomfire.github.io/mdapy/dev/structures/build/matched-interfaces.md): Two crystals with different lattices fit into one periodic box only if a multiple of the cell of one surface matches a multiple of the cell of the other.
+- [Packing molecules](https://mushroomfire.github.io/mdapy/dev/structures/build/molecules.md): `pack_molecules` places molecules at random positions and in random orientations, so that no two of them overlap.
+- [Nanoporous structures](https://mushroomfire.github.io/mdapy/dev/structures/build/porous.md): Dealloying, for example of silver from a gold–silver alloy, leaves a nanoporous metal, in which a solid of thin ligaments and the pores between them both ...
 
 ## Structures: Transforming
 
 - [Periodic copies and images](https://mushroomfire.github.io/mdapy/dev/structures/build/transform.md): Three functions of `mdapy.transform` deal with the periodic box.
 - [Orthogonal cells](https://mushroomfire.github.io/mdapy/dev/structures/build/orthogonal-cell.md): Some programs and methods need a box with right angles.
 - [Affine transformation](https://mushroomfire.github.io/mdapy/dev/structures/build/affine.md): With `mdapy.transform.affine` you can move, rotate, shear or scale a system, as with OVITO's affine transformation modifier.
+- [Bending and twisting](https://mushroomfire.github.io/mdapy/dev/structures/build/bending.md): `bend` wraps a sheet, slab or wire onto an arc of a cylinder, and `twist` turns its cross-sections about an axis.
 - [Slices](https://mushroomfire.github.io/mdapy/dev/structures/build/slice.md): `mdapy.transform.slice` cuts a system along a plane.
 - [Combining systems](https://mushroomfire.github.io/mdapy/dev/structures/build/combine.md): `combine` adds the atoms of one system to those of another, like OVITO's combine datasets modifier.
 - [Creating bonds](https://mushroomfire.github.io/mdapy/dev/structures/build/bonds.md): `create_bonds` creates bonds between atoms that are close to each other and stores them in the topology of the system, like OVITO's create bonds modifier.

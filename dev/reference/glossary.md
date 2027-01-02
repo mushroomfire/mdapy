@@ -28,6 +28,8 @@ the top of the page finds any name.
 | format | Name of a file format, passed as `format=`, such as `extxyz`. See [Reading and writing files](../structures/io.md). |
 | `interop` | The module that converts to and from the objects of other packages: `to_ase`, `from_ase`, `to_ase_calculator`, `from_ase_calculator`, `to_ovito`, `from_ovito`, `to_pymatgen`, `from_pymatgen`, `to_freud`, `from_freud`. |
 | affine transformation | A map of positions x to M x + t, with a (3, 3) matrix M and a translation t: a rotation, shear, scaling or move, or a mix of them; vectors such as velocities turn with M alone. |
+| chiral indices | The two integers (n, m) of a nanotube: its circumference is n a1 + m a2 in the lattice vectors of the flat layer; armchair for n = m, zigzag for m = 0. `build_nanotube`. |
+| neutral plane | The plane of a bent sheet or slab whose distances along the arc do not change; `bend` takes it midway through the thickness by default. |
 | selection | Some atoms of a system, given as a boolean mask of one value per atom or as their indices. |
 | mask | (N,) bool, true for the atoms of a selection; `System.where` gives the mask of conditions, and analyses take one as `atoms`. |
 | overlapping atoms | Atoms closer than a distance to another, such as the copies of an atom or the atoms where structures put together clash; `find_overlapping` selects them. |
@@ -42,9 +44,16 @@ the top of the page finds any name.
 | file of a frame | `Trajectory.file_of(i)`, the path of the file that holds frame `i` of a trajectory, without reading the frame. |
 | molecular polycrystal | A polycrystal of whole molecules, from a unit with a `molecule` column: `build_polycrystal`. |
 | gradient polycrystal | A polycrystal whose grain size changes along one direction, from the seeds of `gradient_seeds`. |
+| packing | Molecules placed at random positions and in random orientations, no two atoms of different molecules closer than a `tolerance`: `pack_molecules`. See [Packing molecules](../structures/build/molecules.md). |
+| free volume | The part of a region at least a `tolerance` away from every atom already there, which the `density` of `pack_molecules` refers to. |
+| nanoporous structure | A solid and pores that both run through the whole sample (bicontinuous), as after dealloying: `build_porous`. |
+| solid fraction | The fraction of the atoms of the solid that `build_porous` keeps. |
 | bicrystal | Two grains of one crystal in a periodic box, with two like boundaries between them: `build_bicrystal`. See [Grain boundaries](../structures/build/grain-boundaries.md). |
 | coincidence site lattice | The lattice sites that two grains have in common; one in sigma (Σ) sites belongs to it, `GrainBoundary.sigma`. |
 | tilt and twist boundary | A grain boundary with the rotation axis in its plane, or normal to it: `GrainBoundary.kind`; a tilt boundary is symmetric when its plane is of the same family {hkl} in both grains. |
+| lattice match | A cell that fits the surfaces of two crystals when one of them, the film, is strained a little and turned on the other, the substrate: `LatticeMatch`, from `match_lattices`. See [Interfaces and twisted layers](../structures/build/matched-interfaces.md). |
+| commensurate twist | An angle at which two equal layers, such as graphene, have a common cell without strain: `commensurate_twists`. |
+| termination | The plane of atoms at which a crystal ends at a surface or an interface: `terminations` of `build_interface`. |
 | twin boundary | The boundary between two grains that are mirror images of each other in its plane: `TwinBoundary` in hexagonal crystals, `twin_lamellae` in fcc. |
 
 ## Potentials
@@ -411,6 +420,8 @@ the top of the page finds any name.
 | differential displacement | How far a column of atoms along a dislocation line moved relative to a neighboring one, against the perfect crystal, less whole Burgers vectors; `DifferentialDisplacement`. Its screw part is along the line, its edge part along the edge part of the Burgers vector. |
 | Nye tensor | The density of dislocations at an atom in 1/Å: component [i, j] is the Burgers vector along i, per area, of the lines along j; `NyeTensor`. |
 | correspondence | Of an atom, the matrix that takes the vectors to its neighbors to those of the perfect crystal: the inverse of the elastic deformation gradient. |
+| prismatic loop, glide loop, faulted loop | A dislocation loop whose Burgers vector leads out of its plane, so that it encloses a plane of interstitials or vacancies; one whose Burgers vector lies in its plane; and one that encloses a stacking fault, such as the Frank loop 1/3⟨111⟩ of fcc. `insert_dislocation_loop` builds all three. |
+| stacking-fault tetrahedron | A cluster of vacancies in an fcc crystal: four faces of stacking fault with a stair-rod dislocation along each of the six edges; `insert_stacking_fault_tetrahedron`. |
 | disregistry | How far the plane of atoms above the glide plane of a dislocation moved relative to that below, along the glide plane: from 0 to the Burgers vector across the core; `disregistry`. |
 | gamma surface | The energy per area of a crystal slipped along a plane by every vector in it, the atoms relaxed along the normal: the generalized stacking fault energy as a map; `gamma_surface`. |
 | Peierls stress | The shear stress that moves a straight dislocation through the crystal at 0 K; the Peierls energy is the barrier to the next row of atoms without stress. `peierls_nabarro` gives their order of magnitude. |
@@ -679,6 +690,7 @@ column of fixed-size arrays of length 3 and use the plural name.
 | direction of the highlights, metals, light everywhere, lighting the colors as given | `highlight`, `metalness`, `base_light`, `srgb` | `spec_dir`, `metallic`, `emission`, `gamma` |
 | where the rays of a picture are traced | `device` (`"cpu"`, `"gpu"`, `"auto"`) | `backend`, `use_gpu` |
 | thickness of each grain of a bicrystal (Å), shift of its second grain along the boundary (Å) and atoms removed there | `thickness`, `translation`, `removed` | `size`, `shift`, `rbt`, `delete` |
+| lattice planes of each crystal at an interface, distance between the crystals (Å), empty space (Å), and part of the strain that the film carries | `layers`, `gap`, `vacuum`, `film_share` | `film_thickness`, `separation`, `distance`, `strain_ratio` |
 | whether the positions relax | `relax` (bool) | `relax_atoms`, `minimize` |
 | INCAR tags, mesh of k-points, folder of POTCARs and the POTCAR of each element | `incar`, `kpoints`, `potcars`, `setups` | `params`, `kpts`, `pp_path`, `potcar_map` |
 | command that runs a program, the folder it runs in | `command`, `directory` | `exe`, `workdir`, `label` |

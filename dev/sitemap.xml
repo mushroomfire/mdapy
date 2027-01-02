@@ -2318,6 +2318,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/structures/build/alloys/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/structures/build/bending/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/structures/build/bending/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/structures/build/bending/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/structures/build/bonds/</loc>
         <lastmod>2027-01-02</lastmod>
         <changefreq>daily</changefreq>
@@ -2367,11 +2374,39 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/structures/build/graphene/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/structures/build/loops-and-precipitates/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/structures/build/loops-and-precipitates/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/structures/build/loops-and-precipitates/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/structures/build/matched-interfaces/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/structures/build/matched-interfaces/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/structures/build/matched-interfaces/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/structures/build/molecules/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/structures/build/molecules/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/structures/build/molecules/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/structures/build/nanoparticles/</loc>
         <lastmod>2027-01-02</lastmod>
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/structures/build/nanoparticles/"/>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/structures/build/nanoparticles/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/structures/build/nanotubes/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/structures/build/nanotubes/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/structures/build/nanotubes/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/structures/build/orthogonal-cell/</loc>
@@ -2386,6 +2421,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/structures/build/polycrystals/"/>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/structures/build/polycrystals/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/structures/build/porous/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/structures/build/porous/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/structures/build/porous/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/structures/build/slice/</loc>
@@ -4782,6 +4824,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devstructures/build/alloys/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/structures/build/bending/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/structures/build/bending/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devstructures/build/bending/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/structures/build/bonds/</loc>
         <lastmod>2027-01-02</lastmod>
         <changefreq>daily</changefreq>
@@ -4831,11 +4880,39 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devstructures/build/graphene/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/structures/build/loops-and-precipitates/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/structures/build/loops-and-precipitates/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devstructures/build/loops-and-precipitates/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/structures/build/matched-interfaces/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/structures/build/matched-interfaces/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devstructures/build/matched-interfaces/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/structures/build/molecules/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/structures/build/molecules/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devstructures/build/molecules/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/structures/build/nanoparticles/</loc>
         <lastmod>2027-01-02</lastmod>
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/structures/build/nanoparticles/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devstructures/build/nanoparticles/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/structures/build/nanotubes/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/structures/build/nanotubes/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devstructures/build/nanotubes/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/structures/build/orthogonal-cell/</loc>
@@ -4850,6 +4927,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/structures/build/polycrystals/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devstructures/build/polycrystals/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/structures/build/porous/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/structures/build/porous/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devstructures/build/porous/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/structures/build/slice/</loc>

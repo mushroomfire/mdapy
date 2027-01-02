@@ -2570,7 +2570,7 @@ G = \frac{1}{S_{33}}, \quad K = \frac{1}{S_{11} + S_{22} + 2 S_{12}}.
 <a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">hot</span><span class="o">.</span><span class="n">constants</span><span class="p">,</span> <span class="n">hot</span><span class="o">.</span><span class="n">errors</span>  <span class="c1"># (3, 3) N/m</span>
 </code></pre></div>
-<p><strong>为什么用涨落。</strong> 对晶体默认使用应变方法，但薄片受压时会起皱而不是缩短，抵抗变形的能力比受拉时弱。<code>method="strain"</code> 对 +1 % 和 −1 % 的应变取平均，把两种情况混在一起。对 100 K 的 16 × 16 个石墨烯晶胞，它给出的 C11 沿 x 为 298 N/m，沿 y 为 247 N/m，而按对称性两者应相等。涨落方法给出的两者都是 349 N/m。接近 0 K 时，石墨烯几乎没有起伏，应变方法仍然可用。</p>
+<p><strong>为什么用涨落。</strong> 对晶体默认使用应变方法，但薄片受压时会起皱而不是缩短，抵抗变形的能力比受拉时弱。<code>method="strain"</code> 对 +1 % 和 −1 % 的应变取平均，把两种情况混在一起。对 100 K 的 16 × 16 个石墨烯晶胞，它给出的 C11 沿 x 约为 300 N/m，沿 y 约为 250 N/m，而按对称性两者应相等。涨落方法给出的两者都是 349 N/m。接近 0 K 时，石墨烯几乎没有起伏，应变方法仍然可用。</p>
 <p><strong>运行多久。</strong> 垂直于薄片的振动很慢，因此涨落方法需要长时间运行。对 512 个原子，一百万步、每步 0.5 fs，误差为 1 到 3 N/m。自由薄片的弹性常数还依赖于它的尺寸，因为薄片越大，起伏越大。<a href="../../examples/graphene-elastic/">石墨烯的弹性常数</a>在 100 到 1000 K 之间比较了分子动力学与准谐近似，薄片有 128 到 2048 个原子。</p>
 <h2 id="in-gigapascals">换算成 GPa<a class="headerlink" href="#in-gigapascals" title="Permanent link">&para;</a></h2>
 <p>要把薄片与块体材料比较，必须选定厚度 <span class="arithmatex">\(h\)</span>，例如石墨的层间距 3.35 Å。这时 <span class="arithmatex">\(C[\mathrm{GPa}] = 10\, C[\mathrm{N/m}] / h[\text{Å}]\)</span>。对石墨烯，359 N/m 换算为 1072 GPa。</p>
@@ -2593,7 +2593,7 @@ G = \frac{1}{S_{33}}, \quad K = \frac{1}{S_{11} + S_{22} + 2 S_{12}}.
 <li>薄片在某个面积下有虚频，或平衡面积在给出的面积范围之外时，<code>quasi_harmonic</code> 抛出该异常。</li>
 <li>如果把薄片放在沿 z 也周期、带真空层的盒子中交给 <code>elastic_constants</code>，得到的是晶体的 <code>ElasticResult</code>。它的各模量抛出 <code>InvalidParameter</code>，因为其弹性常数不可逆。</li>
 </ul>
-<!-- translated from 2cbbb738010d -->
+<!-- translated from d3a6f51de86c -->
 
 
 

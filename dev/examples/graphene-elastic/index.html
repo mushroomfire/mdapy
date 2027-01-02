@@ -2329,12 +2329,13 @@ vibrations across the sheet change slowly.</p>
 gives wrong constants, because a compressed sheet wrinkles. It bends out of its plane
 instead of becoming shorter, and so it resists less than when it is stretched.</p>
 <p>The same 512 atoms at 100 K show this. A stretch of 1 % along x raises the tension by 3.4
-N/m, but a compression of 1 % lowers it by only 2.4 N/m. The heights of the atoms spread
-by 0.10 Å under the stretch, by 0.13 Å without strain, and by 0.48 Å under the
-compression. The method averages the two responses. At 100 K, it gives a C11 of 298 N/m
-along x and 247 N/m along y, although the two are equal by the symmetry of graphene. The
-fluctuations give 349 N/m for both. This is why <code>md_elastic_constants</code> uses the
-fluctuations for a sheet, unless you set <code>method="strain"</code>.</p>
+N/m, but a compression of 1 % lowers it by only 2.5 N/m. The heights of the atoms spread
+by 0.1 Å without strain and under the stretch, and by 0.5 Å under the compression. The
+method averages the two responses. At 100 K, it gives a C11 of about 300 N/m along x and
+250 N/m along y, although the two are equal by the symmetry of graphene. With strains
+of only ±0.2 % the same runs give 349 N/m along x and 348 N/m along y, and the
+fluctuations give 349 N/m for both. This is why <code>md_elastic_constants</code> uses the fluctuations
+for a sheet, unless you set <code>method="strain"</code>.</p>
 <h2 id="molecular-dynamics-and-the-quasi-harmonic-approximation">Molecular dynamics and the quasi-harmonic approximation<a class="headerlink" href="#molecular-dynamics-and-the-quasi-harmonic-approximation" title="Permanent link">&para;</a></h2>
 <p>For a fair comparison, both methods must include the same vibrations. Therefore, give the
 approximation a <code>mesh</code> with as many cells as the sheet in MD. With 16 × 16 cells, the two

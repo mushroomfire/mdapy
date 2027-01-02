@@ -3259,8 +3259,8 @@ class DFT(Calculator):
                 bool(ground["hubbard"]) and ultrasoft
             )
         if response in ("rpa", "energy_loss"):
-            settings["ultrasoft pseudopotentials or PAW datasets"] = ultrasoft
             if response == "rpa":
+                settings["ultrasoft pseudopotentials or PAW datasets"] = ultrasoft
                 settings["electron_temperature"] = self.electron_temperature is not None
             # occupations that do not fall with the energy of the band
             settings[f'smearing="{self.smearing}"'] = self.smearing in (

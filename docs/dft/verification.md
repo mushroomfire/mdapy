@@ -26,7 +26,7 @@ functional, where what remains is the error of the pseudopotentials.
 | exchange interactions, stiffness and Curie temperatures from flat spirals | classical Heisenberg models of known J, in the tests; bcc iron against the k-points and published values | J of the models 1e-12 meV; iron: J and T<sub>C</sub> converged to 2 % with 16³ k-points, the stiffness from 24³ on, where it agrees with a published plane-wave value and lies a fifth to a third below those of the atomic sphere approximation | [Exchange interactions](#exchange-interactions) |
 | the density of the states between two energies, and STM images | `pp.x` on the same input; the energies of the bands; plane waves of a much higher cutoff | 1e-7 to 1e-5 of the largest value of `pp.x`; from 3 to 6 Å above flat surfaces the average within 4 % of the high cutoff | [STM images](#stm-images) |
 | exact exchange and RPA correlation | formulas in NumPy, the electron gas, ABINIT with the same pseudopotential | response and energies 1e-12 of NumPy, its long waves 1e-8; silicon: exchange 1e-6 hartree from ABINIT, correlation without the long waves at **q** = 0 8e-6 | [Exact exchange and RPA energies](#exact-exchange-and-rpa-energies) |
-| energy loss at finite momentum: RPA and the adiabatic kernel, LDA and PBE, cold and hot electrons | formulas in NumPy, free electrons, `turbo_eels.x` with the same pseudopotential; the relations between the spectrum and its sums | NumPy 2e-3 of the response; `turbo_eels.x` mostly 1e-5 to 5e-4 of a peak of 0.5 to 8, at most 5e-3 | [Energy loss at finite momentum](#energy-loss-at-finite-momentum) |
+| energy loss at finite momentum: RPA and the adiabatic kernel, LDA and PBE, cold and hot electrons; norm-conserving, ultrasoft, PAW | formulas in NumPy, free electrons, `turbo_eels.x` with the same pseudopotential; the relations between the spectrum and its sums | NumPy 2e-3 of the response; `turbo_eels.x` mostly 1e-5 to 5e-4 of a peak of 0.5 to 8, at most 5e-3, with ultrasoft pseudopotentials 2e-3 to 1e-2 | [Energy loss at finite momentum](#energy-loss-at-finite-momentum) |
 | charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06 | `pw.x` with `tot_charge` on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq | energy 1e-7 hartree, all of it the Ewald sum of `pw.x`, forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value | [Charged cells](#charged-cells) |
 | excited states with given occupations: energy, forces, stress, levels; norm-conserving, ultrasoft, PAW, HSE06, r2SCAN, DFT+U | differences of the energy; dE/df against the eigenvalues; the state of a fixed moment; `pw.x` with `occupations = 'from_input'` | dE/df 1e-7 hartree, forces 3e-7 hartree/bohr (norm-conserving); `pw.x` within 2e-6 hartree, forces 1e-5 hartree/bohr | [Excited states](#excited-states) |
 | zero-field splitting: the tensor of Gaussian orbitals; O₂, CH₂ | integrals in closed form, point dipoles, exact spin algebra; PyZFS on the same orbitals; published and measured values | 1e-6 of the closed forms, 4e-8 of PyZFS with its sum over the images | [Zero-field splitting](#zero-field-splitting) |
@@ -2179,6 +2179,10 @@ with `turbo_eels.x` of Quantum ESPRESSO 7.6. The largest differences that the te
 | silicon with and without its symmetry, and with two equal spins | each other | 1e-5 |
 | aluminum: 1/ε at zero energy and the integral of the loss, by Kramers and Kronig | each other | 1e-3 |
 | aluminum: the integral of energy times loss | `f_sum` | 5e-3 relative |
+| ultrasoft and PAW: 1/ε of two spins in different potentials | NumPy, all pairs of bands and the whole matrices of the projectors | 2e-4 of the largest \|1/ε − 1\| |
+| ultrasoft and PAW: the sum rule | NumPy | 1e-7 relative |
+| diamond, aluminum and iron, ultrasoft and PAW: the lowest 8 of all bands | the bands of the field | 1e-9 hartree |
+| diamond and iron, PAW: 1/ε with and without the symmetry | each other | 2e-5 |
 
 **`turbo_eels.x`** solves the same equations by another method, a chain of Lanczos steps without empty bands. Both programs
 computed the field and the loss with the same pseudopotential, a cutoff of 10 hartree and a broadening of 0.04 Ry.
@@ -2210,10 +2214,51 @@ negative loss at some energies, while the energies of the two fields are the sam
 `turbo_eels.x` does not compute magnetic crystals. The loss with two different spins is therefore compared
 with NumPy only.
 
+**Ultrasoft pseudopotentials and PAW.** For a momentum close to zero, 1/ε at zero energy must give the
+static dielectric constant that [`dielectric`](dielectric.md) computes in another way and that agrees with `ph.x`. For
+silicon with PBE, a mesh of 6 and an `encut` of 45 Ry, `energy_loss` was extrapolated from 0.02 and 0.01 1/Å to zero:
+
+| Pseudopotential | `dielectric` | `cutoff` 120 eV | 250 eV | 400 eV | 610 eV |
+|---|---:|---:|---:|---:|---:|
+| norm-conserving | 16.2501 | 16.2539 | 16.2516 | 16.2513 | 16.2508 |
+| ultrasoft | 16.2418 | 16.2246 | 16.2322 | 16.2366 | 16.2408 |
+| PAW | 16.2339 | 16.2167 | 16.2241 | 16.2285 | 16.2328 |
+
+With PAW and without the response inside the atoms, the constant would be larger by 0.02.
+
+`turbo_eels.x` takes ultrasoft pseudopotentials but no PAW datasets. It has two algorithms, Lanczos and Sternheimer,
+which should give the same result. We used both for a momentum of (½, 0, 0) 2π/*a*, with PBE and a broadening of 0.04 Ry.
+The table lists the largest differences of the loss at 5, 10, ... 45 eV, with the largest `cutoff` that we used in MDAPY:
+
+| | largest loss | kernel | MDAPY − Sternheimer | Lanczos − Sternheimer |
+|---|---:|---|---:|---:|
+| Al, norm-conserving | 1.0 | RPA | 8e-5 | 6e-5 |
+| Al, norm-conserving | 1.3 | adiabatic | 5e-4 | 1e-4 |
+| Al, ultrasoft (pslibrary) | 1.0 | RPA | 4e-3 | 3e-3 |
+| Al, ultrasoft | 1.5 | adiabatic | 6e-3 | 5e-3 |
+| Si, ultrasoft (pslibrary) | 1.9 | RPA | 2e-3 | 2e-3 |
+| Si, ultrasoft | 1.8 | adiabatic | 2e-3 | 2e-3 |
+| Ni, ultrasoft (GBRV) | 0.9 | RPA | 6e-3 | 5e-3 |
+| Ni, ultrasoft | 0.9 | adiabatic | 1e-2 | 5e-3 |
+
+With ultrasoft pseudopotentials, the two algorithms differ from each other about as much as MDAPY differs from them.
+More Lanczos steps, a higher `ecutrho` or a field without symmetry do not change that.
+The limit of a small momentum shows more. For silicon at 0.012 1/Å and 0.1 eV with an `encut` of 30 Ry,
+1/ε of the adiabatic kernel gives these dielectric constants:
+
+| Pseudopotential | `dielectric`, at zero | MDAPY | `turbo_eels.x`, Sternheimer |
+|---|---:|---:|---:|
+| norm-conserving | 16.24 | 16.23 | 16.20 |
+| ultrasoft | 16.24 | 16.22 | 16.49 |
+
+So a part of the difference belongs to `turbo_eels.x` with ultrasoft pseudopotentials. Its cause is not known.
+
 **The sum rule with semicore electrons.** For aluminum with 11 electrons `f_sum` is far from 11. The same number
 follows without any empty band from the commutator of the Hamiltonian with exp(i**q**·**r**) in the
 occupied states. An independent NumPy program gives 15.898 with a mesh of 2 and 30 hartree, and
 `energy_loss` 15.900. So the large value belongs to the nonlocal part of this pseudopotential.
+
+With ultrasoft pseudopotentials and PAW, `f_sum` is a property of the pseudopotential too. In the model of the tests, NumPy gives the same number.
 
 MDAPY was not compared with a measured spectrum yet. The tests of `energy_loss` pass on an NVIDIA
 V100 and on an AMD MI250X.

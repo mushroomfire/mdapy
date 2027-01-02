@@ -193,3 +193,5 @@ F(q) shows such data better.
   function](rdf.md) count every atom equally.
 - The [powder diffraction](powder-diffraction.md) pattern shows the Bragg peaks of a
   crystal by the angle 2θ.
+- [Structures from measured scattering](../simulation/structure-refinement.md) finds
+  structures whose S(q) or G(r) agrees with a measurement.

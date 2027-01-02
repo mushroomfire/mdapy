@@ -17,6 +17,7 @@ from mdapy.calculators._nep import NEP
 from mdapy.calculators._orbital_free.calculator import OrbitalFreeDFT
 from mdapy.calculators._overlay import Overlay
 from mdapy.calculators._pair import ZBL, LennardJones, Morse, UhlenbeckFord
+from mdapy.calculators._scattering import MeasuredScattering, ScatteringData
 from mdapy.calculators._spin import SpinHamiltonian
 from mdapy.calculators._springs import Springs
 from mdapy.calculators._three_body import StillingerWeber, Tersoff
@@ -34,10 +35,12 @@ __all__ = [
     "LennardJones",
     "MEAM",
     "MIRAP",
+    "MeasuredScattering",
     "Morse",
     "OrbitalFreeDFT",
     "Overlay",
     "PROPERTIES",
+    "ScatteringData",
     "SpinHamiltonian",
     "Springs",
     "StillingerWeber",

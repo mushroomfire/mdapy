@@ -32,11 +32,13 @@
 #include "bindings/field_evaporation.h"
 #include "bindings/multislice.h"
 #include "bindings/positron.h"
+#include "bindings/scattering.h"
 #include "bindings/spins.h"
 #include "cuda/cuda.h"
 #include "cuda/detector.h"
 #include "cuda/diffraction_contrast.h"
 #include "cuda/field_evaporation.h"
+#include "cuda/measured_scattering.h"
 #include "cuda/multislice.h"
 #include "cuda/positron.h"
 #include "cuda/phonons.h"
@@ -55,6 +57,7 @@ using mdapy::cuda::Neighbors;
 using mdapy::cuda::Supercell;
 using mdapy::cuda::Potential;
 using mdapy::cuda::Precision;
+using mdapy::cuda::ScatteringPotential;
 
 using Positions = nb::ndarray<const double, nb::shape<-1, 3>, nb::c_contig, nb::device::cpu>;
 using Species = nb::ndarray<const std::int32_t, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
@@ -1803,6 +1806,47 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         nb::arg("s9"), nb::arg("a1"), nb::arg("a2"), nb::arg("rs6"), nb::arg("rs8"),
         nb::arg("alpha"), nb::arg("hartree"), nb::arg("cutoff"), nb::arg("cn_cutoff"),
         nb::arg("three_body_cutoff"), nb::arg("precision"));
+
+    // curves: the arguments of bindings::scattering_curve, a tuple of each
+    mdapy::bindings::translate_scattering_errors();
+    nb::class_<ScatteringPotential, Potential>(m, "ScatteringPotential")
+        .def("sums", [](const ScatteringPotential& p) {
+            double* data;
+            nb::object out = new_array({p.sums().size()}, data);
+            std::copy(p.sums().begin(), p.sums().end(), data);
+            return out;
+        });
+    m.def(
+        "make_scattering",
+        [](const std::vector<std::string>& elements, Table kernel, Table weights,
+           const std::vector<nb::tuple>& curves, double cutoff, double each,
+           const std::string& precision) -> std::unique_ptr<ScatteringPotential> {
+            if (kernel.shape(0) != weights.shape(0) || weights.shape(1) != elements.size()) {
+                throw std::invalid_argument("inconsistent tables of the measured scattering");
+            }
+            mdapy::cuda::ScatteringModel model{
+                .elements = elements,
+                .cutoff = cutoff,
+                .each = each,
+                .rows = static_cast<std::int64_t>(kernel.shape(0)),
+                .knots = static_cast<std::int64_t>(kernel.shape(1)),
+                .kernel = {kernel.data(), kernel.data() + kernel.size()},
+                .weights = {weights.data(), weights.data() + weights.size()},
+                .curves = {},
+            };
+            for (const nb::tuple& curve : curves) {
+                std::optional<Table> transform;
+                if (!curve[3].is_none()) transform = nb::cast<Table>(curve[3]);
+                model.curves.push_back(mdapy::bindings::scattering_curve(
+                    nb::cast<std::string>(curve[0]), nb::cast<Flat>(curve[1]),
+                    nb::cast<Ids>(curve[2]), transform, nb::cast<Flat>(curve[4]),
+                    nb::cast<Flat>(curve[5]), nb::cast<bool>(curve[6]),
+                    nb::cast<bool>(curve[7])));
+            }
+            return mdapy::cuda::make_scattering(model, precision_of(precision));
+        },
+        nb::arg("elements"), nb::arg("kernel"), nb::arg("weights"), nb::arg("curves"),
+        nb::arg("cutoff"), nb::arg("each"), nb::arg("precision"));
 
     bind_few_beams<float>(m, "FewBeamsSingle");
     bind_few_beams<double>(m, "FewBeamsDouble");

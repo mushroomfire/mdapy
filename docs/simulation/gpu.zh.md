@@ -71,6 +71,7 @@ GPU 上运行的代码是一个单独的包，只需安装一次，不同显卡�
 | [`NEP`](potentials/nep.md) | NEP4，带不带 ZBL 都可以，球谐函数最高到 l = 8，支持四体和五体项，每类函数最多 20 个。`descriptors` 在 CPU 上计算 |
 | [`MIRAP`](potentials/mirap.md) | mirap 的所有模型文件，其中[磁性模型](potentials/mirap.md#magnetic-models)的大小有上限。[MIRAP-X](potentials/mirap.md#mirap-x) 模型只能在 GPU 上运行。`descriptors` 在 CPU 上计算 |
 | [`D3`](potentials/d3.md) | 全部功能；它自己查找原子对，不需要近邻列表 |
+| [`MeasuredScattering`](structure-refinement.md) | 全部功能，但只能用一个进程；它也自己查找原子对 |
 | [`SpinHamiltonian`](spin-lattice.md) | 原子磁矩及其动力学，用双精度 |
 | [`Overlay`](potentials/overlay.md) | 以上势函数的叠加，MIRAP 除外。每个势函数都要设 `device="cuda"`，元素和元素顺序也要相同 |
 
@@ -131,4 +132,4 @@ GPU 上运行的代码是一个单独的包，只需安装一次，不同显卡�
 
 GPU 上的模拟有多快，见 [GPU 上的分子动力学](../performance/gpu.md)。
 
-<!-- translated from c87f402fc593 -->
+<!-- translated from 14b528af21b1 -->

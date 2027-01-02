@@ -85,6 +85,7 @@ These calculators have a version for the GPU:
 | [`NEP`](potentials/nep.md) | NEP4 with and without ZBL, harmonics up to l = 8, and the four- and five-body terms, with at most 20 functions of each kind. `descriptors` is computed on the processor |
 | [`MIRAP`](potentials/mirap.md) | every model file of mirap; for [magnetic models](potentials/mirap.md#magnetic-models) up to a certain size. [MIRAP-X](potentials/mirap.md#mirap-x) models run on the GPU only. `descriptors` is computed on the processor |
 | [`D3`](potentials/d3.md) | everything; it finds its own pairs and needs no neighbor list |
+| [`MeasuredScattering`](structure-refinement.md) | everything, in one process; it finds its own pairs too |
 | [`SpinHamiltonian`](spin-lattice.md) | the magnetic moments and their dynamics, in double precision |
 | [`Overlay`](potentials/overlay.md) | sums of the potentials above, except MIRAP. All parts need `device="cuda"` and the same elements in the same order |
 

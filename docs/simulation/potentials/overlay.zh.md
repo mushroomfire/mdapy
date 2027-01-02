@@ -77,9 +77,9 @@ with MolecularDynamics(crystal, overlay, timestep=0.0005) as md:
 
 **近邻。** 所有计算器共用一个近邻列表，按其中最大的截断半径构建。MDAPY 的势函数会跳过自己截断半径以外的原子对，其他计算器只会收到自己截断半径以内的原子对。
 
-**在 GPU 上。** 各个计算器必须是 MDAPY 的势函数，设了 `device="cuda"`，而且元素和元素的顺序都相同。[`SpinHamiltonian`](../spin-lattice.md) 没有元素，可以与它们中的任何一个相加。[D3](d3.md) 需要设 `elements=`，元素和顺序也要相同。它自己寻找原子对，所以它的截断半径不会让近邻列表变长。[MIRAP](mirap.md) 在 GPU 上不能叠加。
+**在 GPU 上。** 各个计算器必须是 MDAPY 的势函数，设了 `device="cuda"`，而且元素和元素的顺序都相同。[`SpinHamiltonian`](../spin-lattice.md) 没有元素，可以与它们中的任何一个相加。[D3](d3.md) 需要设 `elements=`，元素和顺序也要相同。它自己寻找原子对，所以它的截断半径不会让近邻列表变长。[测量的散射数据](../structure-refinement.md)也是这样，它的元素取自一起叠加的势函数。[MIRAP](mirap.md) 在 GPU 上不能叠加。
 
-**在多个进程上。** 如果各个计算器都是 MDAPY 的势函数，元素和顺序也都相同，那么每个势函数的[划分](../processes.md)方式与单独使用时一样，幽灵原子取到最大的截断半径为止。否则，每个进程把自己的原子和它们的幽灵原子作为一个整体来计算，这时多体势的幽灵原子要取到截断半径的两倍。如果叠加的计算器中有 [D3](d3.md)、`SpinHamiltonian` 或 `Springs`，或者有既不是 MDAPY 的势函数、也不是 [`Torch`](torch.md) 模型的计算器，分子动力学就只能在一个进程中运行。
+**在多个进程上。** 如果各个计算器都是 MDAPY 的势函数，元素和顺序也都相同，那么每个势函数的[划分](../processes.md)方式与单独使用时一样，幽灵原子取到最大的截断半径为止。否则，每个进程把自己的原子和它们的幽灵原子作为一个整体来计算，这时多体势的幽灵原子要取到截断半径的两倍。如果叠加的计算器中有 [D3](d3.md)、测量的散射数据、`SpinHamiltonian` 或 `Springs`，或者有既不是 MDAPY 的势函数、也不是 [`Torch`](torch.md) 模型的计算器，分子动力学就只能在一个进程中运行。
 
 **在 LAMMPS 中。** 想在 LAMMPS 中叠加势函数，在 [`LAMMPS`](lammps.md) 计算器中写 `pair_style hybrid/overlay`。`EAM` 和 `ZBL` 的 `Overlay`，每个原子的能量、力和维里都与 `hybrid/overlay eam/alloy zbl` 相同，级联碰撞的每一步也都相同。
 
@@ -96,5 +96,6 @@ with MolecularDynamics(crystal, overlay, timestep=0.0005) as md:
 ## 另见 { #see-also }
 
 - LAMMPS 的 [`pair_style hybrid/overlay`](https://docs.lammps.org/pair_hybrid.html)
+- [由实测散射数据得到结构](../structure-refinement.md)，其中用 `Overlay` 把测量数据加到势函数上
 
-<!-- translated from e4bc85227ad1 -->
+<!-- translated from 558625167e9d -->

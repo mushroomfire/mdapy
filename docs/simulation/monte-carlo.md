@@ -32,3 +32,6 @@ according to its rate. Swaps of atoms, also those of neighbors, changes of eleme
 moves of magnetic moments and the moves of force-bias Monte Carlo lead to equilibrium on a way that
 is not a path in time. In parallel tempering the replicas change their temperatures, so their
 trajectories are not the motion of the system at one temperature.
+
+Reverse Monte Carlo fits a structure to measured scattering. MDAPY samples the same structures with
+molecular dynamics, see [Structures from measured scattering](structure-refinement.md).

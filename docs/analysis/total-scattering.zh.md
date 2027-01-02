@@ -147,5 +147,6 @@ $$
 
 - [结构因子](structure-factor.md)和[径向分布函数](rdf.md)对每个原子同等计数。
 - [粉末衍射](powder-diffraction.md)图给出晶体的 Bragg 峰随角度 2θ 的分布。
+- [由实测散射数据得到结构](../simulation/structure-refinement.md)找出 S(q) 或 G(r) 与测量相符的结构。
 
-<!-- translated from f24e7fb0902f -->
+<!-- translated from eff58c20a85c -->

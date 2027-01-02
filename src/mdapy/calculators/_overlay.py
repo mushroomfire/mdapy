@@ -22,6 +22,7 @@ from mdapy.calculators._base import (
     in_double,
 )
 from mdapy.calculators._mirap import MIRAP
+from mdapy.calculators._scattering import MeasuredScattering
 from mdapy.core.system import System
 from mdapy.errors import InvalidParameter
 from mdapy.neighbor import NeighborList
@@ -109,7 +110,7 @@ class Overlay(Calculator):
             if any(isinstance(p, MIRAP) for p in parts):
                 # its model on the GPU is built for each system it computes
                 raise InvalidParameter("on the GPU an Overlay does not add MIRAP")
-            on = [getattr(p, "_on_device", None) for p in parts]
+            on = self.__on_devices()
             if any(o is None for o in on):
                 raise InvalidParameter(
                     'on the GPU an Overlay adds MDAPY\'s potentials with device="cuda"'
@@ -120,11 +121,29 @@ class Overlay(Calculator):
                     "in the same order"
                 )
             # the list of the device reaches the largest cutoff of those that
-            # take it; D3 finds its pairs itself
+            # take it; D3 and the measured scattering find their pairs themselves
             self.__gpu = _gpu.OnDevice(
                 _gpu.cuda().make_overlay([o.potential for o in on]),
                 max(o.cutoff for o in on),
             )
+
+    def __on_devices(self) -> list[_gpu.OnDevice | None]:
+        """The parts on the GPU; measured scattering, which knows the atoms by
+        their elements, for the species of the potentials beside it."""
+        counted = self.__with_species()
+        if counted and any(isinstance(p, MeasuredScattering) for p in self.calculators):
+            elements = counted[0].elements
+            if elements is None:
+                raise InvalidParameter(
+                    "on the GPU measured scattering needs a potential that names its "
+                    'elements, as LennardJones({"Cu": (0.4, 2.3)}, 4.0)'
+                )
+        return [
+            p._for_elements(elements)
+            if counted and isinstance(p, MeasuredScattering)
+            else getattr(p, "_on_device", None)
+            for p in self.calculators
+        ]
 
     def _for_small_strains(self, system: System) -> Calculator:
         parts = [for_small_strains(p, system) for p in self.calculators]
@@ -151,7 +170,9 @@ class Overlay(Calculator):
     def _species(self, system: System) -> np.ndarray:
         """On the GPU or split among processes, the species of the atoms,
         the same for every calculator."""
-        return (self.__with_species() or self.calculators)[0]._species(system)
+        measured = [p for p in self.calculators if isinstance(p, MeasuredScattering)]
+        parts = self.__with_species() or measured or self.calculators
+        return parts[0]._species(system)
 
     def __with_species(self) -> list[Calculator]:
         """The calculators that tell the atoms apart by their species."""

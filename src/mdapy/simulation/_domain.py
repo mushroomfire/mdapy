@@ -709,6 +709,7 @@ def _reach(
         MEAM,
         MIRAP,
         NEP,
+        MeasuredScattering,
         StillingerWeber,
         Tersoff,
         Torch,
@@ -721,6 +722,11 @@ def _reach(
         raise InvalidParameter(
             "MDAPY's dynamics on several processes does not split D3, whose pairs "
             "reach tens of Å: run it on one process"
+        )
+    if any(isinstance(p, MeasuredScattering) for p in parts):
+        raise InvalidParameter(
+            "MDAPY's dynamics on several processes does not split measured "
+            "scattering, which depends on every atom: run it on one process"
         )
     thin = staged and _on_gpu(calculator) and calculator._on_device.potential.thin
     if isinstance(calculator, (MIRAP, Torch)) and not thin:

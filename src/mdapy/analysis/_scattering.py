@@ -46,6 +46,9 @@ _native = _core.analysis
 #: the coherent scattering lengths of their nuclei.
 RADIATIONS = ("xray", "neutron")
 
+# the form factors of X-rays are fitted up to sin θ / λ = 6 1/Å
+_XRAY_Q_MAX = 4 * np.pi * 6
+
 # how the powder pattern sums over the wave vectors
 _POWDER_METHODS = ("auto", "direct", "nufft")
 _POLARIZATIONS = ("unpolarized", None)
@@ -162,6 +165,18 @@ class _Default:
 
 
 _LORENTZ_POLARIZATION = _Default(True)
+
+
+def _scattering_weight(
+    element: str, q: Any, radiation: str, weights: Mapping[str, float]
+) -> Any:
+    """What an element weighs in the total structure factor: the number given
+    for it, its X-ray form factor at each q, or its neutron scattering length."""
+    if element in weights:
+        return float(weights[element])
+    if radiation == "xray":
+        return xray_form_factors([element], q)[0]
+    return float(neutron_scattering_lengths([element])[0])
 
 
 @dataclass(frozen=True)
@@ -305,7 +320,7 @@ class TotalScattering:
             raise InvalidParameter(
                 f"radiation must be one of {RADIATIONS}, not {radiation!r}"
             )
-        if radiation == "xray" and q_max > 4 * np.pi * 6:
+        if radiation == "xray" and q_max > _XRAY_Q_MAX:
             raise InvalidParameter("q_max of X-rays must be at most 75.40 1/Å")
         if method not in METHODS:
             raise InvalidParameter(f"method must be one of {METHODS}, not {method!r}")
@@ -354,15 +369,14 @@ class TotalScattering:
         symbols = system["element"]
         present = sorted(set(symbols.tolist()), key=lambda e: list(symbols).index(e))
         fractions = {e: float(np.mean(symbols == e)) for e in present}
-        weights, at_zero = {}, {}
-        for e in present:
-            if e in self.weights:
-                weights[e] = at_zero[e] = float(self.weights[e])
-            elif self.radiation == "xray":
-                weights[e] = xray_form_factors([e], factor.q)[0]
-                at_zero[e] = float(xray_form_factors([e], 0.0)[0])
-            else:
-                weights[e] = at_zero[e] = float(neutron_scattering_lengths([e])[0])
+        weights = {
+            e: _scattering_weight(e, factor.q, self.radiation, self.weights)
+            for e in present
+        }
+        at_zero = {
+            e: float(_scattering_weight(e, 0.0, self.radiation, self.weights))
+            for e in present
+        }
         mean = sum(fractions[e] * np.asarray(weights[e]) for e in present)
         mean0 = sum(fractions[e] * at_zero[e] for e in present)
         if np.any(np.asarray(mean) == 0) or mean0 == 0:
@@ -532,7 +546,7 @@ class PowderDiffraction:
                 f"tolerance must be from 1e-14 to 0.1, not {tolerance!r}"
             )
         q_max = 4 * np.pi * np.sin(np.radians(high) / 2) / wavelength
-        if radiation == "xray" and q_max > 4 * np.pi * 6:
+        if radiation == "xray" and q_max > _XRAY_Q_MAX:
             raise InvalidParameter("the X-ray form factors hold up to q = 75.40 1/Å")
         self.weights = dict(weights or {})
         self.anomalous = _anomalous_terms(anomalous, radiation, self.weights)

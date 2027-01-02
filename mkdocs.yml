@@ -202,6 +202,7 @@ plugins:
             Groups and controls: 原子组与控制项
             Adaptive time step: 自适应时间步长
             Switching between potentials: 势函数之间的切换
+            Structures from measured scattering: 由实测散射数据得到结构
             Loading and shock: 加载与冲击
             Deformation: 变形
             Indentation: 压痕
@@ -888,6 +889,7 @@ nav:
           - Groups and controls: simulation/controls.md
           - Adaptive time step: simulation/adaptive-timestep.md
           - Switching between potentials: simulation/switching.md
+          - Structures from measured scattering: simulation/structure-refinement.md
       - Loading and shock:
           - Deformation: simulation/deformation.md
           - Indentation: simulation/indentation.md

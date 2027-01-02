@@ -451,6 +451,8 @@
 | 倒格子单位（reciprocal lattice units） | r.l.u.，晶格常数 a 的立方晶体中波矢 q = 2π (h/a, k/a, l/a) 的坐标 (h, k, l)；bcc 晶体的 Bragg 峰在 h + k + l 为偶数处，其 B2 超结构峰在 h + k + l 为奇数处，如 H = (1 0 0) |
 | Laue 单位（Laue units） | 漫散射强度除以原子权重的方差，格点上原子种类随机时平均为 1 |
 | 约化对分布函数（reduced pair distribution function） | G(r) = 4πρr[g(r) − 1]，即 q[S(q) − 1] 的傅里叶变换，全散射实验所报告的量 |
+| 混合反向蒙特卡洛（hybrid reverse Monte Carlo） | 移动原子，并按势函数能量与散射误差之和决定是否接受，找出既符合实测散射、能量又低的结构；MDAPY 用力对同样的结构采样；`refine_structure`、`MeasuredScattering` |
+| 失配度（misfit） | 模型与数据之差的平方除以误差的平方，再对所有测量点取平均；模型与数据在误差范围内相符时约为 1；`ScatteringComparison.misfit` |
 | 粉末衍射（powder diffraction） | 晶体粉末在每个角度 2θ（λ = 2d sin θ）处的散射强度，含 Lorentz 和偏振因子；`PowderDiffraction` |
 | Lorentz 因子（Lorentz factor） | 1 / (sin²θ cos θ)，粉末把每个波矢的强度分散到其 2θ 锥面上；`lorentz` |
 | 偏振因子（polarization factor） | 1 + cos² 2θ，非偏振 X 射线束在 2θ 处的散射；`polarization="unpolarized"`，偏振方向垂直于散射面的束流和中子则没有偏振因子 |
@@ -709,4 +711,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 36b800a294c1 -->
+<!-- translated from ff0cc6a2aa11 -->

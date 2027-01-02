@@ -34,6 +34,12 @@
 
 ::: mdapy.simulation.temperature_ladder
 
+## Structures from measured scattering
+
+::: mdapy.simulation.refine_structure
+
+::: mdapy.simulation.StructureRefinementResult
+
 ## Controls
 
 `from mdapy.simulation.controls import ...`

@@ -2370,6 +2370,11 @@ heterogeneity in disordered solids, *Phys. Rev. E* **90**, 010401 (2014).
 [doi:10.1103/PhysRevE.90.010401](https://doi.org/10.1103/PhysRevE.90.010401)
 { #tong2014 }
 
+**Tóth and Baranyai (2001).** G. Tóth and A. Baranyai, Molecular dynamics analog of the
+reverse Monte Carlo method, *J. Chem. Phys.* **114**, 2027–2035 (2001).
+[doi:10.1063/1.1337044](https://doi.org/10.1063/1.1337044)
+{ #toth2001 }
+
 **Toth and Lake (2015).** S. Toth and B. Lake, Linear spin wave theory for single-Q
 incommensurate magnetic structures, *J. Phys.: Condens. Matter* **27**, 166002 (2015).
 [doi:10.1088/0953-8984/27/16/166002](https://doi.org/10.1088/0953-8984/27/16/166002)
@@ -2759,6 +2764,13 @@ potentials: Case studies on thermal properties of materials, *J. Chem. Phys.* **
 Bader charge integration, *J. Chem. Phys.* **134**, 064111 (2011).
 [doi:10.1063/1.3553716](https://doi.org/10.1063/1.3553716)
 { #yu2011 }
+
+**Zarrouk and Caro (2025).** T. Zarrouk and M. A. Caro, Molecular augmented dynamics:
+Generating experimentally consistent atomistic structures by design (2025).
+[arXiv:2508.17132](https://arxiv.org/abs/2508.17132); and Linear-scaling calculation of
+experimental observables for molecular augmented dynamics simulations (2025).
+[arXiv:2509.22388](https://arxiv.org/abs/2509.22388)
+{ #zarrouk2025 }
 
 **Zhang et al. (2015).** W. Zhang, B. Gu, J. Liu and B. Ye, Accurate theoretical
 prediction on positron lifetime of bulk materials, arXiv:1510.06471 (2015).

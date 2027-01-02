@@ -502,6 +502,27 @@ def test_labels_are_upright():
     assert "$" not in labels
 
 
+def test_scattering_fit():
+    x = np.linspace(1.0, 10.0, 20)
+    options = {
+        "measured": np.cos(x),
+        "smoothed": 0.9 * np.cos(x),
+        "model": 0.8 * np.cos(x),
+        "scatter": np.full(20, 0.1),
+    }
+    ax = plot.scattering_fit(SimpleNamespace(q=x, r=None, **options))
+    assert (ax.get_xlabel(), ax.get_ylabel()) == ("q (1/Å)", "S(q)")
+    for line, name in zip(ax.lines, ("measured", "smoothed", "model"), strict=True):
+        np.testing.assert_array_equal(line.get_xdata(), x)
+        np.testing.assert_array_equal(line.get_ydata(), options[name])
+    edges = ax.collections[0].get_paths()[0].vertices[:, 1]
+    assert edges.max() == pytest.approx((options["model"] + 0.1).max())
+    _, given = plt.subplots()
+    ax = plot.scattering_fit(SimpleNamespace(q=None, r=x, **options), ax=given)
+    assert ax is given and len(ax.lines) == 2  # the data of G(r) are not smoothed
+    assert ax.get_xlabel() == "r (Å)" and "G(r)" in ax.get_ylabel()
+
+
 def test_boundaries_of_several_gaps():
     """Two gaps of the same phases at one temperature, of which one closes; gaps
     that move fast; and one at a single temperature: every end of every tie line

@@ -49,6 +49,12 @@ The quantities that a calculator can be asked for. A magnetic calculator also co
 
 ::: mdapy.calculators.Torch
 
+## Measured data
+
+::: mdapy.calculators.ScatteringData
+
+::: mdapy.calculators.MeasuredScattering
+
 ## Interfaces
 
 ::: mdapy.calculators.LAMMPS

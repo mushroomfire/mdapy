@@ -336,7 +336,12 @@ def electronic(comm=None):
         loss = structure.energy_loss(
             [[0.8, 0.0, 0.0], [0.3, 0.2, 0.1]], [5.0, 20.0], mesh=2
         )
-        lone = structure.gw([[0, 0, 0], [0.5, 0, 0]])
+        # on the mesh, beyond it, and Γ alone, whose bands are real
+        lone = [
+            structure.gw([[0, 0, 0], [0.5, 0, 0]]),
+            structure.gw([[0.3, 0.1, 0]], bands=[3, 4]),
+            structure.gw([0, 0, 0], bands=[3, 4], mesh=1),
+        ]
     # the bands of HSE06, in the exchange of those that all processes hold
     hse = DFT(8 * 27.211386245988, kpoints=(2, 1, 1), smearing="fixed", functional="hse",
               pseudopotentials=files, tolerance=1e-9, comm=comm)  # fmt: skip
@@ -355,7 +360,13 @@ def electronic(comm=None):
         "cohp": structure.cohp(2.0, 3, sigma=0.2).cohp.tolist(),
         "rpa": [correlated.exchange, *correlated.correlations.tolist()],
         "energy_loss": loss.loss.tolist(),
-        "gw": [lone.energies.tolist(), lone.exchange.tolist(), lone.errors.tolist()],
+        "gw": np.concatenate(
+            [
+                x.ravel()
+                for one in lone
+                for x in (one.energies, one.exchange, one.errors)
+            ]
+        ).tolist(),
     }
 
 

@@ -1327,34 +1327,93 @@ def electronic_bands(result: Any, *, ax: Any = None, color: str | None = None) -
         The axes.
     """
     ax = _axes(ax)
-    # a line for each straight piece, so that breaks of the path stay open
-    distances = result.distances
-    breaks = np.flatnonzero(np.diff(distances) == 0) + 1
     spins = len(result.energies)
     for s, energies in enumerate(result.energies):
-        options = {
-            "color": color or COLORS[3 if s else 0],
-            "lw": 0.8,
-            "ls": "--" if s else "-",
-        }
-        label = ("up", "down")[s] if spins == 2 else None
-        for band in energies.T:
-            for piece_d, piece_e in zip(
-                np.split(distances, breaks), np.split(band, breaks)
-            ):
-                ax.plot(piece_d, piece_e, label=label, **options)
-                label = None
-    for x, _ in result.labels:
-        ax.axvline(x, color="0.75", lw=0.5, zorder=0)
-    ax.axhline(0.0, color="0.5", lw=0.5, ls=":", zorder=0)
-    ax.set_xticks([x for x, _ in result.labels], [name for _, name in result.labels])
-    ax.set_xlim(distances[0], distances[-1])
+        _along_path(
+            ax, result.distances, energies, ("up", "down")[s] if spins == 2 else None,
+            color=color or COLORS[3 if s else 0], lw=0.8, ls="--" if s else "-",
+        )  # fmt: skip
+    _special_points(ax, result)
     ax.set_ylabel("$E - E_F$ (eV)")
     if spins == 2:
         # above the axes, clear of the bands
         ax.legend(
             loc="lower right", bbox_to_anchor=(1.0, 1.0), ncols=2, borderaxespad=0.2
         )
+    return ax
+
+
+def _along_path(
+    ax: Any, distances: np.ndarray, energies: np.ndarray, label: str | None, **options
+) -> None:
+    """The bands of energies (P, B), a line for each straight piece of the path,
+    so that its breaks stay open; the label is of the first."""
+    breaks = np.flatnonzero(np.diff(distances) == 0) + 1
+    for band in energies.T:
+        for piece_d, piece_e in zip(
+            np.split(distances, breaks), np.split(band, breaks)
+        ):
+            ax.plot(piece_d, piece_e, label=label, **options)
+            label = None
+
+
+def _special_points(ax: Any, result: Any) -> None:
+    """The special points of the path of a result and the zero of the energies."""
+    for x, _ in result.labels:
+        ax.axvline(x, color="0.75", lw=0.5, zorder=0)
+    ax.axhline(0.0, color="0.5", lw=0.5, ls=":", zorder=0)
+    ax.set_xticks([x for x, _ in result.labels], [name for _, name in result.labels])
+    ax.set_xlim(result.distances[0], result.distances[-1])
+
+
+def quasiparticle_bands(
+    result: Any, *, ax: Any = None, color: str | None = None
+) -> Any:
+    """The quasiparticle energies of a
+    ``mdapy.properties.electronic.QuasiparticleBandStructure`` along its path,
+    over the bands of the functional in gray, each relative to its own highest
+    occupied energy on the path; with spin, up in solid lines and down in
+    dashed ones.
+
+    Parameters
+    ----------
+    result : QuasiparticleBandStructure
+        The energies along a path, some of occupied bands.
+    ax : matplotlib.axes.Axes, optional
+        The axes.
+    color : str, optional
+        One color for every quasiparticle band; by default blue, and orange-red
+        for the spin down.
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes.
+
+    Raises
+    ------
+    InvalidParameter
+        If no band of ``result`` is occupied.
+    """
+    top = result.highest_occupied()
+    if not np.isfinite(top):
+        raise InvalidParameter("quasiparticle_bands needs an occupied band in result")
+    ax = _axes(ax)
+    spins = len(result.energies)
+    for s in range(spins):
+        ls, spin = "--" if s else "-", (" up", " down")[s] if spins == 2 else ""
+        _along_path(
+            ax, result.distances, result.kohn_sham[s] - result.highest_occupied(kohn_sham=True),
+            None if s else "functional", color="0.65", lw=0.8, ls=ls, zorder=1,
+        )  # fmt: skip
+        _along_path(
+            ax, result.distances, result.energies[s] - top, "GW" + spin,
+            color=color or COLORS[3 if s else 0], lw=0.8, ls=ls,
+        )  # fmt: skip
+    _special_points(ax, result)
+    ax.set_ylabel("$E - E_\\mathrm{VBM}$ (eV)")
+    # above the axes, clear of the bands
+    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 1.0), ncols=3, borderaxespad=0.2)
     return ax
 
 
@@ -1767,6 +1826,232 @@ def pressure_temperature(result: Any, *, ax: Any = None, labels: bool = True) ->
                 )
     ax.set_xlabel("Pressure (GPa)")
     ax.set_ylabel("Temperature (K)")
+    return ax
+
+
+def _in_triangle(fractions: np.ndarray) -> np.ndarray:
+    """(M, 2) points of (M, 3) fractions in a triangle with sides of 1."""
+    return fractions @ np.array([[0.0, 0.0], [1.0, 0.0], [0.5, np.sqrt(0.75)]])
+
+
+def _outline(points: np.ndarray) -> np.ndarray:
+    """The corners of the convex hull of points in a plane, in turn."""
+    ordered = sorted(map(tuple, points.tolist()))
+    chain: list[tuple[float, float]] = []
+    for sequence in (ordered, ordered[::-1]):
+        start = len(chain)
+        for x, y in sequence:
+            while len(chain) - start >= 2:
+                (ax, ay), (bx, by) = chain[-2], chain[-1]
+                if (bx - ax) * (y - ay) - (by - ay) * (x - ax) > 1e-9:
+                    break
+                chain.pop()
+            chain.append((x, y))
+        chain.pop()
+    return np.array(chain)
+
+
+def convex_hull(
+    result: Any, *, ax: Any = None, labels: bool = True, above: float | None = None
+) -> Any:
+    """The convex hull of a
+    ``mdapy.properties.thermodynamics.PhaseStability`` of two or three elements.
+    Of two, the formation energy against the fraction of the second element,
+    with the hull. Of three, the triangle of compositions with the lines that
+    join the phases in equilibrium. Stable entries are black, the others are
+    colored by their energy above the hull.
+
+    Parameters
+    ----------
+    result : PhaseStability
+        The stability of the phases.
+    ax : matplotlib.axes.Axes, optional
+        The axes.
+    labels : bool, optional
+        Write the names of the stable entries. Default True.
+    above : float64, optional
+        Draw only the entries at most this far above the hull in eV per atom.
+        Default all.
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes.
+
+    Raises
+    ------
+    InvalidParameter
+        For a number of elements other than 2 or 3, which
+        ``PhaseStability.table`` lists.
+    """
+    n = len(result.elements)
+    if n not in (2, 3):
+        raise InvalidParameter(
+            f"a hull is drawn for 2 or 3 elements, not {n}: see result.table()"
+        )
+    ax = _axes(ax)
+    shown = ~result.stable
+    if above is not None:
+        shown &= result.above_hull <= above
+    # one name for each composition on the hull
+    named: dict[tuple[float, ...], str] = {}
+    for i in np.flatnonzero(result.stable):
+        named.setdefault(tuple(result.fractions[i]), result.names[i])
+    if n == 2:
+        xy = np.column_stack([result.fractions[:, 1], result.formation_energy])
+        corners = xy[result.stable]
+        corners = corners[np.argsort(corners[:, 0], kind="stable")]
+        ax.plot(*corners.T, color="black", lw=1.0, zorder=1)
+        ax.set_xlim(-0.03, 1.03)
+        ax.margins(y=0.1)
+        ax.set_xlabel(f"fraction of {result.elements[1]}")
+        ax.set_ylabel("formation energy (eV/atom)")
+    else:
+        xy = _in_triangle(result.fractions)
+        # every side of a facet of the hull is a side of the region of a phase
+        facets: set[tuple[str, ...]] = set()
+        for name in named.values():
+            region = result.stability_region(name, lowest=-1e4)
+            facets |= {
+                names
+                for names, bounded in zip(region.coexisting, region.bounded)
+                if bounded
+            }
+        for facet in sorted(facets):
+            corners = _outline(xy[[result.names.index(name) for name in facet]])
+            ax.plot(*np.vstack([corners, corners[:1]]).T, color="black", lw=0.7)
+        # below the two lower corners and above the upper one
+        for element, corner, offset, side in zip(
+            result.elements,
+            _in_triangle(np.eye(3)),
+            ((-4, -10), (4, -10), (0, 10)),
+            ("right", "left", "center"),
+        ):
+            ax.annotate(
+                element,
+                tuple(corner),
+                xytext=offset,
+                textcoords="offset points",
+                ha=side,
+                fontweight="bold",
+            )
+        ax.set_aspect("equal")
+        ax.set_xlim(-0.08, 1.08)
+        ax.set_ylim(-0.1, 0.98)
+        ax.axis("off")
+    if shown.any():
+        dots = ax.scatter(
+            *xy[shown].T,
+            c=result.above_hull[shown],
+            cmap="viridis_r",
+            vmin=0.0,
+            s=16,
+            zorder=3,
+        )
+        ax.figure.colorbar(dots, ax=ax, label="above the hull (eV/atom)", shrink=0.8)
+    ax.plot(*xy[result.stable].T, "o", color="black", ls="none", zorder=4)
+    if labels:
+        for fractions, name in named.items():
+            if n == 3 and max(fractions) == 1:
+                continue  # a corner, named by its element
+            # outward of a side of the triangle, below elsewhere
+            offset, side, level = (0, -9), "center", "baseline"
+            if n == 2 and max(fractions) == 1:
+                offset, level = (0, 5), "bottom"  # the elements, at the top
+            elif n == 3 and fractions[1] == 0:
+                offset, side, level = (-6, 0), "right", "center"
+            elif n == 3 and fractions[0] == 0:
+                offset, side, level = (6, 0), "left", "center"
+            box = {"fc": "white", "ec": "none", "pad": 0.5}
+            ax.annotate(
+                name,
+                tuple(xy[result.names.index(name)]),
+                xytext=offset,
+                textcoords="offset points",
+                ha=side,
+                va=level,
+                bbox=box if n == 3 and min(fractions) > 0 else None,
+                zorder=5,
+            )
+    return ax
+
+
+def stability_region(
+    region: Any, *, ax: Any = None, axes: Sequence[str] | None = None
+) -> Any:
+    """The chemical potentials in which a phase of three elements is stable, a
+    ``mdapy.properties.thermodynamics.StabilityRegion``, in the plane of two of
+    them, relative to the pure elements. Each side is labelled with the phases
+    that coexist with it there. A dashed side is the limit of an element that
+    the phase does not contain.
+
+    Parameters
+    ----------
+    region : StabilityRegion
+        The region.
+    ax : matplotlib.axes.Axes, optional
+        The axes.
+    axes : sequence of 2 str, optional
+        The elements of the horizontal and vertical axis. Default the two other
+        than the one of which the phase holds most.
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes.
+
+    Raises
+    ------
+    InvalidParameter
+        For a number of elements other than 3, for which
+        ``region.chemical_potentials`` lists the vertices, or axes that do not
+        show the region.
+    """
+    elements = region.elements
+    if len(elements) != 3:
+        raise InvalidParameter(
+            f"a region is drawn for 3 elements, not {len(elements)}: see "
+            "region.chemical_potentials"
+        )
+    if axes is None:
+        most = int(region.fractions.argmax())
+        axes = [e for k, e in enumerate(elements) if k != most]
+    axes = list(axes)
+    if len(axes) != 2 or len(set(axes)) != 2 or not set(axes) <= set(elements):
+        raise InvalidParameter(f"axes are two of {', '.join(elements)}, not {axes!r}")
+    columns = [elements.index(e) for e in axes]
+    left = ({0, 1, 2} - set(columns)).pop()
+    # the third potential follows from the two only if the phase contains it
+    if region.fractions[left] == 0:
+        raise InvalidParameter(
+            f"{region.phase} contains no {elements[left]}: it must be one of the axes"
+        )
+    ax = _axes(ax)
+    xy = region.relative[:, columns]
+    middle = xy.mean(axis=0)
+    turn = np.argsort(np.arctan2(*(xy - middle).T[::-1]), kind="stable")
+    ax.fill(*xy[turn].T, color="0.9", lw=0, zorder=1)
+    sides = len(turn) if len(turn) > 2 else len(turn) - 1
+    for k in range(sides):
+        i, j = turn[k], turn[(k + 1) % len(turn)]
+        shared = set(region.coexisting[i]) & set(region.coexisting[j])
+        others = sorted(shared - set(region.phases))
+        limit = not (region.bounded[i] or region.bounded[j]) and not others
+        ax.plot(*xy[[i, j]].T, color="black", lw=0.8, ls="--" if limit else "-")
+        if others:
+            ax.text(
+                *xy[[i, j]].mean(axis=0),
+                ", ".join(others),
+                ha="center",
+                va="center",
+                bbox={"fc": "white", "ec": "none", "pad": 0.5},
+                zorder=4,
+            )
+    ax.plot(*xy.T, "o", color="black", ls="none", zorder=3)
+    ax.text(*middle, region.phase, ha="center", va="center", fontweight="bold")
+    ax.margins(0.15)
+    ax.set_xlabel(rf"$\Delta\mu$({axes[0]}) (eV)")
+    ax.set_ylabel(rf"$\Delta\mu$({axes[1]}) (eV)")
     return ax
 
 

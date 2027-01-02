@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- New: more file formats. MDAPY writes [CIF](../reference/formats/cif.md) (in P1 or, with
+  `symmetry=True`, with the space group) and [PDB](../reference/formats/pdb.md) files, and reads
+  [vasprun.xml](../reference/formats/vasprun.md), [XDATCAR](../reference/formats/xdatcar.md) and
+  [binary LAMMPS dumps](../reference/formats/lammps-dump.md#binary). Reading a CIF now also returns
+  the site labels, charges, occupancies, displacement parameters, disorder groups and magnetic
+  moments, reads magnetic CIF, and takes the operations of a space group named by its symbol.
+  Reading a PDB returns chains, occupancies, temperature factors, charges and `ANISOU` records.
+- New: [all ordered structures and magnetic orders](../structures/build/enumerate.md).
+  `ordered_structures` lists every arrangement of elements and vacancies on the sites of a crystal up
+  to a cell size, each one once, and `magnetic_orders` every collinear order of magnetic moments. The
+  number of structures is known before any is made. Both return an `Enumeration`.
+- New: [stability of phases at 0 K](../properties/phase-stability.md). `phase_stability` in
+  `mdapy.properties.thermodynamics` builds the convex hull of compounds of any number of elements from
+  their energies. Its `PhaseStability` has the energy above the hull, the decompositions and a table,
+  and `stability_region` returns the chemical potentials of a stable phase as a `StabilityRegion`, for
+  example for the formation energies of defects. `plot.convex_hull` and `plot.stability_region` draw
+  them.
 - New: [atomic jumps](../analysis/jumps.md). `AtomicJumps` in `mdapy.analysis` follows the atoms of
   a trajectory from site to site and returns the jumps, their mechanisms, the jump rates and the
   correlation factors, as an `AtomicJumpsResult`.
@@ -10,10 +27,39 @@
   phases C14, C15 and C36, spinel, body-centered tetragonal, omega and NiAs. The new function
   `build_from_space_group` builds any crystal from its space group, lattice parameters and
   inequivalent atoms.
+- New: [nanoparticles and nanowires](../structures/build/nanoparticles.md). `WulffShape` in
+  `mdapy.build` computes the equilibrium shape of a crystal from its surface energies and cuts particles
+  of a diameter or a number of atoms out of it. `build_nanowire` builds periodic wires with round,
+  polygonal or faceted cross-sections, and `build_icosahedron` Mackay icosahedra.
+- New: [nanotubes](../structures/build/nanotubes.md). `build_nanotube` in `mdapy.build` rolls
+  graphene, boron nitride or another honeycomb layer into a single-walled tube of chiral indices
+  (n, m), periodic along its axis.
+- New: [bending and twisting](../structures/build/bending.md). `bend` in `mdapy.transform` wraps a
+  sheet or wire onto an arc of a cylinder, up to a full circle, and `twist` turns its cross-sections
+  about an axis.
+- New: [interfaces of two crystals and twisted layers](../structures/build/matched-interfaces.md).
+  `match_lattices` in `mdapy.build` lists the cells in which the surfaces of two crystals fit together
+  within a strain and an area, each as a `LatticeMatch`. `commensurate_twists` lists the angles at which
+  two layers of graphene, MoS₂ or another hexagonal or square lattice have a common cell, and the closest
+  ones to a wanted angle. `build_interface` builds the two crystals or any number of layers in such a cell.
+- New: [packing molecules](../structures/build/molecules.md). `pack_molecules` in `mdapy.build` fills a
+  box, or a `Sphere`, `Cylinder` or `Block` in it, with water, mixtures or your own molecules without
+  overlaps, by number or by density, also around a surface or a solute. `build_molecule` makes eleven
+  small molecules (`MOLECULES`), among them SPC/E and TIP3P water with charges.
+- New: [dislocation loops, voids and precipitates](../structures/build/loops-and-precipitates.md).
+  `insert_dislocation_loop` in `mdapy.build` puts a flat loop of any Burgers vector and shape into a
+  crystal, with interstitials or vacancies and the elastic displacements of the loop.
+  `insert_stacking_fault_tetrahedron` makes a tetrahedron in an fcc crystal, and `insert_particle`
+  puts a particle of another crystal in place of the atoms that were there.
+- New: [nanoporous structures](../structures/build/porous.md). `build_porous` cuts a bicontinuous
+  structure, such as dealloyed gold, out of any periodic solid with a random field or a gyroid,
+  Schwarz P or Schwarz D surface, with an exact fraction of the atoms kept.
 - New: [quasiparticle energies with GW](../dft/gw.md). `ElectronicStructure.gw` computes the band
   gap and the bands of semiconductors and insulators in the one-shot GW approximation, from all bands
   of the plane waves and at the exact frequencies, without a plasmon pole. It takes the limit of the
-  cutoff itself and returns a `QuasiparticleEnergies` with the error of this limit.
+  cutoff itself and returns a `QuasiparticleEnergies` with the error of this limit. Any wave vector can be
+  asked for. `gw_band_structure` computes the bands along a path as a `QuasiparticleBandStructure`, and
+  `plot.quasiparticle_bands` draws them. Cells with Γ alone are computed in real arithmetic.
 - New: [electric field gradients](../dft/field-gradients.md). The method `field_gradients` of
   `ElectronicStructure` computes the gradient at every nucleus with PAW datasets, as a
   `FieldGradients` with the principal values and axes, the asymmetry, the quadrupole coupling

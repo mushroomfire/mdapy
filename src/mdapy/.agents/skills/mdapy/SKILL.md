@@ -99,7 +99,7 @@ marked with a file, read that file first: it holds what goes wrong there.
 | read, write a file | `mdapy.io.read`, `mdapy.io.write` | `structures/io.md` |
 | many frames | `mdapy.io.read_trajectory` | `structures/trajectory.md` |
 | crystal, any orientation or space group | `mdapy.build.build_crystal`, `build_from_space_group` | `structures/build/crystals.md` |
-| random alloy, SQS | `mdapy.build.random_alloy`, `mdapy.build.sqs_alloy` | `structures/build/alloys.md` |
+| random alloy, SQS, all orderings | `mdapy.build.random_alloy`, `sqs_alloy`, `ordered_structures` | `structures/build/alloys.md` |
 | polycrystal, twins | `mdapy.build.build_polycrystal` | `structures/build/polycrystals.md` |
 | dislocation | `mdapy.build.insert_dislocation`, `mdapy.build.dislocation_quadrupole` | `structures/build/dislocations.md` |
 | vacancies, slab | `mdapy.build.add_vacancies`, `mdapy.build.add_vacuum` | `structures/build/defects.md` |

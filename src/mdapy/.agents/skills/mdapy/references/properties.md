@@ -112,6 +112,7 @@ Phonons beyond the above and transport: [phonons.md](phonons.md). Electrons and 
 | chemical potential difference of an alloy (`EAM`, `NEP`, `MIRAP`; processor, GPU) | `chemical_potential_difference` | `properties/chemical-potential.md` |
 | phase boundary of an alloy of two elements, both solid, started from a pure or ordered crystal of known free energy (`EAM`, `NEP`, `MIRAP`; processor, GPU) | `alloy_free_energy` of each phase, `crossing`, then `follow_phase_boundary` along the temperature | `properties/alloy-phase-boundaries.md` |
 | phase diagrams | `binary_phase_diagram`, `pressure_temperature_diagram` | `properties/phase-diagram.md`, `properties/pressure-temperature.md` |
+| stable phases at 0 K of any number of elements, energy above the hull, chemical potentials of a phase (`region.rich(element)` for `defect_formation_energy`) | `phase_stability` of Systems with `info["energy"]` or (composition, total energy) pairs, then `stability_region`; `plot.convex_hull`, `plot.stability_region` | `properties/phase-stability.md` |
 | Hugoniot from equilibrium runs | `shock_hugoniot` | `properties/shock-hugoniot.md` |
 
 - A gliding dislocation may leave the middle of the cylinder of `relax_dislocation`: check.

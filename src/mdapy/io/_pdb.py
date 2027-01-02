@@ -20,6 +20,8 @@ from mdapy.elements import ELEMENT_DTYPE, SYMBOLS
 from mdapy.errors import FileFormatError
 from mdapy.io._cif import _ISOTOPES, _hydrogen
 from mdapy.io._files import Source
+from mdapy.io._hybrid36 import decode
+from mdapy.io._pdb_write import write_pdb
 from mdapy.io._registry import Format, FramePosition, register
 
 _SYMBOLS = frozenset(SYMBOLS)
@@ -92,14 +94,14 @@ def _bonds(source: Source) -> list[tuple[int, int, int]]:
             if not text.startswith("CONECT"):
                 continue
             fields = [text[k : k + 5].strip() for k in range(6, 31, 5)]
-            try:
-                first, *others = [int(f) for f in fields if f]
-            except ValueError:
+            serials = [decode(f, 5) for f in fields if f]
+            if not serials or None in serials:
                 raise FileFormatError(
                     f"a CONECT record holds a word that is not a serial: {text!r}",
                     source.name,
                     line,
-                ) from None
+                )
+            first, *others = serials
             for other in others:
                 found.setdefault((min(first, other), max(first, other)), line)
         source.cache["pdb bonds"] = [(a, b, line) for (a, b), line in found.items()]
@@ -111,6 +113,18 @@ def _named(atoms: list[str]) -> str:
     return ", ".join(atoms[:5]) + (", ..." if len(atoms) > 5 else "")
 
 
+def _optional(text: str, missing: float, what: str, name: str, line: int) -> float:
+    return _number(text, what, name, line) if text.strip() else missing
+
+
+def _formal_charge(text: str) -> float:
+    """The charge of columns 79-80, such as 2+ or 1-."""
+    text = text.strip()
+    if len(text) == 2 and text[0].isdigit() and text[1] in "+-":
+        return float(text[0]) * (-1 if text[1] == "-" else 1)
+    return 0.0
+
+
 def _read(source: Source, position: FramePosition) -> System:
     name = source.name
     # atoms and residues with alternate locations, by chain and residue number;
@@ -120,6 +134,9 @@ def _read(source: Source, position: FramePosition) -> System:
     others: list[str] = []
     left_out: set[int] = set()
     serials, names, residues, numbers, elements, positions = [], [], [], [], [], []
+    chains, occupancies, factors, charges = [], [], [], []
+    tensors: dict[int, list[float]] = {}  # of the atoms with ANISOU records
+    kept = None  # the serial of the last atom record, if it was kept
     matrix = _header(source)
     for _, line, text in _lines(source, *position):
         record = text[:6]
@@ -129,6 +146,15 @@ def _read(source: Source, position: FramePosition) -> System:
             break  # the next model of a file without ENDMDL
         if record == "CRYST1":
             matrix = _crystal(text, name, line)
+        elif record == "ANISOU":
+            if kept is not None and text[6:11].strip() == kept:
+                u11, u22, u33, u12, u13, u23 = (
+                    _number(text[k : k + 7], "a displacement", name, line) * 1e-4
+                    for k in range(28, 70, 7)
+                )
+                tensors[len(serials) - 1] = [
+                    u11, u12, u13, u12, u22, u23, u13, u23, u33
+                ]  # fmt: skip
         elif record in ("ATOM  ", "HETATM"):
             if len(text) < 54:
                 raise FileFormatError(
@@ -136,6 +162,7 @@ def _read(source: Source, position: FramePosition) -> System:
                 )
             atom, place = text[12:16], text[21:27]
             serial = text[6:11].strip()
+            kept = None
             location = text[16]
             if location != " " and (
                 located.setdefault((place, atom), location) != location
@@ -144,19 +171,26 @@ def _read(source: Source, position: FramePosition) -> System:
                 others.append(
                     " ".join((atom + " " + text[17:27]).split()) + f" {location}"
                 )
-                if serial.isdigit():
-                    left_out.add(int(serial))
+                if (number := decode(serial, 5)) is not None:
+                    left_out.add(number)
                 continue
             element = _element(text[76:78], atom)
             if element is None:
                 raise FileFormatError(
                     f"no element in columns 77-78 or the atom name {atom!r}", name, line
                 )
-            serials.append(int(serial) if serial.isdigit() else None)
+            kept = serial
+            number = decode(serial, 5)
+            serials.append(None if number is None or number < 0 else number)
             names.append(atom.strip())
             residues.append(text[17:20].strip())
-            number = text[22:26].strip()
-            numbers.append(int(number) if number.lstrip("-").isdigit() else 0)
+            numbers.append(decode(text[22:26], 4) or 0)
+            chains.append(text[21].strip())
+            occupancies.append(_optional(text[54:60], 1.0, "an occupancy", name, line))
+            factors.append(
+                _optional(text[60:66], 0.0, "a temperature factor", name, line)
+            )
+            charges.append(_formal_charge(text[78:80]))
             elements.append(element)
             positions.append(
                 [
@@ -183,6 +217,20 @@ def _read(source: Source, position: FramePosition) -> System:
         )
         ids = list(range(1, len(serials) + 1))
     elements, masses = _hydrogen(elements)
+    # the columns that only some files fill
+    more = []
+    if any(chains):
+        more.append(pl.Series("chain", chains, dtype=pl.String))
+    if any(q != 1.0 for q in occupancies):
+        more.append(pl.Series("occupancy", occupancies, dtype=pl.Float64))
+    if any(factors):
+        more.append(pl.Series("b_factor", factors, dtype=pl.Float64))
+    if any(charges):
+        more.append(pl.Series("charge", charges, dtype=pl.Float64))
+    if tensors:
+        u = np.full((len(serials), 9), np.nan)
+        u[list(tensors)] = list(tensors.values())
+        more.append(pl.Series("u_aniso", u, dtype=pl.Array(pl.Float64, 9)))
     table = pl.DataFrame(
         [
             pl.Series("id", ids, dtype=pl.Int64),
@@ -195,6 +243,7 @@ def _read(source: Source, position: FramePosition) -> System:
             pl.Series("atom_name", names, dtype=pl.String),
             pl.Series("residue", residues, dtype=pl.String),
             pl.Series("residue_number", numbers, dtype=pl.Int64),
+            *more,
             *masses,
         ]
     )
@@ -243,9 +292,10 @@ def _scan(source: Source) -> Iterator[FramePosition]:
 register(
     Format(
         name="pdb",
-        description="Protein Data Bank (read only)",
+        description="Protein Data Bank",
         extensions=(".pdb", ".ent"),
         read=_read,
         scan=_scan,
+        write=write_pdb,
     )
 )

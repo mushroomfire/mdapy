@@ -28,11 +28,17 @@ the top of the page finds any name.
 | format | Name of a file format, passed as `format=`, such as `extxyz`. See [Reading and writing files](../structures/io.md). |
 | `interop` | The module that converts to and from the objects of other packages: `to_ase`, `from_ase`, `to_ase_calculator`, `from_ase_calculator`, `to_ovito`, `from_ovito`, `to_pymatgen`, `from_pymatgen`, `to_freud`, `from_freud`. |
 | affine transformation | A map of positions x to M x + t, with a (3, 3) matrix M and a translation t: a rotation, shear, scaling or move, or a mix of them; vectors such as velocities turn with M alone. |
+| chiral indices | The two integers (n, m) of a nanotube: its circumference is n a1 + m a2 in the lattice vectors of the flat layer; armchair for n = m, zigzag for m = 0. `build_nanotube`. |
+| neutral plane | The plane of a bent sheet or slab whose distances along the arc do not change; `bend` takes it midway through the thickness by default. |
 | selection | Some atoms of a system, given as a boolean mask of one value per atom or as their indices. |
 | mask | (N,) bool, true for the atoms of a selection; `System.where` gives the mask of conditions, and analyses take one as `atoms`. |
 | overlapping atoms | Atoms closer than a distance to another, such as the copies of an atom or the atoms where structures put together clash; `find_overlapping` selects them. |
 | orthogonal cell | A box of the same crystal whose lattice vectors lie along x, y and z: along each, the shortest combination of the lattice vectors of the box that lies along it; `orthogonal_cell` makes one. |
+| Wulff shape | The shape of least surface energy at a given volume: each face is at a distance from the center proportional to its surface energy; `WulffShape`. See [Nanoparticles and nanowires](../structures/build/nanoparticles.md). |
+| Mackay icosahedron | An atom with closed icosahedral shells around it, of 13, 55, 147, … atoms; `build_icosahedron`. |
 | primitive cell | the smallest periodic cell of a crystal, from `primitive_cell` |
+| derivative structure | a crystal made by putting species on the sites of a parent crystal in a supercell; `ordered_structures` lists all of them up to a size, each once |
+| degeneracy | of a structure from `ordered_structures`: the number of arrangements on the sites that symmetry turns into it, `info["degeneracy"]` |
 | copy | One of the systems `replicate` places side by side; copy (i, j, l) of (n<sub>a</sub>, n<sub>b</sub>, n<sub>c</sub>) is number i + n<sub>a</sub>(j + n<sub>b</sub> l). |
 | combined system | The atoms of two systems in one, in the box of the first, as `combine` makes it; OVITO calls it combining datasets. |
 | file pattern | A file name with `*`, standing for the files it matches, in the order of the numbers in their names, such as `dump.*.lammpstrj`. |
@@ -40,9 +46,16 @@ the top of the page finds any name.
 | file of a frame | `Trajectory.file_of(i)`, the path of the file that holds frame `i` of a trajectory, without reading the frame. |
 | molecular polycrystal | A polycrystal of whole molecules, from a unit with a `molecule` column: `build_polycrystal`. |
 | gradient polycrystal | A polycrystal whose grain size changes along one direction, from the seeds of `gradient_seeds`. |
+| packing | Molecules placed at random positions and in random orientations, no two atoms of different molecules closer than a `tolerance`: `pack_molecules`. See [Packing molecules](../structures/build/molecules.md). |
+| free volume | The part of a region at least a `tolerance` away from every atom already there, which the `density` of `pack_molecules` refers to. |
+| nanoporous structure | A solid and pores that both run through the whole sample (bicontinuous), as after dealloying: `build_porous`. |
+| solid fraction | The fraction of the atoms of the solid that `build_porous` keeps. |
 | bicrystal | Two grains of one crystal in a periodic box, with two like boundaries between them: `build_bicrystal`. See [Grain boundaries](../structures/build/grain-boundaries.md). |
 | coincidence site lattice | The lattice sites that two grains have in common; one in sigma (Σ) sites belongs to it, `GrainBoundary.sigma`. |
 | tilt and twist boundary | A grain boundary with the rotation axis in its plane, or normal to it: `GrainBoundary.kind`; a tilt boundary is symmetric when its plane is of the same family {hkl} in both grains. |
+| lattice match | A cell that fits the surfaces of two crystals when one of them, the film, is strained a little and turned on the other, the substrate: `LatticeMatch`, from `match_lattices`. See [Interfaces and twisted layers](../structures/build/matched-interfaces.md). |
+| commensurate twist | An angle at which two equal layers, such as graphene, have a common cell without strain: `commensurate_twists`. |
+| termination | The plane of atoms at which a crystal ends at a surface or an interface: `terminations` of `build_interface`. |
 | twin boundary | The boundary between two grains that are mirror images of each other in its plane: `TwinBoundary` in hexagonal crystals, `twin_lamellae` in fcc. |
 
 ## Potentials
@@ -177,7 +190,7 @@ the top of the page finds any name.
 | Name | Meaning |
 |---|---|
 | electronic structure | the self-consistent field of a crystal by `DFT`, kept so that the energies of the electrons at any wave vectors follow in its potential: `ElectronicStructure`, from `electronic_structure` |
-| ionic step | One configuration of a VASP relaxation or molecular dynamics, with its energy, forces and virial; one frame of an OUTCAR file. |
+| ionic step | One configuration of a VASP relaxation or molecular dynamics, with its energy, forces and virial; one frame of an OUTCAR or vasprun.xml file. |
 | Pulay stress | of plane waves at a fixed cutoff: the stress the incomplete basis adds to the derivative of energies at a fixed cutoff with respect to strain, beyond that at fixed Miller indices, (2/3V) ∂E/∂ln E_cut on the diagonal; `DFT(basis_correction=...)` |
 | parameters of a computation | Every parameter a computation of DFT took, its defaults and `"auto"` resolved, with the SHA-256 of its pseudopotentials: `DFT.last["parameters"]`, kept with each label in `info["dft"]`. |
 | Fermi level | the chemical potential of the electrons of the self-consistent field (eV), which its occupations fill up to; with fixed occupations, its highest occupied level: `fermi` |
@@ -366,6 +379,8 @@ the top of the page finds any name.
 | Uhlenbeck–Ford model | `UhlenbeckFord`, the soft repulsion −ε ln(1 − exp(−r²/σ²)) of finite reach, whose free energy is known: the reference of the free energy of a liquid |
 | `heat_capacity` | heat capacity per atom (eV/K): at constant volume of the vibrations, at constant pressure in the quasi-harmonic approximation |
 | pressure-temperature diagram | The stable phase of one element at each pressure and temperature, from the free energies of its phases: `pressure_temperature_diagram`, its boundaries with their slopes by the Clausius-Clapeyron relation. |
+| convex hull, energy above the hull | at 0 K, the lowest formation energy that a mixture of phases reaches at each composition, and how far a phase lies above it (eV/atom); a phase on the hull is stable: `PhaseStability.above_hull`, from `phase_stability`. See [Stability of phases at 0 K](../properties/phase-stability.md) |
+| stability region | the chemical potentials of the elements at which a phase is stable, a polytope: `StabilityRegion`, from `PhaseStability.stability_region` |
 
 ## Analysis
 
@@ -409,6 +424,8 @@ the top of the page finds any name.
 | differential displacement | How far a column of atoms along a dislocation line moved relative to a neighboring one, against the perfect crystal, less whole Burgers vectors; `DifferentialDisplacement`. Its screw part is along the line, its edge part along the edge part of the Burgers vector. |
 | Nye tensor | The density of dislocations at an atom in 1/Å: component [i, j] is the Burgers vector along i, per area, of the lines along j; `NyeTensor`. |
 | correspondence | Of an atom, the matrix that takes the vectors to its neighbors to those of the perfect crystal: the inverse of the elastic deformation gradient. |
+| prismatic loop, glide loop, faulted loop | A dislocation loop whose Burgers vector leads out of its plane, so that it encloses a plane of interstitials or vacancies; one whose Burgers vector lies in its plane; and one that encloses a stacking fault, such as the Frank loop 1/3⟨111⟩ of fcc. `insert_dislocation_loop` builds all three. |
+| stacking-fault tetrahedron | A cluster of vacancies in an fcc crystal: four faces of stacking fault with a stair-rod dislocation along each of the six edges; `insert_stacking_fault_tetrahedron`. |
 | disregistry | How far the plane of atoms above the glide plane of a dislocation moved relative to that below, along the glide plane: from 0 to the Burgers vector across the core; `disregistry`. |
 | gamma surface | The energy per area of a crystal slipped along a plane by every vector in it, the atoms relaxed along the normal: the generalized stacking fault energy as a map; `gamma_surface`. |
 | Peierls stress | The shear stress that moves a straight dislocation through the crystal at 0 K; the Peierls energy is the barrier to the next row of atoms without stress. `peierls_nabarro` gives their order of magnitude. |
@@ -680,6 +697,7 @@ column of fixed-size arrays of length 3 and use the plural name.
 | direction of the highlights, metals, light everywhere, lighting the colors as given | `highlight`, `metalness`, `base_light`, `srgb` | `spec_dir`, `metallic`, `emission`, `gamma` |
 | where the rays of a picture are traced | `device` (`"cpu"`, `"gpu"`, `"auto"`) | `backend`, `use_gpu` |
 | thickness of each grain of a bicrystal (Å), shift of its second grain along the boundary (Å) and atoms removed there | `thickness`, `translation`, `removed` | `size`, `shift`, `rbt`, `delete` |
+| lattice planes of each crystal at an interface, distance between the crystals (Å), empty space (Å), and part of the strain that the film carries | `layers`, `gap`, `vacuum`, `film_share` | `film_thickness`, `separation`, `distance`, `strain_ratio` |
 | whether the positions relax | `relax` (bool) | `relax_atoms`, `minimize` |
 | INCAR tags, mesh of k-points, folder of POTCARs and the POTCAR of each element | `incar`, `kpoints`, `potcars`, `setups` | `params`, `kpts`, `pp_path`, `potcar_map` |
 | command that runs a program, the folder it runs in | `command`, `directory` | `exe`, `workdir`, `label` |

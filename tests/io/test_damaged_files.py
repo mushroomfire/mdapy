@@ -15,6 +15,7 @@ import random
 
 import numpy as np
 import pytest
+from format_files import binary_frame, steps, vasprun_text, xdatcar, xdatcar_frames
 
 import mdapy
 from mdapy.build import build_crystal
@@ -103,6 +104,18 @@ def samples(tmp_path) -> dict[str, tuple[str, str, bytes]]:
         b"ATOM      2  CU  CU  A   1       1.800   1.800   0.000  1.00  0.00          CU\n"
         b"END\n",
     )
+    files["vasprun"] = (
+        "vasprun",
+        "vasprun.xml",
+        vasprun_text(steps(2)).encode(),
+    )
+    files["xdatcar"] = ("xdatcar", "XDATCAR", xdatcar(xdatcar_frames()).encode())
+    files["xdatcar cells"] = (
+        "xdatcar",
+        "XDATCAR",
+        xdatcar(xdatcar_frames(), [np.eye(3) * 4] * 3).encode(),
+    )
+    files["lammps-binary"] = ("lammps-binary", "a.bin", binary_frame() * 2)
     return files
 
 
@@ -118,6 +131,10 @@ def samples(tmp_path) -> dict[str, tuple[str, str, bytes]]:
         "mdapy",
         "cif",
         "pdb",
+        "vasprun",
+        "xdatcar",
+        "xdatcar cells",
+        "lammps-binary",
     ],
 )
 def test_damaged_files_give_errors_of_mdapy(tmp_path, sample):

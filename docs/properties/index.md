@@ -226,6 +226,8 @@ layer. `green_kubo` can also use LAMMPS.
   compositions. `binary_phase_diagram`
 - **[Pressure-temperature diagrams](pressure-temperature.md)** Of one element, from the free
   energies of its phases. `pressure_temperature_diagram`
+- **[Stability of phases at 0 K](phase-stability.md)** Which compounds of any number of elements
+  are stable, and at which chemical potentials. `phase_stability`
 
 </div>
 

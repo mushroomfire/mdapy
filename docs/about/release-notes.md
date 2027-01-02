@@ -10,7 +10,8 @@
   in `mdapy.simulation.monte_carlo` follows in seconds how an fcc, bcc or hcp alloy orders or precipitates,
   over billions of jumps, as a `VacancyMonteCarloResult`. `fit_vacancy_jumps` fits the barriers to a
   potential as a `VacancyJumpModel`, with its error in a `VacancyJumpFit`. Energies from a paper can be
-  given instead.
+  given instead. With `basins=True` a vacancy that goes back and forth between a few sites leaves them in
+  one step.
 - The random numbers of Monte Carlo and of the thermostats on the processor are drawn faster, with the
   same values.
 - New: [EXAFS](../analysis/exafs.md). `EXAFS` in `mdapy.analysis.xray` computes the fine structure

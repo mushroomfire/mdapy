@@ -378,6 +378,7 @@ class VacancyJumpModel:
         seed: int = 0,
         first: int = 0,
         keep: bool = True,
+        basins: bool = False,
     ) -> Any:
         """The walk of the vacancy at this site, occupants the element at each."""
         near = surroundings(self.lattice, self.shells)
@@ -405,6 +406,7 @@ class VacancyJumpModel:
                 vacancy=vacancy,
                 host=host,
                 keep=keep,
+                basins=basins,
                 seed=seed,
                 first=first,
             )

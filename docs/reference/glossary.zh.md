@@ -133,7 +133,7 @@
 | 置信度（事件搜索的 confidence） | `find_events` 的置信度：按每个相关事件被搜索找到的频率加权后，相关事件被找到的期望比例，由找到的事件数和找到它们的搜索次数得到；并非全部找到的概率 |
 | 窗口（事件的 window） | `find_events` 中：势垒在最低势垒的 `window` kT 以内的事件，即相关事件 |
 | 重复使用的事件（events used again） | `kinetic_monte_carlo` 的行走中，早先某个状态的事件，如果搜索中心周围 `reuse_radius` 以内的所有原子排列与当时相同（转动或镜像之后相同也算），就在新状态中继续使用；`EventCatalog.reused` 是相应的搜索次数 |
-| 盆地（动力学蒙特卡洛） | 一组状态，它们之间的势垒比通向外面的势垒低得多；设 `basins` 时，`kinetic_monte_carlo` 用一步离开整个盆地，离开的事件和经过的时间按精确的分布抽取 |
+| 盆地（动力学蒙特卡洛） | 一组状态，它们之间的势垒比通向外面的势垒低得多；设 `basins` 时，`kinetic_monte_carlo` 用一步离开整个盆地，离开的事件和经过的时间按精确的分布抽取。`vacancy_monte_carlo` 也有盆地：出路是精确的，时间的平均值是精确的 |
 | 空位跳跃模型（vacancy jump model） | 晶格上原子跳进空位时每次跳跃的势垒，由原子对的能量、原子与空位之间的能量，以及正反两次跳跃相同的一部分算出：`VacancyJumpModel`，由 `fit_vacancy_jumps` 拟合，供 `vacancy_monte_carlo` 使用。见[空位的动力学蒙特卡洛](../simulation/vacancy-monte-carlo.md) |
 | 空位浓度（vacancy concentration） | `vacancy_monte_carlo` 的时间所对应的每个格点的空位数，是纯 `matrix` 的或整个合金的；浓度加倍，一切过程所需的时间减半 |
 | 原子交换蒙特卡洛（Monte Carlo of swaps） | 不同元素的原子交换位置，每次交换按 Metropolis 概率 min(1, exp(−ΔE / k<sub>B</sub>T)) 接受：恒定成分下合金的平衡原子排布；`swap_monte_carlo`，分子动力学过程中用 `SwapAtoms` |
@@ -693,4 +693,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 7531aa226ebb -->
+<!-- translated from 575a5f7e1370 -->

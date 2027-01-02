@@ -225,30 +225,70 @@ model = VacancyJumpModel.read("cuni.json")
 - **中断的模拟。** 设 `restart="run.restart"` 后，每次记录时都会保存当时的状态。续算时用 `vacancy_monte_carlo(VacancyMonteCarloResult.read("run.restart"), model, ...)`。
 - **种子。** 用同一个 `seed` 接着走，得到的跳跃与一次走完的长模拟相同。
 
+## 空位来回跳的时候 { #basins }
+
+温度低时，空位可能被困在几个格点之间。例如在含铝的镍中，空位会与同一个铝原子交换位置几百万次，其间什么也没有发生。设 `basins=True` 后，这样的一整段停留只算一步：
+
+```python
+crystal = build_crystal("fcc", 3.55, elements="Ni", repeat=(12, 12, 12))
+nickel = random_alloy(crystal, {"Ni": 0.85, "Al": 0.15}, seed=1)
+trapping = fit_vacancy_jumps(
+    nickel, EAM.zhou(["Ni", "Al"]), temperature=400.0, jumps=60, parallel=2
+)
+skipping = vacancy_monte_carlo(
+    add_vacancies(nickel, atoms=[0]),
+    trapping,
+    temperature=400.0,
+    jumps=200_000,
+    vacancy_concentration=1e-8,
+    basins=True,
+)
+made = skipping.records.select("jumps_Ni", "jumps_Al").row(-1)
+sum(made)  # 200 000 步中有 4700 万次跳跃，计算用时 0.7 s
+```
+
+这时 `jumps` 计的是步数。一步可以是一次普通的跳跃，也可以是在至多八个状态之间的一段停留，再加上结束它的那次跳跃。`jumps_Ni` 和 `jumps_Al` 计入所有跳跃，其中跳过的部分取期望值。
+
+这样做不一定更快。下表是在 Apple M5 上跳跃的速度变为原来的多少倍，其中 Ni-Al 取最初的一千万次跳跃：
+
+| 合金，开始时随机分布 | 300 K | 400 K | 500 K |
+|---|---|---|---|
+| Ni，15 % Al | 10<sup>5</sup> 到 10<sup>7</sup> 倍 | 850 到 60 000 倍 | 2 到 1300 倍 |
+| Al，3 % Sc | 3 到 5 倍 | 0.8 倍 | 0.6 倍 |
+| Al，0.5 % Sc；Cu，25 % Ni；Fe，15 % Cr | 0.5 到 0.8 倍 | 0.5 到 0.9 倍 | 0.7 到 0.9 倍 |
+| Al，2 % Cu | 1.0 倍 | 1.0 倍 | 1.0 倍 |
+
+- **适合使用的情况。** 不设它时跳跃很多，时间和能量却几乎不变。Ni-Al 的前一百万次跳跃往往就是这样。
+- **不必使用的情况。** 普通的扩散。如果一步只代替几次跳跃，它的计算量比这几次跳跃还大。如果没有哪次跳跃占到总速率的一半，就什么也不跳过，速度也不受影响。
+- **有序化会消除许多陷阱。** 所以 Ni-Al 的加速会在模拟中逐渐变小。走过 50 万步之后，300 K 时快 34 倍，400 K 时快 8 倍，500 K 时快 3 倍，这是六个晶体的平均。在 500 K 下经过 8000 万次跳跃后，一半的晶体中只快 1.3 到 1.5 倍。如果不需要从随机合金开始的历史，可以先让合金在较高的温度下时效，或者从[蒙特卡洛交换](swap-monte-carlo.md)得到的结构开始。
+
+每条出路的概率是精确的，对于每条出路，平均时间和平均跳跃次数也是精确的。只有单次停留的时间涨落是近似的，它不影响对许多次停留的平均。结果中的状态和能量都取自一步结束之后，所以看不到空位在陷阱里面时的样子。比较打开和不打开这个选项的两次模拟时，要取相同的时间，而不是相同的跳跃次数，因为停留中跳过的跳跃是按期望值计入的，不是某一次行走的实际次数。
+
 ## 晶格没有包含什么 { #limits }
 
 - 只有空位。间隙原子、空位对，以及晶界这样的空位阱都不存在。对于辐照，这只是一半的图像。辐照产生的空洞和位错环可以用[团簇动力学](cluster-dynamics.md)计算。
 - 晶格是刚性的。拟合的能量包含了原子周围的弛豫，但不包含析出相在较远处引起的应变，也不包含晶体结构的改变。例如含铜的铝，可以模拟早期的团簇，但不能模拟片状的 θ′ 相。
 - 尝试频率是常数，所有时间都与它成反比。默认的 10 THz 是金属中常见的数值，[`vineyard_rate`](transition-rates.md) 可以用你的势函数算出来。
-- 温度低时，空位会在几个格点之间来回跳，时间前进得很慢。安排长模拟之前，先看看时间走了多远。
+- 温度低时，时间可能前进得很慢。安排长模拟之前，先看看时间走了多远，并试一试 [`basins=True`](#basins)。
 
 !!! warning "时间还没有与实验比较过"
     行走已经与精确解比较过：纯晶体的关联因子、溶质只改变近旁跳跃时的解析公式、hcp 晶体中的一个溶质，以及 Metropolis 抽样的平均值。实验测得的或文献发表的动力学过程，还没有重现过任何一个。用上面 Clouet 等的能量，铝的自扩散系数与论文中的数值相差不到 1 %，钪和锆的扩散系数却是论文拟合这些能量时所用数值的 1.8 到 2.1 倍，原因还不清楚。
 
 ## 参数 { #parameters }
 
-`vacancy_monte_carlo(system, model, *, temperature, jumps, vacancy_concentration, matrix=None, record_every=None, save_every=None, seed=0, restart=None, log=None, progress=None, cancel=None)`：
+`vacancy_monte_carlo(system, model, *, temperature, jumps, vacancy_concentration, matrix=None, record_every=None, save_every=None, basins=False, seed=0, restart=None, log=None, progress=None, cancel=None)`：
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `system` | `System` 或 `VacancyMonteCarloResult` | | | fcc、bcc 或 hcp 晶体，有 `element` 列，恰好有一个空的格点，可以用 [`add_vacancies`](../structures/build/defects.md) 得到。晶体在所有方向上都是周期性的，可以转动过，也可以弛豫过。也可以传入一次模拟的结果，从那里接着走 |
 | `model` | `VacancyJumpModel` | | | 势垒 |
 | `temperature` | float64 | | K | 温度，正数 |
-| `jumps` | int64 | | | 空位跳跃的次数 |
+| `jumps` | int64 | | | 空位跳跃的次数，设了 `basins` 时是步数 |
 | `vacancy_concentration` | float64 | | | 每个格点的空位数，在 0 和 1 之间：[基体的或合金的](#time) |
 | `matrix` | str | `None` | | 稀合金的主要元素 |
 | `record_every` | int64 | `None` | | 两次记录之间的跳跃次数，默认为 `jumps` 的百分之一 |
 | `save_every` | int64 | `None` | | 在 `states` 中保存的两个状态之间的跳跃次数，默认不保存 |
+| `basins` | bool | `False` | | 空位[来回跳](#basins)的整段停留只算一步 |
 | `seed` | int64 | 0 | | 随机数的种子，不能为负 |
 | `restart` | str 或路径 | `None` | | 每次记录时保存模拟状态的文件 |
 | `log` | str、路径或流 | `None` | | 每次记录写入的文件或流，文件会被覆盖 |
@@ -291,8 +331,8 @@ model = VacancyJumpModel.read("cuni.json")
 |---|---|---|---|
 | `system` | `System` | | 结束时的原子，顺序与开始时相同。`displacements` 列是 (N, 3) float64，单位 Å，表示每个原子移动了多远，没有卷回盒内 |
 | `states` | `System` 的元组 | | 每 `save_every` 次跳跃之后的原子 |
-| `records` | `polars.DataFrame` | | `jumps`（int64）、`time_s`（float64，s）、`energy`（float64，eV，原子对的能量，开始时为 0），设了 `matrix` 时还有 `matrix_share`（float64，空位周围只有基体原子的时间所占的比例），以及 `jumps_Cu` 等（float64），即每种元素的跳跃次数 |
-| `jumps` | int64 | | 跳跃次数，包括之前的模拟 |
+| `records` | `polars.DataFrame` | | `jumps`（int64）、`time_s`（float64，s）、`energy`（float64，eV，原子对的能量，开始时为 0），设了 `matrix` 时还有 `matrix_share`（float64，空位周围只有基体原子的时间所占的比例），以及 `jumps_Cu` 等（float64），即每种元素的跳跃次数，设了 `basins` 时，跳过的部分取期望值 |
+| `jumps` | int64 | | 跳跃次数，设了 `basins` 时是步数，包括之前的模拟 |
 | `time` | float64 | s | 时间，包括之前的模拟 |
 | `raised` | float64 | | 势垒被提高到至少 0.02 eV 的跳跃所占的比例。如果超过百分之几，例如用上面的 Cu-Au 势函数时，就不要相信算出的时间 |
 
@@ -334,9 +374,11 @@ $\Delta E$ 是所有原子对能量的变化，每个近邻壳层有各自的能
 
 **行走。** 设所有近邻的速率为 $k_d$，MDAPY 以概率 $k_d / \sum k$ 抽取一次跳跃，再抽取平均值为 $1 / \sum k$ 的等待时间，做法与 [Bortz 等 (1975)](../reference/references.md#bortz1975) 相同。空位在主要元素的原子之间移动时，任何格点的周围都不变。MDAPY 保存这些格点的速率，空位回来时就接着用。
 
+**盆地。** 设 `basins=True` 时，如果某个状态中有一次跳跃的速率至少占总速率的一半，就从这个状态开始建立一个集合。只要最可能的出路至少占全部离开概率的一半，它通向的状态就加入集合，最多八个状态。这些状态之间的跳跃构成一棵树，树上的行走是一条吸收马尔可夫链。求解它的方程只用到正数的加、乘、除，所以速率相差三十个数量级时，结果仍然准确。一个随机数决定出路。对于这条出路，每个状态的停留时间取平均值，再一起乘以同一个 $-\ln u$，其中 $u$ 是另一个 0 到 1 之间的随机数。[不用晶格的行走](kinetic-monte-carlo.md#basins)也用这一类马尔可夫链处理盆地。
+
 **时间。** 设空位在基体格点上停留了 $\Delta t$，这样的格点有 $N_A$ 个，那么合金的时间前进 $\Delta t / (N_A c_A)$，其中 $c_A$ 是纯基体中的空位浓度。Clouet 等 (2004) 用同样的方法计时，但只看第一近邻壳层。MDAPY 计入模型的所有近邻壳层，并且在每次跳跃时更新 $N_A$。不设 `matrix` 时，$N$ 个格点的合金前进 $\Delta t / (N c)$。
 
 !!! quote "请引用"
     [Bortz 等 (1975)](../reference/references.md#bortz1975)；用到稀合金的时间时，再引用 [Clouet 等 (2004)](../reference/references.md#clouet2004)。
 
-<!-- translated from b65cf83a7701 -->
+<!-- translated from cf34ceb45fbb -->

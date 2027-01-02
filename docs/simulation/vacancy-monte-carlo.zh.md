@@ -157,27 +157,60 @@ for name, system in (("start", solution), ("aged", aged.system)):
 - 用 `saddles` 时，势垒等于跳跃原子在两个格点之间的能量，减去跳跃之前这个原子和空位参与的所有原子对的能量。
 - 用 `barriers` 时，势垒等于该元素的一个常数，加上能量变化的一半。
 
+## hcp 晶格的合金 { #hcp }
+
+镁、钛、锆、钴的合金用法相同。这时一个原子有两种最近邻：六个在它的基面内，六个在基面外。两种跳跃的势垒不同，所以模型对每种元素给出两个数：
+
+```python
+crystal = build_crystal("hcp", 2.93, c=4.78, elements="Ti", repeat=(8, 8, 5))
+titanium = random_alloy(crystal, {"Ti": 0.85, "Al": 0.15}, seed=1)
+hexagonal = fit_vacancy_jumps(
+    titanium, EAM.zhou(["Ti", "Al"]), temperature=800.0, jumps=60, parallel=2
+)
+hexagonal.fit.error  # 0.030 eV
+hexagonal.barriers  # 基面内和基面外：Ti 0.76 和 0.80 eV，Al 0.45 和 0.46 eV
+```
+
+c/a 取自 `alloy`，可以在 1.5 到 1.95 之间，锌和镉也在这个范围内。
+
+近邻间距随 c/a 改变，所以这里的近邻壳层需要另外定义：一个壳层由对称性相同的近邻组成。这样，无论 c/a 是多少，壳层的编号和含义都不变。表中的距离是理想 c/a（1.633）时的数值：
+
+| 壳层 | 近邻数 | 位置 | 距离 |
+|---|---|---|---|
+| 1 | 6 | 基面内 | *a* |
+| 2 | 6 | 上下相邻的两层 | *a* |
+| 3 | 6 | 上下相邻的两层 | 1.41 *a* |
+| 4 | 2 | 沿 c 方向 | 1.63 *a* |
+| 5 | 6 | 基面内 | 1.73 *a* |
+| 6 | 12 | 上下相邻的两层 | 1.73 *a* |
+
+!!! warning "拟合得好，不等于势函数正确"
+    用这个势函数时，钛中的铝原子会聚在一起，空位的行走是这样，[直接用势函数交换原子](swap-monte-carlo.md)也是这样。真实的钛铝合金却会形成有序的 Ti<sub>3</sub>Al，其中铝原子彼此避开。研究时间之前，先检查势函数给出的有序结构对不对。
+
 ## 拟合模型 { #fitting }
 
 拟合得好不好，取决于三件事：
 
-- **合金。** 传入的合金，成分和体积要与之后的模拟一致。势垒在一批小晶体里计算，它们的成分从纯的主要元素到其他元素含量加倍，所以模型也适用于溶质变多或变少的区域。超出这个范围的合金，或者另一个体积，模型都不适用。
+- **合金。** 传入的合金，成分和体积要与之后的模拟一致，hcp 合金的 c/a 也要一致。势垒在一批小晶体里计算，它们的成分从纯的主要元素到其他元素含量加倍，所以模型也适用于溶质变多或变少的区域。超出这个范围的合金，或者另一个体积，模型都不适用。
 - **温度。** 每两次跳跃中有一次，是在先用[蒙特卡洛交换原子](swap-monte-carlo.md)达到 `temperature` 下有序程度的晶体里计算的。这需要 EAM、NEP 或 MIRAP。用其他计算器时，所有晶体都是随机的。
 - **误差。** 一定要看 `model.fit.error`。0.03 eV 的误差会让一个速率在 773 K 差 1.6 倍，在 300 K 差 3.2 倍。
 
-下表列出用 300 次跳跃和三个近邻壳层能达到的误差。势函数都是 `EAM.zhou`，只有 Al-Cu 和 Ni-Al 用的是 LAMMPS 自带的 EAM 文件。
+下表列出用 300 次跳跃和默认的近邻壳层能达到的误差。势函数都是 `EAM.zhou`，只有 Al-Cu 和 Ni-Al 用的是 LAMMPS 自带的 EAM 文件。
 
 | 合金 | 势垒的离散度 | 模型的误差 |
 |---|---|---|
 | Al，含 4 % Cu | 59 meV | 17 meV |
 | Cu，含 25 % Ni | 96 meV | 19 meV |
+| Ti，含 15 % Al，hcp | 177 meV | 18 meV |
 | Fe，含 15 % Cr，bcc | 83 meV | 23 meV |
+| Ti，含 10 % Al 和 10 % Zr，hcp | 186 meV | 48 meV |
 | Ni，含 15 % Al | 233 meV | 62 meV |
 | Cu，含 25 % Au | 173 meV | 80 meV |
 | Cu，含 30 % Ni 和 20 % Au | 182 meV | 92 meV |
+| Mg，含 10 % Al，hcp | 160 meV | 76 meV |
 | W，含 30 % Ta，bcc | 309 meV | 99 meV |
 
-在 Apple M5 上设 `parallel=2` 时，每个拟合用了一到两分钟。元素的原子大小相差越大，误差越大。如果误差对你的问题来说太大，增加跳跃次数帮助不大。可以缩小成分范围，或者改用[不限于晶格的方法](kinetic-monte-carlo.md)。
+在 Apple M5 上设 `parallel=2` 时，每个拟合用了半分钟到两分钟。元素的原子大小相差越大，误差越大。如果误差对你的问题来说太大，增加跳跃次数帮助不大。可以缩小成分范围，或者改用[不限于晶格的方法](kinetic-monte-carlo.md)。
 
 把模型写入文件，以后再读回来，就只需要拟合一次：
 
@@ -188,7 +221,7 @@ model = VacancyJumpModel.read("cuni.json")
 
 ## 长时间的模拟 { #long-runs }
 
-- **用时。** 在 Apple M5 上，稀合金每秒走 1000 万到 3000 万次跳跃，浓合金每秒 300 万到 600 万次。盒子变大时只会稍慢一点。一个空位只能一次接一次地跳，所以更多线程或 GPU 都不能让行走变快。想改善统计，可以用不同的种子同时运行几个模拟。
+- **用时。** 在 Apple M5 上，稀合金每秒走 1000 万到 3000 万次跳跃，浓合金每秒 300 万到 600 万次。hcp 用六个壳层时，速度约为一半。盒子变大时只会稍慢一点。一个空位只能一次接一次地跳，所以更多线程或 GPU 都不能让行走变快。想改善统计，可以用不同的种子同时运行几个模拟。
 - **中断的模拟。** 设 `restart="run.restart"` 后，每次记录时都会保存当时的状态。续算时用 `vacancy_monte_carlo(VacancyMonteCarloResult.read("run.restart"), model, ...)`。
 - **种子。** 用同一个 `seed` 接着走，得到的跳跃与一次走完的长模拟相同。
 
@@ -200,7 +233,7 @@ model = VacancyJumpModel.read("cuni.json")
 - 温度低时，空位会在几个格点之间来回跳，时间前进得很慢。安排长模拟之前，先看看时间走了多远。
 
 !!! warning "时间还没有与实验比较过"
-    行走已经与精确解比较过：纯晶体的关联因子、溶质只改变近旁跳跃时的解析公式，以及 Metropolis 抽样的平均值。实验测得的或文献发表的动力学过程，还没有重现过任何一个。用上面 Clouet 等的能量，铝的自扩散系数与论文中的数值相差不到 1 %，钪和锆的扩散系数却是论文拟合这些能量时所用数值的 1.8 到 2.1 倍，原因还不清楚。
+    行走已经与精确解比较过：纯晶体的关联因子、溶质只改变近旁跳跃时的解析公式、hcp 晶体中的一个溶质，以及 Metropolis 抽样的平均值。实验测得的或文献发表的动力学过程，还没有重现过任何一个。用上面 Clouet 等的能量，铝的自扩散系数与论文中的数值相差不到 1 %，钪和锆的扩散系数却是论文拟合这些能量时所用数值的 1.8 到 2.1 倍，原因还不清楚。
 
 ## 参数 { #parameters }
 
@@ -208,7 +241,7 @@ model = VacancyJumpModel.read("cuni.json")
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `system` | `System` 或 `VacancyMonteCarloResult` | | | fcc 或 bcc 晶体，有 `element` 列，恰好有一个空的格点，可以用 [`add_vacancies`](../structures/build/defects.md) 得到。晶体在所有方向上都是周期性的，可以转动过，也可以弛豫过。也可以传入一次模拟的结果，从那里接着走 |
+| `system` | `System` 或 `VacancyMonteCarloResult` | | | fcc、bcc 或 hcp 晶体，有 `element` 列，恰好有一个空的格点，可以用 [`add_vacancies`](../structures/build/defects.md) 得到。晶体在所有方向上都是周期性的，可以转动过，也可以弛豫过。也可以传入一次模拟的结果，从那里接着走 |
 | `model` | `VacancyJumpModel` | | | 势垒 |
 | `temperature` | float64 | | K | 温度，正数 |
 | `jumps` | int64 | | | 空位跳跃的次数 |
@@ -226,12 +259,12 @@ model = VacancyJumpModel.read("cuni.json")
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `alloy` | `System` | | | 合金的 fcc 或 bcc 晶体，在所有方向上都是周期性的。起作用的是元素、成分和体积，与大小无关 |
+| `alloy` | `System` | | | 合金的 fcc、bcc 或 hcp 晶体，在所有方向上都是周期性的。起作用的是元素、成分、体积和 c/a，与大小无关 |
 | `calculator` | `Calculator` | | | 势函数 |
 | `temperature` | float64 | | K | 每两个晶体中有一个具有这个温度下的有序程度 |
-| `shells` | int32 | 3 | | 计入原子的近邻壳层数，1 到 5 |
+| `shells` | int32 | `None` | | 计入原子的近邻壳层数：1 到 5，默认 3；hcp 有[自己的壳层](#hcp)，2 到 6，默认 6 |
 | `jumps` | int64 | `None` | | 跳跃次数，两种元素时默认 300，每多一种元素再加 300 |
-| `prefactor` | float64 或 dict | 10.0 | THz | 尝试频率，可以共用一个，也可以每种元素一个 |
+| `prefactor` | float64 或 dict | 10.0 | THz | 尝试频率，可以共用一个，也可以每种元素一个；hcp 还可以每种元素两个 |
 | `seed` | int64 | 0 | | 抽取的种子，不能为负 |
 | `parallel` | int32 | 1 | | 同时计算的跳跃数，每个用一个线程 |
 | `log` | str、路径或流 | `None` | | 每次跳跃写入一行的文件或流 |
@@ -240,13 +273,13 @@ model = VacancyJumpModel.read("cuni.json")
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `lattice` | `"fcc"` 或 `"bcc"` | | | 晶格 |
+| `lattice` | `"fcc"`、`"bcc"` 或 `"hcp"` | | | 晶格 |
 | `elements` | str 的序列 | | | 元素 |
-| `pairs` | (str, str) 到 (S,) float64 的 dict | | eV | 一对原子在 1 到 5 个近邻壳层中的能量，成键时为负；每两种元素都要给，每种元素与自身也要给 |
+| `pairs` | (str, str) 到 (S,) float64 的 dict | | eV | 一对原子在 1 到 5 个近邻壳层中的能量，hcp 是[自己的](#hcp) 2 到 6 个壳层，成键时为负；每两种元素都要给，每种元素与自身也要给 |
 | `vacancy_pairs` | str 到 (S,) float64 的 dict | | eV | 原子与空位之间的能量，形式相同 |
-| `saddles` | str 到 float64 的 dict | `None` | eV | 每种元素的原子在两个格点之间时的能量 |
-| `barriers` | str 到 float64 的 dict | `None` | eV | 代替 `saddles`：能量不变时跳跃的势垒 |
-| `prefactors` | float64 或 dict | 10.0 | THz | 尝试频率，可以共用一个，也可以每种元素一个 |
+| `saddles` | str 到 float64 的 dict | `None` | eV | 每种元素的原子在两个格点之间时的能量；hcp 给一个数，或者基面内和基面外两个数 |
+| `barriers` | str 到 float64 的 dict | `None` | eV | 代替 `saddles`：能量不变时跳跃的势垒；hcp 给一个数或两个数 |
+| `prefactors` | float64 或 dict | 10.0 | THz | 尝试频率，可以共用一个，也可以每种元素一个；hcp 还可以每种元素两个 |
 
 它的方法有 `barrier(system)`，返回空位所有近邻的势垒，以及 `write(path)` 和 `read(path)`。
 
@@ -258,7 +291,7 @@ model = VacancyJumpModel.read("cuni.json")
 |---|---|---|---|
 | `system` | `System` | | 结束时的原子，顺序与开始时相同。`displacements` 列是 (N, 3) float64，单位 Å，表示每个原子移动了多远，没有卷回盒内 |
 | `states` | `System` 的元组 | | 每 `save_every` 次跳跃之后的原子 |
-| `records` | `polars.DataFrame` | | `jumps`（int64）、`time_s`（float64，s）、`energy`（float64，eV，原子对的能量，开始时为 0），设了 `matrix` 时还有 `matrix_share`（float64，空位周围只有基体原子的时间所占的比例），以及 `jumps_Cu` 等（int64），即每种元素的跳跃次数 |
+| `records` | `polars.DataFrame` | | `jumps`（int64）、`time_s`（float64，s）、`energy`（float64，eV，原子对的能量，开始时为 0），设了 `matrix` 时还有 `matrix_share`（float64，空位周围只有基体原子的时间所占的比例），以及 `jumps_Cu` 等（float64），即每种元素的跳跃次数 |
 | `jumps` | int64 | | 跳跃次数，包括之前的模拟 |
 | `time` | float64 | s | 时间，包括之前的模拟 |
 | `raised` | float64 | | 势垒被提高到至少 0.02 eV 的跳跃所占的比例。如果超过百分之几，例如用上面的 Cu-Au 势函数时，就不要相信算出的时间 |
@@ -278,9 +311,10 @@ model = VacancyJumpModel.read("cuni.json")
 遇到下面几种情况，`vacancy_monte_carlo` 和 `model.barrier` 会抛出 `InvalidParameter`：
 
 - 参数超出范围；
-- 原子不是一整块 fcc 或 bcc 晶体，例如有自由表面、有间隙原子，或者某个原子离格点的距离超过近邻间距的四分之一；
+- 原子不是一整块该晶格的晶体，例如有自由表面、有间隙原子，或者某个原子离格点的距离超过近邻间距的四分之一；
 - 没有空的格点，或者不止一个；
-- 盒子太小，一次跳跃会碰到自己的周期镜像。用三个近邻壳层时，fcc 盒子每条边至少要有 4 个立方晶胞；
+- 盒子太小，一次跳跃会碰到自己的周期镜像。用三个近邻壳层时，fcc 盒子每条边至少要有 4 个立方晶胞；用六个壳层时，hcp 盒子要有 6 × 6 × 4 个晶胞；
+- hcp 晶体的 c/a 小于 1.5 或大于 1.95；
 - 合金中有模型里没有的元素；
 - 没有一个格点的周围只有 `matrix` 的原子。这时不要设 `matrix`。
 
@@ -292,7 +326,7 @@ model = VacancyJumpModel.read("cuni.json")
 
 $$E = Q_\alpha + \sum_{o, \beta} u_{\alpha\beta}^{o}\, n_\beta^{o} + \tfrac{1}{2} \Delta E.$$
 
-$\Delta E$ 是所有原子对能量的变化，每个近邻壳层有各自的能量。第二项描述跳跃周围的原子怎样抬高或降低鞍点。$n_\beta^{o}$ 是一组格点上元素 $\beta$ 的原子数，同一组的格点到跳跃两端的近邻壳层相同，不分先后。因此，前两项对正向和反向的跳跃相同，只有 $\Delta E$ 改变符号。每种元素用一个尝试频率，两个速率之比就正好符合两个状态的能量。这样的行走严格满足细致平衡，会到达这些原子对能量所决定的平衡态。
+$\Delta E$ 是所有原子对能量的变化，每个近邻壳层有各自的能量。第二项描述跳跃周围的原子怎样抬高或降低鞍点。$n_\beta^{o}$ 是一组格点上元素 $\beta$ 的原子数，同一组的格点到跳跃两端的近邻壳层相同，不分先后。在 hcp 中，基面内和基面外的跳跃有各自的 $Q$ 和 $u$。因此，前两项对正向和反向的跳跃相同，只有 $\Delta E$ 改变符号。每种元素用一个尝试频率，两个速率之比就正好符合两个状态的能量。这样的行走严格满足细致平衡，会到达这些原子对能量所决定的平衡态。
 
 如果一次跳跃或它的反向跳跃的势垒会低于 0.02 eV，就把两者提高同样的数值。`raised` 表示这种情况有多常见。
 
@@ -305,4 +339,4 @@ $\Delta E$ 是所有原子对能量的变化，每个近邻壳层有各自的能
 !!! quote "请引用"
     [Bortz 等 (1975)](../reference/references.md#bortz1975)；用到稀合金的时间时，再引用 [Clouet 等 (2004)](../reference/references.md#clouet2004)。
 
-<!-- translated from d6dcc3565e0d -->
+<!-- translated from b65cf83a7701 -->

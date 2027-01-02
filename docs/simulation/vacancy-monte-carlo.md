@@ -191,11 +191,49 @@ The energies can be given in two forms:
   of all pairs that the atom and the vacancy have before the jump.
 - With `barriers`, the barrier is a constant of the element plus half of the change of the energy.
 
+## Alloys with an hcp lattice { #hcp }
+
+Alloys of magnesium, titanium, zirconium or cobalt work in the same way. An atom then has two kinds of
+nearest neighbors: six in its basal plane and six out of it. The jumps of the two kinds have different
+barriers, so the model gives two numbers for each element:
+
+```python
+crystal = build_crystal("hcp", 2.93, c=4.78, elements="Ti", repeat=(8, 8, 5))
+titanium = random_alloy(crystal, {"Ti": 0.85, "Al": 0.15}, seed=1)
+hexagonal = fit_vacancy_jumps(
+    titanium, EAM.zhou(["Ti", "Al"]), temperature=800.0, jumps=60, parallel=2
+)
+hexagonal.fit.error  # 0.030 eV
+hexagonal.barriers  # in the plane and out of it: Ti 0.76 and 0.80 eV, Al 0.45 and 0.46 eV
+```
+
+The ratio c/a is taken from `alloy`. It may be between 1.5 and 1.95, which includes zinc and cadmium.
+
+The shells of neighbors need a definition here, because their distances depend on c/a. A shell holds the
+neighbors that are alike by symmetry, so it keeps its number and its meaning at every c/a. The
+distances in this table are those of the ideal c/a of 1.633:
+
+| Shell | Neighbors | Where | Distance |
+|---|---|---|---|
+| 1 | 6 | in the basal plane | *a* |
+| 2 | 6 | in the two next planes | *a* |
+| 3 | 6 | in the two next planes | 1.41 *a* |
+| 4 | 2 | along c | 1.63 *a* |
+| 5 | 6 | in the basal plane | 1.73 *a* |
+| 6 | 12 | in the two next planes | 1.73 *a* |
+
+!!! warning "A good fit does not make the potential right"
+    With this potential, aluminum atoms gather in titanium, both in the walk of the vacancy and in [swaps
+    with the potential itself](swap-monte-carlo.md). Real alloys of titanium and aluminum order to
+    Ti<sub>3</sub>Al instead, where aluminum atoms avoid each other. Check the order that your
+    potential gives before you look at times.
+
 ## Fitting a model { #fitting }
 
 Three things decide how good a fit is:
 
-- **The alloy.** Pass an alloy with the composition and the volume of the runs to come. The jumps are
+- **The alloy.** Pass an alloy with the composition and the volume of the runs to come, in hcp also with
+  their c/a. The jumps are
   computed in crystals between the pure main element and twice the content of the others, so the model
   also serves for the regions that become richer or poorer. It is not made for alloys outside
   this range or for another volume.
@@ -205,20 +243,23 @@ Three things decide how good a fit is:
 - **The error.** Always look at `model.fit.error`. An error of 0.03 eV changes one rate by a factor of 1.6
   at 773 K and of 3.2 at 300 K.
 
-The table shows what to expect from 300 jumps and three shells. The potentials are `EAM.zhou`,
+The table shows what to expect from 300 jumps and the default shells. The potentials are `EAM.zhou`,
 except for Al-Cu and Ni-Al, whose EAM files come with LAMMPS.
 
 | Alloy | Spread of the barriers | Error of the model |
 |---|---|---|
 | Al with 4 % Cu | 59 meV | 17 meV |
 | Cu with 25 % Ni | 96 meV | 19 meV |
+| Ti with 15 % Al, hcp | 177 meV | 18 meV |
 | Fe with 15 % Cr, bcc | 83 meV | 23 meV |
+| Ti with 10 % Al and 10 % Zr, hcp | 186 meV | 48 meV |
 | Ni with 15 % Al | 233 meV | 62 meV |
 | Cu with 25 % Au | 173 meV | 80 meV |
 | Cu with 30 % Ni and 20 % Au | 182 meV | 92 meV |
+| Mg with 10 % Al, hcp | 160 meV | 76 meV |
 | W with 30 % Ta, bcc | 309 meV | 99 meV |
 
-These fits took one to two minutes each on an Apple M5, with `parallel=2`. Elements of very
+These fits took half a minute to two minutes each on an Apple M5, with `parallel=2`. Elements of very
 different size make larger errors. If the error is too large for your question, more jumps help little. Restrict the
 run to a narrower range of compositions, or use the [off-lattice
 method](kinetic-monte-carlo.md).
@@ -233,7 +274,7 @@ model = VacancyJumpModel.read("cuni.json")
 ## Long runs { #long-runs }
 
 - **Duration.** In dilute alloys the walk makes 10 to 30 million jumps a second on an Apple M5, in
-  concentrated alloys 3 to 6 million. A larger box is only a little slower. One vacancy makes one
+  concentrated alloys 3 to 6 million. In hcp with six shells it is about half as fast. A larger box is only a little slower. One vacancy makes one
   jump after the other, so neither more threads nor a GPU would speed up a walk. For better
   statistics, start several runs with different seeds side by side.
 - **Interrupted runs.** With `restart="run.restart"` the state is written at every record. Continue
@@ -255,7 +296,8 @@ model = VacancyJumpModel.read("cuni.json")
 
 !!! warning "Times have not been compared with experiments"
     The walk was checked against exact solutions: the correlation factors of pure crystals, the closed
-    form for a solute that changes the jumps next to it, and the averages of Metropolis sampling.
+    form for a solute that changes the jumps next to it, a solute in an hcp crystal, and the averages of
+    Metropolis sampling.
     No measured or published kinetics has been reproduced yet. With the energies of Clouet et
     al. above, the self-diffusion of aluminum agrees with the value in the paper within 1 %. The diffusion coefficients of scandium and zirconium come out 1.8 to 2.1 times as large as
     those to which the paper fitted the energies. We do not know the reason.
@@ -266,7 +308,7 @@ model = VacancyJumpModel.read("cuni.json")
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `system` | `System` or `VacancyMonteCarloResult` | | | an fcc or bcc crystal with an `element` column and exactly one vacant site, which [`add_vacancies`](../structures/build/defects.md) makes. It is periodic in all directions and may be turned or relaxed. Or the result of a run, which then goes on |
+| `system` | `System` or `VacancyMonteCarloResult` | | | an fcc, bcc or hcp crystal with an `element` column and exactly one vacant site, which [`add_vacancies`](../structures/build/defects.md) makes. It is periodic in all directions and may be turned or relaxed. Or the result of a run, which then goes on |
 | `model` | `VacancyJumpModel` | | | the barriers |
 | `temperature` | float64 | | K | the temperature, positive |
 | `jumps` | int64 | | | number of jumps of the vacancy |
@@ -284,12 +326,12 @@ model = VacancyJumpModel.read("cuni.json")
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `alloy` | `System` | | | an fcc or bcc crystal of the alloy, periodic in all directions. Its elements, composition and volume count, not its size |
+| `alloy` | `System` | | | an fcc, bcc or hcp crystal of the alloy, periodic in all directions. Its elements, composition, volume and c/a count, not its size |
 | `calculator` | `Calculator` | | | the potential |
 | `temperature` | float64 | | K | the temperature of the order in every second crystal |
-| `shells` | int32 | 3 | | shells of neighbors whose atoms count, 1 to 5 |
+| `shells` | int32 | `None` | | shells of neighbors whose atoms count: 1 to 5, by default 3; in hcp 2 to 6 [of its own](#hcp), by default 6 |
 | `jumps` | int64 | `None` | | number of jumps, by default 300 for two elements and 300 more for each further one |
-| `prefactor` | float64 or dict | 10.0 | THz | attempt frequency, one or one for each element |
+| `prefactor` | float64 or dict | 10.0 | THz | attempt frequency, one or one for each element; in hcp also two for each |
 | `seed` | int64 | 0 | | seed of the draws, not negative |
 | `parallel` | int32 | 1 | | jumps computed at the same time, each on one thread |
 | `log` | str, path or stream | `None` | | file or stream to which a row for each jump is written |
@@ -298,13 +340,13 @@ model = VacancyJumpModel.read("cuni.json")
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `lattice` | `"fcc"` or `"bcc"` | | | the lattice |
+| `lattice` | `"fcc"`, `"bcc"` or `"hcp"` | | | the lattice |
 | `elements` | sequence of str | | | the elements |
-| `pairs` | dict of (str, str) to (S,) float64 | | eV | energy of a pair of atoms in each of 1 to 5 shells, negative for a bond; for every two elements and for each with itself |
+| `pairs` | dict of (str, str) to (S,) float64 | | eV | energy of a pair of atoms in each of 1 to 5 shells, in hcp 2 to 6 [of its own](#hcp), negative for a bond; for every two elements and for each with itself |
 | `vacancy_pairs` | dict of str to (S,) float64 | | eV | the same for an atom and the vacancy |
-| `saddles` | dict of str to float64 | `None` | eV | energy of each element between two sites |
-| `barriers` | dict of str to float64 | `None` | eV | instead of `saddles`: the barrier of a jump that does not change the energy |
-| `prefactors` | float64 or dict | 10.0 | THz | attempt frequency, one or one for each element |
+| `saddles` | dict of str to float64 | `None` | eV | energy of each element between two sites; in hcp one number or two, in the plane and out of it |
+| `barriers` | dict of str to float64 | `None` | eV | instead of `saddles`: the barrier of a jump that does not change the energy; in hcp one number or two |
+| `prefactors` | float64 or dict | 10.0 | THz | attempt frequency, one or one for each element; in hcp also two for each |
 
 Its methods are `barrier(system)`, which returns the barriers of all neighbors of the vacancy, and
 `write(path)` and `read(path)`.
@@ -317,7 +359,7 @@ Its methods are `barrier(system)`, which returns the barriers of all neighbors o
 |---|---|---|---|
 | `system` | `System` | | the atoms at the end, in their order at the start. The column `displacements`, (N, 3) float64 in Å, tells how far each has moved, not wrapped into the box |
 | `states` | tuple of `System` | | the atoms after every `save_every` jumps |
-| `records` | `polars.DataFrame` | | `jumps` (int64), `time_s` (float64, s), `energy` (float64, eV, of the pairs, 0 at the start), with `matrix` also `matrix_share` (float64, the share of the time with only atoms of the matrix around the vacancy), and `jumps_Cu` and so on (int64), the jumps of each element |
+| `records` | `polars.DataFrame` | | `jumps` (int64), `time_s` (float64, s), `energy` (float64, eV, of the pairs, 0 at the start), with `matrix` also `matrix_share` (float64, the share of the time with only atoms of the matrix around the vacancy), and `jumps_Cu` and so on (float64), the number of jumps of each element |
 | `jumps` | int64 | | number of jumps, including earlier runs |
 | `time` | float64 | s | the time, including earlier runs |
 | `raised` | float64 | | share of the jumps whose barrier was raised to at least 0.02 eV. If it is more than a few percent, as with the Cu-Au potential above, do not rely on the times |
@@ -337,11 +379,12 @@ Its methods are `barrier(system)`, which returns the barriers of all neighbors o
 `vacancy_monte_carlo` and `model.barrier` raise `InvalidParameter` when
 
 - an option is out of range;
-- the atoms are not one whole fcc or bcc crystal, for example because of a free surface, an
+- the atoms are not one whole crystal of the lattice, for example because of a free surface, an
   interstitial atom, or an atom farther than a quarter of the distance of neighbors from its site;
 - there is no vacant site, or more than one;
 - the box is so small that a jump would meet its own periodic image. With three shells an fcc box
-  needs 4 cubic cells along each edge;
+  needs 4 cubic cells along each edge, and an hcp box needs 6 × 6 × 4 cells with six shells;
+- c/a of an hcp crystal is below 1.5 or above 1.95;
 - the alloy has an element that the model does not have;
 - no site has only atoms of the `matrix` around it. Then leave `matrix` out.
 
@@ -358,7 +401,7 @@ $$E = Q_\alpha + \sum_{o, \beta} u_{\alpha\beta}^{o}\, n_\beta^{o} + \tfrac{1}{2
 $\Delta E$ is the change of the energy of all pairs, with energies for each shell of neighbors. The
 second term describes how the atoms around the jump raise or lower the saddle point.
 $n_\beta^{o}$ is the number of atoms of element $\beta$ on the sites that have the same pair of shells to
-the two ends of the jump, in either order. The first two terms are therefore the same for the jump and
+the two ends of the jump, in either order. In hcp, $Q$ and $u$ differ for jumps in the plane and out of it. The first two terms are therefore the same for the jump and
 the jump back, and only $\Delta E$ changes its sign. With one attempt frequency for each element,
 both rates then have the ratio that the energies of the two states demand. The walk keeps detailed
 balance exactly and leads to the equilibrium of these pairs.

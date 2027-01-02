@@ -17,7 +17,7 @@ molecular dynamics does not cross, and for radiation damage over years. Overview
 | the same between the steps, as between arrivals on a film | `mdapy.simulation.controls.ForceBias` | as above, many processes too, in molecular dynamics | `simulation/force-bias.md` |
 | events out of a state, with barriers | `mdapy.simulation.monte_carlo.find_events` | processor, GPU potential; any calculator | `simulation/kinetic-monte-carlo.md` |
 | long times of rare jumps | `mdapy.simulation.monte_carlo.kinetic_monte_carlo` | as above | `simulation/kinetic-monte-carlo.md` |
-| ordering or precipitation of an fcc or bcc alloy with time, by the jumps of one vacancy | `mdapy.simulation.monte_carlo.vacancy_monte_carlo`, barriers from `fit_vacancy_jumps` or `VacancyJumpModel` | processor, one thread; the fit with any calculator | `simulation/vacancy-monte-carlo.md` |
+| ordering or precipitation of an fcc, bcc or hcp alloy with time, by the jumps of one vacancy | `mdapy.simulation.monte_carlo.vacancy_monte_carlo`, barriers from `fit_vacancy_jumps` or `VacancyJumpModel` | processor, one thread; the fit with any calculator | `simulation/vacancy-monte-carlo.md` |
 | replica exchange | `mdapy.simulation.ParallelTempering`, `mdapy.simulation.temperature_ladder` | processor, GPU potential, many processes; any calculator | `simulation/parallel-tempering.md` |
 | saddle point from one state | `mdapy.simulation.dimer` | processor, GPU potential; any calculator | `simulation/dimer.md` |
 | path between two states | `mdapy.simulation.neb` | any calculator | `simulation/neb.md` |
@@ -53,7 +53,8 @@ molecular dynamics does not cross, and for radiation damage over years. Overview
   (`add_vacancies(alloy, atoms=[0])`). Its `time` is in seconds and inversely proportional to
   `vacancy_concentration`, vacancies per site of the alloy, or with `matrix="Al"` of the pure matrix
   of a dilute alloy. Look at `model.fit.error` first, and at `raised`, which must stay near 0. Fit
-  at the composition and volume of the run. Pass a result in place of the system to go on.
+  at the composition, volume and c/a of the run. In hcp, barriers and prefactors are two numbers an
+  element, for jumps in the basal plane and out of it. Pass a result in place of the system to go on.
 - Parallel tempering needs more replicas as the system grows: tens to thousands of atoms.
 
 ```python

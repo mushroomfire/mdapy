@@ -3,7 +3,7 @@
 ## Unreleased
 
 - New: [kinetic Monte Carlo of a vacancy](../simulation/vacancy-monte-carlo.md). `vacancy_monte_carlo`
-  in `mdapy.simulation.monte_carlo` follows in seconds how an fcc or bcc alloy orders or precipitates,
+  in `mdapy.simulation.monte_carlo` follows in seconds how an fcc, bcc or hcp alloy orders or precipitates,
   over billions of jumps, as a `VacancyMonteCarloResult`. `fit_vacancy_jumps` fits the barriers to a
   potential as a `VacancyJumpModel`, with its error in a `VacancyJumpFit`. Energies from a paper can be
   given instead.

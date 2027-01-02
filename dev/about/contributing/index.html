@@ -2300,10 +2300,10 @@ them longer by hand. The command to build a target is at the top of its file.</p
 master:</p>
 <ul>
 <li>ruff;</li>
-<li>the tests with coverage on Linux x86-64 with Python 3.13. They are split into four parts that
+<li>the tests with coverage on Linux x86-64 with Python 3.13. They are split into six parts that
   run side by side, and one job then combines and checks their coverage;</li>
 <li>the tests on macOS with Python 3.13, without the examples of the documentation, which run in
-  the four parts;</li>
+  the six parts;</li>
 <li>the runs under MPI;</li>
 <li>the builds of the GPU parts;</li>
 <li>ThreadSanitizer and the fuzzers.</li>
@@ -2321,10 +2321,10 @@ runs in these cases:</p>
 <p>A change that touches only the documentation runs neither of them. For it, CI runs ruff, the
 tests of the documentation, which include its examples, and the build of the site.</p>
 <p>A release builds and tests its wheels on every platform.</p>
-<p>The four parts of the coverage tests take about the same time. <code>tests/parts.py</code> divides the test
+<p>The six parts of the coverage tests take about the same time. <code>tests/parts.py</code> divides the test
 files and, one by one, the examples among them, using the seconds of each in
 <code>tests/durations.json</code>. A new file counts as 10 s until this table is refreshed, which
-<code>tests/parts.py</code> does from the junit report of a whole run. <code>MDAPY_TEST_PART=k/n</code> runs part k of
+<code>tests/parts.py</code> does from the junit reports that the parts of a CI run keep. <code>MDAPY_TEST_PART=k/n</code> runs part k of
 n.</p>
 <h3 id="what-a-complete-run-needs">What a complete run needs<a class="headerlink" href="#what-a-complete-run-needs" title="Permanent link">&para;</a></h3>
 <p><code>pip install -e ".[dev]"</code> installs everything that a plain <code>pytest</code> needs: MDAPY with its
@@ -2546,6 +2546,10 @@ module from the wheel that the build creates:</p>
 <li>MDAPY uses C++20. All compiled code goes into the single extension module <code>mdapy._core</code>, and
   each area registers a submodule from <code>src/cpp/bindings/</code>. The <a href="#the-gpu-part">GPU part</a> is a
   package of its own.</li>
+<li>New code uses what C++20 offers where it makes the code plainer: <code>std::span</code> for a pointer with
+  its length, designated initializers for structs of options, <code>std::numbers::pi</code>, and concepts
+  in place of <code>enable_if</code>. Older code is changed when it is edited for another reason. Modules,
+  coroutines and features of C++23 are not used, as the compilers do not all support them.</li>
 <li>Kernels never create threads or use OpenMP. They call <code>mdapy::parallel_for</code> or
   <code>mdapy::parallel_reduce</code>.</li>
 <li>Kernels that are called from Python run through <code>mdapy::bindings::run_released</code>, which

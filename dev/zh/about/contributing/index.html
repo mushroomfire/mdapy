@@ -2203,8 +2203,8 @@
 <p><strong>精简测试</strong>用于仓库自己的分支提交的 pull request，以及推送到 master 的提交：</p>
 <ul>
 <li>ruff；</li>
-<li>在 Linux x86-64 上用 Python 3.13 运行的带覆盖率的测试。它们分成四份同时运行，然后由一个作业合并并检查覆盖率；</li>
-<li>在 macOS 上用 Python 3.13 运行的测试，不包括文档的示例，示例在上面四份中运行；</li>
+<li>在 Linux x86-64 上用 Python 3.13 运行的带覆盖率的测试。它们分成六份同时运行，然后由一个作业合并并检查覆盖率；</li>
+<li>在 macOS 上用 Python 3.13 运行的测试，不包括文档的示例，示例在上面六份中运行；</li>
 <li>用 MPI 的测试；</li>
 <li>构建 GPU 部分；</li>
 <li>ThreadSanitizer 和模糊测试（fuzzer）。</li>
@@ -2218,7 +2218,7 @@
 </ul>
 <p>只涉及文档的改动，这两套都不运行。对于这样的改动，CI 运行 ruff 和文档的测试（包括其中的示例），并构建网站。</p>
 <p>发布时，CI 在每个平台上构建并测试各个 wheel。</p>
-<p>带覆盖率的四份测试所用的时间大致相同。<code>tests/parts.py</code> 根据 <code>tests/durations.json</code> 中的秒数，把测试文件分到各份中，文档的示例则逐个分配。新文件按 10 s 计算，直到更新这个表。<code>tests/parts.py</code> 可以用一次完整运行的 junit 报告更新它。<code>MDAPY_TEST_PART=k/n</code> 运行 n 份中的第 k 份。</p>
+<p>带覆盖率的六份测试所用的时间大致相同。<code>tests/parts.py</code> 根据 <code>tests/durations.json</code> 中的秒数，把测试文件分到各份中，文档的示例则逐个分配。新文件按 10 s 计算，直到更新这个表。<code>tests/parts.py</code> 可以用 CI 各份测试保存的 junit 报告更新它。<code>MDAPY_TEST_PART=k/n</code> 运行 n 份中的第 k 份。</p>
 <h3 id="what-a-complete-run-needs">在本机运行全部测试需要什么<a class="headerlink" href="#what-a-complete-run-needs" title="Permanent link">&para;</a></h3>
 <p><code>pip install -e ".[dev]"</code> 安装普通的 <code>pytest</code> 所需的一切：MDAPY 和它必需的包、测试工具和 <a href="https://ase-lib.org">ASE</a>。如果一个测试还需要别的东西，而它没有安装，就跳过这个测试，所以这样运行 在任何机器上都能通过。<code>pytest -rs</code> 列出跳过的测试和原因。要运行全部测试，请安装下面的包：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
@@ -2433,6 +2433,7 @@
 <h2 id="compiled-code">编译代码<a class="headerlink" href="#compiled-code" title="Permanent link">&para;</a></h2>
 <ul>
 <li>MDAPY 使用 C++20。所有编译代码都放在一个扩展模块 <code>mdapy._core</code> 中，每个领域从 <code>src/cpp/bindings/</code> 注册一个子模块。<a href="#the-gpu-part">GPU 部分</a>是单独的包。</li>
+<li>新代码在能让写法更清楚的地方使用 C++20 的特性：带长度的指针用 <code>std::span</code>，选项结构体用指定初始化，圆周率用 <code>std::numbers::pi</code>，用概念（concept）代替 <code>enable_if</code>。旧代码在因为别的原因修改时再改。不使用模块、协程和 C++23 的特性，因为并非所有编译器都支持。</li>
 <li>计算内核从不自己创建线程，也不使用 OpenMP。它们调用 <code>mdapy::parallel_for</code> 或 <code>mdapy::parallel_reduce</code>。</li>
 <li>从 Python 调用的计算内核通过 <code>mdapy::bindings::run_released</code> 运行，它释放 GIL，并支持 <code>progress</code> 和 <code>cancel</code>。</li>
 <li>代码用 <code>-Wall -Wextra -Wpedantic -Wshadow</code> 编译时不能有警告。除 Windows 以外，CI 把警告当作错误。</li>
@@ -2460,7 +2461,7 @@
 <li>不可变的对象（<code>System</code>、<code>Box</code>、<code>Topology</code>）不接受新的属性，<code>copy.copy</code> 和 <code>copy.deepcopy</code> 返回对象本身。</li>
 <li>提交信息用简短的英文句子说明改动。</li>
 </ul>
-<!-- translated from ee9a480f61cd -->
+<!-- translated from 8fbc76b09b9a -->
 
 
 

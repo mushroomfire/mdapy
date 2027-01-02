@@ -79,6 +79,8 @@ write_png("images/enumerate-ground-states.png", np.hstack(pictures))
 
 前两个结果与 [Ozolins 等 (1998)](../../reference/references.md#ozolins1998) 的密度泛函研究一致，该研究发现低温下最稳定的相是 L1<sub>2</sub> 型 Cu<sub>3</sub>Au 和 L1<sub>0</sub> 型 CuAu。在富金一侧，同一研究找到了比 L1<sub>2</sub> 能量更低的其他结构，所以第三张图不能当作定论：势函数只能在你给它的结构之间排序，而且排序的好坏取决于势函数本身。结构在弛豫时还可能离开原来的晶格，应当比较弛豫前后的空间群。
 
+[`phase_stability`](../../properties/phase-stability.md) 根据这些能量判断哪些结构相对于其他所有结构是稳定的，元素种数不限。
+
 ## 位置、空位与成分 { #sites-vacancies-and-compositions }
 
 `species` 指定各个位置上可以放什么。像上面那样给一个列表，表示所有位置都一样。如果只想改变某一种元素所在的位置，就用字典指明这种元素，其他位置保持原来的元素。给一个列表的列表，则可以为母结构的每个原子单独指定。`"Va"` 代表空位。
@@ -211,4 +213,4 @@ for order in orders:
 !!! quote "请引用"
     [Hart 和 Forcade (2008)](../../reference/references.md#hart2008)。
 
-<!-- translated from d762693a203f -->
+<!-- translated from c560a25239bf -->

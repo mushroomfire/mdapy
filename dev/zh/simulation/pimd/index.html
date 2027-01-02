@@ -2407,7 +2407,7 @@
 <p class="admonition-title">使用 LAMMPS 势函数时</p>
 <p>要用 LAMMPS 的势函数做路径积分，请在单个进程中使用 <code>MolecularDynamics(system, LAMMPS(...), beads=P, engine="mdapy")</code>。这时动力学由 MDAPY 完成，每个珠子上的力由 LAMMPS 计算，详见 <a href="../in-lammps/#a-lammps-potential-in-mdapys-dynamics">在 MDAPY 自带的分子动力学中使用 LAMMPS 势函数</a>。</p>
 </div>
-<p>对于氢、锂、氦这样的轻原子，以及温度远低于 Debye 温度的任何原子，经典分子动力学不准确。这样的原子核有零点能，分布的范围也比经典原子大，因此结构、热容、热膨胀和氢的扩散都会改变。</p>
+<p>对于氢、锂、氦这样的轻原子，以及温度远低于德拜温度的任何原子，经典分子动力学不准确。这样的原子核有零点能，分布的范围也比经典原子大，因此结构、热容、热膨胀和氢的扩散都会改变。</p>
 <p>要把原子核当作量子粒子处理，可以用路径积分分子动力学 <code>MolecularDynamics(system, potential, beads=P)</code>。每个原子变成一个环聚合物，也就是由弹簧连成一圈的 <code>P</code> 个珠子，每个珠子都受到完整的势函数的作用。珠子越多，平均值就越接近量子原子核的结果。</p>
 <p>下面的例子中，氢原子在 300 K 下由 <span class="arithmatex">\(\hbar\omega = 0.2\)</span> eV 的弹簧系在各自的位置上。它们是谐振子，量子能量已知，所以可以检验结果。模拟分别用 2、4、8 和 16 个珠子：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>

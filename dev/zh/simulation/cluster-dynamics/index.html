@@ -2604,7 +2604,7 @@
 </code></pre></div>
 <p><img alt="空洞密度随剂量的变化，以及四个剂量下空洞直径的分布" src="../../../simulation/images/cluster-dynamics.png" /></p>
 <p><em>左：单位体积内的空洞数随剂量的变化，含两个或更多空位的都算空洞。右：四个剂量下空洞直径的分布。位错吸收的间隙原子比空位略多，剩下的空位使空洞长大。</em></p>
-<p>在 Apple M5 上，这次计算约用 0.3 s。能量、扩散参数和剂量率取自 <a href="../../reference/references/#kohnert2018">Kohnert、Wirth 和 Capolungo（2018）</a>的表 2。这张表没有说明空位离位错多近时会被俘获。我们假定这个距离为 3.7 Å，与 <code>contact</code> 相同，按<a href="#the-efficiency-of-dislocations">下面的公式</a>得到吸收效率 1.36，间隙原子的效率再大 5 %。因此，这个例子只用来说明怎样计算，不是对铁的预测。</p>
+<p>在 Apple M5 上，这次计算约用 0.3 s。能量、扩散参数和其他数值取自 <a href="../../reference/references/#kohnert2018">Kohnert、Wirth 和 Capolungo (2018)</a> 的表 2。这张表没有说明空位离位错多近时会被俘获。我们假定这个距离为 3.7 Å，与 <code>contact</code> 相同，按<a href="#the-efficiency-of-dislocations">下面的公式</a>得到吸收效率 1.36，间隙原子的效率再大 5 %。因此，这个例子只用来说明怎样计算，不是对铁的预测。</p>
 <h2 id="how-much-the-input-matters">输入参数的影响有多大<a class="headerlink" href="#how-much-the-input-matters" title="Permanent link">&para;</a></h2>
 <p>结果随能量按指数变化。对每个没有把握的输入，请按它的误差改一改，看看结果怎样变：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace</span>
@@ -2623,7 +2623,7 @@
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">after</span><span class="o">.</span><span class="n">density</span><span class="p">(</span><span class="s2">"vacancies"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">after</span><span class="o">.</span><span class="n">mean_radius</span><span class="p">(</span><span class="s2">"vacancies"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># 每 Å³ 2.7e-9 个，333 Å：小空洞溶解，大空洞长大</span>
 </code></pre></div>
-<p><code>initial</code> 也可以是一个字典，写出各种大小的团簇在每个原子中有多少。正的大小表示间隙原子，负的表示空位。例如，<code>{-1: 1e-5}</code> 是一块淬火后的金属，每 100 000 个原子有一个空位。级联碰撞的结果也可以这样输入。如果不考虑某一类缺陷，就为它传入 <code>None</code>。</p>
+<p><code>initial</code> 也可以是一个字典，按大小给出平均每个原子的团簇数。正的大小表示间隙原子，负的表示空位。例如，<code>{-1: 1e-5}</code> 是一块淬火后的金属，每 100 000 个原子有一个空位。级联碰撞的结果也可以这样输入。如果不考虑某一类缺陷，就为它传入 <code>None</code>。</p>
 <h2 id="where-the-input-comes-from">输入参数从哪里来<a class="headerlink" href="#where-the-input-comes-from" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3008,7 +3008,7 @@
 </tr>
 <tr>
 <td><code>distribution(kind, index=-1)</code></td>
-<td>两个 (K,) float64：半径，以及 <code>times[index]</code> 时刻单位体积、半径每 Å 范围内的团簇数</td>
+<td>两个 (K,) float64：半径，以及 <code>times[index]</code> 时刻单位体积内、半径每 Å 区间的团簇数</td>
 <td>Å、1/Å⁴</td>
 </tr>
 </tbody>
@@ -3023,18 +3023,18 @@
 </ul>
 <p>下面两种情况会抛出 <code>CalculationFailed</code>：</p>
 <ul>
-<li>长得比 <code>largest</code> 更大的团簇，带走了团簇中超过 0.1 % 的缺陷。请增大这个值，增加的计算量很小；</li>
-<li>一个阶段需要超过 200 000 步，或者时间步变得太小。错误信息会说明算到了哪个时刻。原因通常是某两个能量使一种团簇立刻分解。</li>
+<li>长得比 <code>largest</code> 更大的团簇带走了团簇中超过 0.1 % 的缺陷。请增大这个值，增加的计算量很小；</li>
+<li>一个阶段需要超过 200 000 步，或者时间步变得太小。错误信息会说明算到了哪个时刻。原因通常是某两个能量值使一种团簇一形成就分解。</li>
 </ul>
 <p>如果数目为负的团簇超过 0.5 %，MDAPY 会发出警告。这时请减小 <code>group_width</code>。</p>
 <h2 id="what-the-method-leaves-out">这种方法没有考虑什么<a class="headerlink" href="#what-the-method-leaves-out" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>位置。</strong>每个团簇遇到的都是其他团簇的平均浓度。电子辐照产生的近距离缺陷对，以及级联碰撞中心密集的缺陷，实际的复合比这样算出的多。请先用分子动力学或<a href="../kinetic-monte-carlo/">动力学蒙特卡洛</a>对级联碰撞做退火，再输入剩下的团簇。浓度也不随离表面的深度变化。</li>
-<li><strong>小体积。</strong>算出的数目都是平均值。如果所考虑的体积中平均不到一个团簇左右，结果就由偶然性决定，这时要用动力学蒙特卡洛。</li>
-<li><strong>滑移的位错环。</strong>所有能移动的团簇都做三维扩散。沿一条直线滑移的位错环，反应速率与此不同。</li>
-<li><strong>大团簇相遇。</strong>两个不移动的空洞或位错环不会合并，位错密度也不变。</li>
-<li><strong>溶质、氦和应力。</strong>可以改变势垒来描述陷阱，但不能加入第二种元素。</li>
-<li><strong>密集的空洞。</strong>空洞很密时，每个空洞吸收的缺陷比它单独存在时略多。在上面的例子中，到 100 dpa 时，这会使空洞密度至多降低约 27 %，直径至多增大约 9 %，肿胀至多减小约 7 %。低于 0.1 dpa 时，影响小于 5 %。</li>
+<li><strong>位置。</strong> 每个团簇遇到的都是其他团簇的平均浓度。电子辐照产生的近距离缺陷对，以及级联碰撞中心密集的缺陷，实际的复合比这样算出的多。请先用分子动力学或<a href="../kinetic-monte-carlo/">动力学蒙特卡洛</a>对级联碰撞做退火，再输入剩下的团簇。模型中的浓度也不随离表面的深度变化。</li>
+<li><strong>小体积。</strong> 算出的数目都是平均值。如果所考虑的体积中平均不到一个团簇左右，结果就由偶然性决定，这时要用动力学蒙特卡洛。</li>
+<li><strong>滑移的位错环。</strong> 所有能移动的团簇都做三维扩散。沿一条直线滑移的位错环，反应速率与此不同。</li>
+<li><strong>大团簇相遇。</strong> 两个不移动的空洞或位错环不会合并，位错密度也不变。</li>
+<li><strong>溶质、氦和应力。</strong> 可以改变势垒来描述陷阱，但不能加入第二种元素。</li>
+<li><strong>密集的空洞。</strong> 空洞很密时，每个空洞吸收的缺陷比它单独存在时略多。在上面的例子中，到 100 dpa 时，这会使空洞密度至多降低约 27 %，直径至多增大约 9 %，肿胀至多减小约 7 %。低于 0.1 dpa 时，影响小于 5 %。</li>
 </ul>
 <h2 id="the-method">方法<a class="headerlink" href="#the-method" title="Permanent link">&para;</a></h2>
 <p>这里的大小带符号：x = n 表示 n 个间隙原子，x = −n 表示 n 个空位，x = 0 表示完整晶体。<span class="arithmatex">\(c_x\)</span> 是平均每个原子的团簇数，其中 <span class="arithmatex">\(c_0 = 1\)</span>；<span class="arithmatex">\(F_x\)</span> 是团簇的形成能。能移动的团簇 m 与团簇 x 的每个反应，速率都是</p>
@@ -3055,19 +3055,19 @@ Z = \frac{2\pi\,(1-h^2)}{\ln(1/h) - 3/4 + h^2(4-h^2)/4},\qquad h = r\sqrt{\pi\rh
 \]</div>
 <p>间隙原子引起的晶格畸变更大，在比空位更远的地方就会被俘获。空洞正是因为这个差别才长大，所以肿胀对它很敏感。</p>
 <h3 id="foils-and-grains">薄膜与晶粒<a class="headerlink" href="#foils-and-grains" title="Permanent link">&para;</a></h3>
-<p>薄膜的表面和晶粒的边界每秒吸收 <span class="arithmatex">\(D k^2 c\)</span> 的缺陷，其中 c 是整个薄膜或晶粒内的<strong>平均</strong>浓度。如果没有别的东西吸收缺陷，厚度为 l 的薄膜有 <span class="arithmatex">\(k^2 = 12/l^2\)</span>，直径为 d 的晶粒有 <span class="arithmatex">\(k^2 = 60/d^2\)</span>，用半径表示就是 <span class="arithmatex">\(15/R^2\)</span>。如果团簇和位错也在吸收缺陷，内部的浓度会更平缓，<span class="arithmatex">\(k^2\)</span> 也更大。MDAPY 在每个时刻都会计算它。你可能还会见到 <span class="arithmatex">\(8/l^2\)</span> 和 <span class="arithmatex">\(6/R^2\)</span>。这两个值对应的是中心处的<strong>最大</strong>浓度，不能与平均浓度一起使用。</p>
-<p>计算复合时用的是两个平均浓度的乘积。如果只有表面吸收缺陷，这个乘积偏小，薄膜中最多差 1.2 倍，晶粒中最多差 1.43 倍。</p>
+<p>薄膜的表面和晶界每秒吸收 <span class="arithmatex">\(D k^2 c\)</span> 的缺陷，其中 c 是整个薄膜或晶粒内的<strong>平均</strong>浓度。如果没有别的东西吸收缺陷，厚度为 l 的薄膜有 <span class="arithmatex">\(k^2 = 12/l^2\)</span>，直径为 d 的晶粒有 <span class="arithmatex">\(k^2 = 60/d^2\)</span>，用半径表示就是 <span class="arithmatex">\(15/R^2\)</span>。如果团簇和位错也在吸收缺陷，内部的浓度分布会更平坦，<span class="arithmatex">\(k^2\)</span> 也更大。MDAPY 在每个时刻都会计算它。你可能还会见到 <span class="arithmatex">\(8/l^2\)</span> 和 <span class="arithmatex">\(6/R^2\)</span>。这两个值对应的是中心处的<strong>最大</strong>浓度，不能与平均浓度一起使用。</p>
+<p>计算复合时用的是两个平均浓度的乘积。如果只有表面吸收缺陷，这个乘积偏小，偏小的倍数在薄膜中最大为 1.2，在晶粒中最大为 1.43。</p>
 <h3 id="large-sizes-and-steps-in-time">大团簇与时间步<a class="headerlink" href="#large-sizes-and-steps-in-time" title="Permanent link">&para;</a></h3>
-<p>大小不超过 16 的团簇，每个大小有一个方程；如果有更大的团簇能移动，单独列方程的大小还会更多。再往上，团簇按大小分组，每组的宽度是 <code>group_width</code> 乘以团簇大小。每组有两个未知数：团簇的数目和平均大小。这就是 <a href="../../reference/references/#golubov2001">Golubov 等（2001）</a>的分组方法，MDAPY 把它推广到了任意大小的移动团簇。这样分组，空位和间隙原子的总数严格守恒。辐照时，分组宽度几乎不影响结果。退火时，大团簇会靠消耗小团簇长大，这时宽度应保持在 0.03 或更小。</p>
-<p>时间积分用 RODAS4，这是一种四阶隐式方法，按 <code>tolerance</code> 自动选择步长。<a href="../../reference/references/#jourdan2014">Jourdan 等（2014）</a>介绍了这些方程，以及大小很多时怎样求解。</p>
+<p>大小不超过 16 的团簇，每个大小有一个方程；如果有更大的团簇能移动，单独列方程的大小还会更多。再往上，团簇按大小分组，每组的宽度是 <code>group_width</code> 乘以团簇大小。每组有两个未知数：团簇的数目和平均大小。这就是 <a href="../../reference/references/#golubov2001">Golubov 等 (2001)</a> 的分组方法，这里推广到了任意大小的移动团簇。这样分组，空位和间隙原子的总数严格守恒。辐照时，分组宽度几乎不影响结果。退火时，大团簇会靠消耗小团簇长大，这时宽度应保持在 0.03 或更小。</p>
+<p>时间积分用 RODAS4，这是一种四阶隐式方法，按 <code>tolerance</code> 自动选择步长。<a href="../../reference/references/#jourdan2014">Jourdan 等 (2014)</a> 介绍了这些方程，以及大小很多时怎样求解。</p>
 <p>MDAPY 的测试把反应速率与一个逐个写出每个反应的程序比较，把解与另一种积分方法的结果比较。此外，还与下列结果比较：团簇聚集和长大的精确解，空洞和位错环的粗化规律，在网格上求解的向薄膜表面和晶界的扩散，以及每个大小都有自己方程的计算。</p>
 <h2 id="references">参考文献<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../reference/references/#kohnert2018">Kohnert、Wirth 和 Capolungo（2018）</a>，这种方法的综述</li>
-<li><a href="../../reference/references/#golubov2001">Golubov 等（2001）</a>，每组有两个未知数的分组方法</li>
-<li><a href="../../reference/references/#jourdan2014">Jourdan 等（2014）</a>，有移动团簇时的高效求解</li>
+<li><a href="../../reference/references/#kohnert2018">Kohnert、Wirth 和 Capolungo (2018)</a>，这种方法的综述</li>
+<li><a href="../../reference/references/#golubov2001">Golubov 等 (2001)</a>，每组有两个未知数的分组方法</li>
+<li><a href="../../reference/references/#jourdan2014">Jourdan 等 (2014)</a>，有移动团簇时的高效求解</li>
 </ul>
-<!-- translated from a804c47dde42 -->
+<!-- translated from b2c2f19c38e1 -->
 
 
 

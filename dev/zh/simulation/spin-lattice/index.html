@@ -1646,7 +1646,7 @@
   <a href="#averages-without-precession" class="md-nav__link">
     <span class="md-ellipsis">
       
-        不进动的平均
+        不计进动求平均值
       
     </span>
   </a>
@@ -2374,7 +2374,7 @@
   <a href="#averages-without-precession" class="md-nav__link">
     <span class="md-ellipsis">
       
-        不进动的平均
+        不计进动求平均值
       
     </span>
   </a>
@@ -2546,12 +2546,12 @@
 
 
 <h1 id="-md">自旋-晶格 MD<a class="headerlink" href="#-md" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>运行环境</strong> CPU · <a href="../gpu/">GPU</a>，要求原子的势函数也在 GPU 上 · 单个进程 · 不支持 LAMMPS</p>
+<p class="runs-on"><strong>运行环境</strong> CPU · <a href="../gpu/">GPU</a>，要求原子的势函数也在 GPU 上 · 单个进程 · 不能在 LAMMPS 中运行</p>
 <div class="admonition tip">
 <p class="admonition-title">使用 LAMMPS 势函数时</p>
 <p>LAMMPS 引擎不移动磁矩。请把磁矩的能量加到 LAMMPS 的势函数上：<code>Overlay([LAMMPS(...), SpinHamiltonian(...)])</code>。无论是否设 <code>engine="mdapy"</code>，<code>Overlay</code> 总是使用 MDAPY 自带的分子动力学。这时 LAMMPS 计算原子受的力，磁矩按本页的方法运动。</p>
 </div>
-<p>在磁性金属中，原子的磁矩与晶格的振动互相影响。自旋-晶格（spin-lattice）MD 同时模拟这两者，它就是使用特殊势函数的<a href="../running/">分子动力学</a>：这种势函数除了力，还计算作用在磁矩上的场。</p>
+<p>在磁性金属中，原子的磁矩与晶格的振动互相影响。自旋-晶格（spin-lattice）MD 同时模拟这两者，它就是<a href="../running/">分子动力学</a>，只是所用的势函数除了力，还计算作用在磁矩上的场。</p>
 <p><code>SpinHamiltonian</code> 就是这样的势函数。每个磁矩绕自己的场进动，这个场来自与近邻的交换作用、易轴和外磁场。交换作用随原子对的距离变化，所以也对原子产生力，磁矩和晶格就这样交换能量。</p>
 <p><code>SpinLangevin</code> 是一个<a href="../controls/">控制项</a>，它是磁矩的热浴，作用相当于原子的恒温器。磁矩是大小固定的经典矢量；如果给热浴设了 <code>longitudinal</code>，<a href="#moments-of-free-sizes">磁矩的大小也会变化</a>。</p>
 <p>磁矩的运动不需要另外打开。只要势函数计算 <code>mforces</code>，也就是磁矩受的场，磁矩就会运动，这时体系必须有 <code>magmoms</code> 列，以 Bohr 磁子为单位保存磁矩。<code>SpinHamiltonian</code> 计算 <code>mforces</code>，单独使用或放在 <code>Overlay</code> 里都可以。任何在 <code>implemented</code> 中列出 <code>mforces</code> 的计算器也一样，例如同时描述原子和磁矩的机器学习势。</p>
@@ -2641,9 +2641,9 @@
 </code></pre></div>
 <p><img alt="1000 K 时铁的磁矩大小与势阱中单个磁矩的比较，以及磁矩和原子的温度" src="../../../simulation/images/spin-lattice-sizes.png" /></p>
 <p><em>a：最后 1.5 ps 内磁矩的大小，以及 1000 K 时势阱中单个磁矩的概率密度。b：磁矩和原子的温度。磁矩开始时全部同向，而且比能量最低时的大小要小。磁矩只有 128 个，所以它们的温度涨落很大。</em></p>
-<h2 id="averages-without-precession">不进动的平均<a class="headerlink" href="#averages-without-precession" title="Permanent link">&para;</a></h2>
+<h2 id="averages-without-precession">不计进动求平均值<a class="headerlink" href="#averages-without-precession" title="Permanent link">&para;</a></h2>
 <div class="admonition warning">
-<p class="admonition-title">这里磁矩的时间没有意义</p>
+<p class="admonition-title">这时磁矩的时间演化没有意义</p>
 <p><code>SpinLangevin(..., precession=False)</code> 只能用来求某个温度下的平均值，例如磁化强度、居里温度或磁矩的大小。这时只有热浴让磁矩运动。它使磁矩达到这个温度下的分布，但过程与磁矩真实的时间演化不同，所以自旋波、弛豫时间和其他一切与时间有关的结果，都不是这个磁体的。原子照常运动，但周围磁矩的运动并不真实，所以晶格也只能使用平均值。</p>
 </div>
 <p>进动不改变磁矩在某个温度下的分布。但如果所有磁矩一起转动，跟踪进动就很费时，使用 <code>longitudinal</code> 或其他计算器的场时就是这样。以 1 fs 的时间步长模拟 bcc 铁时，每一步要多算大约五到六次磁矩的场，时间步长还受最快的进动限制。没有进动时，每一步只需要计算力的那一次，时间步长也可以用原子的：</p>
@@ -2653,7 +2653,7 @@
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">thermo</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="p">[</span><span class="n">bath</span><span class="p">])</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">still</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span>
 </code></pre></div>
-<p>设了 <code>longitudinal</code> 时，热浴把磁矩作为矢量移动，所以磁矩的大小会变，<code>damping</code> 必须为 0。没有 <code>longitudinal</code> 时，只有 Gilbert 阻尼起作用，它让每个磁矩在球面上移动，大小不变。</p>
+<p>同时设 <code>precession=False</code> 和 <code>longitudinal</code> 时，热浴把磁矩作为矢量移动，所以磁矩的大小会变，<code>damping</code> 必须为 0。只设 <code>precession=False</code> 时，Gilbert 阻尼让每个磁矩在球面上移动，大小不变。</p>
 <p><code>thermo</code> 的 <code>mean_moment</code> 列记录磁矩的平均大小。使用 <code>"npt"</code> 时，盒子随原子和磁矩的总压强变化，所以可以得到磁体在某个温度下的晶格常数。对静止晶格上大小不变的磁矩，<a href="../spin-monte-carlo/"><code>spin_monte_carlo</code></a> 直接计算这些平均值。如果要在这里模拟它们，请用 <a href="../controls/"><code>Hold</code></a> 固定所有原子。</p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>SpinHamiltonian(exchange, cutoff, *, offset=True, dmi=None, anisotropy=0.0, axis=(0, 0, 1), field=(0, 0, 0), landau=None, device="cpu", precision=None)</code> 是 <code>mdapy.calculators</code> 中的计算器。单独使用时，它计算原子上磁矩的能量；<code>Overlay([potential, spins])</code> 把这个能量加到原子的势函数上。</p>
@@ -2756,7 +2756,7 @@
 <td><code>vectors</code></td>
 <td>(B, 3) float64</td>
 <td>Å</td>
-<td>从一个原子到近邻的矢量。矢量与某个键相差不到 0.1 Å 的原子对取这个键；没有相符的键时没有相互作用</td>
+<td>从一个原子到近邻的矢量。原子对的矢量与某个键的矢量相差不到 0.1 Å 时取这个键；没有相符的键时没有相互作用</td>
 </tr>
 <tr>
 <td><code>exchange</code> 的 <code>values</code></td>
@@ -2914,15 +2914,15 @@ E = -\sum_{i \ne j} J(r_{ij})\,(\mathbf e_i \cdot \mathbf e_j - 1)
 <li><strong>时间步长。</strong> 铁中的交换场在几飞秒内就能让磁矩转过一弧度，0.1 到 1 fs 的时间步长可以跟上。使用其他计算器的场或 <code>longitudinal</code> 时，在居里温度附近请用 0.5 fs。</li>
 <li><strong>使用 <code>SpinHamiltonian</code></strong> 且磁矩大小固定时，磁矩逐个转动。每个磁矩在原子这一步的中间，绕其他磁矩当时产生的场转动（<a href="../../reference/references/#omelyan2001">Omelyan、Mryglod 和 Folk 2001</a>）。LAMMPS 的 <code>fix nve/spin</code> 也是这样做的（<a href="../../reference/references/#tranchida2018">Tranchida 等 2018</a>）。GPU 按另一种顺序，逐个格子转动磁矩。动力学和精度相同，但轨迹与 CPU 上的不同，在 GPU 上续算后的轨迹也会不同。</li>
 <li><strong>使用其他计算器的场或 <code>longitudinal</code> 时</strong>，所有磁矩一起转动，绕的是转动中点处的场（<a href="../../reference/references/#mentink2010">Mentink 等 2010</a>）。MDAPY 用 <a href="../../reference/references/#anderson1965">Anderson (1965)</a> 的混合方法迭代求出这个场。对 bcc 铁，除了算力的那一次，时间步长为 1 fs 时每一步还要计算大约五到六次场，为 0.1 fs 时两到三次。如果 20 次仍不够，MDAPY 会发出警告。</li>
-<li><strong>什么守恒。</strong> 转动不改变磁矩的大小。原子和磁矩的总能量守恒，误差是时间步长的二阶；如果只有交换作用，磁矩之和也同样守恒。所以交换作用可以在磁矩和原子之间传递能量，但不能改变磁矩之和。全部同向的磁矩，只有通过热浴或易轴才会失去有序。</li>
+<li><strong>守恒量。</strong> 转动不改变磁矩的大小。原子和磁矩的总能量守恒，误差是时间步长的二阶；如果只有交换作用，磁矩之和也同样守恒。所以交换作用可以在磁矩和原子之间传递能量，但不能改变磁矩之和。全部同向的磁矩，只有通过热浴或易轴才会失去有序。</li>
 </ul>
 <p>原子的恒温器、恒压器和控制项，作用与没有磁矩时相同。</p>
 <h3 id="the-bath">热浴<a class="headerlink" href="#the-bath" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong><code>damping</code></strong> 让每个磁矩绕 <span class="arithmatex">\((\boldsymbol\omega - \alpha\, \boldsymbol\omega \times \mathbf e + \boldsymbol\eta) / (1 + \alpha^2)\)</span> 转动，因而逐渐转向自己的场。随机场 η 在一次转动时间内的方差是 2α (1 + α²) k<sub>B</sub>T g / (m ħ)，它使磁矩保持温度 T（<a href="../../reference/references/#brown1963">Brown 1963</a>）。0 K 时，热浴只有阻尼作用，磁矩稳定在低能量的状态。</li>
-<li><strong><code>longitudinal</code></strong> 让每个磁矩在转动之外，还按 <span class="arithmatex">\(d\mathbf m_i / dt = \gamma\, \mathbf h_i + \boldsymbol\xi_i\)</span> 移动。其中 <span class="arithmatex">\(\mathbf h_i = -\partial E / \partial \mathbf m_i\)</span>，ξ 是随机运动，单位时间内沿每个方向的方差是 2γ k<sub>B</sub>T（<a href="../../reference/references/#ma2012">Ma 和 Dudarev 2012</a>）。这时磁矩矢量的概率密度是 exp(−E / k<sub>B</sub>T)，大小为 m 的磁矩还要乘以球壳的权重 m²。平均值与 γ 无关，γ 只决定大小和方向多快稳定下来。对铁，Ma 和 Dudarev 用薄膜受激光脉冲照射后磁化强度的下降，拟合出 59 μ<sub>B</sub>²/(eV ps)。</li>
+<li><strong><code>longitudinal</code></strong> 让每个磁矩在转动之外，还按 <span class="arithmatex">\(d\mathbf m_i / dt = \gamma\, \mathbf h_i + \boldsymbol\xi_i\)</span> 移动。其中 <span class="arithmatex">\(\mathbf h_i = -\partial E / \partial \mathbf m_i\)</span>，ξ 是随机运动，单位时间内沿每个方向的方差是 2γ k<sub>B</sub>T（<a href="../../reference/references/#ma2012">Ma 和 Dudarev 2012</a>）。这时磁矩矢量的概率密度是 exp(−E / k<sub>B</sub>T)，因此大小 m 的分布带有球壳的权重 m²。平均值与 γ 无关，γ 只决定大小和方向多快稳定下来。对铁，Ma 和 Dudarev 用薄膜受激光脉冲照射后磁化强度的下降，拟合出 59 μ<sub>B</sub>²/(eV ps)。</li>
 <li><strong>没有 <code>precession</code> 时</strong>，只有热浴让磁矩运动，每一步计算一次势函数。用 <code>longitudinal</code> 时，平均值的误差是时间步长的二阶：γ = 600 μ<sub>B</sub>²/(eV ps)、时间步长 4 fs 时，磁矩的温度偏高 1.5 %。用 <code>damping</code> 时，磁矩的温度偏低，相对偏差约为 α g k<sub>B</sub>T Δt / (2 ħ m)，在 α = 0.1、1 fs、2 μ<sub>B</sub> 和 300 K 时是 0.2 %。</li>
-<li><strong>磁矩一起转动而要求平均值时</strong>，例如某个温度下的磁化强度，请只用 <code>longitudinal</code>，或再加上很小的 <code>damping</code>。阻尼会使这些平均值偏移，偏移与 α 和时间步长成正比，在 α = 0.1 和 1 fs 时，是磁矩能量的 1 到 2 %。使用磁矩大小固定的 <code>SpinHamiltonian</code> 时，没有这种偏移。</li>
+<li><strong>磁矩一起转动而要求平均值时</strong>，例如某个温度下的磁化强度，请只用 <code>longitudinal</code>，或再加上很小的 <code>damping</code>。阻尼会使这些平均值偏移，偏移量与 α 和时间步长成正比；α = 0.1、时间步长 1 fs 时，为磁矩能量的 1 到 2 %。使用磁矩大小固定的 <code>SpinHamiltonian</code> 时，没有这种偏移。</li>
 </ul>
 <h3 id="the-temperature-of-the-moments">磁矩的温度<a class="headerlink" href="#the-temperature-of-the-moments" title="Permanent link">&para;</a></h3>
 <ul>
@@ -2952,7 +2952,7 @@ E = -\sum_{i \ne j} J(r_{ij})\,(\mathbf e_i \cdot \mathbf e_j - 1)
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td><code>SpinLangevin</code> 的参数无效：<code>damping</code> 为负，或者没有 <code>longitudinal</code> 时为 0；<code>longitudinal</code> 不为正；温度为负；<code>precession</code> 不是 bool，或者它为 <code>False</code>，设了 <code>longitudinal</code> 而阻尼不为 0</td>
+<td><code>SpinLangevin</code> 的参数无效：<code>damping</code> 为负，或者没有 <code>longitudinal</code> 时为 0；<code>longitudinal</code> 不为正；温度为负；<code>precession</code> 不是 bool，或者在设了 <code>longitudinal</code> 且阻尼不为 0 时取了 <code>False</code></td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
@@ -2982,7 +2982,7 @@ E = -\sum_{i \ne j} J(r_{ij})\,(\mathbf e_i \cdot \mathbf e_j - 1)
 <li><a href="../../reference/references/#leimkuhler2013">Leimkuhler 和 Matthews (2013)</a> 把一步的随机运动分到相邻两步。</li>
 <li><a href="../../reference/references/#nurdin2000">Nurdin 和 Schotte (2000)</a> 推导了怎样由磁矩的构型计算温度。</li>
 </ul>
-<!-- translated from 4da0e393420d -->
+<!-- translated from f8e09600be23 -->
 
 
 

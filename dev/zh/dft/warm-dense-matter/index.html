@@ -2345,7 +2345,7 @@
 <h2 id="the-state-before-the-shock">冲击前的状态<a class="headerlink" href="#the-state-before-the-shock" title="Permanent link">&para;</a></h2>
 <p><strong>能量。</strong> E₀ 是静止晶体的内能。计算它时，赝势、截断能和泛函要与模拟相同，k 点要对它自己的晶胞收敛。</p>
 <p><strong>体积和压强。</strong> V₀ 是实验中的体积。P₀ 取零，或者取实验中的压强。</p>
-<p><strong>振动。</strong> 静止晶体中的原子是振动着的量子振子。在轻而硬的晶体中，零点能并不小。而模拟中的高温原子是经典的。温度远高于 Debye 温度时，晶体的经典能量是每原子 3k<sub>B</sub>T，这个值 <em>包含</em> 了零点能。因此 E₀ 也必须包含零点能，它可以由<a href="../dfpt/">声子</a>算出：</p>
+<p><strong>振动。</strong> 静止晶体中的原子是振动着的量子振子。在轻而硬的晶体中，零点能并不小。而模拟中的高温原子是经典的。温度远高于德拜温度时，晶体的经典能量是每原子 3k<sub>B</sub>T，这个值 <em>包含</em> 了零点能。因此 E₀ 也必须包含零点能，它可以由<a href="../dfpt/">声子</a>算出：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">primitive_cell</span>
@@ -2358,7 +2358,7 @@
 </code></pre></div>
 <p>对 3.515 g/cm³ 的金刚石，300 K 时振动使能量增加每原子 0.186 eV，其中 0.180 eV 在 0 K 时就已存在。300 K 的经典能量只有 0.078 eV，会漏掉一半以上。如果 E₀ 完全不含振动，上面 8 g/cm³ 的状态的温度就会低 1500 K。</p>
 <h2 id="classical-atoms">经典原子<a class="headerlink" href="#classical-atoms" title="Permanent link">&para;</a></h2>
-<p>模拟中的原子是经典的。在温度 T 下，由此带来的误差是量子振子的能量减去 3k<sub>B</sub>T，每个原子约为 3k<sub>B</sub>Θ²/(20 T)，其中 Debye 温度 Θ 由模拟密度下的声子得到。</p>
+<p>模拟中的原子是经典的。在温度 T 下，由此带来的误差是量子振子的能量减去 3k<sub>B</sub>T，每个原子约为 3k<sub>B</sub>Θ²/(20 T)，其中德拜温度 Θ 由模拟密度下的声子得到。</p>
 <p>对 6.46 g/cm³ 的金刚石，对声子求和的结果是：6000 K 时每原子 23 meV，10 000 K 时每原子 14 meV；取 Θ = 3270 K 时，公式的结果与此一致。作为对比，这两个温度下 3k<sub>B</sub>T 分别为 1.55 和 2.59 eV。</p>
 <p>温度更低时，可以用<a href="../../simulation/pimd/">路径积分</a>（<code>beads=</code>）把原子当作量子粒子处理，代价是每个珠子都要做一次 DFT 计算。</p>
 <h2 id="pseudopotentials">赝势<a class="headerlink" href="#pseudopotentials" title="Permanent link">&para;</a></h2>

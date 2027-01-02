@@ -2701,11 +2701,11 @@
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">fine_structure</span><span class="p">(</span><span class="n">spectrum</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">right</span><span class="p">)</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/exafs"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="300 K 下铜的精细结构随波数的变化，以及它的 Fourier 变换" src="../../../analysis/images/exafs.png" /></p>
-<p><em>左：300 K 下铜的精细结构乘以 k²。右：它的 Fourier 变换的模。最高的峰来自十二个最近邻。它们的距离是 2.56 Å，峰却在 2.2 Å，因为散射会改变电子波的相位。更远的近邻壳层依次排在后面，直到 6 Å 附近的截断半径。</em></p>
+<p><img alt="300 K 下铜的精细结构随波数的变化，以及它的傅里叶变换" src="../../../analysis/images/exafs.png" /></p>
+<p><em>左：300 K 下铜的精细结构乘以 k²。右：它的傅里叶变换的模。最高的峰来自十二个最近邻。它们的距离是 2.56 Å，峰却在 2.2 Å，因为散射会改变电子波的相位。更远的近邻壳层依次排在后面，直到 6 Å 附近的截断半径。</em></p>
 <p>由于有这个偏移，应当把计算的变换和实测的变换相比，两者用相同的 <code>weight</code> 和 <code>window</code>，不要从峰位直接读距离。</p>
 <h2 id="which-element-scatters">是哪种元素在散射<a class="headerlink" href="#which-element-scatters" title="Permanent link">&para;</a></h2>
-<p>结果的 <code>partial</code> 按元素分开，保存只经一个原子散射就返回的波。在氧化镍中，每个镍原子有六个距离 2.1 Å 的氧近邻和十二个距离 3.0 Å 的镍近邻：</p>
+<p>结果的 <code>partial</code> 包含只经一个原子散射就返回的波，按散射元素分开给出。在氧化镍中，每个镍原子有六个距离 2.1 Å 的氧近邻和十二个距离 3.0 Å 的镍近邻：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">oxide</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"rocksalt"</span><span class="p">,</span> <span class="mf">4.177</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Ni"</span><span class="p">,</span> <span class="s2">"O"</span><span class="p">],</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
@@ -2726,8 +2726,8 @@
 <h2 id="comparison-with-a-measurement">和实验对比<a class="headerlink" href="#comparison-with-a-measurement" title="Permanent link">&para;</a></h2>
 <p>计算和实验之间有两个数对不上，而且计算本身预测不准。先测一个结构已知、测量条件相同的标准样品，用它定出这两个数，研究自己的样品时保持不变：</p>
 <ul>
-<li><strong>振幅因子 S0²。</strong> 原子的其他电子会对空穴作出响应，使整个精细结构减弱，减弱的倍数是常数，通常为 0.7 到 1。<code>amplitude</code> 默认为 1，所以算出的 χ 是上限。</li>
-<li><strong>k = 0 对应的能量。</strong> 数据处理程序把它取在实测吸收边的某一点，取在哪里是人为约定，而计算的 Fermi 能级也有几个 eV 的不确定度。<code>energy_shift</code> 移动计算的零点，主要影响小 k 的部分。</li>
+<li><strong>振幅因子 S0²。</strong> 原子的其他电子会对空穴作出响应，使整个精细结构按一个常数因子减弱，这个因子通常为 0.7 到 1。<code>amplitude</code> 默认为 1，所以算出的 χ 是上限。</li>
+<li><strong>k = 0 对应的能量。</strong> 数据处理程序把它取在实测吸收边的某一点，取在哪里是人为约定，而计算的费米能级也有几个 eV 的不确定度。<code>energy_shift</code> 移动计算的零点，主要影响小 k 的部分。</li>
 </ul>
 <p>下图把两个铜箔的实测谱和计算结果放在一起。实测谱来自 <a href="https://github.com/XraySpectroscopy/XASDataLibrary">X-ray Absorption Data Library</a>，其中的数据属于公有领域（CC0）：</p>
 <p><img alt="10 K 和室温下铜箔的实测与计算精细结构" src="../../../analysis/images/exafs-foil.png" /></p>
@@ -2735,10 +2735,10 @@
 <p>10 K 的原子带有简谐晶体的零点运动，295 K 的原子来自分子动力学。脚本 <a href="../../../analysis/exafs/copper_foil.py"><code>copper_foil.py</code></a> 从下载的两个文件出发完成全部计算，包括扣除实测谱的背景。</p>
 <h2 id="frames">各帧构型<a class="headerlink" href="#frames" title="Permanent link">&para;</a></h2>
 <p>结果是对所有帧中该元素的所有原子取平均，无序程度就是这些帧的无序程度。如果用原子没有位移的完美晶体，大 k 处的振荡会强得多，与实际不符。</p>
-<p>经典分子动力学没有零点运动，低温下原子动得太少。温度远低于 Debye 温度时，用 <a href="../../properties/self-consistent-phonons/#with-forces-from-another-program"><code>Phonons.thermal_supercells</code></a> 产生的位移超胞，它是量子的、简谐的，或者用<a href="../../simulation/pimd/">路径积分</a>的构型。例如 100 K 下的简谐铜晶体，最近邻距离的方差在经典运动中是 0.0025 Å²，在量子运动中是 0.0036 Å²。到了室温，两者几乎相同。</p>
+<p>经典分子动力学没有零点运动，低温下原子的运动幅度偏小。温度远低于德拜温度时，应改用 <a href="../../properties/self-consistent-phonons/#with-forces-from-another-program"><code>Phonons.thermal_supercells</code></a> 产生的位移超胞，或者<a href="../../simulation/pimd/">路径积分</a>的构型。前者是在量子力学的简谐近似下生成的。例如 100 K 下的简谐铜晶体，最近邻距离的方差在经典运动中是 0.0025 Å²，在量子运动中是 0.0036 Å²。到了室温，两者几乎相同。</p>
 <p><code>compute</code> 只把各帧依次读一遍，所以长轨迹可以用生成器传入。单次散射对该元素的每个原子都计算。多重散射更费时间，因此只从所有帧中随机选出 <code>absorbers</code> 个原子来计算，<code>chi_error</code> 就是这种抽样给 χ 带来的标准误差。它不包含别的误差：帧数够不够多、彼此是否独立，势函数是否正确，<a href="#what-is-left-out">没有考虑的因素</a>影响多大，都要你自己判断。把轨迹分成两半，比较各自的结果，可以检验帧数是否足够。</p>
 <h2 id="the-cutoff">截断半径<a class="headerlink" href="#the-cutoff" title="Permanent link">&para;</a></h2>
-<p><code>cutoff</code> 是计入的最远近邻的距离，也是经过多个原子的最长路径的一半长度。在它之前的最后 1 Å 内，所有路径的权重逐渐降到零，那里的近邻壳层因此偏弱。距离超过 <code>cutoff - 1</code> 的变换不能和实验对比。</p>
+<p><code>cutoff</code> 是计入的最远近邻的距离，也是经过多个原子的最长路径的一半长度。在它之前的最后 1 Å 内，所有路径的权重逐渐降到零，那里的近邻壳层因此偏弱。变换中距离超过 <code>cutoff - 1</code> 的部分不能和实验对比。</p>
 <p>默认值是吸收原子到最近邻平均距离的 2.5 倍，在第一个例子中是 6.1 Å。在这个长度以内，任何路径最多由四段直线组成，MDAPY 全部计入。更长的路径可以经过四个或更多原子，这些没有计入。截断半径明显超过这个长度时，<code>compute</code> 会发出警告。</p>
 <p>最近邻有时比你关心的近邻壳层近得多，例如金属配合物或氢氧化物中的氧。只要还有别的近邻，确定默认值时就不算氢。对这类材料，应当自己设置 <code>cutoff</code>，取你关心的最远壳层的距离再加 1 Å，即使有警告也这样做。实际使用的值保存在结果的 <code>cutoff</code> 中。</p>
 <p>设 <code>multiple_scattering=False</code> 时，只剩下经一个原子散射的波，计算很快。只看第一近邻壳层时这就够了，因为经过两个原子的最短路径至少是最近邻距离的 1.5 倍。</p>
@@ -2776,7 +2776,7 @@
 <td>str</td>
 <td>"K"</td>
 <td></td>
-<td>光子打空的壳层：<code>"K"</code>、<code>"L1"</code>、<code>"L2"</code> 或 <code>"L3"</code>。L 边要求 Na 或更重的元素</td>
+<td>被光子打出电子的壳层：<code>"K"</code>、<code>"L1"</code>、<code>"L2"</code> 或 <code>"L3"</code>。L 边要求 Na 或更重的元素</td>
 </tr>
 <tr>
 <td><code>k_max</code></td>
@@ -2886,7 +2886,7 @@
 <td>电子的平均自由程（Å），已计入空穴的寿命</td>
 </tr>
 <tr>
-<td><code>element</code>, <code>edge</code></td>
+<td><code>element</code>、<code>edge</code></td>
 <td>str</td>
 <td>元素和吸收边</td>
 </tr>
@@ -2896,7 +2896,7 @@
 <td>实际使用的截断半径（Å）</td>
 </tr>
 <tr>
-<td><code>num_absorbers</code>, <code>num_frames</code></td>
+<td><code>num_absorbers</code>、<code>num_frames</code></td>
 <td>int32</td>
 <td>计算了多重散射的原子数，以及帧数</td>
 </tr>
@@ -2912,7 +2912,7 @@
 <tbody>
 <tr>
 <td><code>transform(weight=2, window=(3.0, 14.0), *, taper=1.0, kind="hanning")</code></td>
-<td><code>EXAFSTransform</code>，即 <span class="arithmatex">\(k^n\chi(k)\)</span> 的 Fourier 变换。<code>weight</code> 是 k 的幂次 n，0 到 3；<code>window</code> 是 k 的范围（1/Å）。<code>kind</code> 为 <code>"hanning"</code> 时，<code>taper</code> 是窗函数两端上升段的宽度（1/Å）；为 <code>"kaiser-bessel"</code> 时，<code>taper</code> 是这种窗函数的参数，没有单位</td>
+<td><code>EXAFSTransform</code>，即 <span class="arithmatex">\(k^n\chi(k)\)</span> 的傅里叶变换。<code>weight</code> 是 k 的幂次 n，0 到 3；<code>window</code> 是 k 的范围（1/Å）。<code>kind</code> 为 <code>"hanning"</code> 时，<code>taper</code> 是窗函数两端上升段的宽度（1/Å）；为 <code>"kaiser-bessel"</code> 时，<code>taper</code> 是这种窗函数的参数，没有单位</td>
 </tr>
 <tr>
 <td><code>write(path)</code></td>
@@ -2941,7 +2941,7 @@
 <td>变换，单位 Å<span class="arithmatex">\(^{-(n+1)}\)</span>。通常画的是它的模</td>
 </tr>
 <tr>
-<td><code>k</code>, <code>window</code></td>
+<td><code>k</code>、<code>window</code></td>
 <td>(K,) float64</td>
 <td>波数，以及窗函数的值，0 到 1</td>
 </tr>
@@ -2963,12 +2963,12 @@
 </ul>
 <p>某一帧没有 <code>element</code> 列时，抛出 <code>MissingProperty</code>。</p>
 <h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>电子离开原子时的能量 <span class="arithmatex">\(E\)</span> 高于 Fermi 能级 <span class="arithmatex">\(E_F\)</span>，波数为 <span class="arithmatex">\(k=\sqrt{2m(E-E_F)}/\hbar\)</span>。设同一个原子在没有近邻时的吸收系数为 <span class="arithmatex">\(\mu_0\)</span>，则实际的吸收系数是 <span class="arithmatex">\(\mu = \mu_0\,[1+\chi(k)]\)</span>。精细结构是对所有闭合路径 <span class="arithmatex">\(\Gamma\)</span> 求和，这些路径都从吸收原子出发再回到它：</p>
+<p>电子离开原子时的能量 <span class="arithmatex">\(E\)</span> 高于费米能级 <span class="arithmatex">\(E_F\)</span>，波数为 <span class="arithmatex">\(k=\sqrt{2m(E-E_F)}/\hbar\)</span>。设同一个原子在没有近邻时的吸收系数为 <span class="arithmatex">\(\mu_0\)</span>，则实际的吸收系数是 <span class="arithmatex">\(\mu = \mu_0\,[1+\chi(k)]\)</span>。精细结构是对所有闭合路径 <span class="arithmatex">\(\Gamma\)</span> 求和，这些路径都从吸收原子出发再回到它：</p>
 <div class="arithmatex">\[
 \chi(k) = S_0^2\,\Big\langle\,\mathrm{Im}\sum_\Gamma A_\Gamma(k)\,e^{2ip\,r_\Gamma}\Big\rangle .
 \]</div>
 <p><span class="arithmatex">\(r_\Gamma\)</span> 是路径长度的一半，平均是对所有帧中的吸收原子取的。<span class="arithmatex">\(p\)</span> 是电子在原子之间的复波数，它的虚部是平均自由程的倒数。在 K 边，对于一个很远的原子，<span class="arithmatex">\(A = -e^{2i\delta}f(\pi)/(pr^2)\)</span>，其中 <span class="arithmatex">\(\delta\)</span> 是吸收原子的相移，<span class="arithmatex">\(f(\pi)\)</span> 是 180° 散射的振幅。MDAPY 不用这个近似，而用弯曲波的精确表达式。对于两个和三个原子，用的是 <a href="../../reference/references/#rehr2000">Rehr 和 Albers (2000)</a> 介绍的可分离形式的传播子，取六项。</p>
-<p>原子看作恒定势场中的一个个球。球内的势由自由原子的势按结构中的平均距离叠加而成，吸收原子的壳层里有一个空穴，并多一个价电子。在此之上，MDAPY 再加上一个电子在局域密度的电子气中的能量，它可以激发一个等离激元而损失能量。这个能量的虚部是电子损失的主要来源。散射由 Dirac 方程算出。在 L2 和 L3 边，电子以 d 波或 s 波离开，两者都计入。</p>
+<p>原子看作恒定势场中的一个个球。球内的势由自由原子的势按结构中的平均距离叠加而成，吸收原子的壳层里有一个空穴，并多一个价电子。在此之上，MDAPY 再加上一个电子在局域密度的电子气中的能量，它可以激发一个等离激元而损失能量。这个能量的虚部是电子损失的主要来源。散射由狄拉克方程算出。在 L2 和 L3 边，电子以 d 波或 s 波离开，两者都计入。</p>
 <p>在 <code>cutoff - 1</code> 和 <code>cutoff</code> 之间，路径的权重按余弦平方从 1 降到 0。变换定义为</p>
 <div class="arithmatex">\[
 \tilde\chi(R) = \frac{1}{\sqrt\pi}\int k^n\,\chi(k)\,W(k)\,e^{2ikR}\,dk .

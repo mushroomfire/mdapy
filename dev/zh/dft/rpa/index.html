@@ -2377,8 +2377,8 @@
 
 <h1 id="exact-exchange-and-rpa-energies">精确交换与 RPA 能量<a class="headerlink" href="#exact-exchange-and-rpa-energies" title="Permanent link">&para;</a></h1>
 <p class="runs-on"><strong>运行环境</strong> <a href="../../getting-started/installation/#on-a-gpu">GPU</a> · <a href="../verification/#exact-exchange-and-rpa-energies">验证方法</a></p>
-<p>LDA 和 GGA 泛函由每一点的密度计算交换和关联。它们不包含相距较远的电子之间的吸引，而层状材料和惰性气体正是靠这种吸引结合的；PBE 给出的晶格常数也大多偏长约 1 %。<code>rpa</code> 改由能带计算这两部分：交换是精确的，关联采用无规相近似（RPA），其中包含这种长程吸引。它比 PBE 昂贵得多，适合小晶胞，用来检验更便宜的泛函，或在它们失效时给出更好的能量。</p>
-<p>下面的例子由七个体积计算硅的晶格常数：</p>
+<p>LDA 和 GGA 泛函由每一点的密度计算交换和关联。它们不包含相距较远的电子之间的吸引，而层状材料的层与层之间、惰性气体的原子之间正是靠这种吸引结合的；PBE 给出的晶格常数也大多偏长约 1 %。<code>rpa</code> 改由能带计算这两部分：交换是精确的，关联采用无规相近似（RPA），其中包含这种长程吸引。它比 PBE 昂贵得多，适合小晶胞，用来检验更便宜的泛函，或在它们失效时给出更好的能量。</p>
+<p>下面的例子用七个体积下的能量计算硅的晶格常数：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2400,14 +2400,14 @@
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">curve</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">polynomial</span><span class="o">.</span><span class="n">Polynomial</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">minima</span> <span class="o">=</span> <span class="n">curve</span><span class="o">.</span><span class="n">deriv</span><span class="p">()</span><span class="o">.</span><span class="n">roots</span><span class="p">()</span><span class="o">.</span><span class="n">real</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">x0</span> <span class="o">=</span> <span class="n">minima</span><span class="p">[</span><span class="n">curve</span><span class="o">.</span><span class="n">deriv</span><span class="p">(</span><span class="mi">2</span><span class="p">)(</span><span class="n">minima</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">x0</span><span class="o">**-</span><span class="mf">0.5</span>  <span class="c1"># Å: 5.405 Å</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">x0</span><span class="o">**-</span><span class="mf">0.5</span>  <span class="c1"># 5.405 Å</span>
 </code></pre></div>
 <p><img alt="硅的能量随晶格常数的变化" src="../../../dft/images/rpa-silicon.png" /></p>
-<p><em>硅的能量，分别采用 PBE、仅用精确交换、精确交换加 RPA 关联，各自以其最小值为零点。虚线：扣除零点运动后的实验晶格常数。在一块 V100 上，七个体积共需 2 分钟。</em></p>
+<p><em>硅的能量，分别采用 PBE、仅用精确交换、精确交换加 RPA 关联，各自以其最小值为零点。虚线：扣除零点运动影响后的实验晶格常数。在一块 V100 上，七个体积共需 2 分钟。</em></p>
 <p><code>rpa</code> 是 <a href="../electronic-structure/"><code>electronic_structure(system, dft)</code></a> 返回的 <code>ElectronicStructure</code> 的方法。密度和能带仍是自洽计算的结果，例子中为 PBE；只有能量被替换。这种做法常写作 (EXX+RPA)@PBE。</p>
 <h2 id="what-the-energies-are-good-for">能量的用途<a class="headerlink" href="#what-the-energies-are-good-for" title="Permanent link">&para;</a></h2>
-<p>请比较原子相同的晶体的能量：晶格常数和体模量、各相的能量高低、层间距离、小晶胞中缺陷的能量。MDAPY 还不能用 RPA 计算单个原子，因此不给出结合能。</p>
-<p>四种晶体的晶格常数如下，单位 Å。文献值取自 <a href="../../reference/references/#harl2010">Harl、Schimka 和 Kresse（2010）</a>，他们使用 PAW，并包含价电子与芯电子之间的精确交换；实验值扣除了零点运动，也由他们给出。对铝而言，仅用精确交换时，网格从 6 增加到 10，晶格常数仍减小 0.01 Å，所以没有列出：</p>
+<p>这些能量适合用来比较原子相同的晶体：晶格常数和体模量、各相的能量高低、层间距离、小晶胞中缺陷的能量。MDAPY 还不能用 RPA 计算单个原子，因此不给出结合能。</p>
+<p>四种晶体的晶格常数如下，单位 Å。文献值取自 <a href="../../reference/references/#harl2010">Harl、Schimka 和 Kresse（2010）</a>，他们使用 PAW，并包含价电子与芯电子之间的精确交换；实验值扣除了零点运动的影响，也由他们给出。对铝而言，仅用精确交换时，网格从 6 增加到 10，晶格常数仍减小 0.01 Å，所以没有列出：</p>
 <table>
 <thead>
 <tr>
@@ -2468,7 +2468,7 @@
 </tr>
 </tbody>
 </table>
-<p>最后一行的网格为 6，把铝的 2s 和 2p 电子也当作价电子，即 11 个电子而不是 3 个。这时晶格常数与文献一致；没有它们则短 0.9 %。所以这个差别来自赝势中缺少的态，而不是方法本身：赝势和设置相同时，<a href="../verification/#exact-exchange-and-rpa-energies">能量与 ABINIT 一致</a>。硅比文献值短 0.5 %。它的芯层也有 2s 和 2p 态，这提示原因相同，但没有验证。见<a href="#core-electrons">芯电子</a>。</p>
+<p>最后一行的网格为 6，把铝的 2s 和 2p 电子也当作价电子，即 11 个电子而不是 3 个。这时晶格常数与文献一致；没有它们则短 0.9 %。所以这个差别来自赝势中缺少的态，而不是方法本身：赝势和设置相同时，<a href="../verification/#exact-exchange-and-rpa-energies">能量与 ABINIT 一致</a>。硅比文献值短 0.5 %。它的芯层也有 2s 和 2p 态，原因可能相同，但没有验证。见<a href="#core-electrons">芯电子</a>。</p>
 <p>RPA 不给出原子受力和应力。请用自洽计算的泛函弛豫原子，再比较几个体积或距离的能量。</p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>rpa(mesh=None, *, exchange_mesh=None, cutoff=None, frequencies=16)</code></p>
@@ -2489,12 +2489,12 @@
 <tr>
 <td><code>exchange_mesh</code></td>
 <td><code>mesh</code> 的两倍</td>
-<td>绝缘体精确交换的波矢数；精确交换收敛较慢，但花费很小。金属的两部分都用 <code>mesh</code>，不接受此参数</td>
+<td>绝缘体计算精确交换所用的波矢数；精确交换收敛较慢，但花费很小。金属的两部分都用 <code>mesh</code>，不接受此参数</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td><code>encut</code> 的一半</td>
-<td>响应的平面波的最大动能，单位 eV，最多为 <code>encut</code> 的三分之二</td>
+<td>响应函数的平面波的最大动能，单位 eV，最多为 <code>encut</code> 的三分之二</td>
 </tr>
 <tr>
 <td><code>frequencies</code></td>
@@ -2503,10 +2503,10 @@
 </tr>
 </tbody>
 </table>
-<p><strong>网格</strong>决定大部分误差。对绝缘体，原胞含两个原子时，4 × 4 × 4 个波矢对晶格常数已经足够：硅改用 6 × 6 × 6 后变化不到 0.001 Å，虽然能量变化了 0.06 eV。所以要比较的能量必须使用相同的网格。金属需要更密的网格。对铝，每个方向取 6 和 10 分别得到 4.001 和 4.002 Å，两者的能量相差 9 meV。</p>
-<p><strong>截断。</strong> 关联能随 <code>cutoff</code> 收敛得很慢。因此 MDAPY 用 <code>cutoff</code> 的 65 % 到 100 % 之间的八个截断分别计算，再取极限。<code>error</code> 给出只用其中较高的一半时极限的变化。要进一步检验，请提高 <code>encut</code>，<code>cutoff</code> 的默认值也会随之提高。</p>
+<p><strong>网格</strong>决定大部分误差。对绝缘体，晶胞含两个原子时，4 × 4 × 4 个波矢对晶格常数已经足够：硅改用 6 × 6 × 6 后变化不到 0.001 Å，虽然能量变化了 0.06 eV。所以要比较的能量必须使用相同的网格。金属需要更密的网格。对铝，每个方向取 6 和 10 分别得到 4.001 和 4.002 Å，两者的能量相差 9 meV。</p>
+<p><strong>截断。</strong> 关联能随 <code>cutoff</code> 收敛得很慢。因此 MDAPY 用 <code>cutoff</code> 的 65 % 到 100 % 之间的八个截断分别计算，再取极限。<code>error</code> 是只用其中较高的一半截断时极限值的变化量。要进一步检验，请提高 <code>encut</code>，<code>cutoff</code> 的默认值也会随之提高。</p>
 <p><strong>频率。</strong> 对这里测试过的所有晶体，默认值都足够。半金属和带隙远小于 0.1 eV 的半导体可能需要更多。</p>
-<p><strong>展宽。</strong> 金属请用 <code>"fermi-dirac"</code> 或 <code>"gaussian"</code>，并取较小的 <code>sigma</code>。有展宽时，<code>energy</code> 是外推到无展宽的能量，而 <code>DFT</code> 给出的是电子的自由能。两者相差 <code>entropy_term</code> 的一半：与 <code>DFT</code> 的自由能对应的是 <code>energy + entropy_term / 2</code>。绝缘体采用 <code>smearing="fixed"</code> 时两者没有差别。外推减小了结果对 <code>sigma</code> 的依赖。从 0.05 到 0.3 eV，铝的晶格常数外推后变化 0.003 Å，不外推则变化 0.010 Å。</p>
+<p><strong>展宽。</strong> 金属请用 <code>"fermi-dirac"</code> 或 <code>"gaussian"</code>，并取较小的 <code>sigma</code>。有展宽时，<code>energy</code> 是外推到无展宽的能量，而 <code>DFT</code> 给出的是电子的自由能。两者相差 <code>entropy_term</code> 的一半：与 <code>DFT</code> 的自由能对应的是 <code>energy + entropy_term / 2</code>。绝缘体采用 <code>smearing="fixed"</code> 时两者没有差别。外推减小了结果对 <code>sigma</code> 的依赖。展宽从 0.05 增到 0.3 eV 时，铝的晶格常数外推后变化 0.003 Å，不外推则变化 0.010 Å。</p>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p><code>rpa</code> 返回 <code>RPAEnergy</code>。能量的单位是 eV，对应一个晶胞：</p>
 <table>
@@ -2583,7 +2583,7 @@
 <p><code>energy - correlation</code> 是仅用精确交换时的能量。</p>
 <h2 id="core-electrons">芯电子<a class="headerlink" href="#core-electrons" title="Permanent link">&para;</a></h2>
 <p>赝势只包含价电子，所以精确交换和 RPA 只作用于价电子。泛函对价电子与芯电子重叠部分给出的能量保持不变。如果元素的满壳层离价电子较近，这样做就不够准确。对铝而言，改用包含 2s 和 2p 态的赝势，RPA 的晶格常数增大 0.033 Å，而 PBE 只增大 0.007 Å。所以对第三周期元素和其他有这类壳层的元素，请与包含这些半芯态的赝势比较，例如 SG15 的 <code>Al_ONCV_PBE-1.0.upf</code>，用 <code>pseudopotentials</code> 指定。</p>
-<p>这些态的代价很高。11 个电子的铝需要 1600 eV 的 <code>encut</code>，网格为 6 时在一块 V100 上每个体积约需 20 分钟，而 3 个电子用 500 eV 只需 10 s。它们的关联能对截断没有收敛：<code>error</code> 为 0.19 eV。只要所有体积的 <code>encut</code> 和 <code>cutoff</code> 以 eV 计都相同，这个误差就几乎不随体积变化，这里只变化 1 meV。不要让它们随体积缩放。</p>
+<p>包含这些态的计算代价很高。11 个电子的铝需要 1600 eV 的 <code>encut</code>，网格为 6 时在一块 V100 上每个体积约需 20 分钟，而 3 个电子用 500 eV 只需 10 s。它们的关联能对截断没有收敛：<code>error</code> 为 0.19 eV。只要所有体积的 <code>encut</code> 和 <code>cutoff</code> 以 eV 计都相同，这个误差就几乎不随体积变化，这里只变化 1 meV。不要让它们随体积缩放。</p>
 <h2 id="cost">花费<a class="headerlink" href="#cost" title="Permanent link">&para;</a></h2>
 <p><code>rpa</code> 计算的能带数与平面波数相同。时间随原子数的四次方增长，并大致正比于 <code>mesh</code> 的波矢数与对称性约化后波矢数的乘积。在一块 V100 上，<code>encut</code> 为 500 eV 时，硅用每个方向 4 个波矢约需 20 s，用 6 个需要 2 分钟；LiF 用 1250 eV 和 4 个波矢需要 1 分钟；铝用 500 eV 和 10 个波矢需要 2 分钟。</p>
 <p>计算器带有 <a href="../gpus/#many-gpus"><code>comm</code></a> 时，各进程分担波矢和频率。如果晶胞放不进 GPU 的显存，<code>rpa</code> 会在开始之前报错，并给出需要的显存。</p>
@@ -2645,14 +2645,14 @@ E_x = -\frac{1}{N_k^2\,\Omega}\sum_{\mathbf q\mathbf k} \sum_{nn'} \min(f_{n\mat
 \sum_{\mathbf G} \frac{4\pi}{|\mathbf q + \mathbf G|^2}\, |\rho_{nn'}(\mathbf G)|^2 ,
 \]</div>
 <p>总能量为 <span class="arithmatex">\(E - E_{xc}[n] + E_x + E_c\)</span>，其中 <span class="arithmatex">\(E\)</span> 是自洽计算的能量，<span class="arithmatex">\(n\)</span> 是价电子密度（<a href="../../reference/references/#harl2010">Harl、Schimka 和 Kresse 2010</a>）。考虑自旋时，两个自旋各自求和，系数减半。</p>
-<p><strong>部分占据的能带。</strong> 金属中有些占据数介于 0 和 1 之间。这时交换采用两个占据数中较小的一个，即 <span class="arithmatex">\(\min(f, f')\)</span>，而不是它们的乘积。这是 Harl、Schimka 和 Kresse 的式 (12) 对频率积分后剩下的部分，也是与上面的关联公式相配的交换。他们发现，乘积使能量强烈依赖展宽，并使能量随体积的曲线出现跳跃。对展宽为 0.15 eV 的铝，乘积使能量升高 52 到 63 meV，晶格常数增大 0.012 Å。</p>
+<p><strong>部分占据的能带。</strong> 金属中有些占据数介于 0 和 1 之间。这时交换采用两个占据数中较小的一个，即 <span class="arithmatex">\(\min(f, f')\)</span>，而不是它们的乘积。这是 Harl、Schimka 和 Kresse 的式 (12) 对频率积分后剩下的部分，也是与上面的关联公式相配的交换。他们发现，若用乘积，能量会强烈依赖展宽，能量随体积的曲线还会出现跳变。对展宽为 0.15 eV 的铝，乘积使能量升高 52 到 63 meV，晶格常数增大 0.012 Å。</p>
 <p><strong>长波极限。</strong> 在 <span class="arithmatex">\(\mathbf q = 0\)</span> 处库仑相互作用发散。</p>
 <ul>
 <li><em>绝缘体。</em> 交换采用截断的库仑相互作用，截断半径是体积等于全部 <span class="arithmatex">\(N_k\)</span> 个晶胞的球的半径（<a href="../../reference/references/#spencer2008">Spencer 和 Alavi 2008</a>）。<span class="arithmatex">\(\mathbf q = 0\)</span> 处的关联由介电张量得到，并对 <span class="arithmatex">\(\mathbf q\)</span> 的方向取平均。</li>
 <li><em>金属。</em> 交换和关联的发散在相加时抵消，剩下的是电子等离子体频率的一半。MDAPY 由求和规则得到自由电子的强度：用能带对波矢的二阶导数，减去能带间跃迁所占的部分。这样，能带穿过费米能级时，两者之和不会跳变。</li>
 </ul>
-<p><strong>截断的极限。</strong> 截断为 <span class="arithmatex">\(E\)</span> 时，损失的关联能按 <span class="arithmatex">\(E^{-3/2}\)</span> 减小。MDAPY 拟合直线时不用这个幂，而用略去的平面波的 <span class="arithmatex">\(|\mathbf q + \mathbf G|^{-6}\)</span> 之和；它的极限相同，并按晶体中平面波的真实数目计数。截断的最后五分之一采用平滑的窗函数，消除这个数目的台阶。</p>
-<p><strong>频率</strong>为 <span class="arithmatex">\(\omega = s\,x/(1 - x)\)</span> 中 <span class="arithmatex">\(x\)</span> 的 Gauss-Legendre 点。对绝缘体，<span class="arithmatex">\(s\)</span> 取使带隙与最大能带能量差之间的跃迁误差最小的值。</p>
+<p><strong>截断的极限。</strong> 截断为 <span class="arithmatex">\(E\)</span> 时，损失的关联能按 <span class="arithmatex">\(E^{-3/2}\)</span> 减小。MDAPY 拟合直线时不用这个幂，而用略去的平面波的 <span class="arithmatex">\(|\mathbf q + \mathbf G|^{-6}\)</span> 之和；它的极限相同，并按晶体中平面波的真实数目计数。截断的最后五分之一采用平滑的窗函数，消除平面波数目的阶梯状跳变。</p>
+<p><strong>频率</strong>取 <span class="arithmatex">\(\omega = s\,x/(1 - x)\)</span>，其中 <span class="arithmatex">\(x\)</span> 是 Gauss-Legendre 点。对绝缘体，<span class="arithmatex">\(s\)</span> 取使能量介于带隙和最大能带能量差之间的跃迁误差最小的值。</p>
 <!-- translated from 87e8caa911d8 -->
 
 

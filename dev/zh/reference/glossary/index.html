@@ -2970,7 +2970,7 @@
 </tr>
 <tr>
 <td>交换相互作用、Heisenberg 模型（exchange interactions, Heisenberg model）</td>
-<td>H = −Σ<sub>i≠j</sub> J<sub>ij</sub> <strong>e</strong><sub>i</sub> · <strong>e</strong><sub>j</sub> 中的 J（磁矩单位矢量上，每对计两次，J &gt; 0 为铁磁）；铁磁体的 J 由网格上平面自旋螺旋的能量经 Fourier 求和得到，并给出自旋波刚度以及平均场和无规相近似下的居里温度；<code>mdapy.properties.magnetism.exchange</code>。见<a href="../../dft/exchange/">交换相互作用</a></td>
+<td>H = −Σ<sub>i≠j</sub> J<sub>ij</sub> <strong>e</strong><sub>i</sub> · <strong>e</strong><sub>j</sub> 中的 J（磁矩单位矢量上，每对计两次，J &gt; 0 为铁磁）；铁磁体的 J 由网格上平面自旋螺旋的能量经傅里叶求和得到，并给出自旋波刚度以及平均场和无规相近似下的居里温度；<code>mdapy.properties.magnetism.exchange</code>。见<a href="../../dft/exchange/">交换相互作用</a></td>
 </tr>
 <tr>
 <td>星（star）</td>
@@ -3393,7 +3393,7 @@
 </tr>
 <tr>
 <td>能量损失、等离激元（energy loss, plasmon）</td>
-<td>快电子或 X 射线光子以动量转移 <strong>q</strong> 把能量交给晶体的价电子：损失函数为 −Im 1/ε(<strong>q</strong>, E)，其中的尖峰是等离激元，即全部电子的集体振荡（<code>EnergyLoss</code>，来自 <code>ElectronicStructure.energy_loss</code>）。见<a href="../../dft/energy-loss/">有限动量的能量损失</a></td>
+<td>快电子或 X 射线光子在动量转移 <strong>q</strong> 处交给晶体价电子的能量：即损失函数 −Im 1/ε(<strong>q</strong>, E)，其中的尖峰是等离激元，即全部电子的集体振荡（<code>EnergyLoss</code>，来自 <code>ElectronicStructure.energy_loss</code>）。见<a href="../../dft/energy-loss/">有限动量的能量损失</a></td>
 </tr>
 <tr>
 <td>电子的动态结构因子（dynamic structure factor of the electrons）</td>
@@ -3409,7 +3409,7 @@
 </tr>
 <tr>
 <td>动力学矩阵（dynamical matrix）</td>
-<td>晶胞能量对两个原子位移的二阶导数，位移随波矢 <strong>q</strong> 在晶胞间变化，即力常数的 Fourier 和；除以质量后其本征值是 <strong>q</strong> 处声子频率的平方</td>
+<td>晶胞能量对两个原子位移的二阶导数，位移随波矢 <strong>q</strong> 在晶胞间变化，即力常数的傅里叶和；除以质量后其本征值是 <strong>q</strong> 处声子频率的平方</td>
 </tr>
 <tr>
 <td>波矢小群（small group of a wave vector）</td>
@@ -3668,15 +3668,15 @@
 </tr>
 <tr>
 <td>磁振子、自旋波（magnon, spin wave）</td>
-<td>绕轴依次转动的磁矩形成的波，能量 hν；线性理论中用 <a href="../../properties/spin-waves/"><code>spin_waves</code></a> 和 <code>Exchange.magnons</code>，由运行得到用 <code>SpinStructureFactor</code></td>
+<td>绕轴依次转动的磁矩形成的波，能量 hν；线性理论中用 <a href="../../properties/spin-waves/"><code>spin_waves</code></a> 和 <code>Exchange.magnons</code>，由一段模拟得到时用 <code>SpinStructureFactor</code></td>
 </tr>
 <tr>
 <td>线性自旋波理论（linear spin-wave theory）</td>
-<td>把磁结构的能量按磁矩的小转动展开到二阶，其量子是彼此没有相互作用的磁振子；对 0 K 下只有交换作用的铁磁体是精确的，对其他磁结构是 1/S 展开的首阶；<code>mdapy.properties.magnetism.spin_waves</code>。见<a href="../../properties/spin-waves/">自旋波</a></td>
+<td>把磁结构的能量按磁矩的小转动展开到二阶，其量子是彼此没有相互作用的磁振子；对 0 K 下只有交换作用的铁磁体是精确的，对其他磁结构是 1/S 展开的领头阶；<code>mdapy.properties.magnetism.spin_waves</code>。见<a href="../../properties/spin-waves/">自旋波</a></td>
 </tr>
 <tr>
 <td>磁形状因子（magnetic form factor）</td>
-<td>磁性离子的磁化强度有一定的空间范围，它的中子散射因此随 <strong>q</strong> 的长度减弱，这就是减弱的倍数；这里指自旋部分。见<a href="../../properties/spin-waves/#form-factors">形状因子</a></td>
+<td>磁性离子的磁化强度有一定的空间范围，它的中子散射因此随 <strong>q</strong> 的长度减弱，形状因子就是这个减弱因子；这里指自旋部分。见<a href="../../properties/spin-waves/#form-factors">形状因子</a></td>
 </tr>
 <tr>
 <td>自 Van Hove 函数（self Van Hove function）</td>
@@ -3732,7 +3732,7 @@
 </tr>
 <tr>
 <td>约化对分布函数（reduced pair distribution function）</td>
-<td>G(r) = 4πρr[g(r) − 1]，即 q[S(q) − 1] 的 Fourier 变换，全散射实验所报告的量</td>
+<td>G(r) = 4πρr[g(r) − 1]，即 q[S(q) − 1] 的傅里叶变换，全散射实验所报告的量</td>
 </tr>
 <tr>
 <td>粉末衍射（powder diffraction）</td>
@@ -3763,8 +3763,8 @@
 <td>原点周围倒易空间立方体内的强度对方向平均：Bragg 峰之间的球壳上平均值，以及 h² + k² + l² 相同的每族 Bragg 峰之和；<code>PowderProfile</code>，来自 <code>DiffuseScatteringResult.powder</code></td>
 </tr>
 <tr>
-<td>非均匀快速 Fourier 变换、NUFFT（non-uniform fast Fourier transform）</td>
-<td>任意位置原子在盒子整数模式上的求和：用核函数把它们铺到细网格上再对网格做快速 Fourier 变换，在给定容差内；<code>method="nufft"</code></td>
+<td>非均匀快速傅里叶变换、NUFFT（non-uniform fast Fourier transform）</td>
+<td>任意位置原子在盒子整数模式上的求和：用核函数把它们铺到细网格上再对网格做快速傅里叶变换，在给定容差内；<code>method="nufft"</code></td>
 </tr>
 <tr>
 <td>Laue 图像（Laue picture）</td>

@@ -2691,9 +2691,9 @@ and you can use the time step of the atoms:</p>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">thermo</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="p">[</span><span class="n">bath</span><span class="p">])</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">still</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span>
 </code></pre></div>
-<p>With <code>longitudinal</code> the bath moves the moments as vectors, so their sizes change, and
-<code>damping</code> must be 0. Without <code>longitudinal</code> only the Gilbert damping acts. It moves each
-moment on a sphere and keeps its size.</p>
+<p>With <code>precession=False</code> and <code>longitudinal</code>, the bath moves the moments as vectors, so their
+sizes change, and <code>damping</code> must be 0. With <code>precession=False</code> alone, the Gilbert damping
+moves each moment on a sphere and keeps its size.</p>
 <p>The mean size of the moments is recorded in the column <code>mean_moment</code> of <code>thermo</code>. With
 <code>"npt"</code> the box follows the pressure of the atoms and the moments together, so you obtain
 the lattice constant of a magnet at a temperature. For moments of fixed sizes on a lattice at
@@ -2949,8 +2949,8 @@ of them.</p>
 </tbody>
 </table>
 <p>Without moving moments <code>thermo</code> does not have these columns.</p>
-<p><code>compute</code> of a <code>SpinHamiltonian</code> returns <code>mforces</code> in addition to the energy, the forces and
-the virial if you ask for it. This is an (N, 3) float64 array, minus the derivative of the
+<p><code>compute</code> of a <code>SpinHamiltonian</code> gives the energy, the forces and the virial, and <code>mforces</code> if
+you ask for them. This is an (N, 3) float64 array, minus the derivative of the
 energy with respect to the moment of each atom, in eV per Bohr magneton. It is the field
 that turns the moment.</p>
 <h2 id="how-it-acts">How it acts<a class="headerlink" href="#how-it-acts" title="Permanent link">&para;</a></h2>

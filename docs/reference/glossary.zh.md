@@ -364,6 +364,8 @@
 | Uhlenbeck–Ford 模型（Uhlenbeck–Ford model） | `UhlenbeckFord`，有限作用范围的软排斥 −ε ln(1 − exp(−r²/σ²))，其自由能已知：液体自由能的参考体系 |
 | `heat_capacity` | 每原子热容（eV/K）：振动部分为定容，准谐近似中为定压 |
 | 压强–温度相图（pressure-temperature diagram） | 由各相自由能得到的单元素在各压强和温度下的稳定相：`pressure_temperature_diagram`，其相界斜率用 Clausius-Clapeyron 关系给出。 |
+| 下凸包，凸包上方能量 | 0 K 时各个成分上由若干相混合所能达到的最低形成能，以及某个相高出它多少（eV/atom）。位于凸包上的相是稳定相：`PhaseStability.above_hull`，由 `phase_stability` 得到。见[0 K 下的相稳定性](../properties/phase-stability.md) |
+| 稳定区 | 某个相稳定时各元素化学势的取值范围，是一个多面体：`StabilityRegion`，由 `PhaseStability.stability_region` 得到 |
 
 ## 分析 { #analysis }
 
@@ -695,4 +697,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from f57b69f984b0 -->
+<!-- translated from 7c2add3c4f6f -->

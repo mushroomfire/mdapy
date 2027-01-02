@@ -366,6 +366,8 @@ the top of the page finds any name.
 | Uhlenbeck–Ford model | `UhlenbeckFord`, the soft repulsion −ε ln(1 − exp(−r²/σ²)) of finite reach, whose free energy is known: the reference of the free energy of a liquid |
 | `heat_capacity` | heat capacity per atom (eV/K): at constant volume of the vibrations, at constant pressure in the quasi-harmonic approximation |
 | pressure-temperature diagram | The stable phase of one element at each pressure and temperature, from the free energies of its phases: `pressure_temperature_diagram`, its boundaries with their slopes by the Clausius-Clapeyron relation. |
+| convex hull, energy above the hull | at 0 K, the lowest formation energy that a mixture of phases reaches at each composition, and how far a phase lies above it (eV/atom); a phase on the hull is stable: `PhaseStability.above_hull`, from `phase_stability`. See [Stability of phases at 0 K](../properties/phase-stability.md) |
+| stability region | the chemical potentials of the elements at which a phase is stable, a polytope: `StabilityRegion`, from `PhaseStability.stability_region` |
 
 ## Analysis
 

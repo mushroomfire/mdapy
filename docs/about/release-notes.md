@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- New: [stability of phases at 0 K](../properties/phase-stability.md). `phase_stability` in
+  `mdapy.properties.thermodynamics` builds the convex hull of compounds of any number of elements from
+  their energies. Its `PhaseStability` has the energy above the hull, the decompositions and a table,
+  and `stability_region` returns the chemical potentials of a stable phase as a `StabilityRegion`, for
+  example for the formation energies of defects. `plot.convex_hull` and `plot.stability_region` draw
+  them.
 - New: [more crystal structures](../structures/build/crystals.md). `build_crystal` also builds
   L1<sub>0</sub>, D0<sub>3</sub>, L2<sub>1</sub>, D0<sub>19</sub>, D0<sub>22</sub>, A15, the Laves
   phases C14, C15 and C36, spinel, body-centered tetragonal, omega and NiAs. The new function

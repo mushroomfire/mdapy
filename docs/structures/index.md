@@ -107,6 +107,8 @@ teach the same step by step.
   cubic and hexagonal crystals and build them. `coincidence_boundaries`, `build_bicrystal`
 - **[Graphene on grain boundaries](build/graphene.md)** Put sheets of graphene along the
   boundaries of a polycrystal. `add_graphene`
+- **[Nanotubes](build/nanotubes.md)** Roll graphene or boron nitride into single-walled
+  tubes by their chiral indices. `build_nanotube`
 
 </div>
 
@@ -120,6 +122,8 @@ teach the same step by step.
   right angles. `orthogonal_cell`
 - **[Affine transformation](build/affine.md)** Move, rotate, shear or scale a system.
   `affine`
+- **[Bending and twisting](build/bending.md)** Wrap a sheet onto a cylinder, or twist a
+  tube or wire. `bend`, `twist`
 - **[Slices](build/slice.md)** Keep the atoms on one side of a plane, or those in a slab
   around it. `slice`
 - **[Combining systems](build/combine.md)** Add the atoms of one system to another.

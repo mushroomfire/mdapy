@@ -28,6 +28,7 @@ from mdapy.build._grain_boundary import (
     coincidence_boundaries,
 )
 from mdapy.build._graphene import add_graphene
+from mdapy.build._nanotube import build_nanotube
 from mdapy.build._polycrystal import (
     build_polycrystal,
     gradient_seeds,
@@ -49,6 +50,7 @@ __all__ = [
     "add_vacuum",
     "build_bicrystal",
     "build_crystal",
+    "build_nanotube",
     "build_polycrystal",
     "coincidence_boundaries",
     "dislocation_cylinder",

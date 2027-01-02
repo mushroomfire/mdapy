@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- New: [nanotubes](../structures/build/nanotubes.md). `build_nanotube` in `mdapy.build` rolls
+  graphene, boron nitride or another honeycomb layer into a single-walled tube of chiral indices
+  (n, m), periodic along its axis.
+- New: [bending and twisting](../structures/build/bending.md). `bend` in `mdapy.transform` wraps a
+  sheet or wire onto an arc of a cylinder, up to a full circle, and `twist` turns its cross-sections
+  about an axis.
 - New: [electric field gradients](../dft/field-gradients.md). The method `field_gradients` of
   `ElectronicStructure` computes the gradient at every nucleus with PAW datasets, as a
   `FieldGradients` with the principal values and axes, the asymmetry, the quadrupole coupling

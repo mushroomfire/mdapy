@@ -61,6 +61,10 @@ accept these names, and `list(DISLOCATIONS)` lists them.
 
 ::: mdapy.build.add_graphene
 
+## Nanotubes
+
+::: mdapy.build.build_nanotube
+
 ## Grain boundaries
 
 ::: mdapy.build.GrainBoundary
@@ -82,6 +86,10 @@ accept these names, and `list(DISLOCATIONS)` lists them.
 ::: mdapy.transform.orthogonal_cell
 
 ::: mdapy.transform.affine
+
+::: mdapy.transform.bend
+
+::: mdapy.transform.twist
 
 ::: mdapy.transform.combine
 

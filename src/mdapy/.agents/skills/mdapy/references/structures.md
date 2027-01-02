@@ -98,6 +98,8 @@ large = replicate(unit, (10, 10, 10))
 
 | What | Function | Page |
 |---|---|---|
+| single-walled nanotubes (C, BN); multi-walled with `combine` | `build_nanotube(n, m)` | `structures/build/nanotubes.md` |
+| bend or roll a sheet; twist a wire | `mdapy.transform.bend(system, angle)`, `twist(system, angle)` | `structures/build/bending.md` |
 | bicrystals, coincidence and twin boundaries | `build_bicrystal`, `coincidence_boundaries`, `GrainBoundary`, `TwinBoundary` | `structures/build/grain-boundaries.md` |
 | lamellae of twins | `twin_lamellae` | `structures/build/polycrystals.md` |
 | textured or graded grains; graphene on boundaries | `rotations_about`, `random_rotations`, `gradient_seeds`, `add_graphene` | `structures/build/polycrystals.md`, `structures/build/graphene.md` |

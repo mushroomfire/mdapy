@@ -9,6 +9,10 @@
   the site labels, charges, occupancies, displacement parameters, disorder groups and magnetic
   moments, reads magnetic CIF, and takes the operations of a space group named by its symbol.
   Reading a PDB returns chains, occupancies, temperature factors, charges and `ANISOU` records.
+- New: [all ordered structures and magnetic orders](../structures/build/enumerate.md).
+  `ordered_structures` lists every arrangement of elements and vacancies on the sites of a crystal up
+  to a cell size, each one once, and `magnetic_orders` every collinear order of magnetic moments. The
+  number of structures is known before any is made. Both return an `Enumeration`.
 - New: [more crystal structures](../structures/build/crystals.md). `build_crystal` also builds
   L1<sub>0</sub>, D0<sub>3</sub>, L2<sub>1</sub>, D0<sub>19</sub>, D0<sub>22</sub>, A15, the Laves
   phases C14, C15 and C36, spinel, body-centered tetragonal, omega and NiAs. The new function

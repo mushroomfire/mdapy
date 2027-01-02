@@ -77,6 +77,7 @@ hide:
 - **[晶体](build/crystals.md)** 搭建单质或有序化合物，晶体可以取任意取向。`build_crystal`
 - **[随机合金](build/alloys.md)** 按精确的原子数随机放置各种元素。`random_alloy`
 - **[特殊准随机结构](build/sqs.md)** 寻找一个小晶胞，让其中近邻原子对的分布和随机合金一样。`sqs_alloy`
+- **[有序结构与磁序](build/enumerate.md)** 列出把元素或上下磁矩放到晶格上的所有不同方式。`ordered_structures`、`magnetic_orders`
 - **[点缺陷、层错与表面](build/defects.md)** 加入空位、间隙原子和置换原子，让半个晶体滑移，或者加真空层。`add_vacancies`、`slip`、`add_vacuum`
 - **[表面与滑移系](build/slip-systems.md)** 查表就能知道，要得到常见的表面和滑移系，晶体该怎样取向。
 - **[位错](build/dislocations.md)** 在晶体或圆柱里插入一根位错，或者搭建周期性的位错四极子。`insert_dislocation`、`dislocation_quadrupole`
@@ -152,4 +153,4 @@ flowchart LR
 
 把体系交给[计算器](../simulation/potentials/calculators.md)或 [DFT](../dft/index.md)，可以计算它的能量和力；从它出发，可以做[能量最小化](../simulation/minimize.md)或[分子动力学](../simulation/index.md)模拟。还可以[分析](../analysis/index.md)它，画出它的[图片](../analysis/visualization/rendering.md)，或者写成其他程序能读的文件。
 
-<!-- translated from bf5bb3616a79 -->
+<!-- translated from 72d3c9f332a4 -->

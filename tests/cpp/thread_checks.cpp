@@ -53,6 +53,7 @@
 #include "build/crystal.h"
 #include "build/packing.h"
 #include "build/dislocation_loop.h"
+#include "build/enumerate.h"
 #include "build/polycrystal.h"
 #include "calculators/adp.h"
 #include "calculators/eam.h"
@@ -2110,6 +2111,41 @@ void dislocation_loops() {
     }
 }
 
+// Binary necklaces of 12 sites without a shorter period, (4096 - 64 - 16 + 4) / 12
+// of them, in many searches at once.
+void arrangements() {
+    constexpr std::int64_t sites = 12;
+    std::vector<std::int32_t> turns;
+    for (std::int64_t t = 0; t < sites; ++t) {
+        for (std::int64_t i = 0; i < sites; ++i) {
+            turns.push_back(static_cast<std::int32_t>((i + t) % sites));
+        }
+    }
+    const std::vector<std::uint8_t> allowed(2 * sites, 1);
+    const std::int64_t lowest[2] = {0, 0};
+    const std::int64_t highest[2] = {sites, sites};
+    const std::int32_t exchanges[2] = {0, 1};
+    const std::vector<mdapy::build::Superlattice> lattices(64, {.permutations = turns,
+                                                                .sites = sites,
+                                                                .translations = sites,
+                                                                .allowed = allowed,
+                                                                .lowest = lowest,
+                                                                .highest = highest});
+    std::vector<mdapy::build::Arrangements> first;
+    for (int threads : {1, 4}) {
+        mdapy::set_num_threads(threads);
+        const auto found = mdapy::build::enumerate_labelings(lattices, 2, exchanges, 1000);
+        if (first.empty()) {
+            first = found;
+        }
+        for (std::size_t i = 0; i < found.size(); ++i) {
+            check(found[i].complete && found[i].stabilizers.size() == 335 &&
+                      found[i].labels == first[i].labels,
+                  "enumeration of labelings");
+        }
+    }
+}
+
 // A crystal of fcc, of two kinds, against plain loops.
 void crystals() {
     const std::int64_t counts[3] = {40, 30, 20};
@@ -2779,6 +2815,7 @@ int main() {
     packed_molecules();
     dislocation_loops();
     crystals();
+    arrangements();
     coverage();
     if (failures == 0) {
         std::printf("all checks passed\n");

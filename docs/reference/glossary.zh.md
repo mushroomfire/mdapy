@@ -35,6 +35,8 @@
 | Wulff 形状（Wulff shape） | 体积一定时表面能最低的形状：每个面到中心的距离与它的表面能成正比；`WulffShape`。详见[纳米颗粒与纳米线](../structures/build/nanoparticles.md)。 |
 | Mackay 二十面体（Mackay icosahedron） | 一个原子外面套上若干完整的二十面体壳层，原子数 13、55、147、…；`build_icosahedron`。 |
 | 原胞（primitive cell） | 晶体最小的周期性晶胞，由 `primitive_cell` 得到 |
+| 衍生结构（derivative structure） | 在母晶体超胞的格点上放置不同组元得到的晶体；`ordered_structures` 列出给定大小以内的全部结构，每个只列一次 |
+| 简并度（degeneracy） | `ordered_structures` 生成的结构所代表的排列方式数，即由对称操作能变成它的排列有多少种，保存在 `info["degeneracy"]` |
 | 副本（copy） | `replicate` 并排放置的体系之一；(n<sub>a</sub>, n<sub>b</sub>, n<sub>c</sub>) 中第 (i, j, l) 个副本的编号为 i + n<sub>a</sub>(j + n<sub>b</sub> l)。 |
 | 合并体系（combined system） | 把两个体系的原子合在一个体系中，使用第一个体系的盒子，由 `combine` 生成；OVITO 称之为合并数据集。 |
 | 文件模式（file pattern） | 带 `*` 的文件名，代表与之匹配的文件，按文件名中数字的顺序排列，例如 `dump.*.lammpstrj`。 |
@@ -709,4 +711,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 36b800a294c1 -->
+<!-- translated from 5c68c7fd863c -->

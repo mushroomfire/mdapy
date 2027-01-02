@@ -103,6 +103,8 @@ large = replicate(unit, (10, 10, 10))
 - `pack_molecules(slab, "water", density=1.0, seed=1)` keeps the atoms of `slab` and fills the
   free volume of its box. It only avoids overlaps: relax and equilibrate before measuring.
 - A random structure needs `seed=` to be made again.
+- All orderings or magnetic orders up to a size: `mdapy.build.ordered_structures`, `magnetic_orders`
+  (an `Enumeration`; `structures/build/enumerate.md`). `len()` first: they grow very fast.
 
 ## More builders and transforms
 

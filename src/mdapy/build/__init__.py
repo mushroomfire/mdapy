@@ -21,6 +21,7 @@ from mdapy.build._dislocation_models import (
     dislocation_cylinder,
     dislocation_quadrupole,
 )
+from mdapy.build._enumerate import Enumeration, magnetic_orders, ordered_structures
 from mdapy.build._extended_defects import (
     insert_dislocation_loop,
     insert_particle,
@@ -59,6 +60,7 @@ __all__ = [
     "Cylinder",
     "DISLOCATIONS",
     "Dislocation",
+    "Enumeration",
     "GrainBoundary",
     "LatticeMatch",
     "MOLECULES",
@@ -89,6 +91,8 @@ __all__ = [
     "insert_dislocation_loop",
     "insert_particle",
     "insert_stacking_fault_tetrahedron",
+    "magnetic_orders",
+    "ordered_structures",
     "pack_molecules",
     "random_alloy",
     "gradient_seeds",

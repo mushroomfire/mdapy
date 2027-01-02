@@ -94,6 +94,9 @@ teach the same step by step.
   `random_alloy`
 - **[Special quasirandom structures](build/sqs.md)** Find a small cell whose near pairs
   are distributed as in a random alloy. `sqs_alloy`
+- **[Ordered structures and magnetic orders](build/enumerate.md)** List every different way
+  to put elements, or moments up and down, on a lattice. `ordered_structures`,
+  `magnetic_orders`
 - **[Point defects, stacking faults and surfaces](build/defects.md)** Add vacancies,
   interstitials and substitutional atoms, slip half of a crystal, or add vacuum.
   `add_vacancies`, `slip`, `add_vacuum`

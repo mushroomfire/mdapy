@@ -17,6 +17,14 @@ cells and sites. `list(STRUCTURES)` lists the names.
 
 ::: mdapy.build.sqs_alloy
 
+## Ordered structures
+
+::: mdapy.build.ordered_structures
+
+::: mdapy.build.magnetic_orders
+
+::: mdapy.build.Enumeration
+
 ## Defects
 
 ::: mdapy.build.add_vacancies

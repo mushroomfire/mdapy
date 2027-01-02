@@ -37,6 +37,8 @@ the top of the page finds any name.
 | Wulff shape | The shape of least surface energy at a given volume: each face is at a distance from the center proportional to its surface energy; `WulffShape`. See [Nanoparticles and nanowires](../structures/build/nanoparticles.md). |
 | Mackay icosahedron | An atom with closed icosahedral shells around it, of 13, 55, 147, … atoms; `build_icosahedron`. |
 | primitive cell | the smallest periodic cell of a crystal, from `primitive_cell` |
+| derivative structure | a crystal made by putting species on the sites of a parent crystal in a supercell; `ordered_structures` lists all of them up to a size, each once |
+| degeneracy | of a structure from `ordered_structures`: the number of arrangements on the sites that symmetry turns into it, `info["degeneracy"]` |
 | copy | One of the systems `replicate` places side by side; copy (i, j, l) of (n<sub>a</sub>, n<sub>b</sub>, n<sub>c</sub>) is number i + n<sub>a</sub>(j + n<sub>b</sub> l). |
 | combined system | The atoms of two systems in one, in the box of the first, as `combine` makes it; OVITO calls it combining datasets. |
 | file pattern | A file name with `*`, standing for the files it matches, in the order of the numbers in their names, such as `dump.*.lammpstrj`. |

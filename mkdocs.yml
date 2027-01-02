@@ -131,6 +131,7 @@ plugins:
             Crystals: 晶体
             Random alloys: 随机合金
             Special quasirandom structures: 特殊准随机结构
+            Ordered structures and magnetic orders: 有序结构与磁序
             Point defects, stacking faults and surfaces: 点缺陷、层错与表面
             Surfaces and slip systems: 表面与滑移系
             Dislocations: 位错
@@ -748,6 +749,7 @@ nav:
           - Crystals: structures/build/crystals.md
           - Random alloys: structures/build/alloys.md
           - Special quasirandom structures: structures/build/sqs.md
+          - Ordered structures and magnetic orders: structures/build/enumerate.md
           - Point defects, stacking faults and surfaces: structures/build/defects.md
           - Surfaces and slip systems: structures/build/slip-systems.md
           - Dislocations: structures/build/dislocations.md

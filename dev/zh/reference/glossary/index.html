@@ -3370,6 +3370,10 @@
 <td>光频下的介电张量；虚部代表吸收，折射率、反射率和吸收系数由它得到（<code>DielectricFunction</code>，来自 <code>ElectronicStructure.dielectric_function</code>）。见<a href="../../dft/dielectric-function/">光学谱</a></td>
 </tr>
 <tr>
+<td>RPA 能量、精确交换（RPA energy, exact exchange）</td>
+<td>把泛函的交换和关联换成占据能带的精确交换和无规相近似（RPA）关联后的晶胞能量；RPA 关联由独立电子在虚频率下的响应得到，包含范德华吸引；使用 PBE 能带时记作 (EXX+RPA)@PBE（<code>RPAEnergy</code>，来自 <code>ElectronicStructure.rpa</code>）。见<a href="../../dft/rpa/">精确交换与 RPA 能量</a></td>
+</tr>
+<tr>
 <td>自由载流子、等离子体频率、阻尼（free carriers, plasma frequency, damping）</td>
 <td>金属费米面处的电子，受电场加速；ω<sub>p</sub>² 衡量它们的数量和轻重，阻尼 ħ/τ 衡量它们失去动量的快慢。见<a href="../../dft/dielectric-function/#the-damping-of-a-metal">光学谱</a></td>
 </tr>
@@ -4814,7 +4818,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 52c932e793e9 -->
+<!-- translated from d36c35df9075 -->
 
 
 

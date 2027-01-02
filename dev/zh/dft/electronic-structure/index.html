@@ -1038,6 +1038,8 @@
       
         
       
+        
+      
     
     
     
@@ -1346,6 +1348,34 @@
     
   
     原子的电荷与磁矩
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rpa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    精确交换与 RPA 能量
   
 
     
@@ -2484,6 +2514,11 @@
 <td>金属中电子与声子的耦合（<a href="../electron-phonon/">详见</a>）</td>
 </tr>
 <tr>
+<td><code>rpa(mesh=None, *, exchange_mesh=None, cutoff=None, frequencies=16)</code></td>
+<td><a href="../rpa/#results"><code>RPAEnergy</code></a></td>
+<td>采用精确交换和无规相近似关联的能量，单位 eV</td>
+</tr>
+<tr>
 <td><code>mesh_error(fold=2)</code></td>
 <td><code>MeshError</code></td>
 <td>k 点网格引起的能量误差，单位 eV/原子（<a href="../convergence/#the-error-of-the-mesh">详见</a>）</td>
@@ -2569,13 +2604,13 @@
 </tr>
 </tbody>
 </table>
-<p>其他方法的错误列在各自的页面：<a href="../bonding/#errors"><code>cohp</code></a>、<a href="../stm/#errors"><code>stm</code> 和 <code>local_dos</code></a>、<a href="../hyperfine/#errors"><code>hyperfine</code></a>、<a href="../zero-field-splitting/#errors"><code>zero_field_splitting</code></a>、<a href="../dielectric-function/#errors"><code>dielectric_function</code></a>、<a href="../hessian-labels/#errors"><code>hessian</code></a>、<a href="../electron-phonon/#errors"><code>electron_phonon</code></a> 和 <a href="../magnetic-anisotropy/#errors"><code>magnetic_anisotropy</code></a>。多个进程共同计算时，所有进程都会抛出错误。</p>
+<p>其他方法的错误列在各自的页面：<a href="../bonding/#errors"><code>cohp</code></a>、<a href="../stm/#errors"><code>stm</code> 和 <code>local_dos</code></a>、<a href="../hyperfine/#errors"><code>hyperfine</code></a>、<a href="../zero-field-splitting/#errors"><code>zero_field_splitting</code></a>、<a href="../dielectric-function/#errors"><code>dielectric_function</code></a>、<a href="../hessian-labels/#errors"><code>hessian</code></a>、<a href="../electron-phonon/#errors"><code>electron_phonon</code></a>、<a href="../rpa/#errors"><code>rpa</code></a> 和 <a href="../magnetic-anisotropy/#errors"><code>magnetic_anisotropy</code></a>。多个进程共同计算时，所有进程都会抛出错误。</p>
 <p>某些设置只能用于一部分方法，用在其他方法上时会抛出 <code>InvalidParameter</code>。每个方法的页面都列出了这些设置。下面两类计算的限制尤其多：</p>
 <ul>
 <li><strong><a href="../constraints/">约束磁矩</a>。</strong> 目前还不能计算能带，因为在固定密度下求解能带时，会漏掉约束磁矩的那个场。因此 <code>energies</code>、<code>band_structure</code>、<code>dos</code> 和其他需要能带的方法都不能用。网格上的标量场、<code>bader</code>、<code>hyperfine</code> 和 <code>work_function</code> 仍然可用。</li>
-<li><strong><a href="../functionals/#hse06-bands">HSE06</a>。</strong> <code>mesh_error</code>、<code>magnetic_anisotropy</code>、<code>dielectric</code>、<code>dielectric_function</code>、<code>phonons</code>、<code>hessian</code>、<code>electron_phonon</code> 和 <code>stm</code> 都不能用。如果自洽计算的进程数超过 k 点数乘以自旋数，以致几个进程分担了同一个 k 点的能带，那么所有需要计算能带的方法也都不能用。</li>
+<li><strong><a href="../functionals/#hse06-bands">HSE06</a>。</strong> <code>mesh_error</code>、<code>magnetic_anisotropy</code>、<code>dielectric</code>、<code>dielectric_function</code>、<code>phonons</code>、<code>hessian</code>、<code>electron_phonon</code>、<code>stm</code> 和 <code>rpa</code> 都不能用。如果自洽计算的进程数超过 k 点数乘以自旋数，以致几个进程分担了同一个 k 点的能带，那么所有需要计算能带的方法也都不能用。</li>
 </ul>
-<!-- translated from d19accfdc3f3 -->
+<!-- translated from 69ac0b9b1608 -->
 
 
 

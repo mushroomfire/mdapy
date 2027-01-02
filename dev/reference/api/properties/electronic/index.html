@@ -1882,6 +1882,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.rpa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rpa
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.phonons" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2475,6 +2486,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.RPAEnergy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RPAEnergy
+      
+    </span>
+  </a>
   
 </li>
       
@@ -3494,6 +3516,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.rpa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rpa
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.phonons" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4087,6 +4120,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.RPAEnergy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RPAEnergy
+      
+    </span>
+  </a>
   
 </li>
       
@@ -6109,6 +6153,170 @@ with a charge.</p>
               <div class="doc-md-description">
                 <p>If a band does not converge, or if the bands do not reach the
 highest photon energy.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.ElectronicStructure.rpa" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">rpa</span>
+
+
+<a href="#mdapy.properties.electronic.ElectronicStructure.rpa" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">rpa</span><span class="p">(</span><span class="n">mesh</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">exchange_mesh</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">frequencies</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The energy with exact exchange and the correlation energy of the
+random-phase approximation, both of the bands of the self-consistent
+field, all those of its plane waves.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>mesh</code>
+            </td>
+            <td>
+                  <code>int32 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of wave vectors along each reciprocal lattice vector, one
+count or (3,) int32, of a mesh through Γ. Default that of the
+self-consistent field.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>exchange_mesh</code>
+            </td>
+            <td>
+                  <code>int32 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The same of the exact exchange of an insulator. Default twice
+<code>mesh</code>; a metal takes <code>mesh</code> alone.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cutoff</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Largest kinetic energy in eV of the plane waves of the response,
+at most two thirds of <code>encut</code>. Default half of <code>encut</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>frequencies</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of imaginary frequencies. Default 16.</p>
+              </div>
+            </td>
+            <td>
+                  <code>16</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="RPAEnergy
+
+
+  
+      dataclass
+   (mdapy.properties._rpa.RPAEnergy)" href="#mdapy.properties.electronic.RPAEnergy">RPAEnergy</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The energy and its parts, the correlation energy for each cutoff,
+and the dielectric tensor at the imaginary frequencies.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a mesh, a cutoff or frequencies that are not positive, a
+cutoff above two thirds of <code>encut</code>, an <code>exchange_mesh</code> of a
+metal, a cell that does not fit the GPU, a metal with the smearing
+of Methfessel and Paxton or of Marzari and Vanderbilt, or with
+ultrasoft or PAW pseudopotentials, r2SCAN, HSE06, an electron
+temperature, spinors, constrained moments, a total magnetization,
+the dipole correction, DFT+U, an excited state or a cell with a
+charge.</p>
               </div>
             </td>
           </tr>
@@ -11152,6 +11360,245 @@ are not principal axes.</p>
     </div>
 
 </div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.electronic.RPAEnergy" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">RPAEnergy</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.electronic.RPAEnergy" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">RPAEnergy</span><span class="p">(</span><span class="n">energy</span><span class="p">,</span> <span class="n">error</span><span class="p">,</span> <span class="n">exchange</span><span class="p">,</span> <span class="n">correlation</span><span class="p">,</span> <span class="n">semilocal</span><span class="p">,</span> <span class="n">entropy_term</span><span class="p">,</span> <span class="n">cutoffs</span><span class="p">,</span> <span class="n">correlations</span><span class="p">,</span> <span class="n">frequencies</span><span class="p">,</span> <span class="n">dielectric</span><span class="p">,</span> <span class="n">plasma_frequency</span><span class="p">,</span> <span class="n">mesh</span><span class="p">,</span> <span class="n">exchange_mesh</span><span class="p">,</span> <span class="n">bands</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The energy of a cell with the exact exchange and the correlation energy
+of the random-phase approximation of the bands of its self-consistent
+field.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.RPAEnergy.energy">energy</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The energy in eV: that of the self-consistent field with <code>semilocal</code>
+replaced by <code>exchange</code> and <code>correlation</code>. With a smearing it is
+extrapolated to zero width, unlike the free energy that <code>DFT</code>
+gives: <code>energy + entropy_term / 2</code> is the free energy with the
+same two replaced.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.RPAEnergy.error">error</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The uncertainty in eV of <code>correlation</code> from the cutoff of the
+response, by how much the limit changes when it is taken from the upper
+half of <code>cutoffs</code>. It holds nothing of the mesh or of <code>encut</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.RPAEnergy.exchange">exchange</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The exact exchange energy of the valence electrons in eV.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.RPAEnergy.correlation">correlation</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Their correlation energy in eV, without a cutoff of the response; of a
+metal with the part of the zero wave vector of both.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.RPAEnergy.semilocal">semilocal</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The exchange-correlation energy of the density of the valence electrons
+in eV, by the functional of the self-consistent field.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.RPAEnergy.entropy_term">entropy_term</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>-TS of the occupations of the self-consistent field in eV, zero or
+below, and zero of an insulator with <code>smearing="fixed"</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.RPAEnergy.cutoffs">cutoffs</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(C,) float64 cutoffs of the response in eV, from the largest.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.RPAEnergy.correlations">correlations</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(C,) float64 the correlation energy in eV with each of <code>cutoffs</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.RPAEnergy.frequencies">frequencies</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(F,) float64 the imaginary frequencies in eV.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.RPAEnergy.dielectric">dielectric</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(F, 3, 3) float64 the dielectric tensor at each of <code>frequencies</code>, of
+the transitions between the bands, with local fields.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.RPAEnergy.plasma_frequency">plasma_frequency</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3, 3) float64 the squared plasma frequency of the free carriers in
+eV², zero of an insulator.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.RPAEnergy.mesh">mesh</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) int32 wave vectors along each reciprocal lattice vector.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.RPAEnergy.exchange_mesh">exchange_mesh</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) int32 those of the exchange.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.RPAEnergy.bands">bands</span></code></td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of bands: as many as plane waves.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
 
 
 

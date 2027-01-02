@@ -771,6 +771,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/dft/projections/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/dft/rpa/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/dft/rpa/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/dft/rpa/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/dft/scf/</loc>
         <lastmod>2027-01-02</lastmod>
         <changefreq>daily</changefreq>
@@ -3170,6 +3177,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/dft/projections/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devdft/projections/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/dft/rpa/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/dft/rpa/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devdft/rpa/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/dft/scf/</loc>

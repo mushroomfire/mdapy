@@ -1038,6 +1038,8 @@
       
         
       
+        
+      
     
     
     
@@ -2093,6 +2095,7 @@
 <li><strong><a href="unfolding/">能带反折叠</a></strong> 把超胞的能带还原到原胞的路径上。<code>unfold</code></li>
 <li><strong><a href="fields/">网格上的密度与势</a></strong> 以三维数据的形式得到电荷密度、磁化强度、势和 ELF。<code>density</code>、<code>magnetization</code>、<code>elf</code></li>
 <li><strong><a href="charges/">原子的电荷与磁矩</a></strong> 每个原子分到多少电子，可以按 Hirshfeld 权重、Bader 分割面或轨道投影来划分。<code>hirshfeld</code>、<code>bader</code></li>
+<li><strong><a href="rpa/">精确交换与 RPA 能量</a></strong> 由全部能带计算小晶胞的能量，比 PBE 更准确，并包含层与层之间的吸引。<code>rpa</code></li>
 </ul>
 </div>
 <h2 id="phonons-and-response">声子与响应<a class="headerlink" href="#phonons-and-response" title="Permanent link">&para;</a></h2>
@@ -2155,7 +2158,7 @@ flowchart TB
 </ul>
 <h2 id="what-comes-out">输出结果<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p>DFT 的结果与势函数的结果形式相同，所以用法也相同，可以用于<a href="../simulation/minimize/">能量最小化</a>、<a href="../simulation/running/">分子动力学</a>、<a href="../properties/">性质计算</a>和<a href="../mlip/">训练集</a>。电子结构的结果有两种：表格和数组可以直接<a href="../analysis/visualization/plots/">画图</a>，<code>VolumetricField</code> 网格数据可以画成<a href="../analysis/isosurface/">等值面</a>，也可以写入文件。<a href="../examples/dft-potential/">从 DFT 得到势函数</a>这个例子从准备结构、标注开始，一直做到训练出势函数。</p>
-<!-- translated from 219643a1a762 -->
+<!-- translated from 20460418bf41 -->
 
 
 

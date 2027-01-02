@@ -1036,6 +1036,8 @@
       
         
       
+        
+      
     
     
     
@@ -1344,6 +1346,34 @@
     
   
     Charges and moments of the atoms
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rpa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exact exchange and RPA energies
   
 
     
@@ -2508,6 +2538,11 @@ are fixed.</p>
 <td>for a metal, the coupling between electrons and phonons (<a href="../electron-phonon/">page</a>)</td>
 </tr>
 <tr>
+<td><code>rpa(mesh=None, *, exchange_mesh=None, cutoff=None, frequencies=16)</code></td>
+<td><a href="../rpa/#results"><code>RPAEnergy</code></a></td>
+<td>the energy with exact exchange and the correlation of the random-phase approximation, eV</td>
+</tr>
+<tr>
 <td><code>mesh_error(fold=2)</code></td>
 <td><code>MeshError</code></td>
 <td>the error of the energy caused by the mesh of k-points, eV per atom (<a href="../convergence/#the-error-of-the-mesh">page</a>)</td>
@@ -2603,7 +2638,8 @@ if the self-consistent field does not converge. Its methods raise:</p>
 <a href="../zero-field-splitting/#errors"><code>zero_field_splitting</code></a>,
 <a href="../dielectric-function/#errors"><code>dielectric_function</code></a>,
 <a href="../hessian-labels/#errors"><code>hessian</code></a>,
-<a href="../electron-phonon/#errors"><code>electron_phonon</code></a> and
+<a href="../electron-phonon/#errors"><code>electron_phonon</code></a>,
+<a href="../rpa/#errors"><code>rpa</code></a> and
 <a href="../magnetic-anisotropy/#errors"><code>magnetic_anisotropy</code></a>. When several processes share the
 calculation, all of them raise the error.</p>
 <p>Some settings of the calculator do not work with every method, which then raises
@@ -2615,8 +2651,8 @@ particular support only some of the methods:</p>
   This rules out <code>energies</code>, <code>band_structure</code>, <code>dos</code> and every other method that needs
   bands. The fields on the grid, <code>bader</code>, <code>hyperfine</code> and <code>work_function</code> still work.</li>
 <li><strong><a href="../functionals/#hse06-bands">HSE06</a>.</strong> <code>mesh_error</code>, <code>magnetic_anisotropy</code>,
-  <code>dielectric</code>, <code>dielectric_function</code>, <code>phonons</code>, <code>hessian</code>, <code>electron_phonon</code> and <code>stm</code>
-  never work. No method that computes bands works if the self-consistent field ran on more
+  <code>dielectric</code>, <code>dielectric_function</code>, <code>phonons</code>, <code>hessian</code>, <code>electron_phonon</code>, <code>stm</code>
+  and <code>rpa</code> never work. No method that computes bands works if the self-consistent field ran on more
   processes than there are k-points times spins, so that several processes shared the
   bands of one k-point.</li>
 </ul>

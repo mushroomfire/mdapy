@@ -1034,6 +1034,8 @@
       
         
       
+        
+      
     
     
     
@@ -1580,6 +1582,17 @@
     <span class="md-ellipsis">
       
         Laser pulses
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exact-exchange-and-rpa-energies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exact exchange and RPA energies
       
     </span>
   </a>
@@ -2692,6 +2705,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#exact-exchange-and-rpa-energies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exact exchange and RPA energies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#stm-images" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3062,6 +3086,12 @@ functional, where what remains is the error of the pseudopotentials.</p>
 <td><code>pp.x</code> on the same input; the energies of the bands; plane waves of a much higher cutoff</td>
 <td>1e-7 to 1e-5 of the largest value of <code>pp.x</code>; from 3 to 6 Å above flat surfaces the average within 4 % of the high cutoff</td>
 <td><a href="#stm-images">STM images</a></td>
+</tr>
+<tr>
+<td>exact exchange and RPA correlation</td>
+<td>formulas in NumPy, the electron gas, ABINIT with the same pseudopotential</td>
+<td>response and energies 1e-12 of NumPy, its long waves 1e-8; silicon: exchange 1e-6 hartree from ABINIT, correlation without the long waves at <strong>q</strong> = 0 8e-6</td>
+<td><a href="#exact-exchange-and-rpa-energies">Exact exchange and RPA energies</a></td>
 </tr>
 <tr>
 <td>charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06</td>
@@ -12440,6 +12470,249 @@ is halved. The currents agree to 5e-5 of their largest value at the shorter step
 moving atoms of 1 u was compared in two steps: MDAPY with a NumPy program of the same
 equations, and that program with ABACUS. The largest differences of the energy are 8e-6 and
 1.0e-5 hartree of 0.165 gained, with steps of 4.5 as.</p>
+<h2 id="exact-exchange-and-rpa-energies">Exact exchange and RPA energies<a class="headerlink" href="#exact-exchange-and-rpa-energies" title="Permanent link">&para;</a></h2>
+<p><a href="../rpa/"><code>rpa</code></a> is compared with formulas written out in NumPy, with the electron gas and with
+ABINIT 10.0.3. The largest differences that the tests find are:</p>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Compared with</th>
+<th>Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>response at <strong>q</strong> ≠ 0, its determinant and trace, exchange; one and two spins, partly filled bands</td>
+<td>NumPy, for random potentials in a skewed cell</td>
+<td>1e-11 relative</td>
+</tr>
+<tr>
+<td>long waves of the response at <strong>q</strong> = 0</td>
+<td>NumPy, with the velocities from differences of the Hamiltonian</td>
+<td>1.4e-8 relative</td>
+</tr>
+<tr>
+<td>strength of the free electrons from the sum rule</td>
+<td>NumPy, second differences of the Hamiltonian</td>
+<td>1.3e-3 relative</td>
+</tr>
+<tr>
+<td>exchange and correlation of electrons without a potential, on a mesh of wave vectors</td>
+<td>NumPy, from plane waves</td>
+<td>2e-12 relative</td>
+</tr>
+<tr>
+<td>the formulas in NumPy themselves: correlation of the uniform electron gas, r<sub>s</sub> = 1, 2 and 5</td>
+<td>Perdew and Wang's fit of RPA</td>
+<td>6e-5, 4e-6 and 2e-5 hartree per electron</td>
+</tr>
+<tr>
+<td>all bands of silicon</td>
+<td>the iterative eigensolver</td>
+<td>2e-11 eV</td>
+</tr>
+<tr>
+<td>dielectric tensor of silicon at imaginary frequencies, without local fields</td>
+<td>the Kramers-Kronig integral of <a href="../dielectric-function/"><code>dielectric_function</code></a></td>
+<td>3e-4 relative</td>
+</tr>
+<tr>
+<td>silicon with and without its symmetry</td>
+<td>each other</td>
+<td>4e-7 eV</td>
+</tr>
+<tr>
+<td>silicon without spin and with two equal spins, self-consistent to 1e-10</td>
+<td>each other</td>
+<td>5e-7 eV</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ABINIT</strong> computed silicon with the same pseudopotential, a lattice constant of 10.26 bohr, a
+cutoff of 10 hartree, 200 bands and the same plane waves of the response up to 5 hartree. All
+energies are in hartree per cell:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">2 × 2 × 2: MDAPY</th>
+<th style="text-align: right;">ABINIT</th>
+<th style="text-align: right;">4 × 4 × 4: MDAPY</th>
+<th style="text-align: right;">ABINIT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>exact exchange</td>
+<td style="text-align: right;">−2.188975</td>
+<td style="text-align: right;">−2.188975</td>
+<td style="text-align: right;">−2.133911</td>
+<td style="text-align: right;">−2.133910</td>
+</tr>
+<tr>
+<td>correlation, <strong>q</strong> ≠ 0</td>
+<td style="text-align: right;">−0.367710</td>
+<td style="text-align: right;">−0.367702</td>
+<td style="text-align: right;">−0.420921</td>
+<td style="text-align: right;">−0.420920</td>
+</tr>
+<tr>
+<td>correlation, <strong>q</strong> = 0 without its long waves</td>
+<td style="text-align: right;">−0.039326</td>
+<td style="text-align: right;">−0.039326</td>
+<td style="text-align: right;">−0.004807</td>
+<td style="text-align: right;">−0.004807</td>
+</tr>
+<tr>
+<td>long waves at <strong>q</strong> = 0</td>
+<td style="text-align: right;">−0.157176</td>
+<td style="text-align: right;">not included</td>
+<td style="text-align: right;">−0.007679</td>
+<td style="text-align: right;">not included</td>
+</tr>
+</tbody>
+</table>
+<p>The last row is the remaining difference between the two programs. At <strong>q</strong> = 0 the
+Coulomb interaction diverges, and MDAPY adds the contribution of the dielectric tensor there, which
+ABINIT leaves out of this energy. It vanishes with the mesh, so both have the same limit: with a cutoff
+of 4 hartree the correlation energy is −0.5460, −0.4232, −0.4221 and −0.4225 with it on 2, 4, 6
+and 8 wave vectors along each direction, and −0.3952, −0.4155, −0.4206 and −0.4219 without.
+Two settings matter for such a comparison. The printed exchange energy of ABINIT is right only
+with <code>ixc_sigma 40</code>; otherwise it is 999 times too large. ABINIT also chooses the plane waves of the
+response by |<strong>G</strong>|, and MDAPY by |<strong>q</strong> + <strong>G</strong>|, so for the table MDAPY was given the plane waves of
+ABINIT.</p>
+<p><strong>Aluminum</strong> was compared at three lattice constants, with 18 hartree, Fermi-Dirac smearing of
+0.005 hartree and the occupations of PBE in both programs. The exchange here is the one with the product
+of the occupations, which ABINIT computes, not the smaller of the two that <code>rpa</code> uses:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">7.45 bohr: MDAPY</th>
+<th style="text-align: right;">ABINIT</th>
+<th style="text-align: right;">7.63 bohr: MDAPY</th>
+<th style="text-align: right;">ABINIT</th>
+<th style="text-align: right;">7.81 bohr: MDAPY</th>
+<th style="text-align: right;">ABINIT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>exact exchange, 6 × 6 × 6</td>
+<td style="text-align: right;">−0.690208</td>
+<td style="text-align: right;">−0.690208</td>
+<td style="text-align: right;">−0.673145</td>
+<td style="text-align: right;">−0.673038</td>
+<td style="text-align: right;">−0.657122</td>
+<td style="text-align: right;">−0.657079</td>
+</tr>
+<tr>
+<td>correlation, <strong>q</strong> ≠ 0, 4 × 4 × 4</td>
+<td style="text-align: right;">−0.172668</td>
+<td style="text-align: right;">−0.172666</td>
+<td style="text-align: right;">−0.171391</td>
+<td style="text-align: right;">−0.171260</td>
+<td style="text-align: right;">−0.170204</td>
+<td style="text-align: right;">−0.170124</td>
+</tr>
+</tbody>
+</table>
+<p>The differences of up to 1.3e-4 hartree come from small terms that are missing in the numbers of ABINIT.
+When MDAPY leaves out the occupations below 0.005 in the exchange, the two agree to 5e-6 hartree, and
+when it leaves out the pairs of bands whose occupations differ by less than 0.01 in the correlation, to
+3e-7 hartree.</p>
+<p><strong>The long waves of a metal</strong> can be treated in three ways: with the strength of the free electrons
+from the sum rule, as <code>rpa</code> does, with their strength from the Fermi surface, or not at all. For
+aluminum with 500 eV, the cubic lattice constant in Å is, before the extrapolation to no smearing:</p>
+<table>
+<thead>
+<tr>
+<th>mesh</th>
+<th style="text-align: right;">smearing</th>
+<th style="text-align: right;">sum rule</th>
+<th style="text-align: right;">Fermi surface</th>
+<th style="text-align: right;">left out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6 × 6 × 6</td>
+<td style="text-align: right;">0.15 eV</td>
+<td style="text-align: right;">4.0030</td>
+<td style="text-align: right;">4.0037</td>
+<td style="text-align: right;">4.0007</td>
+</tr>
+<tr>
+<td>8 × 8 × 8</td>
+<td style="text-align: right;">0.15 eV</td>
+<td style="text-align: right;">4.0027</td>
+<td style="text-align: right;">4.0027</td>
+<td style="text-align: right;">4.0018</td>
+</tr>
+<tr>
+<td>10 × 10 × 10</td>
+<td style="text-align: right;">0.1 eV</td>
+<td style="text-align: right;">4.0031</td>
+<td style="text-align: right;">4.0036</td>
+<td style="text-align: right;">4.0027</td>
+</tr>
+</tbody>
+</table>
+<p>Leaving the long waves out changes the energy by 35, 15 and 7.5 meV on the three meshes. An
+<code>encut</code> of 800 eV moves the lattice constant by less than 0.0001 Å.</p>
+<p><strong>The 2s and 2p electrons of aluminum</strong> explain why this is shorter than the published 4.037 Å
+(<a href="../../reference/references/#harl2010">Harl, Schimka and Kresse 2010</a>). The same calculation was
+made with a pseudopotential of SG15 that has them in the valence, with 1600 eV, a response
+up to 800 eV, and the same mesh, smearing and volumes. The lattice constants in Å, extrapolated to no smearing, are:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">3 electrons</th>
+<th style="text-align: right;">11 electrons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PBE</td>
+<td style="text-align: right;">4.036</td>
+<td style="text-align: right;">4.043</td>
+</tr>
+<tr>
+<td>exact exchange alone, 6 × 6 × 6</td>
+<td style="text-align: right;">4.072</td>
+<td style="text-align: right;">4.163</td>
+</tr>
+<tr>
+<td>exact exchange alone, 8 × 8 × 8</td>
+<td style="text-align: right;">4.072</td>
+<td style="text-align: right;">4.155</td>
+</tr>
+<tr>
+<td>exact exchange and RPA, 6 × 6 × 6</td>
+<td style="text-align: right;">4.001</td>
+<td style="text-align: right;">4.034</td>
+</tr>
+<tr>
+<td>published, PAW, exact exchange and RPA</td>
+<td style="text-align: right;">4.037</td>
+<td style="text-align: right;">4.033</td>
+</tr>
+</tbody>
+</table>
+<p>The value of PBE with 11 electrons is the same from 1100 to 1900 eV. The cutoff of the response leaves an
+uncertainty of 0.19 eV in the correlation energy, but it changes by only 1 meV over the volumes:
+the largest cutoff without the extrapolation gives 4.036 Å.</p>
+<p>With 11 electrons the exchange can be divided into that of the 2s2p states, that of the valence
+electrons and that between the two. If only the part between the two is exact and the rest is PBE,
+the lattice constant becomes 0.005 to 0.007 Å shorter, so this part does not cause the
+difference. If only the part of the valence electrons is exact, it is 4.162 and 4.155 Å on the two
+meshes, which is nearly all of the change. For these rows, the field was made self-consistent on the mesh of the
+exchange. Exact
+exchange alone is then longer than the published 4.104 Å, and the cause of that is not known.
+Silicon was not tested in this way.</p>
+<p>The tests of <code>rpa</code> pass on an NVIDIA V100 and on an AMD MI250X.</p>
 <h2 id="stm-images">STM images<a class="headerlink" href="#stm-images" title="Permanent link">&para;</a></h2>
 <p><a href="../stm/"><code>local_dos</code> and <code>stm</code></a> add up the states between two energies. The tests check, each
 time they run:</p>

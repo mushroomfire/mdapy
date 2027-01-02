@@ -24,6 +24,7 @@
 #include <cstring>
 #include <memory>
 #include <random>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <thread>
@@ -34,6 +35,7 @@
 #include "analysis/distribution.h"
 #include "analysis/dislocations.h"
 #include "analysis/geometry.h"
+#include "analysis/grain_boundaries.h"
 #include "analysis/detector.h"
 #include "analysis/diffraction_contrast.h"
 #include "analysis/multislice.h"
@@ -1494,6 +1496,44 @@ void surface_mesh() {
     }
 }
 
+// The faces between two grains projected on their mean normals: the same for
+// any number of threads, and a flat boundary of rough faces is projected flat.
+void grain_boundaries() {
+    std::mt19937 rng(21);
+    std::uniform_real_distribution<double> unit(0.0, 20.0), tilt(-0.5, 0.5);
+    const std::size_t n = 20000;
+    std::vector<double> midpoints, vectors;
+    std::vector<std::int64_t> pairs;
+    for (std::size_t i = 0; i < n; ++i) {
+        midpoints.insert(midpoints.end(), {unit(rng), unit(rng), 10.0});
+        vectors.insert(vectors.end(), {tilt(rng), tilt(rng), 1.0});
+        pairs.push_back(static_cast<std::int64_t>(i % 2));
+    }
+    const double matrix[9] = {20, 0, 0, 0, 20, 0, 0, 0, 20};
+    const double origin[3] = {0, 0, 0};
+    const bool pbc[3] = {true, true, true};
+    std::vector<double> first, areas(n);
+    for (int threads : kThreads) {
+        mdapy::set_num_threads(threads);
+        mdapy::analysis::projected_areas(
+            {.midpoints = midpoints, .vectors = vectors, .pairs = pairs},
+            {.matrix = std::span<const double, 9>(matrix),
+             .origin = std::span<const double, 3>(origin),
+             .pbc = std::span<const bool, 3>(pbc)},
+            3.0, areas);
+        if (threads == kThreads[0]) {
+            first = areas;
+        }
+        check(areas == first, "the boundary areas are the same for any thread count");
+        double total = 0.0;
+        for (const double a : areas) {
+            total += a;
+        }
+        check(std::abs(total / static_cast<double>(n) - 1.0) < 0.01,
+              "a rough flat boundary has the area of its projection");
+    }
+}
+
 // The dislocation analysis of the crystal around a void: structures,
 // clusters, the elastic mapping, the meshes and the circuits.
 void dislocations() {
@@ -2683,6 +2723,7 @@ int main() {
     structure_identification();
     polyhedral_template_matching();
     surface_mesh();
+    grain_boundaries();
     dislocations();
     calculators();
     trajectories();

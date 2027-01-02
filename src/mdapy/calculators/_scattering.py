@@ -283,9 +283,10 @@ def _smoothed(q: np.ndarray, s: np.ndarray, cutoff: float) -> np.ndarray:
 
     Below the first point S(q) goes on with the mean of the first three, as a
     liquid's hardly changes there; beyond the last it is 1. Each errs within
-    about 2 π / cutoff of that end only, where _Set leaves the points out. The window has no q_damp: what the
-    instrument damped is damped in the measured curve already, and the model
-    alone is to be damped as it is."""
+    about 2 π / cutoff of that end only, where _Set leaves the points out.
+
+    The window has no q_damp: what the instrument damped is damped in the
+    measured curve already, and only the model is still to be damped."""
     step = float(q[1] - q[0])
     before = np.arange(q[0] - step, 0.0, -step)[::-1]
     full = np.concatenate([before, q])

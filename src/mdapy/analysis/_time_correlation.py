@@ -66,7 +66,9 @@ def _check_runs(runs: tuple) -> None:
 class _Reader:
     """The columns of the frames of the runs of one calculation, the atoms in
     the order of the first frame of each run, and what the runs must share.
-    With unwrap the positions follow the atoms through the boundaries."""
+    With unwrap the positions follow the atoms through the boundaries. The
+    column "box" is the box of the frame, (5, 3) float64: its vectors, its
+    origin and its periodic directions."""
 
     def __init__(
         self,
@@ -167,6 +169,10 @@ class _Reader:
                 before = time
             values = []
             for column in self.columns:
+                if column == "box":
+                    box = frame.box
+                    values.append(np.vstack([box.matrix, box.origin, box.pbc]))
+                    continue
                 x = np.asarray(frame[column], dtype=np.float64)
                 x = x if match is None else x[match]
                 if unwrapping is not None and column == "positions":

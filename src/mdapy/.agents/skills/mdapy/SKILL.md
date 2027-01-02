@@ -141,7 +141,7 @@ marked with a file, read that file first: it holds what goes wrong there.
 | grains; stacking faults | `mdapy.identify.GrainSegmentation`, `mdapy.identify.PlanarFaults` | `analysis/grain-segmentation.md` |
 | dislocation lines | `mdapy.analysis.DislocationAnalysis` | `analysis/dislocations.md` |
 | g(r); S(q) | `mdapy.analysis.RadialDistributionFunction`, `mdapy.analysis.StructureFactor` | `analysis/rdf.md` |
-| diffusion | `mdapy.analysis.MeanSquaredDisplacement` | `analysis/msd.md` |
+| diffusion; atomic jumps | `mdapy.analysis.MeanSquaredDisplacement`, `mdapy.analysis.AtomicJumps` | `analysis/msd.md`, `analysis/jumps.md` |
 | Voronoi volumes | `mdapy.analysis.VoronoiAnalysis` | `analysis/voronoi.md` |
 | short-range order | `mdapy.analysis.WarrenCowley` | `analysis/warren-cowley.md` |
 | atomic strain; vacancies of a cascade | `mdapy.analysis.AtomicStrain`, `mdapy.analysis.WignerSeitz` | `analysis/atomic-strain.md` |

@@ -441,6 +441,9 @@
 | 磁振子、自旋波（magnon, spin wave） | 绕轴依次转动的磁矩形成的波，能量 hν；线性理论中用 [`spin_waves`](../properties/spin-waves.md) 和 `Exchange.magnons`，由一段模拟得到时用 `SpinStructureFactor` |
 | 线性自旋波理论（linear spin-wave theory） | 把磁结构的能量按磁矩的小转动展开到二阶，其量子是彼此没有相互作用的磁振子；对 0 K 下只有交换作用的铁磁体是精确的，对其他磁结构是 1/S 展开的领头阶；`mdapy.properties.magnetism.spin_waves`。见[自旋波](../properties/spin-waves.md) |
 | 磁形状因子（magnetic form factor） | 磁性离子的磁化强度有一定的空间范围，它的中子散射因此随 **q** 的长度减弱，形状因子就是这个减弱因子；这里指自旋部分。见[形状因子](../properties/spin-waves.md#form-factors) |
+| 原子跳跃（atomic jump） | 晶体中原子所在格点的改变，由 `AtomicJumps` 判定：原子进入另一个格点的芯区之前一直算在原格点上。见[原子跳跃](../analysis/jumps.md) |
+| 芯区（core of a site） | 以格点为球心的球，默认半径是到最近邻格点距离的 0.4 倍，原子进入它才算换了格点 |
+| 回穿、返回（recrossing, returns） | 最近格点的改变中不算跳跃的比例，以及被其格点上下一次跳跃撤销的跳跃比例；`AtomicJumpsResult` |
 | 自 Van Hove 函数（self Van Hove function） | G<sub>s</sub>(r, t)，原子从起点经时间 t 后到达位置的密度，以距离分布 4πr² G<sub>s</sub>（1/Å）给出；`SelfVanHove` |
 | 非高斯参数（non-Gaussian parameter） | 某时间内位移的 α₂ = 3⟨r⁴⟩ / (5⟨r²⟩²) − 1，高斯分布时为 0，原子运动越不均匀越大；`SelfVanHoveResult.non_gaussian` |
 | 键取向关联（bond-orientational correlation） | G<sub>l</sub>(r)，距离 r 处两原子的键取向一致程度，由 Steinhardt 参数的球谐 q<sub>lm</sub> 得到：单晶中为 1，彼此毫不相关的环境间为 0；`BondOrientationalCorrelation`。 |
@@ -713,4 +716,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from c30bdf5c30a8 -->
+<!-- translated from fc924f27adce -->

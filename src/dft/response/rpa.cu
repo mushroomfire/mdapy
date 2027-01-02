@@ -132,6 +132,41 @@ __global__ void identity_kernel(std::size_t n, Complex* out) {
     out[k] = make_cuDoubleComplex(k % n == k / n ? 1.0 : 0.0, 0.0);
 }
 
+// out(j, i) = conj(a(i, j)) of matrices (n, n)
+__global__ void adjoint_kernel(std::size_t n, const Complex* a, Complex* out) {
+    const std::size_t k = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (k >= n * n) return;
+    const Complex x = a[k % n * n + k / n];
+    out[k] = make_cuDoubleComplex(x.x, -x.y);
+}
+
+// out(e, (i, j)), i the faster: conj(a(left_e, i)) b(right_e, j) and, where the
+// two projectors are not one, the same with them exchanged
+__global__ void products_kernel(std::size_t pairs, std::size_t projectors, int na, int nb, const int* left,
+                                const int* right, const Complex* a, const Complex* b, Complex* out) {
+    const std::size_t k = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (k >= pairs * static_cast<std::size_t>(na) * static_cast<std::size_t>(nb)) return;
+    const std::size_t e = k % pairs, t = k / pairs;
+    const Complex *bra = a + (t % na) * projectors, *ket = b + (t / na) * projectors;
+    Complex x = bra[left[e]], y = ket[right[e]];
+    double re = x.x * y.x + x.y * y.y, im = x.x * y.y - x.y * y.x;
+    if (left[e] != right[e]) {
+        x = bra[right[e]];
+        y = ket[left[e]];
+        re += x.x * y.x + x.y * y.y;
+        im += x.x * y.y - x.y * y.x;
+    }
+    out[k] = make_cuDoubleComplex(re, im);
+}
+
+// out (rows, count) = the n first rows of it from a (n, count), the others zero
+__global__ void padded_kernel(std::size_t n, std::size_t rows, std::size_t count, const Complex* a, Complex* out) {
+    const std::size_t k = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (k >= rows * count) return;
+    const std::size_t i = k % rows;
+    out[k] = i < n ? a[k / rows * n + i] : make_cuDoubleComplex(0.0, 0.0);
+}
+
 const Complex kOne = make_cuDoubleComplex(1.0, 0.0), kZero = make_cuDoubleComplex(0.0, 0.0);
 
 }  // namespace
@@ -153,7 +188,23 @@ void Rpa::set_potential(int spin) {
     DeviceArray<double> v;
     v.upload(potentials_.data() + static_cast<std::size_t>(spin) * points_, points_);
     h_.set_potential(v.data());
+    if (!strengths_.empty()) h_.set_strengths(strengths_[static_cast<std::size_t>(spin)]);
     spin_ = spin;
+}
+
+void Rpa::set_augmentation(std::vector<double> overlaps, std::vector<std::vector<double>> strengths,
+                           std::span<const int> left, std::span<const int> right) {
+    if (strengths.size() != potentials_.size() / points_) throw std::invalid_argument("the strengths of each spin");
+    if (left.empty() || left.size() != right.size()) throw std::invalid_argument("two projectors for each pair");
+    const auto within = [&](int b) { return b >= 0 && b < h_.projections(); };
+    if (!std::ranges::all_of(left, within) || !std::ranges::all_of(right, within))
+        throw std::invalid_argument("a pair of projectors that there are not");
+    h_.set_overlaps(overlaps);
+    overlaps_ = std::move(overlaps);
+    strengths_ = std::move(strengths);
+    left_.upload(left.data(), left.size());
+    right_.upload(right.data(), right.size());
+    spin_ = -1;
 }
 
 std::vector<double> Rpa::solve(std::size_t slot, int spin, const Vec3& k, int keep) {
@@ -163,18 +214,40 @@ std::vector<double> Rpa::solve(std::size_t slot, int spin, const Vec3& k, int ke
     h_.set_k(k);
     const std::size_t n = h_.plane_waves();
     const int nn = static_cast<int>(n);
-    DeviceArray<Complex> h(n * n);
+    DeviceArray<Complex> h(n * n), inverse;
     {
         DeviceArray<Complex> unit(n * n);
         identity_kernel<<<blocks(n * n), kThreads>>>(n, unit.data());
         check_cuda(cudaGetLastError(), "the unit vectors");
         h_.apply(unit.data(), h.data(), nn);
+        if (!overlaps_.empty()) {
+            // S = R^H R, then R^-H H R^-1 in h
+            DeviceArray<Complex> s(n * n), left(n * n);
+            inverse.resize(n * n);
+            h_.apply_overlap(unit.data(), s.data(), nn);
+            if (lapack_.potrf(s.data(), nn) != 0)
+                throw std::invalid_argument(
+                    "the overlap of the pseudopotentials is not positive for all plane waves of encut: another cutoff or "
+                    "other pseudopotentials");
+            check_cuda(cudaMemcpy(inverse.data(), unit.data(), n * n * sizeof(Complex), cudaMemcpyDeviceToDevice),
+                       "cudaMemcpy of the unit vectors");
+            blas_.trsm(nn, nn, s.data(), nn, inverse.data(), nn);
+            blas_.trsm(nn, nn, s.data(), nn, h.data(), nn);
+            adjoint_kernel<<<blocks(n * n), kThreads>>>(n, h.data(), left.data());
+            check_cuda(cudaGetLastError(), "the adjoint of the Hamiltonian");
+            blas_.trsm(nn, nn, s.data(), nn, left.data(), nn);
+            std::swap(h, left);
+        }
     }
     Slot s;
     s.waves = n;
     s.kept = keep < 0 ? nn : std::min(keep, nn);
     lapack_.eigh(h.data(), nn, s.energies, s.kept);
-    if (s.kept == nn) {
+    if (!overlaps_.empty()) {
+        s.bands.resize(n * static_cast<std::size_t>(s.kept));
+        if (s.kept > 0)
+            blas_.gemm(Op::N, Op::N, nn, s.kept, nn, kOne, inverse.data(), nn, h.data(), nn, kZero, s.bands.data(), nn);
+    } else if (s.kept == nn) {
         s.bands = std::move(h);
     } else {
         s.bands.resize(n * static_cast<std::size_t>(s.kept));
@@ -278,6 +351,7 @@ Int3 Rpa::exchange_grid() const {
 std::vector<double> Rpa::exchange(int spin, std::span<const int> first, std::span<const int> second,
                                   std::span<const Int3> shifts) {
     MDAPY_SPAN("rpa_exchange");
+    if (!overlaps_.empty()) throw std::logic_error("the energy takes no augmentation");
     if (second.size() != first.size() || shifts.size() != first.size())
         throw std::invalid_argument("a second point and a shift for each first one");
     const Int3 grid = exchange_grid();
@@ -353,6 +427,14 @@ void Rpa::begin(std::vector<Int3> components, std::vector<double> roots, std::ve
     x_.zero();
 }
 
+void Rpa::projected(const Slot& s, const Point& p, int count, DeviceArray<Complex>& out) {
+    coefficients_.reserve(s.waves * static_cast<std::size_t>(count));
+    turned(s, p, 0, count, coefficients_.data());
+    h_.set_k(p.k);
+    out.reserve(static_cast<std::size_t>(h_.projections()) * static_cast<std::size_t>(count));
+    h_.project(coefficients_.data(), count, out.data());
+}
+
 template <class Visit>
 void Rpa::each_pairs(int spin, std::span<const int> first, std::span<const int> second, std::span<const Int3> shifts,
                      Visit&& visit) {
@@ -365,6 +447,11 @@ void Rpa::each_pairs(int spin, std::span<const int> first, std::span<const int> 
     DeviceArray<std::int64_t> at;
     at.upload(box.data(), box.size());
     DeviceArray<Complex> a, b, pairs, rho;
+    // of an augmentation: the projections of the bands of both points, the
+    // products of them and the rows with their part
+    const bool augmented = pair_rows_.size() > 0;
+    const std::size_t rows = size(), projectors = static_cast<std::size_t>(h_.projections());
+    DeviceArray<Complex> bra, ket, products, whole;
     const std::size_t most = std::max<std::size_t>(1, kPairBytes / (points * sizeof(Complex)));
     for (std::size_t i = 0; i < first.size(); ++i) {
         const Point &p = mesh_.at(static_cast<std::size_t>(first[i])), &q = mesh_.at(static_cast<std::size_t>(second[i]));
@@ -378,6 +465,12 @@ void Rpa::each_pairs(int spin, std::span<const int> first, std::span<const int> 
         b.reserve(points * static_cast<std::size_t>(nb));
         pairs.reserve(points * room);
         rho.reserve(n * room);
+        if (augmented) {
+            projected(sp, p, sp.held, bra);
+            projected(sq, q, sq.kept, ket);
+            products.reserve(left_.size() * room);
+            whole.reserve(rows * room);
+        }
         for (int k = 0; k < sp.held; k += na) {
             const int ca = std::min(na, sp.held - k);
             in_boxes(sp, p, Int3{0, 0, 0}, k, ca, fft, a.data());
@@ -389,7 +482,21 @@ void Rpa::each_pairs(int spin, std::span<const int> first, std::span<const int> 
                 check_cuda(cudaGetLastError(), "the products of the bands");
                 fft.to_reciprocal(pairs.data(), count);
                 gather(pairs.data(), points, at.data(), n, count, 1.0 / static_cast<double>(points), rho.data());
-                visit(i, p, q, sp, sq, k, ca, j, cb, rho.data());
+                if (!augmented) {
+                    visit(i, p, q, sp, sq, k, ca, j, cb, rho.data());
+                    continue;
+                }
+                const std::size_t of_pairs = left_.size(), here = static_cast<std::size_t>(count);
+                products_kernel<<<blocks(of_pairs * here), kThreads>>>(
+                    of_pairs, projectors, ca, cb, left_.data(), right_.data(),
+                    bra.data() + projectors * static_cast<std::size_t>(k),
+                    ket.data() + projectors * static_cast<std::size_t>(j), products.data());
+                padded_kernel<<<blocks(rows * here), kThreads>>>(n, rows, here, rho.data(), whole.data());
+                check_cuda(cudaGetLastError(), "the products of the projections");
+                blas_.gemm(Op::N, Op::N, static_cast<int>(rows), count, static_cast<int>(of_pairs), kOne,
+                           pair_rows_.data(), static_cast<int>(rows), products.data(), static_cast<int>(of_pairs), kOne,
+                           whole.data(), static_cast<int>(rows));
+                visit(i, p, q, sp, sq, k, ca, j, cb, whole.data());
             }
         }
     }
@@ -398,6 +505,7 @@ void Rpa::each_pairs(int spin, std::span<const int> first, std::span<const int> 
 void Rpa::add(int spin, std::span<const int> first, std::span<const int> second, std::span<const Int3> shifts,
               double scale) {
     MDAPY_SPAN("rpa_add");
+    if (!overlaps_.empty()) throw std::logic_error("the energy takes no augmentation");
     const std::size_t n = components_.size(), rows = size(), nf = frequencies_.size();
     DeviceArray<Complex> left, right, head, bra, ket, product;
     DeviceArray<double> weights;
@@ -467,10 +575,14 @@ void Rpa::add(int spin, std::span<const int> first, std::span<const int> second,
     });
 }
 
-void Rpa::begin_spectrum(std::vector<Int3> components, std::vector<double> nodes) {
+void Rpa::begin_spectrum(std::vector<Int3> components, std::vector<double> nodes, std::span<const Complex> pairs) {
     if (components.empty() || nodes.size() < 2 || nodes.front() != 0.0 || !std::ranges::is_sorted(nodes))
         throw std::invalid_argument("components, and two nodes of energy or more, ascending from zero");
-    extra_ = 0;
+    const std::size_t of_pairs = left_.size(), rows = of_pairs == 0 ? components.size() : pairs.size() / of_pairs;
+    if (rows < components.size() || pairs.size() != rows * of_pairs)
+        throw std::invalid_argument("with an augmentation, and only then, rows of the pairs for each component or more");
+    pair_rows_.upload(pairs.data(), pairs.size());
+    extra_ = rows - components.size();
     set_components(std::move(components));
     frequencies_ = std::move(nodes);
     x_.resize(size() * size() * frequencies_.size());
@@ -488,7 +600,7 @@ void Rpa::add_spectrum(int spin, std::span<const int> first, std::span<const int
     std::vector<Entry> entries;
     DeviceArray<int> nodes, starts, pairs;
     DeviceArray<double> weights;
-    const std::size_t n = components_.size();
+    const std::size_t n = size();
     each_pairs(spin, first, second, shifts, [&](std::size_t i, const Point&, const Point&, const Slot& sp,
                                                 const Slot& sq, int k, int ca, int j, int cb, const Complex* rho) {
         entries.clear();

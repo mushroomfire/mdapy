@@ -72,6 +72,7 @@ VacancyWalk::VacancyWalk(const SiteBox& box, const JumpTable& table, double beta
       s_(table.sites()),
       shells_(table.shells.begin(), table.shells.end()),
       prefactors_(table.prefactors.begin(), table.prefactors.end()),
+      alternate_(table.alternate),
       beta_(beta),
       host_(host),
       occupants_(occupants.begin(), occupants.end()),
@@ -83,6 +84,9 @@ VacancyWalk::VacancyWalk(const SiteBox& box, const JumpTable& table, double beta
       keep_(keep) {
     if (index_of(z_) > kMostJumps || index_of(s_) > kMostSites) {
         throw std::invalid_argument("too many jumps or sites near them");
+    }
+    if (alternate_ && !box_.keeps_parity()) {
+        throw std::invalid_argument("the box does not hold whole cells of two sites");
     }
     occupants_[index_of(here_)] = host_;  // no atom, and nothing that asks for it is told so
     std::vector<std::int64_t> images{0};
@@ -109,7 +113,7 @@ VacancyWalk::VacancyWalk(const SiteBox& box, const JumpTable& table, double beta
     base_.resize(index_of(2 * elements_ * z_));
     for (std::int64_t k = 0; k < elements_ * z_; ++k) {
         double* base = &base_[index_of(2 * k)];
-        base[0] = table.barriers[index_of(k / z_)];
+        base[0] = table.barriers[index_of(k)];
         for (std::int64_t s = 0; s < s_; ++s) {
             const std::size_t at = index_of(k * row + s * elements_);
             base[0] += table.saddle[at + host_];
@@ -139,13 +143,14 @@ VacancyWalk::VacancyWalk(const SiteBox& box, const JumpTable& table, double beta
 }
 
 void VacancyWalk::around(const Site& x, std::int64_t here, std::span<std::int64_t> out) const {
+    const std::int64_t way = sign(x);
     if (box_.inside(x, reach_)) {
-        for (std::size_t s = 0; s < strides_.size(); ++s) out[s] = here + strides_[s];
+        for (std::size_t s = 0; s < strides_.size(); ++s) out[s] = here + way * strides_[s];
         return;
     }
     for (std::size_t s = 0; s < offsets_.size(); ++s) {
         const Site& o = offsets_[s];
-        Site y{x[0] + o[0], x[1] + o[1], x[2] + o[2]};
+        Site y{x[0] + way * o[0], x[1] + way * o[1], x[2] + way * o[2]};
         box_.wrap(y);
         out[s] = box_.index(y);
     }
@@ -205,7 +210,8 @@ void VacancyWalk::rates(std::int64_t slot, std::span<const std::int64_t> sites) 
             q[d] = least;
             raised |= 1u << d;
         }
-        total += prefactors_[occupants_[index_of(sites[d])]] * std::exp(-beta_ * (q[d] + h[d]));
+        const std::size_t k = occupants_[index_of(sites[d])] * index_of(z_) + d;
+        total += prefactors_[k] * std::exp(-beta_ * (q[d] + h[d]));
         sum[d] = total;
     }
     raised_[index_of(slot)] = raised;
@@ -290,9 +296,10 @@ std::int64_t VacancyWalk::steps(std::int64_t count) {
             sums_.time_per_site += time / static_cast<double>(matrix_sites_);
         }
         sums_.raised += (raised_[slot] >> d) & 1u;
-        const Site& o = offsets_[d];
+        const std::int64_t way = sign(x_);
+        const Site o{way * offsets_[d][0], way * offsets_[d][1], way * offsets_[d][2]};
         Site x{x_[0] + o[0], x_[1] + o[1], x_[2] + o[2]};
-        std::int64_t to = here_ + strides_[d];
+        std::int64_t to = here_ + way * strides_[d];
         if (!box_.inside(x_, 1)) {
             box_.wrap(x);
             to = box_.index(x);

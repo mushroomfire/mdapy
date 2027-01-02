@@ -43,22 +43,25 @@ nb::object copied(std::span<const T> values) {
 void make_walk(VacancyWalk* self, const Row<std::int64_t>& box, const Row<std::int32_t>& offsets,
                const Row<std::int32_t>& shells, const Row<double>& saddle,
                const Row<double>& half, const Row<double>& barriers,
-               const Row<double>& prefactors, double beta, const Row<std::uint8_t>& occupants,
-               std::int64_t vacancy, std::int64_t host, bool keep, std::uint64_t seed,
-               std::int64_t first) {
+               const Row<double>& prefactors, bool alternate, double beta,
+               const Row<std::uint8_t>& occupants, std::int64_t vacancy, std::int64_t host,
+               bool keep, std::uint64_t seed, std::int64_t first) {
     if (box.size() != 9) throw std::invalid_argument("the box has 9 numbers");
     const std::int64_t* h = box.data();
     const monte_carlo::SiteBox sites({{{h[0], h[1], h[2]}, {h[3], h[4], h[5]}, {h[6], h[7], h[8]}}});
-    const monte_carlo::JumpTable table{.elements = static_cast<std::int64_t>(barriers.size()),
+    const std::size_t s = shells.size(), b = barriers.size();
+    // E Z of the barriers and E Z S E of the energies give the elements
+    const std::size_t e = s == 0 || b == 0 ? 0 : saddle.size() / (b * s);
+    const monte_carlo::JumpTable table{.elements = static_cast<std::int64_t>(e),
                                        .offsets = view(offsets),
                                        .shells = view(shells),
                                        .saddle = view(saddle),
                                        .half = view(half),
                                        .barriers = view(barriers),
-                                       .prefactors = view(prefactors)};
-    const std::size_t e = barriers.size(), s = shells.size();
-    if (e == 0 || e > 255 || s == 0 || offsets.size() != 3 * s || prefactors.size() != e ||
-        half.size() != saddle.size() || saddle.size() == 0 || saddle.size() % (e * s * e) != 0 ||
+                                       .prefactors = view(prefactors),
+                                       .alternate = alternate};
+    if (e == 0 || e > 255 || offsets.size() != 3 * s || prefactors.size() != b || b % e != 0 ||
+        half.size() != saddle.size() || saddle.size() != b * s * e ||
         static_cast<std::size_t>(table.jumps()) > s ||
         occupants.size() != static_cast<std::size_t>(sites.size()) || vacancy < 0 ||
         vacancy >= sites.size() || host < 0 || host >= table.elements || first < 0 ||
@@ -76,7 +79,8 @@ void bind_vacancy(nb::module_& m) {
     nb::class_<VacancyWalk>(m, "VacancyWalk")
         .def("__init__", &make_walk, nb::kw_only(), nb::arg("box"), nb::arg("offsets"),
              nb::arg("shells"), nb::arg("saddle"), nb::arg("half"), nb::arg("barriers"),
-             nb::arg("prefactors"), nb::arg("beta"), nb::arg("occupants"), nb::arg("vacancy"),
+             nb::arg("prefactors"), nb::arg("alternate"), nb::arg("beta"), nb::arg("occupants"),
+             nb::arg("vacancy"),
              nb::arg("host"), nb::arg("keep"), nb::arg("seed"), nb::arg("first"))
         .def(
             "run",

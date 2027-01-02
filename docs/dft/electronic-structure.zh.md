@@ -16,7 +16,7 @@ silicon = primitive_cell(build_crystal("diamond", 5.431, elements="Si"))
 dft = DFT(500.0, kspacing=0.2, smearing="fixed")  # eV, 1/Å
 structure = electronic_structure(silicon, dft)
 
-structure.energies([0.5, 0.5, 0.5])  # 相对费米能级的 eV，X 处
+structure.energies([0.5, 0, 0])  # 相对费米能级的 eV，X 处
 bands = structure.band_structure("fcc", bands=8)  # Γ–X–U|K–Γ–L–W–X
 dos = structure.dos(14, bands=8)  # 晶胞每 eV 的态数，14 × 14 × 14 个波矢
 
@@ -164,4 +164,4 @@ with plot.style():
 - **[约束磁矩](constraints.md)。** 目前还不能计算能带，因为在固定密度下求解能带时，会漏掉约束磁矩的那个场。因此 `energies`、`band_structure`、`dos` 和其他需要能带的方法都不能用。网格上的标量场、`bader`、`hyperfine`、`field_gradients` 和 `work_function` 仍然可用。
 - **[HSE06](functionals.md#hse06-bands)。** `mesh_error`、`magnetic_anisotropy`、`dielectric`、`dielectric_function`、`phonons`、`hessian`、`electron_phonon`、`stm` 和 `rpa` 都不能用。如果自洽计算的进程数超过 k 点数乘以自旋数，以致几个进程分担了同一个 k 点的能带，那么所有需要计算能带的方法也都不能用。
 
-<!-- translated from 4387eba0c2c4 -->
+<!-- translated from 7bc5322b5453 -->

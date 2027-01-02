@@ -168,6 +168,27 @@ with 3 electrons 16.79 eV. The peak is also 17 % lower. The two pseudopotentials
 sets, so part of the difference may have another origin. Compare with a pseudopotential that
 contains the semicore states before you compare with an experiment to better than half an eV.
 
+## Ultrasoft pseudopotentials and PAW
+
+`energy_loss` takes ultrasoft pseudopotentials and PAW datasets with the same settings, and the `encut` of
+their ground state is enough. This is the plasmon of aluminum at 0.78 1/Å with a mesh of 12 and three
+pseudopotentials with 3 valence electrons:
+
+| Pseudopotential | `encut` | energy | height | `f_sum` | time on a V100 |
+|---|---:|---:|---:|---:|---:|
+| norm-conserving, PseudoDojo | 408 eV | 16.80 eV | 8.57 | 2.95 | 1.6 s |
+| ultrasoft, pslibrary | 408 eV | 16.76 eV | 8.25 | 3.01 | 2.8 s |
+| PAW, pslibrary | 408 eV | 16.77 eV | 8.25 | 3.01 | 5.6 s |
+
+Small differences between two sets like these are normal. For nickel with semicore states, the loss with an
+ultrasoft pseudopotential or a PAW dataset is up to 6 % higher than with a norm-conserving one between 10 and 50 eV.
+`f_sum` can differ much more, [as explained above](#the-sum-rule). For this nickel with 18 electrons it is 20.0 with the
+norm-conserving pseudopotential, 12.4 with the ultrasoft one and 15.0 with PAW.
+
+At large momenta, prefer PAW. An ultrasoft file replaces the charge near the nucleus by a smoother one, and
+the error of this grows with the square of the momentum. A PAW dataset contains the real charge. For aluminum, the
+peaks of the two still agree within 0.3 % at 1.94 1/Å.
+
 ## Cost
 
 MDAPY computes all bands on the mesh once for all momenta, and then adds up the transitions for each
@@ -183,15 +204,16 @@ Silicon with an `encut` of 400 eV takes 17 s for three momenta with a mesh of 12
 The time of the bands grows with the third power of the number of atoms and that of the
 transitions with the fourth, so this is a method for small cells. If a cell does not fit in the memory of the GPU,
 `energy_loss` says so before it starts. With a calculator that has a
-[`comm`](gpus.md#many-gpus), the processes share the wave vectors.
+[`comm`](gpus.md#many-gpus), the processes share the wave vectors. With PAW and `kernel="adiabatic"`, every
+call first computes how the electrons respond to each other inside the atoms. This takes 4 s for aluminum and 9 s for
+iron with spin, however many momenta there are, so ask for all momenta in one call.
 
 ## What it works with
 
 `energy_loss` works for insulators and metals, without spin or with collinear spins, with
-norm-conserving pseudopotentials and LDA or GGA functionals. The following are not supported yet
+norm-conserving and ultrasoft pseudopotentials and PAW datasets, and with LDA or GGA functionals. The following are not supported yet
 and raise an `InvalidParameter` before anything is computed:
 
-- ultrasoft pseudopotentials and PAW datasets;
 - spinors, that is noncollinear `magmoms`, `spin_orbit` or `spin_spiral`;
 - r2SCAN, HSE06, DFT+U (`hubbard`) and a functional of the electron temperature;
 - `constrain_moments`, `total_magnetization`, `excitation`, `charge` and `dipole_correction`.
@@ -208,6 +230,7 @@ times, or losses at a surface.
 | `InvalidParameter` | `kernel="adiabatic"` and the density of one spin falls below 10<sup>−5</sup> electrons per bohr³ somewhere in the cell, as in a vacuum or in a fully polarized crystal. The kernel has no limit there. Use `kernel="rpa"` |
 | `InvalidParameter` | the smearing of Methfessel and Paxton or of Marzari and Vanderbilt, whose occupations rise and fall with the energy |
 | `InvalidParameter` | a setting that is [not supported](#what-it-works-with), or a cell that does not fit in the memory |
+| `InvalidParameter` | the overlap of an ultrasoft pseudopotential or PAW dataset is not positive for all plane waves of `encut`. Use another `encut` or pseudopotential |
 
 A `UserWarning` says that the mesh is too coarse for the broadening, or for a momentum shorter than
 two steps of the mesh.
@@ -242,6 +265,18 @@ $$
 $f^{xc}$ is the derivative of the exchange-correlation potential with respect to the density in the
 ground state, and zero with `kernel="rpa"`. For a GGA it contains the derivatives with respect to the gradient too. With two
 spins, $\chi^0$ has a block for each spin, $K$ connects them, and $\chi_{00}$ is the sum over both.
+
+With an ultrasoft pseudopotential or PAW, the bands are orthonormal with the overlap $S$ of the
+pseudopotential, and $\rho_{nn'}(\mathbf G)$ has the augmentation charges $Q_{ab}$ of each atom at $\boldsymbol\tau$ in addition,
+
+$$
+\sum_{ab} \langle n\mathbf k|\beta_a\rangle \langle\beta_b|n'\,\mathbf k + \mathbf q\rangle
+\int Q_{ab}(\mathbf r - \boldsymbol\tau)\, e^{-i(\mathbf q + \mathbf G)\cdot\mathbf r}\, d\mathbf r ,
+$$
+
+with the projectors $\beta_a$ of the atom. With PAW, $K$ also connects the products
+$\langle n|\beta_a\rangle\langle\beta_b|n'\rangle$ of each atom, by the second derivative of the
+one-center energy. In $\chi_{00}$ the products of the all-electron partial waves replace $Q_{ab}$, because the probe meets the real charge.
 
 MDAPY sums the transitions once, sorted by their energy, and obtains all frequencies from this spectrum, as
 [Yan et al. (2011)](../reference/references.md#yan2011) do. Each transition is divided between two

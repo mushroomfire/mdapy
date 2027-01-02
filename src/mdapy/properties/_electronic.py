@@ -1684,10 +1684,11 @@ class ElectronicStructure:
             ``encut``, another kernel, a cell that does not fit the GPU, a
             density that vanishes somewhere with the adiabatic kernel, or with
             the smearing of Methfessel and Paxton or of Marzari and Vanderbilt,
-            ultrasoft or PAW pseudopotentials, r2SCAN, HSE06, a functional of
-            the electron temperature, spinors, constrained moments, a total
-            magnetization, the dipole correction, DFT+U, an excited state or a
-            cell with a charge.
+            r2SCAN, HSE06, a functional of the electron temperature, spinors,
+            constrained moments, a total magnetization, the dipole correction,
+            DFT+U, an excited state or a cell with a charge. Also for an
+            ultrasoft or PAW pseudopotential whose overlap is not positive for
+            all plane waves of ``encut``.
 
         Warns
         -----

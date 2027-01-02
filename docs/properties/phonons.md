@@ -148,10 +148,10 @@ otherwise.
   z, and those of a hexagonal crystal must have a along x and c along z, as `build_crystal`
   makes them. The cell may be primitive or not.
 - a path of your own: a list of sections, each a list of labeled wave vectors joined by
-  straight lines, `[[("Γ", (0, 0, 0)), ("X", (0.5, 0.5, 0.5))], ...]`.
+  straight lines, `[[("Γ", (0, 0, 0)), ("X", (0.5, 0, 0))], ...]`.
 
 In a path of your own, the wave vectors refer to the vectors of your cell. In the cell that
-`primitive_cell` makes of fcc, X is (0.5, 0.5, 0.5), and not the (0.5, 0, 0.5) of textbooks,
+`primitive_cell` makes of fcc, the line from Γ to X ends at (0.5, 0, 0), and not at the (0.5, 0, 0.5) of textbooks,
 which choose other primitive vectors. A path copied from a table may therefore be wrong,
 whereas the named paths are not.
 

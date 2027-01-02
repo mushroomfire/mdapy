@@ -937,6 +937,8 @@
       
         
       
+        
+      
     
     
     
@@ -2018,6 +2020,7 @@
 <li><strong><a href="build/crystals/">晶体</a></strong> 搭建单质或有序化合物，晶体可以取任意取向。<code>build_crystal</code></li>
 <li><strong><a href="build/alloys/">随机合金</a></strong> 按精确的原子数随机放置各种元素。<code>random_alloy</code></li>
 <li><strong><a href="build/sqs/">特殊准随机结构</a></strong> 寻找一个小晶胞，让其中近邻原子对的分布和随机合金一样。<code>sqs_alloy</code></li>
+<li><strong><a href="build/enumerate/">有序结构与磁序</a></strong> 列出把元素或上下磁矩放到晶格上的所有不同方式。<code>ordered_structures</code>、<code>magnetic_orders</code></li>
 <li><strong><a href="build/defects/">点缺陷、层错与表面</a></strong> 加入空位、间隙原子和置换原子，让半个晶体滑移，或者加真空层。<code>add_vacancies</code>、<code>slip</code>、<code>add_vacuum</code></li>
 <li><strong><a href="build/slip-systems/">表面与滑移系</a></strong> 查表就能知道，要得到常见的表面和滑移系，晶体该怎样取向。</li>
 <li><strong><a href="build/dislocations/">位错</a></strong> 在晶体或圆柱里插入一根位错，或者搭建周期性的位错四极子。<code>insert_dislocation</code>、<code>dislocation_quadrupole</code></li>
@@ -2079,7 +2082,7 @@ flowchart LR
 <p>原子体系本身不会改变，每次操作都返回一个新的体系。它的表是一个 <a href="https://pola.rs">polars</a> DataFrame，各列是 NumPy 数组，所以 NumPy 和 polars 的代码都可以直接用。</p>
 <h2 id="what-comes-out">有了原子体系之后<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p>把体系交给<a href="../simulation/potentials/calculators/">计算器</a>或 <a href="../dft/">DFT</a>，可以计算它的能量和力；从它出发，可以做<a href="../simulation/minimize/">能量最小化</a>或<a href="../simulation/">分子动力学</a>模拟。还可以<a href="../analysis/">分析</a>它，画出它的<a href="../analysis/visualization/rendering/">图片</a>，或者写成其他程序能读的文件。</p>
-<!-- translated from bf5bb3616a79 -->
+<!-- translated from 72d3c9f332a4 -->
 
 
 

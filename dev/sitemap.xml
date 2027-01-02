@@ -2374,6 +2374,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/structures/build/dislocations/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/structures/build/enumerate/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/structures/build/enumerate/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/structures/build/enumerate/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/structures/build/grain-boundaries/</loc>
         <lastmod>2027-01-02</lastmod>
         <changefreq>daily</changefreq>
@@ -4892,6 +4899,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/structures/build/dislocations/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devstructures/build/dislocations/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/structures/build/enumerate/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/structures/build/enumerate/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devstructures/build/enumerate/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/structures/build/grain-boundaries/</loc>

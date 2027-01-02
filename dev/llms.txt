@@ -51,6 +51,7 @@ it first. The links below are the Markdown of the pages.
 - [Crystals](https://mushroomfire.github.io/mdapy/dev/structures/build/crystals.md): `build_crystal` builds a perfect crystal in a periodic box.
 - [Random alloys](https://mushroomfire.github.io/mdapy/dev/structures/build/alloys.md): `random_alloy` turns a crystal into a random alloy, for example a high-entropy alloy.
 - [Special quasirandom structures](https://mushroomfire.github.io/mdapy/dev/structures/build/sqs.md): In a small cell, a random alloy is never really random: by chance some pairs of elements are more frequent than others.
+- [Ordered structures and magnetic orders](https://mushroomfire.github.io/mdapy/dev/structures/build/enumerate.md): To find the ground state of an alloy, or to collect structures for a DFT or MLIP training set, you need every way to arrange the elements on a lattice, and ...
 - [Point defects, stacking faults and surfaces](https://mushroomfire.github.io/mdapy/dev/structures/build/defects.md): To calculate the energy of a vacancy, a stacking fault or a surface, you compare a crystal that contains it with a perfect one.
 - [Surfaces and slip systems](https://mushroomfire.github.io/mdapy/dev/structures/build/slip-systems.md): To study a surface or a slip plane, build a crystal whose z axis is normal to that plane.
 - [Dislocations](https://mushroomfire.github.io/mdapy/dev/structures/build/dislocations.md): MDAPY builds straight dislocations in four ways:

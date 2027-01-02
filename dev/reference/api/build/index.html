@@ -1643,6 +1643,95 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ordered-structures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ordered structures
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Ordered structures">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.build.ordered_structures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ordered_structures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.build.magnetic_orders" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        magnetic_orders
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.build.Enumeration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Enumeration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Enumeration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.build.Enumeration.count" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        count
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.build.Enumeration.table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        table
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.build.Enumeration.labels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        labels
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#defects" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3109,6 +3198,95 @@
       
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ordered-structures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ordered structures
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Ordered structures">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.build.ordered_structures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ordered_structures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.build.magnetic_orders" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        magnetic_orders
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.build.Enumeration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Enumeration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Enumeration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.build.Enumeration.count" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        count
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.build.Enumeration.table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        table
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.build.Enumeration.labels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        labels
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -4664,6 +4842,546 @@ the <code>type</code> as <code>random_alloy</code> gives them.</p>
       </tbody>
     </table>
 
+
+    </div>
+
+</div><h2 id="ordered-structures">Ordered structures<a class="headerlink" href="#ordered-structures" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.build.ordered_structures" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">ordered_structures</span>
+
+
+<a href="#mdapy.build.ordered_structures" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ordered_structures</span><span class="p">(</span><span class="n">parent</span><span class="p">,</span> <span class="n">species</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cells</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">concentrations</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>All ways to put elements on the sites of a crystal, up to a size of the
+cell, that no symmetry operation of the crystal turns into each other.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>parent</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The sites, a crystal periodic in every direction of at most 2000
+atoms. A larger cell of a crystal is reduced to its primitive cell, in
+which sites differ only by what they may hold.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>species</code>
+            </td>
+            <td>
+                  <code>sequence of str, or mapping of str to sequence, or per atom</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The elements that the sites may hold, "Va" for a vacancy. One list
+means every site; a mapping names elements of the parent, whose sites
+may hold the elements listed, and other sites keep theirs; one list
+per atom of the parent gives each site its own.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cells</code>
+            </td>
+            <td>
+                  <code>int64 or (int64, int64)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The largest number of primitive parent cells, or the smallest and the
+largest. Either cells or supercell is given.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>concentrations</code>
+            </td>
+            <td>
+                  <code>mapping of str to (float64, float64)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The smallest and largest fraction of an element among the sites that
+may hold more than one.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>supercell</code>
+            </td>
+            <td>
+                  <code>(3, 3) int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>One cell, whose vectors are the rows of supercell times the box of
+the parent: all arrangements that repeat in it, those of a smaller
+cell included. Two that any symmetry operation of the parent turns
+into each other are one, even if the operation does not keep the cell.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Enumeration (mdapy.build._enumerate.Enumeration)" href="#mdapy.build.Enumeration">Enumeration</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The structures, made one at a time, with their positions on the sites
+of the parent; vacancies are left out.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If an argument does not fit, or no site may hold more than one
+element.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.build.magnetic_orders" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">magnetic_orders</span>
+
+
+<a href="#mdapy.build.magnetic_orders" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">magnetic_orders</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">moments</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cells</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">zero_moment</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>All collinear orders of magnetic moments, up or down, on the atoms of
+some elements of a crystal, up to a size of the cell. Two orders are the
+same if a symmetry operation of the crystal, or the reversal of all
+moments, turns one into the other.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>system</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The crystal, periodic in every direction, with elements; columns such
+as <code>magmoms</code> are ignored.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>moments</code>
+            </td>
+            <td>
+                  <code>mapping of str to float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The magnetic elements and the size of their moments in μB, positive.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cells</code>
+            </td>
+            <td>
+                  <code>int64 or (int64, int64)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The largest number of primitive cells of the crystal, or the smallest
+and the largest. Either cells or supercell is given.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>supercell</code>
+            </td>
+            <td>
+                  <code>(3, 3) int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>One cell, whose vectors are the rows of supercell times the box: all
+orders that repeat in it, the ferromagnetic one included, each once
+under all symmetry operations, also those that do not keep the cell.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>zero_moment</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Only orders with as many moments up as down of each magnetic element.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Enumeration (mdapy.build._enumerate.Enumeration)" href="#mdapy.build.Enumeration">Enumeration</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The structures, with the column <code>magmoms</code>, (N,) float64 in μB, 0 on
+the other elements.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If an argument does not fit.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.build.Enumeration" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">Enumeration</span>
+
+
+<a href="#mdapy.build.Enumeration" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">Enumeration</span><span class="p">(</span><span class="n">parent</span><span class="p">,</span> <span class="n">species</span><span class="p">,</span> <span class="n">exchanges</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cells</span><span class="p">,</span> <span class="n">supercell</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">balanced</span><span class="p">,</span> <span class="n">moments</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Structures that no symmetry operation turns into each other, made one
+at a time: what <code>ordered_structures</code> and <code>magnetic_orders</code> return.</p>
+<p>Iterating gives the structures as System objects, in the order of the
+number of cells, the superlattice and the labels, the same in every run.
+<code>len()</code> and <code>count</code> give their number without making them, and an
+index or a slice gives some of them. Each system has in <code>info</code>:
+<code>name</code> (str, the cells, the superlattice and the labels), <code>cells</code>
+(int64, parent cells), <code>supercell</code> ((3, 3) int64, its box vectors in
+those of the primitive parent) and <code>degeneracy</code> (int64, the number of
+arrangements on the sites that it stands for).</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.build.Enumeration.species">species</span></code></td>
+            <td>
+                  <code>tuple of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>What a site can hold: element symbols and "Va", or for magnetic orders
+names such as "Fe up" and "Fe down".</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="mdapy.build.Enumeration.count" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">count</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#mdapy.build.Enumeration.count" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">count</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The number of structures, int without bound.</p>
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.build.Enumeration.table" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">table</span>
+
+
+<a href="#mdapy.build.Enumeration.table" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">table</span><span class="p">()</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The number of structures of each composition, without making them.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>DataFrame</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The columns <code>cells</code> (int64), one int64 per entry of <code>species</code>
+with its number of sites in the structure, and <code>count</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.build.Enumeration.labels" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">labels</span>
+
+
+<a href="#mdapy.build.Enumeration.labels" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">labels</span><span class="p">()</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The structures of each superlattice as arrays, for many of them.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>iterator of (System, numpy.ndarray, numpy.ndarray)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The sites of a superlattice (positions and box, with <code>cells</code> and
+<code>supercell</code> in <code>info</code>), the (M, N) int64 index in <code>species</code>
+of what each of its N sites holds in each of M structures, and the
+(M,) int64 degeneracies.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
 
     </div>
 

@@ -4,6 +4,8 @@
 
 ::: mdapy.build.build_crystal
 
+::: mdapy.build.build_from_space_group
+
 ::: mdapy.build.STRUCTURES
     options:
       show_attribute_values: false
@@ -61,6 +63,18 @@ accept these names, and `list(DISLOCATIONS)` lists them.
 
 ::: mdapy.build.add_graphene
 
+## Nanoparticles and nanowires
+
+::: mdapy.build.WulffShape
+
+::: mdapy.build.build_nanowire
+
+::: mdapy.build.build_icosahedron
+
+## Nanotubes
+
+::: mdapy.build.build_nanotube
+
 ## Molecules
 
 ::: mdapy.build.pack_molecules
@@ -93,6 +107,16 @@ The names of the molecules that `build_molecule` and `pack_molecules` accept.
 
 ::: mdapy.build.build_bicrystal
 
+## Interfaces and twisted layers
+
+::: mdapy.build.match_lattices
+
+::: mdapy.build.commensurate_twists
+
+::: mdapy.build.build_interface
+
+::: mdapy.build.LatticeMatch
+
 ## Transforming
 
 ::: mdapy.transform.replicate
@@ -104,6 +128,10 @@ The names of the molecules that `build_molecule` and `pack_molecules` accept.
 ::: mdapy.transform.orthogonal_cell
 
 ::: mdapy.transform.affine
+
+::: mdapy.transform.bend
+
+::: mdapy.transform.twist
 
 ::: mdapy.transform.combine
 

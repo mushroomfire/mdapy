@@ -28,10 +28,14 @@ the top of the page finds any name.
 | format | Name of a file format, passed as `format=`, such as `extxyz`. See [Reading and writing files](../structures/io.md). |
 | `interop` | The module that converts to and from the objects of other packages: `to_ase`, `from_ase`, `to_ase_calculator`, `from_ase_calculator`, `to_ovito`, `from_ovito`, `to_pymatgen`, `from_pymatgen`, `to_freud`, `from_freud`. |
 | affine transformation | A map of positions x to M x + t, with a (3, 3) matrix M and a translation t: a rotation, shear, scaling or move, or a mix of them; vectors such as velocities turn with M alone. |
+| chiral indices | The two integers (n, m) of a nanotube: its circumference is n a1 + m a2 in the lattice vectors of the flat layer; armchair for n = m, zigzag for m = 0. `build_nanotube`. |
+| neutral plane | The plane of a bent sheet or slab whose distances along the arc do not change; `bend` takes it midway through the thickness by default. |
 | selection | Some atoms of a system, given as a boolean mask of one value per atom or as their indices. |
 | mask | (N,) bool, true for the atoms of a selection; `System.where` gives the mask of conditions, and analyses take one as `atoms`. |
 | overlapping atoms | Atoms closer than a distance to another, such as the copies of an atom or the atoms where structures put together clash; `find_overlapping` selects them. |
 | orthogonal cell | A box of the same crystal whose lattice vectors lie along x, y and z: along each, the shortest combination of the lattice vectors of the box that lies along it; `orthogonal_cell` makes one. |
+| Wulff shape | The shape of least surface energy at a given volume: each face is at a distance from the center proportional to its surface energy; `WulffShape`. See [Nanoparticles and nanowires](../structures/build/nanoparticles.md). |
+| Mackay icosahedron | An atom with closed icosahedral shells around it, of 13, 55, 147, … atoms; `build_icosahedron`. |
 | primitive cell | the smallest periodic cell of a crystal, from `primitive_cell` |
 | copy | One of the systems `replicate` places side by side; copy (i, j, l) of (n<sub>a</sub>, n<sub>b</sub>, n<sub>c</sub>) is number i + n<sub>a</sub>(j + n<sub>b</sub> l). |
 | combined system | The atoms of two systems in one, in the box of the first, as `combine` makes it; OVITO calls it combining datasets. |
@@ -47,6 +51,9 @@ the top of the page finds any name.
 | bicrystal | Two grains of one crystal in a periodic box, with two like boundaries between them: `build_bicrystal`. See [Grain boundaries](../structures/build/grain-boundaries.md). |
 | coincidence site lattice | The lattice sites that two grains have in common; one in sigma (Σ) sites belongs to it, `GrainBoundary.sigma`. |
 | tilt and twist boundary | A grain boundary with the rotation axis in its plane, or normal to it: `GrainBoundary.kind`; a tilt boundary is symmetric when its plane is of the same family {hkl} in both grains. |
+| lattice match | A cell that fits the surfaces of two crystals when one of them, the film, is strained a little and turned on the other, the substrate: `LatticeMatch`, from `match_lattices`. See [Interfaces and twisted layers](../structures/build/matched-interfaces.md). |
+| commensurate twist | An angle at which two equal layers, such as graphene, have a common cell without strain: `commensurate_twists`. |
+| termination | The plane of atoms at which a crystal ends at a surface or an interface: `terminations` of `build_interface`. |
 | twin boundary | The boundary between two grains that are mirror images of each other in its plane: `TwinBoundary` in hexagonal crystals, `twin_lamellae` in fcc. |
 
 ## Potentials
@@ -681,6 +688,7 @@ column of fixed-size arrays of length 3 and use the plural name.
 | direction of the highlights, metals, light everywhere, lighting the colors as given | `highlight`, `metalness`, `base_light`, `srgb` | `spec_dir`, `metallic`, `emission`, `gamma` |
 | where the rays of a picture are traced | `device` (`"cpu"`, `"gpu"`, `"auto"`) | `backend`, `use_gpu` |
 | thickness of each grain of a bicrystal (Å), shift of its second grain along the boundary (Å) and atoms removed there | `thickness`, `translation`, `removed` | `size`, `shift`, `rbt`, `delete` |
+| lattice planes of each crystal at an interface, distance between the crystals (Å), empty space (Å), and part of the strain that the film carries | `layers`, `gap`, `vacuum`, `film_share` | `film_thickness`, `separation`, `distance`, `strain_ratio` |
 | whether the positions relax | `relax` (bool) | `relax_atoms`, `minimize` |
 | INCAR tags, mesh of k-points, folder of POTCARs and the POTCAR of each element | `incar`, `kpoints`, `potcars`, `setups` | `params`, `kpts`, `pp_path`, `potcar_map` |
 | command that runs a program, the folder it runs in | `command`, `directory` | `exe`, `workdir`, `label` |

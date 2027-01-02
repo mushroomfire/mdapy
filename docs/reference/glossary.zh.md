@@ -26,10 +26,14 @@
 | 格式（format） | 文件格式的名称，通过 `format=` 传入，例如 `extxyz`。见[读写文件](../structures/io.md)。 |
 | `interop` | 与其他软件包的对象相互转换的模块：`to_ase`、`from_ase`、`to_ase_calculator`、`from_ase_calculator`、`to_ovito`、`from_ovito`、`to_pymatgen`、`from_pymatgen`、`to_freud`、`from_freud`。 |
 | 仿射变换（affine transformation） | 把位置 x 映射为 M x + t 的变换，M 为 (3, 3) 矩阵，t 为平移：旋转、剪切、缩放、平移或它们的组合；速度等矢量只受 M 作用。 |
+| 手性指数（chiral indices） | 纳米管的两个整数 (n, m)：圆周矢量是平直单层晶格矢量的组合 n a1 + m a2；n = m 为扶手椅型，m = 0 为锯齿型。见 `build_nanotube`。 |
+| 中性面（neutral plane） | 弯曲的薄片或平板中，沿弧方向的距离不变的面；`bend` 默认取厚度的正中间。 |
 | 选区（selection） | 体系中的一部分原子，以每原子一个值的布尔掩码或原子索引给出。 |
 | 掩码（mask） | (N,) bool，选区中的原子为 true；`System.where` 给出条件的掩码，分析接受它作为 `atoms`。 |
 | 重叠原子（overlapping atoms） | 与另一原子的距离小于给定值的原子，例如原子的重复副本，或结构拼接处发生冲突的原子；`find_overlapping` 把它们选出来。 |
 | 正交胞（orthogonal cell） | 同一晶体的一个盒子，其晶格矢量分别沿 x、y、z 方向：每个方向取沿该方向的、原盒子晶格矢量的最短组合；由 `orthogonal_cell` 生成。 |
+| Wulff 形状（Wulff shape） | 体积一定时表面能最低的形状：每个面到中心的距离与它的表面能成正比；`WulffShape`。详见[纳米颗粒与纳米线](../structures/build/nanoparticles.md)。 |
+| Mackay 二十面体（Mackay icosahedron） | 一个原子外面套上若干完整的二十面体壳层，原子数 13、55、147、…；`build_icosahedron`。 |
 | 原胞（primitive cell） | 晶体最小的周期性晶胞，由 `primitive_cell` 得到 |
 | 副本（copy） | `replicate` 并排放置的体系之一；(n<sub>a</sub>, n<sub>b</sub>, n<sub>c</sub>) 中第 (i, j, l) 个副本的编号为 i + n<sub>a</sub>(j + n<sub>b</sub> l)。 |
 | 合并体系（combined system） | 把两个体系的原子合在一个体系中，使用第一个体系的盒子，由 `combine` 生成；OVITO 称之为合并数据集。 |
@@ -45,6 +49,9 @@
 | 双晶（bicrystal） | 周期盒子中同一晶体的两个晶粒，之间有两个相同的晶界：`build_bicrystal`。见[晶界](../structures/build/grain-boundaries.md)。 |
 | 重合位置点阵（coincidence site lattice） | 两个晶粒共有的格点位置；每 sigma（Σ）个格点中有一个属于它，即 `GrainBoundary.sigma`。 |
 | 倾转晶界与扭转晶界（tilt and twist boundary） | 旋转轴位于晶界面内或垂直于晶界面的晶界：`GrainBoundary.kind`；当晶界面在两个晶粒中属于同一 {hkl} 族时，倾转晶界是对称的。 |
+| 晶格匹配（lattice match） | 两种晶体的表面都能放进去的公共晶胞，为此要让其中的薄膜稍有应变，并在衬底上转过一个角度：`LatticeMatch`，由 `match_lattices` 找出。见[界面与扭转层](../structures/build/matched-interfaces.md)。 |
+| 公度扭转（commensurate twist） | 石墨烯等材料的两个相同的层相互转过某个角度后，没有应变也有公共晶胞，这样的角度由 `commensurate_twists` 列出。 |
+| 终止面（termination） | 晶体在表面或界面处的最后一层原子面：`build_interface` 的 `terminations`。 |
 | 孪晶界（twin boundary） | 在界面中互为镜像的两个晶粒之间的边界：六方晶体中为 `TwinBoundary`，fcc 中为 `twin_lamellae`。 |
 
 ## 势函数 { #potentials }
@@ -678,6 +685,7 @@
 | 高光方向、金属度、各处的基础光、按给定颜色打光 | `highlight`, `metalness`, `base_light`, `srgb` | `spec_dir`, `metallic`, `emission`, `gamma` |
 | 图片光线在哪里追踪 | `device`（`"cpu"`、`"gpu"`、`"auto"`） | `backend`, `use_gpu` |
 | 双晶每个晶粒的厚度（Å）、第二晶粒沿晶界的平移（Å）和该处移除的原子 | `thickness`, `translation`, `removed` | `size`, `shift`, `rbt`, `delete` |
+| 界面处每种晶体的晶面层数、两种晶体之间的距离（Å）、真空厚度（Å）、薄膜承担的应变比例 | `layers`, `gap`, `vacuum`, `film_share` | `film_thickness`, `separation`, `distance`, `strain_ratio` |
 | 位置是否弛豫 | `relax`（bool） | `relax_atoms`, `minimize` |
 | INCAR 标签、k 点网格、POTCAR 文件夹和每种元素的 POTCAR | `incar`, `kpoints`, `potcars`, `setups` | `params`, `kpts`, `pp_path`, `potcar_map` |
 | 运行程序的命令、运行所在文件夹 | `command`, `directory` | `exe`, `workdir`, `label` |
@@ -699,4 +707,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 722af8035251 -->
+<!-- translated from b4680818af8d -->

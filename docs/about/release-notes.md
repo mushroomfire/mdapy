@@ -40,6 +40,10 @@
   returns the chemical potential there as a `SemiGrandMonteCarloResult`. The control
   `ChangeElements` makes the same changes during molecular dynamics. Both run on the processor and
   on the GPU.
+- New: [exact exchange and RPA energies](../dft/rpa.md). `ElectronicStructure.rpa` replaces the
+  exchange and correlation of a functional by the exact exchange and the correlation of the
+  random-phase approximation, from all bands of the plane waves, for insulators and metals. The
+  result is an `RPAEnergy`.
 - New: [STM images](../dft/stm.md). `ElectronicStructure.stm` computes what a scanning tunneling
   microscope sees of a surface at a voltage, in the approximation of Tersoff and Hamann. Its
   `TunnelingScan` gives images at constant height and at constant current as a `TunnelingImage`,

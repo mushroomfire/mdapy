@@ -124,6 +124,8 @@ of silicon. [The DFT calculator](dft.md) explains every parameter.
   the potential and the ELF as three-dimensional data. `density`, `magnetization`, `elf`
 - **[Charges and moments of the atoms](charges.md)** How many electrons belong to each atom:
   Hirshfeld's weights, Bader's surfaces or projection on orbitals. `hirshfeld`, `bader`
+- **[Exact exchange and RPA energies](rpa.md)** A better energy of a small cell than PBE,
+  from all its bands, with the attraction between layers. `rpa`
 
 </div>
 

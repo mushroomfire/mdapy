@@ -156,6 +156,7 @@ are fixed.
 | `phonons(supercell, *, mesh=None, symmetry=None)` | [`Phonons`](../properties/phonons.md#results) | harmonic phonons by density-functional perturbation theory, on the wave vectors of a supercell ([page](dfpt.md)) |
 | `hessian(supercell)` | `System` | the crystal repeated, with labels for training a potential: the second derivatives of the energy and, with collinear spins, the change of the moments ([page](hessian-labels.md#a-crystal-repeated)) |
 | `electron_phonon(supercell, *, mesh=None, temperature=20000.0, sigma=None, symmetry=None)` | [`ElectronPhononCoupling`](electron-phonon.md#results) | for a metal, the coupling between electrons and phonons ([page](electron-phonon.md)) |
+| `rpa(mesh=None, *, exchange_mesh=None, cutoff=None, frequencies=16)` | [`RPAEnergy`](rpa.md#results) | the energy with exact exchange and the correlation of the random-phase approximation, eV |
 | `mesh_error(fold=2)` | `MeshError` | the error of the energy caused by the mesh of k-points, eV per atom ([page](convergence.md#the-error-of-the-mesh)) |
 | `magnetic_anisotropy(directions, *, mesh=None)` | [`MagneticAnisotropy`](magnetic-anisotropy.md#results) | with collinear spins, the magnetic anisotropy energy from the force theorem |
 
@@ -190,7 +191,8 @@ The other methods have their errors on their own pages: [`cohp`](bonding.md#erro
 [`zero_field_splitting`](zero-field-splitting.md#errors),
 [`dielectric_function`](dielectric-function.md#errors),
 [`hessian`](hessian-labels.md#errors),
-[`electron_phonon`](electron-phonon.md#errors) and
+[`electron_phonon`](electron-phonon.md#errors),
+[`rpa`](rpa.md#errors) and
 [`magnetic_anisotropy`](magnetic-anisotropy.md#errors). When several processes share the
 calculation, all of them raise the error.
 
@@ -203,7 +205,7 @@ particular support only some of the methods:
   This rules out `energies`, `band_structure`, `dos` and every other method that needs
   bands. The fields on the grid, `bader`, `hyperfine` and `work_function` still work.
 - **[HSE06](functionals.md#hse06-bands).** `mesh_error`, `magnetic_anisotropy`,
-  `dielectric`, `dielectric_function`, `phonons`, `hessian`, `electron_phonon` and `stm`
-  never work. No method that computes bands works if the self-consistent field ran on more
+  `dielectric`, `dielectric_function`, `phonons`, `hessian`, `electron_phonon`, `stm`
+  and `rpa` never work. No method that computes bands works if the self-consistent field ran on more
   processes than there are k-points times spins, so that several processes shared the
   bands of one k-point.

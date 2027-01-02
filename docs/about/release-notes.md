@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New: [dislocation loops, voids and precipitates](../structures/build/loops-and-precipitates.md).
+  `insert_dislocation_loop` in `mdapy.build` puts a flat loop of any Burgers vector and shape into a
+  crystal, with interstitials or vacancies and the elastic displacements of the loop.
+  `insert_stacking_fault_tetrahedron` makes a tetrahedron in an fcc crystal, and `insert_particle`
+  puts a particle of another crystal in place of the atoms that were there.
 - New: [quasiparticle energies with GW](../dft/gw.md). `ElectronicStructure.gw` computes the band
   gap and the bands of semiconductors and insulators in the one-shot GW approximation, from all bands
   of the plane waves and at the exact frequencies, without a plasmon pole. It takes the limit of the

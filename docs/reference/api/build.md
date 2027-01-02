@@ -47,6 +47,14 @@ accept these names, and `list(DISLOCATIONS)` lists them.
 
 ::: mdapy.build.dislocation_quadrupole
 
+## Loops and precipitates
+
+::: mdapy.build.insert_dislocation_loop
+
+::: mdapy.build.insert_stacking_fault_tetrahedron
+
+::: mdapy.build.insert_particle
+
 ## Polycrystals
 
 ::: mdapy.build.build_polycrystal

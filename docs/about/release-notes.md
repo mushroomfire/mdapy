@@ -6,6 +6,13 @@
   `ElectronicStructure` computes the gradient at every nucleus with PAW datasets, as a
   `FieldGradients` with the principal values and axes, the asymmetry, the quadrupole coupling
   constants of NMR and, for iron and tin, the splitting of the Mössbauer line.
+- New: [kinetic Monte Carlo of a vacancy](../simulation/vacancy-monte-carlo.md). `vacancy_monte_carlo`
+  in `mdapy.simulation.monte_carlo` follows in seconds how an fcc or bcc alloy orders or precipitates,
+  over billions of jumps, as a `VacancyMonteCarloResult`. `fit_vacancy_jumps` fits the barriers to a
+  potential as a `VacancyJumpModel`, with its error in a `VacancyJumpFit`. Energies from a paper can be
+  given instead.
+- The random numbers of Monte Carlo and of the thermostats on the processor are drawn faster, with the
+  same values.
 - New: [EXAFS](../analysis/exafs.md). `EXAFS` in `mdapy.analysis.xray` computes the fine structure
   above an X-ray absorption edge from a structure or the frames of a simulation, with single scattering
   by all atoms and multiple scattering over two and three atoms. Its `EXAFSResult` has the parts of each

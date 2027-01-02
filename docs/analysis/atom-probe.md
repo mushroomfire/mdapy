@@ -6,10 +6,10 @@ and a reconstruction turns the hits back into the positions of the atoms. This g
 volume of millions of atoms, but the picture is distorted: ions do not fly along straight lines, about
 half of them are lost, and phases that lose their atoms at different fields magnify each other.
 
-`mdapy.analysis.atom_probe` follows this chain for a structure that you know, for example from a
-simulation. `cut_tip` cuts a tip out of a crystal or an alloy, `evaporate` lets its atoms leave one
-after the other and computes where they hit the detector, and `reconstruct` builds the volume back. You
-can then see how far the reconstruction is from the truth. `reconstruct` also accepts measured hits, and
+`mdapy.analysis.atom_probe` follows this chain for a structure that you know, for example the
+precipitates from a [kinetic Monte Carlo of a vacancy](../simulation/vacancy-monte-carlo.md). `cut_tip` cuts a tip
+out of a crystal or an alloy, `evaporate` lets its atoms leave one after the other and computes where
+they hit the detector, and `reconstruct` builds the volume back. You can then see how far the reconstruction is from the truth. `reconstruct` also accepts measured hits, and
 MDAPY reads [the files of atom probes](#measured-files).
 If only the losses and the limited resolution matter, `degrade` applies them to a structure directly.
 `evaporate` runs on the processor and on [NVIDIA and AMD GPUs](../simulation/gpu.md), the rest on the

@@ -198,6 +198,7 @@ MDAPY 有自己的分子动力学（MD）引擎，它是为材料写的，适用
 - **[巨正则蒙特卡洛](grand-canonical-monte-carlo.md)** 在给定的化学势下（例如气体的化学势），让一种元素的原子出现和消失，基体可以是刚性的，也可以在 MD 中运动。`grand_canonical_monte_carlo`、`ExchangeAtoms` · *CPU · GPU*
 - **[力偏置蒙特卡洛](force-bias.md)** 用偏向受力方向的随机移动，让结构在某个温度下弛豫、混合，可以单独做，也可以在 MD 中做。`force_bias_monte_carlo`、`ForceBias` · *CPU · GPU*
 - **[动力学蒙特卡洛](kinetic-monte-carlo.md)** 找出从一个状态出发会发生哪些事件，再一个状态接一个状态地走下去，模拟很长的时间。`find_events`、`kinetic_monte_carlo` · *CPU · 力在 GPU 上*
+- **[空位的动力学蒙特卡洛](vacancy-monte-carlo.md)** 在晶格上模拟数十亿次跳跃，看合金怎样有序化、析出相怎样长大，势垒由势函数拟合得到。`fit_vacancy_jumps`、`vacancy_monte_carlo` · *CPU*
 - **[副本交换（并行回火）](parallel-tempering.md)** 小体系的各个状态之间有势垒时，同时在许多温度下模拟来采样。`ParallelTempering` · *CPU · GPU*
 
 </div>
@@ -265,4 +266,4 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 
 `md.thermo` 是一张 polars 表，每次记录占一行。`md.frames`、`md.iterate` 和 `md.system` 返回 `System` 对象，和从文件读入的结构一样，可以用于所有[分析](../analysis/index.md)和[画图](../analysis/visualization/rendering.md)。有三个例子演示了完整的研究：[铜团簇熔化](../examples/cluster-melting.md)、[钨和 MoNbTaVW 的辐照损伤](../examples/radiation-cascade.md)以及[铜的冲击与层裂](../examples/shock.md)。
 
-<!-- translated from 72f01c037837 -->
+<!-- translated from 2ef3828a9e63 -->

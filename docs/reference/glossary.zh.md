@@ -134,6 +134,8 @@
 | 窗口（事件的 window） | `find_events` 中：势垒在最低势垒的 `window` kT 以内的事件，即相关事件 |
 | 重复使用的事件（events used again） | `kinetic_monte_carlo` 的行走中，早先某个状态的事件，如果搜索中心周围 `reuse_radius` 以内的所有原子排列与当时相同（转动或镜像之后相同也算），就在新状态中继续使用；`EventCatalog.reused` 是相应的搜索次数 |
 | 盆地（动力学蒙特卡洛） | 一组状态，它们之间的势垒比通向外面的势垒低得多；设 `basins` 时，`kinetic_monte_carlo` 用一步离开整个盆地，离开的事件和经过的时间按精确的分布抽取 |
+| 空位跳跃模型（vacancy jump model） | 晶格上原子跳进空位时每次跳跃的势垒，由原子对的能量、原子与空位之间的能量，以及正反两次跳跃相同的一部分算出：`VacancyJumpModel`，由 `fit_vacancy_jumps` 拟合，供 `vacancy_monte_carlo` 使用。见[空位的动力学蒙特卡洛](../simulation/vacancy-monte-carlo.md) |
+| 空位浓度（vacancy concentration） | `vacancy_monte_carlo` 的时间所对应的每个格点的空位数，是纯 `matrix` 的或整个合金的；浓度加倍，一切过程所需的时间减半 |
 | 原子交换蒙特卡洛（Monte Carlo of swaps） | 不同元素的原子交换位置，每次交换按 Metropolis 概率 min(1, exp(−ΔE / k<sub>B</sub>T)) 接受：恒定成分下合金的平衡原子排布；`swap_monte_carlo`，分子动力学过程中用 `SwapAtoms` |
 | 半巨正则系综（semi-grand canonical ensemble） | 原子总数不变，给定各元素的化学势，原子可以改变元素，组分随之涨落；`semi_grand_monte_carlo`，分子动力学过程中用 `ChangeElements` |
 | 方差约束系综（variance-constrained ensemble） | 在半巨正则系综中加上能量 N κ (x − x<sub>0</sub>)²，把一种元素的原子分数 x 固定在目标 x<sub>0</sub> 附近，在混溶隙内也行；`semi_grand_monte_carlo` 和 `ChangeElements` 的 `fractions` 与 `stiffness` |
@@ -685,10 +687,10 @@
 - **构建结构**用 `build_*` 函数。
 - **读写**用 `read`、`write` 和 `read_trajectory`。
 - 与其他软件包的**转换**位于 `mdapy.interop`，是 `to_*` 和 `from_*` 函数。
-- **运行模拟**位于 `mdapy.simulation`：`MolecularDynamics`、`minimize`、`neb`、`dimer`、`ParallelTempering`、`temperature_ladder`、`thermal_velocities`、`set_pka`，`mdapy.simulation.controls` 中一次运行的控制项，以及 `mdapy.simulation.monte_carlo` 中的蒙特卡洛：`swap_monte_carlo`、`semi_grand_monte_carlo`、`grand_canonical_monte_carlo`、`spin_monte_carlo`、`find_events`、`kinetic_monte_carlo`。辐照损伤的速率理论 `cluster_dynamics` 位于 `mdapy.simulation.rate_theory`。
+- **运行模拟**位于 `mdapy.simulation`：`MolecularDynamics`、`minimize`、`neb`、`dimer`、`ParallelTempering`、`temperature_ladder`、`thermal_velocities`、`set_pka`，`mdapy.simulation.controls` 中一次运行的控制项，以及 `mdapy.simulation.monte_carlo` 中的蒙特卡洛：`swap_monte_carlo`、`semi_grand_monte_carlo`、`grand_canonical_monte_carlo`、`spin_monte_carlo`、`find_events`、`kinetic_monte_carlo`、`vacancy_monte_carlo`。辐照损伤的速率理论 `cluster_dynamics` 位于 `mdapy.simulation.rate_theory`。
 - **材料性质**是 `mdapy.properties` 中的函数，按给出的结果分组，与方法无关：`defects`、`elastic`、`phonons`、`transport`、`thermodynamics`、`electronic` 和 `magnetism`，如 `mdapy.properties.elastic.elastic_constants`。
 - `get_*` 只读取一个值；从不启动计算。
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from f646337fe738 -->
+<!-- translated from 7531aa226ebb -->

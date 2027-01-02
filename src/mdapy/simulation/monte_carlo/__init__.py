@@ -5,7 +5,8 @@
 
 """Monte Carlo that runs by itself: swaps of atoms, changes of element at given chemical
 potentials, atoms that come and go at one, the directions of magnetic moments, force-bias
-Monte Carlo of the places, and kinetic Monte Carlo. Those that alternate with molecular
+Monte Carlo of the places, and kinetic Monte Carlo, of any events or of the jumps of a
+vacancy on a lattice. Those that alternate with molecular
 dynamics are the controls ``SwapAtoms``, ``ChangeElements``, ``ExchangeAtoms`` and
 ``ForceBias`` of ``mdapy.simulation.controls``."""
 
@@ -32,6 +33,15 @@ from mdapy.simulation.monte_carlo._spins import (
     spin_monte_carlo,
 )
 from mdapy.simulation.monte_carlo._swap import SwapMonteCarloResult, swap_monte_carlo
+from mdapy.simulation.monte_carlo._vacancy import (
+    VacancyMonteCarloResult,
+    vacancy_monte_carlo,
+)
+from mdapy.simulation.monte_carlo._vacancy_model import (
+    VacancyJumpFit,
+    VacancyJumpModel,
+    fit_vacancy_jumps,
+)
 
 __all__ = [
     "EventCatalog",
@@ -41,11 +51,16 @@ __all__ = [
     "SemiGrandMonteCarloResult",
     "SpinMonteCarloResult",
     "SwapMonteCarloResult",
+    "VacancyJumpFit",
+    "VacancyJumpModel",
+    "VacancyMonteCarloResult",
     "find_events",
+    "fit_vacancy_jumps",
     "force_bias_monte_carlo",
     "grand_canonical_monte_carlo",
     "kinetic_monte_carlo",
     "semi_grand_monte_carlo",
     "spin_monte_carlo",
     "swap_monte_carlo",
+    "vacancy_monte_carlo",
 ]

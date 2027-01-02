@@ -439,6 +439,12 @@ simulations of atomic scale systems, *Modelling Simul. Mater. Sci. Eng.* **22**,
 [doi:10.1088/0965-0393/22/5/055002](https://doi.org/10.1088/0965-0393/22/5/055002)
 { #chill2014 }
 
+**Clouet et al. (2004).** E. Clouet, M. Nastar and C. Sigli, Nucleation of Al₃Zr and
+Al₃Sc in aluminum alloys: From kinetic Monte Carlo simulations to classical theory,
+*Phys. Rev. B* **69**, 064109 (2004).
+[doi:10.1103/PhysRevB.69.064109](https://doi.org/10.1103/PhysRevB.69.064109)
+{ #clouet2004 }
+
 **Clouet et al. (2018).** E. Clouet, C. Varvenne and T. Jourdan, Elastic modeling of
 point-defects and their interaction, *Comput. Mater. Sci.* **147**, 49 (2018).
 [doi:10.1016/j.commatsci.2018.01.053](https://doi.org/10.1016/j.commatsci.2018.01.053)

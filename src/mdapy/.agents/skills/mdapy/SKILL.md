@@ -127,17 +127,18 @@ marked with a file, read that file first: it holds what goes wrong there.
 | elastic constants at 0 K, at T | `mdapy.properties.elastic.elastic_constants`, `mdapy.properties.elastic.md_elastic_constants` | `properties/elastic-constants.md` |
 | equation of state | `mdapy.fitting.fit_eos` | `analysis/fitting/equation-of-state.md` |
 | phonons | `mdapy.properties.phonons.phonons` | `properties/phonons.md` |
+| spin waves | `mdapy.properties.magnetism.spin_waves` | `properties/spin-waves.md` |
 | thermal expansion | `mdapy.properties.thermodynamics.quasi_harmonic` | `properties/quasi-harmonic.md` |
 | melting point; free energy | `mdapy.properties.thermodynamics.melting_point`, `mdapy.properties.thermodynamics.free_energy` | `properties/melting-point.md` |
 | thermal conductivity | `mdapy.properties.transport.thermal_conductivity`, `mdapy.properties.transport.green_kubo` | `properties/index.md` |
 | viscosity of a liquid | `mdapy.properties.transport.viscosity` | `properties/viscosity.md` |
 | anharmonic phonons, line shapes ([references/phonons.md](references/phonons.md)) | `mdapy.properties.phonons` | `properties/phonon-line-shapes.md` |
 | **Experiment images** ([references/experiments.md](references/experiments.md)) | | |
-| TEM, STEM, diffraction; positrons | `mdapy.analysis.microscopy`, `mdapy.analysis.PowderDiffraction`, `mdapy.properties.defects.positron_lifetime` | `analysis/electron-microscopy.md` |
+| TEM, diffraction; positrons | `mdapy.analysis.microscopy`, `mdapy.analysis.PowderDiffraction`, `mdapy.properties.defects.positron_lifetime` | `analysis/electron-microscopy.md` |
 | atom probe, its files | `mdapy.analysis.atom_probe` | `analysis/atom-probe.md` |
 | **Analysis** ([references/analysis.md](references/analysis.md)) | | |
 | fcc, bcc, hcp atoms | `mdapy.identify.CommonNeighborAnalysis` | `analysis/cna.md` |
-| the same in hot or strained crystals | `mdapy.identify.PolyhedralTemplateMatching` | `analysis/ptm.md` |
+| the same in hot crystals | `mdapy.identify.PolyhedralTemplateMatching` | `analysis/ptm.md` |
 | grains; stacking faults | `mdapy.identify.GrainSegmentation`, `mdapy.identify.PlanarFaults` | `analysis/grain-segmentation.md` |
 | dislocation lines | `mdapy.analysis.DislocationAnalysis` | `analysis/dislocations.md` |
 | g(r); S(q) | `mdapy.analysis.RadialDistributionFunction`, `mdapy.analysis.StructureFactor` | `analysis/rdf.md` |

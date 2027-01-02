@@ -5,6 +5,8 @@ S(q, ν) of the moments tells how they fluctuate at a wave vector q and a freque
 lines are the spin waves, or magnons, at the temperature of the run, with their widths.
 This analysis computes it from a trajectory with moments, such as one from [spin-lattice
 MD](../simulation/spin-lattice.md) or from any program that writes the moments as vectors.
+For the spin waves of moments at rest, without a simulation, use [linear spin-wave
+theory](../properties/spin-waves.md).
 
 In MDAPY it is the class `SpinStructureFactor`. The example compares a ferromagnet and an
 antiferromagnet at 20 K. They are the same crystal, and only the sign of the exchange

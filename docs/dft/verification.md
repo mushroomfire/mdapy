@@ -2755,8 +2755,8 @@ The values are in meV: for the waves in iron Σ<sub>b</sub> J<sub>1b</sub>(0) �
 of J between an atom and the other sublattice. The energies of the held moments change with the angle, and `pair_exchange` is their limit for small angles. For this table
 the moment of oxygen was held too, as `constrain_moments` does. `pair_exchange` itself lets oxygen follow, and then finds −40.9 meV for MnO and −62.0 meV for NiO.
 
-`J_bare` gives for the same quantities of iron, from the top, 126.2, 138.0, 26.3, 55.5 and 113.2 meV. These are 8 to 45 % above the energies of the held moments,
-and for the wave of four planes 2.8 times the energy with LDA and 1.8 times with PBE.
+`J_bare` gives for the same quantities of iron, from the top, 126.2, 138.0, 26.3, 55.5 and 113.2 meV. For the waves of every second
+plane and for the corner against the center, these are 8 to 45 % above the energies of the held moments. For the waves of four planes they are 2.8 times the energy with LDA and 1.8 times with PBE.
 
 ### Against other magnetic orders
 

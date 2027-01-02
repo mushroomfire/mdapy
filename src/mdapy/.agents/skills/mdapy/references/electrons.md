@@ -90,5 +90,6 @@ form_factors={"Mn": "Mn2+"})` (`MagnonScattering`) with `.spectrum(energies, res
   `pair_exchange(system, dft, mesh=3)` (`PairExchange`, `dft/pair-exchange.md`), LDA, PBE or
   PBEsol with or without +U, norm-conserving, collinear; `magmoms` only on magnetic atoms,
   induced moments (Pt) also in `follow`. Then `spin_waves(result.system,
-  SpinHamiltonian(result, cutoff))`. `J` holds the moments, `J_bare` is the force theorem of
-  most papers. J belongs to the magnetic order it was computed in.
+  SpinHamiltonian(result, cutoff))`. Of its `bonds`, the column J holds the moments and
+  J_bare is the force theorem of most papers. J belongs to the magnetic order it was
+  computed in.

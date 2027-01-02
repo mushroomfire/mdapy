@@ -466,7 +466,7 @@ void Rpa::each_pairs(int spin, std::span<const int> first, std::span<const int> 
     const std::size_t most = std::max<std::size_t>(1, kPairBytes / (points * sizeof(Complex)));
     for (std::size_t i = 0; i < first.size(); ++i) {
         const Point &p = mesh_.at(static_cast<std::size_t>(first[i])), &q = mesh_.at(static_cast<std::size_t>(second[i]));
-        const Slot &sp = slot_of(spin, p), &sq = slot_of(other_spin < 0 ? spin : other_spin, q);
+        const Slot &sp = slot_of(spin, p), &sq = slot_of(other_spin, q);
         const Bands of_first = range(bands, sp), of_second = range(others, sq);
         const int from = of_first.from, count_first = of_first.count, end = from + count_first;
         const int low = of_second.from, count_second = of_second.count, high = low + count_second;

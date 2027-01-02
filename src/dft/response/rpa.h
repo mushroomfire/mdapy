@@ -225,7 +225,12 @@ private:
     static Bands range(const Bands& bands, const Slot& s);
     template <class Visit>
     void each_pairs(int spin, std::span<const int> first, std::span<const int> second, std::span<const Int3> shifts,
-                    Visit&& visit, Bands bands, Bands others = {.part = Part::kept}, int other_spin = -1);
+                    Visit&& visit, Bands bands, Bands others, int other_spin);
+    template <class Visit>
+    void each_pairs(int spin, std::span<const int> first, std::span<const int> second, std::span<const Int3> shifts,
+                    Visit&& visit, Bands bands) {
+        each_pairs(spin, first, second, shifts, std::forward<Visit>(visit), bands, Bands{.part = Part::kept}, spin);
+    }
     template <class Visit>
     void each_pairs(int spin, std::span<const int> first, std::span<const int> second, std::span<const Int3> shifts,
                     Visit&& visit) {

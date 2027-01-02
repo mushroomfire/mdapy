@@ -20,6 +20,7 @@ from mdapy.calculators._dft import angular, paw
 from mdapy.calculators._dft.core_spin import contact_weights
 from mdapy.calculators._dft.upf import read_upf
 from mdapy.errors import InvalidParameter
+from mdapy.properties import _nuclei
 
 from dft import public, upf_files
 
@@ -63,7 +64,7 @@ def test_plane_waves():
     points = np.array([centre, centre + offset @ np.linalg.inv(CELL)])
     narrow, wide = 0.7, 1.3
     density = gaussian(centre, narrow) - gaussian(centre, wide)
-    value, tensor = hyperfine._plane_waves(density, CELL, points)
+    value, tensor = _nuclei.plane_waves(density, CELL, points)
     r = np.linalg.norm(offset)
     height = [(2 * math.pi * w * w) ** -1.5 for w in (narrow, wide)]
     assert value[0] == pytest.approx(height[0] - height[1], rel=1e-6)
@@ -125,7 +126,8 @@ def test_spheres_are_integrals_over_directions(dataset):
     pp = dataset
     data = paw.onecenter(pp, False)
     contact = contact_weights(data["r"], data["rab"], 9, True)
-    value, tensor = hyperfine._spheres(pp, data, contact)
+    value = hyperfine._contact_spheres(data, contact)
+    tensor = _nuclei.dipolar_spheres(data)
     functions = [(p, b.angular, m) for p, b in enumerate(pp.projectors)
                  for m in range(-b.angular, b.angular + 1)]  # fmt: skip
     pairs = [(a, b) for i, a in enumerate(functions) for b in functions[i:]]
@@ -223,7 +225,7 @@ def test_occupations_with_hubbard(dataset):
     becsum = np.arange(2 * (pairs + count), dtype=float).reshape(2, -1)
     fixed = {"becsum": becsum, "kinds": [0, 1], "pseudos": [dataset, dataset],
              "hubbard": {0: ("3d", 0.1)}}  # fmt: skip
-    first, second = hyperfine._occupations(fixed)
+    first, second = _nuclei.occupations(fixed)
     expected = [index[i, j] for i in range(5, whole) for j in range(i, whole)]
     np.testing.assert_array_equal(first, becsum[:, expected])
     np.testing.assert_array_equal(second, becsum[:, pairs:])

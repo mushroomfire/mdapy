@@ -138,6 +138,7 @@ with plot.style():
 ## 怎样起作用 { #how-it-acts }
 
 - 每一步结束时，盒子的长度和倾斜量按应变率更新，长度以盒子的中点为中心变化。原子随盒子一起移动，以盒子矢量为单位的坐标不变。这个控制项不直接改变原子的速度，盒子的运动只通过力影响速度。
+- 由 [`Hold`](controls.md) 固定的原子同样随盒子移动。沿 x、y、z 都固定的原子严格按应变移动，不振动：例如，在面内拉伸盒子时固定薄膜底部的几层，它们就相当于一块受应变的刚性衬底。只沿某些轴固定的原子，沿这些轴没有自己的速度，但仍会被盒子带着移动。
 - 应变率只在传入它的那段模拟中起作用。下一段模拟从变形后的盒子开始，如果没有 `Deform`，盒子就保持这个形状。
 - 恒压器，也就是设了 `barostat="iso"` 或 `"aniso"` 的 `"npt"` 或 `"nph"`，控制变形没有涉及的那些长度方向上的压强。例如沿 x 拉伸时，`"iso"` 让 y 和 z 一起变化，`"aniso"` 则分别控制它们。
 - 在 LAMMPS 中，`Deform` 对应 `fix deform 1`，使用 `erate` 或 `trate`、`remap x` 和 `flip no`，恒压器作用在其余的长度上。得到的模拟与 MDAPY 逐步一致。
@@ -149,10 +150,10 @@ with plot.style():
 `run` 和 `iterate` 在下面几种情况会抛出该异常：
 
 - 一段模拟用了两个 `Deform`；
-- 有其他控制项固定或移动原子，或者同时用了 [`Wall`](walls.md)、[`Indenter`](indentation.md)、[`AdaptiveTimestep`](adaptive-timestep.md)、[`TwoTemperature`](two-temperature.md)、[`Deposit`](deposition.md) 或热场；
+- 用 [`Move`](controls.md) 移动原子，或者同时用了 [`Wall`](walls.md)、[`Indenter`](indentation.md)、[`AdaptiveTimestep`](adaptive-timestep.md)、[`TwoTemperature`](two-temperature.md)、[`Deposit`](deposition.md) 或热场；
 - `kind="true"` 时给倾斜量设了应变率；
 - 要改变的长度不是周期的，或者要改变的倾斜量跨过不是周期的方向（yz 和 xz 跨过 z，xy 跨过 y）；
 - 盒子的第一个矢量不沿 x，或者第二个不在 xy 平面内；
 - 用了恒压器，而它不是 `"iso"` 或 `"aniso"`，或者盒子被剪切、三个长度都在变形、体系是二维薄片。
 
-<!-- translated from f6c9110288d7 -->
+<!-- translated from 78918b37fd5a -->

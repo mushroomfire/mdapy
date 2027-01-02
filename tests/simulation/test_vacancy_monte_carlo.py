@@ -10,6 +10,7 @@ correlation factors of the literature, Metropolis sampling."""
 import io
 import itertools
 import math
+from fractions import Fraction
 
 import numpy as np
 import polars as pl
@@ -379,7 +380,7 @@ def binding_model(**changes):
         ["Cu", "Ni"],
         pairs=changes.pop("pairs", pairs),
         vacancy_pairs=changes.pop("vacancy_pairs", {"Cu": [0, 0], "Ni": [-0.05, 0.02]}),
-        barriers={"Cu": 0.65, "Ni": 0.55},
+        barriers=changes.pop("barriers", {"Cu": 0.65, "Ni": 0.55}),
         prefactors={"Cu": 10.0, "Ni": 7.0},
     )
 
@@ -493,10 +494,12 @@ def test_five_frequencies():
     assert correlation == pytest.approx(expected, abs=1e-4)
 
 
-def test_walk_against_the_exact_chain():
-    """Times, jumps, the part next to the matrix and the diffusion of one solute."""
+@pytest.mark.parametrize("basins", [False, True])
+def test_walk_against_the_exact_chain(basins):
+    """Times, jumps, the part next to the matrix and the diffusion of one solute, with
+    basins of one that changes places with the vacancy again and again."""
     temperature, n = 600.0, 6
-    model = binding_model()
+    model = binding_model(**({"barriers": {"Cu": 0.65, "Ni": 0.4}} if basins else {}))
     chain = Chain(model, temperature, n)
     sites = box_of("fcc", n)
     cell = sites.cell
@@ -505,7 +508,13 @@ def test_walk_against_the_exact_chain():
     found = []
     for seed in range(16):
         walk = model._walk(
-            sites, occupants, 0, temperature=temperature, host=0, seed=seed
+            sites,
+            occupants,
+            0,
+            temperature=temperature,
+            host=0,
+            seed=seed,
+            basins=basins,
         )
         last, square = np.zeros(3), 0.0
         for _ in range(100):
@@ -515,7 +524,7 @@ def test_walk_against_the_exact_chain():
             last = place
         found.append(
             (
-                walk.time / 300_000,
+                walk.time / walk.jumps.sum(),
                 walk.jumps[1] / walk.time,
                 walk.matrix_time / walk.time,
                 walk.time_per_site / walk.time,
@@ -523,6 +532,7 @@ def test_walk_against_the_exact_chain():
             )
         )
         assert walk.matrix_sites == chain.alone.sum()
+        assert (walk.jumps.sum() > 400_000) == basins
     found = np.array(found)
     expected = np.array(
         [
@@ -634,6 +644,336 @@ def test_kept_rates_change_nothing(lattice, shells):
             np.testing.assert_array_equal(getattr(kept, name), getattr(plain, name))
 
 
+def solved_tree(parents, jumps, backs, rates):
+    """The mean time in each state before the set is left, from each: in fractions."""
+    n = len(parents)
+    m = [
+        [Fraction(0)] * n + [Fraction(int(i == j)) for j in range(n)] for i in range(n)
+    ]
+    for i, row in enumerate(rates):
+        m[i][i] = sum(map(Fraction, row))
+        if i:
+            m[i][parents[i]] -= Fraction(row[backs[i]])
+            m[parents[i]][i] -= Fraction(rates[parents[i]][jumps[i]])
+    for i in range(n):
+        m[i] = [x / m[i][i] for x in m[i]]
+        for k in range(n):
+            if k != i:
+                m[k] = [x - m[k][i] * y for x, y in zip(m[k], m[i])]
+    return [row[n:] for row in m]
+
+
+@pytest.mark.parametrize("decades", [3, 15, 30])
+def test_exits_of_a_tree_of_states(decades):
+    """Shares, times and numbers of jumps, however far the rates are apart."""
+    from mdapy._core import calculators as native
+
+    rng = np.random.default_rng(decades)
+    for size in (1, 2, 3, 5, 8):
+        parents, jumps, backs = [-1], [-1], [-1]
+        free = [[*range(6)]]
+        for i in range(1, size):
+            parents.append(int(rng.integers(0, i)))
+            jumps.append(free[parents[i]].pop(rng.integers(len(free[parents[i]]))))
+            backs.append(int(rng.integers(6)))
+            free.append([d for d in range(6) if d != backs[i]])
+        rates = 10.0 ** rng.uniform(-decades, 0, (size, 6))
+        n = solved_tree(parents, jumps, backs, rates.tolist())
+        whole = 0.0
+        for node, exits in enumerate(free):
+            for d in exits:
+                share, times, given, down, up = native.leave_tree(
+                    parents=np.array(parents, np.int32),
+                    jumps=np.array(jumps, np.int32),
+                    backs=np.array(backs, np.int32),
+                    rates=rates.ravel(),
+                    node=node,
+                    jump=d,
+                )
+                whole += share
+                near = dict(rel=1e-13, abs=0.0)
+                assert share == pytest.approx(
+                    float(n[0][node] * Fraction(rates[node, d])), **near
+                )
+                # the walk that leaves from this node: weighted by the chance of it
+                expected = [n[0][i] * n[i][node] / n[0][node] for i in range(size)]
+                assert list(times) == pytest.approx([*map(float, n[0])], **near)
+                assert list(given) == pytest.approx([*map(float, expected)], **near)
+                assert down[0] == up[0] == 0.0
+                for i in range(1, size):
+                    p = parents[i]
+                    k = Fraction(rates[p, jumps[i]]) * n[i][node] / n[0][node]
+                    assert down[i] == pytest.approx(float(n[0][p] * k), **near)
+                    k = Fraction(rates[i, backs[i]]) * n[p][node] / n[0][node]
+                    assert up[i] == pytest.approx(float(n[0][i] * k), **near)
+        assert whole == pytest.approx(1.0, rel=1e-12)
+    good = dict(
+        parents=np.array([-1], np.int32),
+        jumps=np.array([-1], np.int32),
+        backs=np.array([-1], np.int32),
+        rates=np.ones(6),
+        node=0,
+        jump=0,
+    )
+    for change in ({"node": 1}, {"jump": 6}, {"rates": np.ones(13)}):
+        with pytest.raises(ValueError, match="do not fit together"):
+            native.leave_tree(**(good | change))
+
+
+def trapping_model(lattice="fcc"):
+    """Solutes that jump fast and bind the vacancy, which goes back and forth with
+    them, and into and out of their neighborhood."""
+    names = ("Cu", "Ni", "Au")
+    return VacancyJumpModel(
+        lattice,
+        names,
+        pairs={p: [0.0, 0.0] for p in itertools.combinations_with_replacement(names, 2)}
+        | {("Ni", "Ni"): [-0.02, 0.0]},
+        vacancy_pairs={"Cu": [0.0, 0.0], "Ni": [-0.25, 0.0], "Au": [0.05, 0.01]},
+        barriers={"Cu": 0.503, "Ni": 0.204, "Au": 0.451},
+        prefactors={"Cu": 10.0, "Ni": 7.0, "Au": 5.0},
+    )
+
+
+class Stay:
+    """The set that a walk leaves in one step, made again from the barriers of each
+    arrangement and solved as a matrix."""
+
+    def __init__(self, model, sites, occupants, vacancy, temperature):
+        self.near = surroundings(model.lattice, model.shells)
+        self.sites, self.model, self.temperature = sites, model, temperature
+        nu = np.array([np.broadcast_to(v, 2) for v in model.prefactors.values()])
+        self.nu = 1e12 * nu[:, self.near.kinds]
+        self.nodes, self.parents, self.ways = [], [], []
+        start = (np.arange(sites.count), np.zeros((sites.count, 3)))
+        self.add(occupants, vacancy, *start, None, None)
+        while True:
+            self.solve()
+            node, d = np.unravel_index(self.shares.argmax(), self.shares.shape)
+            if self.shares[node, d] < 0.5 or len(self.nodes) == 8:
+                break
+            self.add(*self.after(node, d), node, d)
+
+    def add(self, occupants, vacancy, who, moved, parent, way):
+        walk = self.model._walk(
+            self.sites, occupants, vacancy, temperature=self.temperature, host=0
+        )
+        forward, backward = walk.barriers()
+        rates = self.nu[walk.neighbors, range(self.near.jumps)] * np.exp(
+            -forward / (BOLTZMANN * self.temperature)
+        )
+        hole = self.sites.place(vacancy)
+        around = self.sites.index(self.near.places(hole, self.sites.alternate))
+        counted = self.near.shells > 0
+        self.nodes.append(
+            dict(
+                occupants=occupants,
+                vacancy=vacancy,
+                who=who,
+                moved=moved,
+                rates=rates,
+                elements=walk.neighbors,
+                raised=np.minimum(forward, backward) < 0.02 + 1e-12,
+                matrix=not occupants[around[counted]].any(),
+                sites=walk.matrix_sites,
+                around=around,
+            )
+        )
+        self.parents.append(parent)
+        self.ways.append(way)
+
+    def after(self, node, d):
+        """The elements at the sites, the vacancy, which atom is at each site, by the
+        site where it began, and how far each went."""
+        n = self.nodes[node]
+        to = int(n["around"][d])
+        occupants, who, moved = (n[k].copy() for k in ("occupants", "who", "moved"))
+        for at in (occupants, who):
+            at[[n["vacancy"], to]] = at[[to, n["vacancy"]]]
+        hole = self.sites.place(n["vacancy"])
+        atom = who[n["vacancy"]]
+        moved[atom] += hole - self.near.places(hole, self.sites.alternate)[d]
+        return occupants, to, who, moved
+
+    def solve(self):
+        n = len(self.nodes)
+        inner = np.zeros((n, n))  # the rates between the states
+        rates = np.array([x["rates"] for x in self.nodes])
+        self.shares, self.links = rates.copy(), []
+        for i in range(1, n):
+            p, d = self.parents[i], self.ways[i]
+            back = int(
+                np.flatnonzero(self.nodes[i]["around"] == self.nodes[p]["vacancy"])[0]
+            )
+            inner[p, i], inner[i, p] = rates[p, d], rates[i, back]
+            self.shares[p, d] = self.shares[i, back] = 0.0
+            self.links += [(p, i, d), (i, p, back)]
+        self.inner = inner
+        self.times = np.linalg.inv(np.diag(rates.sum(1)) - inner)
+        self.shares *= self.times[0][:, None]
+
+    def means(self, node, d):
+        """Given the exit: the times in all, at matrix sites and for each of them,
+        the jumps of each element and those with a raised barrier."""
+        t = self.times[0] * self.times[:, node] / self.times[0, node]
+        matrix = np.array([x["matrix"] for x in self.nodes])
+        each = np.array([x["sites"] for x in self.nodes])
+        made, raised = np.zeros(len(self.model.elements)), 0.0
+        links = [(node, d, 1.0)]
+        for a, b, way in self.links:
+            mean = self.times[0, a] * self.inner[a, b]
+            links.append((a, way, mean * self.times[b, node] / self.times[0, node]))
+        for a, way, mean in links:
+            made[self.nodes[a]["elements"][way]] += mean
+            raised += mean * self.nodes[a]["raised"][way]
+        return t.sum(), t[matrix].sum(), (t[matrix] / each[matrix]).sum(), made, raised
+
+
+def step_out(model, walk, sites, occupants, temperature, rng):
+    """One step of a walk with basins, compared with the set solved as a matrix: the
+    set, the exit, the time over its mean and the shares of the times."""
+    stay = Stay(model, sites, occupants[walk.origins], walk.vacancy, temperature)
+    went, before = walk.displacements.reshape(-1, 3), walk.origins
+    then = [walk.time, walk.matrix_time, walk.time_per_site]
+    made, raised = walk.jumps, walk.raised
+    walk.run(1)
+    # the atoms told apart by the site where each was before the step
+    step = (walk.displacements.reshape(-1, 3) - went)[before]
+    found = [
+        (node, d)
+        for node, d in zip(*np.nonzero(stay.shares))
+        if (after := stay.after(node, d))[1] == walk.vacancy
+        and (before[after[2]] == walk.origins).all()
+        and (after[3] == step).all()
+    ]
+    passed = np.array([walk.time, walk.matrix_time, walk.time_per_site]) - then
+    counted = [*passed[1:] / passed[0], *walk.jumps - made, walk.raised - raised]
+    alike = []
+    for exit in found:
+        time, matrix, each, jumps, above = stay.means(*exit)
+        expected = [matrix / time, each / time, *jumps, above]
+        if np.allclose(counted, expected, rtol=1e-7, atol=1e-7):
+            alike.append((exit, passed[0] / time, matrix / time, above))
+    assert alike, f"{counted}, not {expected}"
+    # around a loop of jumps two exits may move the atoms alike: by their chances
+    shares = np.array([stay.shares[exit] for exit, *_ in alike])
+    return stay, *alike[rng.choice(len(alike), p=shares / shares.sum())]
+
+
+@pytest.mark.parametrize("lattice", ["fcc", "bcc", "hcp"])
+def test_step_out_of_a_basin_against_a_dense_solution(lattice):
+    """Where a walk goes, how long it takes and what it counts, in single steps."""
+    count, model = 300, trapping_model(lattice)
+    system = alloy(lattice, {"Cu": 0.9, "Ni": 0.06, "Au": 0.04}, 6)
+    sites, occupants, vacancy = model._placed(system)
+    options = dict(temperature=400.0, host=0, basins=True)
+    walk = model._walk(sites, occupants, vacancy, **options)
+    rng = np.random.default_rng(0)
+    steps = [step_out(model, walk, sites, occupants, 400.0, rng) for _ in range(count)]
+    assert sum(len(stay.nodes) > 1 for stay, *_ in steps) > 0.4 * count
+    # the sum of the shares up to the exit that was taken is uniform in 0 to 1
+    chances = []
+    for stay, (node, d), *_ in steps:
+        shares, at = stay.shares.ravel(), node * stay.near.jumps + d
+        chances.append(shares[:at].sum() + 0.5 * shares[at])
+        assert stay.shares.sum() == pytest.approx(1.0, rel=1e-9)
+    assert abs(np.mean(chances) - 0.5) < 4 * (12 * count) ** -0.5
+    assert abs(np.mean([s[2] for s in steps]) - 1.0) < 4 * count**-0.5
+
+
+def test_basins_of_sites_in_and_out_of_the_matrix():
+    """From many starts, among solutes that pull the vacancy in from the matrix, over
+    barriers that are raised in part."""
+    model = VacancyJumpModel(
+        "fcc",
+        ["Cu", "Ni"],
+        pairs={p: [0.0] for p in (("Cu", "Cu"), ("Cu", "Ni"), ("Ni", "Ni"))},
+        vacancy_pairs={"Cu": [0.0], "Ni": [-0.2]},
+        barriers={"Cu": 0.21, "Ni": 0.5},
+    )
+    mixed = raised = 0
+    rng = np.random.default_rng(0)
+    for k in range(200):
+        system = alloy("fcc", {"Cu": 0.94, "Ni": 0.06}, 4, seed=k, vacancy=k)
+        sites, occupants, vacancy = model._placed(system)
+        walk = model._walk(
+            sites, occupants, vacancy, temperature=500.0, host=0, seed=k, basins=True
+        )
+        *_, matrix, above = step_out(model, walk, sites, occupants, 500.0, rng)
+        mixed += 0 < matrix < 1
+        raised += 0 < above
+    assert mixed > 15 and raised > 30
+
+
+@pytest.mark.parametrize("lattice", ["fcc", "hcp"])
+def test_basins_change_nothing_where_there_are_none(lattice):
+    """Bit by bit at a temperature where no jump has half of the rate."""
+    system = alloy(lattice, {"Cu": 0.97, "Ni": 0.03}, 6)
+    model = some_model(lattice, size=0.01)
+    for keep in (True, False):
+        walks = [
+            walk_of(model, system, 2000.0, seed=4, keep=keep, basins=b)
+            for b in (False, True)
+        ]
+        for walk in walks:
+            walk.run(50_000)
+        for name in ("time", "matrix_time", "time_per_site", "computed", "vacancy"):
+            assert getattr(walks[0], name) == getattr(walks[1], name)
+        for name in ("jumps", "origins", "displacements"):
+            np.testing.assert_array_equal(*(getattr(w, name) for w in walks))
+
+
+@pytest.mark.parametrize("lattice", ["fcc", "bcc", "hcp"])
+def test_kept_rates_change_nothing_with_basins(lattice):
+    """Also those left behind in the states of the sets: with and without keeping them,
+    and in parts of any length."""
+    model = trapping_model(lattice)
+    system = alloy(lattice, {"Cu": 0.996, "Ni": 0.002, "Au": 0.002}, 7)
+    walks = [
+        walk_of(model, system, 800.0, seed=2, keep=k, basins=True)
+        for k in (True, False, True)
+    ]
+    for walk in walks[:2]:
+        walk.run(20_000)
+    for part in (1, 999, 7_000, 12_000):
+        walks[2].run(part)
+    kept, plain, parts = walks
+    assert kept.jumps.sum() > 40_000
+    assert kept.computed < 0.9 * plain.computed  # some were kept
+    for other in (plain, parts):
+        for name in ("time", "matrix_time", "time_per_site", "raised", "vacancy"):
+            assert getattr(kept, name) == pytest.approx(getattr(other, name), rel=1e-12)
+        for name in ("origins", "displacements"):
+            np.testing.assert_array_equal(getattr(kept, name), getattr(other, name))
+        np.testing.assert_allclose(kept.jumps, other.jumps, rtol=1e-12)
+
+
+def test_jumps_up_to_a_time_with_basins():
+    """From a random alloy, far from equilibrium: at the same time both walks have made
+    as many jumps of each element, the stay under way counted in proportion. At the
+    same number of jumps they need not agree, as basins count the expected number."""
+    model = trapping_model()
+    system = alloy("fcc", {"Cu": 0.9, "Ni": 0.06, "Au": 0.04}, 4)
+    found = []
+    for basins in (False, True):
+        each, steps = [], 0
+        for seed in range(150):
+            walk = walk_of(
+                model, system, 600.0, seed=seed + 1000 * basins, basins=basins
+            )
+            while walk.time < 1e-8:
+                time, jumps = walk.time, walk.jumps
+                walk.run(1)
+                steps += 1
+            part = (1e-8 - time) / (walk.time - time)
+            each.append(jumps + part * (walk.jumps - jumps))
+        found.append((np.mean(each, 0), np.std(each, 0, ddof=1) / 150**0.5, steps))
+    (one, error, many), (two, other, few) = found
+    assert few < 0.3 * many
+    assert (np.hypot(error, other)[:2] < 0.06 * one[:2]).all()
+    assert (np.abs(one - two) < 4 * np.hypot(error, other)).all()
+
+
 def test_walk_that_finds_nothing_kept_stops_keeping():
     # without energies the vacancy of a concentrated alloy hardly comes back
     system = alloy(shares={"Cu": 0.5, "Ni": 0.5}, repeat=24)
@@ -669,9 +1009,12 @@ def test_same_jumps_wherever_the_crystal_lies():
     )
 
 
+@pytest.mark.parametrize("basins", [False, True])
 @pytest.mark.parametrize("lattice", ["bcc", "hcp"])
-def test_atoms_go_where_they_moved(lattice):
+def test_atoms_go_where_they_moved(lattice, basins):
     model = some_model(lattice, shells=6 if lattice == "hcp" else 3)
+    if basins:
+        model = trapping_model(lattice)
     system = turned(alloy(lattice, repeat=6))
     rng = np.random.default_rng(0)
     shaken = system.with_columns(
@@ -680,7 +1023,12 @@ def test_atoms_go_where_they_moved(lattice):
         tag=np.arange(len(system)),
     ).with_info({"energy": 1.0, "kept": 2})
     result = vacancy_monte_carlo(
-        shaken, model, temperature=900.0, jumps=30_000, vacancy_concentration=1e-5
+        shaken,
+        model,
+        temperature=900.0,
+        jumps=30_000,
+        vacancy_concentration=1e-5,
+        basins=basins,
     )
     out = result.system
     assert "velocities" not in out.table.columns
@@ -696,7 +1044,8 @@ def test_atoms_go_where_they_moved(lattice):
     assert sites.vacancy() >= 0
     assert np.abs(out["displacements"]).max() > 5.0
     row = result.records.row(-1, named=True)
-    assert row["jumps_Cu"] + row["jumps_Ni"] + row["jumps_Au"] == 30_000
+    made = row["jumps_Cu"] + row["jumps_Ni"] + row["jumps_Au"]
+    assert made > 35_000 if basins else made == 30_000
     energy = summed(model, out, lattice) - summed(model, system, lattice)
     assert row["energy"] == pytest.approx(energy, abs=1e-8)
 
@@ -749,10 +1098,12 @@ def test_what_is_no_hcp():
     refused("whole number of cells", system.with_box(box))
 
 
-def test_run_goes_on(tmp_path):
-    model = some_model()
+@pytest.mark.parametrize("basins", [False, True])
+def test_run_goes_on(tmp_path, basins):
+    model = trapping_model() if basins else some_model()
     system = alloy(shares={"Cu": 0.99, "Ni": 0.005, "Au": 0.005}, repeat=6)
     options = dict(temperature=900.0, vacancy_concentration=1e-6, matrix="Cu", seed=8)
+    options["basins"] = basins
     path = tmp_path / "run.restart"
     whole = vacancy_monte_carlo(
         system, model, jumps=40_000, record_every=5_000, save_every=20_000, **options
@@ -766,7 +1117,7 @@ def test_run_goes_on(tmp_path):
         )
         assert rest.jumps == whole.jumps == 40_000
         assert rest.time == pytest.approx(whole.time, rel=1e-12)
-        assert rest.raised == whole.raised
+        assert rest.raised == pytest.approx(whole.raised, rel=1e-12)
         np.testing.assert_allclose(
             rest.system["displacements"], whole.system["displacements"], atol=1e-9
         )
@@ -774,6 +1125,8 @@ def test_run_goes_on(tmp_path):
         assert rest.records["jumps"].to_list() == [20_000, *tail["jumps"]]
         for name in rest.records.columns:
             np.testing.assert_allclose(rest.records[name][1:], tail[name], rtol=1e-9)
+    made = sum(whole.records.row(-1)[-3:])
+    assert made > 50_000 if basins else made == 40_000
     assert len(whole.states) == 2
     np.testing.assert_allclose(
         whole.states[0]["displacements"], first.system["displacements"]
@@ -873,6 +1226,20 @@ def test_log_progress_and_cancel(tmp_path):
     stream = io.StringIO()
     vacancy_monte_carlo(system, binding_model(), jumps=10, log=stream, **options)
     assert "of the alloy" in stream.getvalue()
+    result = vacancy_monte_carlo(
+        system,
+        trapping_model(),
+        jumps=1000,
+        record_every=500,
+        log=path,
+        basins=True,
+        **options,
+    )
+    rows = np.loadtxt(path)
+    assert "basins: jumps counts steps" in path.read_text()
+    made = result.records.select(pl.sum_horizontal("^jumps_.*$")).to_series()
+    np.testing.assert_allclose(rows[:, -2], made, rtol=1e-6)
+    np.testing.assert_array_equal(rows[:, 0], [0, 500, 1000])
     token = CancelToken()
     token.cancel()
     with pytest.raises(Cancelled):
@@ -1206,6 +1573,7 @@ def test_kernel_refuses_numbers_that_do_not_fit():
         vacancy=0,
         host=0,
         keep=True,
+        basins=False,
         seed=0,
         first=0,
     )
@@ -1219,6 +1587,7 @@ def test_kernel_refuses_numbers_that_do_not_fit():
         ({"occupants": np.ones(216, np.uint8)}, "fit together"),
         ({"offsets": np.array([1, 0, 0, 1, 0, 0], np.int32)}, "own image"),
         ({"barriers": np.ones(3)}, "fit together"),
+        ({"offsets": np.array([1, 0, 0, 0, 1, 0], np.int32)}, "none that undoes it"),
         (
             {
                 "alternate": True,

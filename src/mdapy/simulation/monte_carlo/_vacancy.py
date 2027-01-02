@@ -32,6 +32,7 @@ _COLUMNS = (
     ("energy", "{:.4f}", 14),
 )
 _SHARE = ("matrix_share", "{:.5f}", 14)
+_ALL = ("all_jumps", "{:.6e}", 16)
 
 
 @dataclass(frozen=True)
@@ -48,14 +49,17 @@ class VacancyMonteCarloResult(Result):
     states : tuple of System
         The same after every ``save_every`` jumps, empty without.
     records : polars.DataFrame
-        The start and then one row every ``record_every`` jumps: ``jumps`` (int64),
+        The start and then one row every ``record_every`` jumps: ``jumps`` (int64, with
+        basins of steps),
         ``time_s`` (float64, in seconds), ``energy`` (float64, eV, of the pairs of the
         model, against the start), with ``matrix`` also ``matrix_share`` (float64,
         the part of the time since the row before in which the vacancy had only atoms
         of the matrix around it), and for every element ``jumps_Cu`` and so on
-        (float64), the number of jumps of its atoms.
+        (float64), counts of the jumps of its atoms, with basins the expected number of
+        the skipped ones.
     jumps : int64
-        Number of jumps, those of the runs it went on from included.
+        Number of jumps, with basins of steps, those of the runs it went on from
+        included.
     time : float64
         The time in seconds, theirs included.
     raised : float64
@@ -121,6 +125,7 @@ class _Run:
         matrix: str | None,
         seed: int,
         before: VacancyMonteCarloResult | None,
+        basins: bool,
     ):
         self.model, self.__before = model, before
         self.__matrix, self.__concentration = matrix, concentration
@@ -145,7 +150,13 @@ class _Run:
             host=host,
             seed=seed,
             first=first,
+            basins=basins,
         )
+        self.__steps, self.__raised, self.__made = first, 0.0, 0.0
+        if before is not None:
+            last = before.records.row(-1, named=True)
+            self.__made = sum(last.get(f"jumps_{e}", 0.0) for e in names)
+            self.__raised = before.raised * self.__made
         if matrix is not None and self.walk.matrix_sites == 0:
             raise InvalidParameter(
                 f"no site of this alloy has only {matrix} in its {model.shells} shells: "
@@ -184,14 +195,16 @@ class _Run:
 
     @property
     def raised(self) -> float:
-        made, raised = int(self.walk.jumps.sum()), self.walk.raised
-        if self.__before is not None:
-            made += self.__before.jumps
-            raised += round(self.__before.raised * self.__before.jumps)
-        return raised / made
+        return (self.walk.raised + self.__raised) / (
+            float(self.walk.jumps.sum()) + self.__made
+        )
+
+    def run(self, steps: int, progress: Any, token: Any) -> None:
+        self.walk.run(steps, progress, token)
+        self.__steps += steps
 
     def row(self) -> tuple:
-        jumps = self.walk.jumps.astype(float)
+        jumps = self.walk.jumps
         energy = self.walk.energy(*self.model._energies()) - self.__energy
         if self.__before is not None:
             last = self.__before.records.row(-1, named=True)
@@ -200,7 +213,7 @@ class _Run:
         time = self.time
         if not (math.isfinite(time) and math.isfinite(energy)):
             raise CalculationFailed("the time is not finite: the jumps are too slow")
-        row = (int(jumps.sum()), time, energy)
+        row = (self.__steps, time, energy)
         if self.__matrix is not None:
             now = (self.walk.time, self.walk.matrix_time)
             passed = now[0] - self.__last[0]
@@ -230,6 +243,7 @@ def vacancy_monte_carlo(
     matrix: str | None = None,
     record_every: int | None = None,
     save_every: int | None = None,
+    basins: bool = False,
     seed: int = 0,
     restart: str | os.PathLike | None = None,
     log: Any = None,
@@ -250,7 +264,7 @@ def vacancy_monte_carlo(
     temperature : float64
         Temperature in K, positive.
     jumps : int64
-        Number of jumps of the vacancy.
+        Number of jumps of the vacancy, with ``basins`` of steps.
     vacancy_concentration : float64
         Vacancies per site, above 0 and below 1, to which the time belongs: with
         ``matrix`` in that pure element, without in the alloy.
@@ -262,6 +276,11 @@ def vacancy_monte_carlo(
         Jumps between two records. Default a hundredth of ``jumps``.
     save_every : int64, optional
         Jumps between two states that are kept. Default None, keeping none.
+    basins : bool, optional
+        Takes a stay in up to eight states, between which the vacancy goes back and
+        forth, and the jump that ends it in one step. Default False. The chances of the
+        ways out are exact, and so are the means of the time and of the numbers of
+        jumps; how the time scatters about its mean within one stay is not.
     seed : int64, optional
         Seed of the random numbers, not negative: the same seed, the same jumps.
         Default 0. A run that goes on with the seed it had makes the jumps that
@@ -316,7 +335,9 @@ def vacancy_monte_carlo(
     before = system if isinstance(system, VacancyMonteCarloResult) else None
     if before is not None:
         system = before.system
-    run = _Run(system, model, temperature, concentration, matrix, seed, before)
+    run = _Run(
+        system, model, temperature, concentration, matrix, seed, before, bool(basins)
+    )
     columns = _COLUMNS if matrix is None else (*_COLUMNS, _SHARE)
     names = [c[0] for c in columns] + [f"jumps_{e}" for e in model.elements]
     rows = [run.row()]
@@ -332,6 +353,11 @@ def vacancy_monte_carlo(
             raised=run.raised if done else 0.0,
         )
 
+    def noted() -> None:
+        row = rows[-1]
+        every = (sum(row[len(columns) :]),) if basins else ()
+        writer.row(*row[: len(columns)], *every)
+
     done = 0
     writer = _Log(log)
     try:
@@ -345,11 +371,12 @@ def vacancy_monte_carlo(
                 f"machine: {_machine()}",
                 f"temperature {temperature!r} K, {concentration!r} vacancies a site"
                 + (" of the alloy" if matrix is None else f" of pure {matrix}")
-                + f", seed {seed}",
+                + f", seed {seed}"
+                + (", basins: jumps counts steps" if basins else ""),
                 "",
             )
-            writer.columns(columns)
-            writer.row(*rows[0][: len(columns)])
+            writer.columns((*columns, _ALL) if basins else columns)
+            noted()
         token = _native_token(cancel)
         while done < jumps:
             until = min(jumps, (done // record + 1) * record, (done // save + 1) * save)
@@ -357,11 +384,11 @@ def vacancy_monte_carlo(
             def shown(now: int, _: int, start: int = done) -> None:
                 progress(start + now, jumps)
 
-            run.walk.run(until - done, None if progress is None else shown, token)
+            run.run(until - done, None if progress is None else shown, token)
             done = until
             if done % record == 0 or done == jumps:
                 rows.append(run.row())
-                writer.row(*rows[-1][: len(columns)])
+                noted()
             if done % save == 0:
                 states.append(run.system())
             if restart is not None and rows[-1][0] - rows[0][0] == done:

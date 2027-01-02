@@ -137,8 +137,9 @@ kinetic part counts only the directions along which atoms can move. A barostat d
 with `Move`, because the changing box would carry the wall with it, and in LAMMPS not with
 `Hold` either.
 
-**With a `Deform`.** Atoms held by a `movable` column are carried with the box like all the
-others, and their velocities stay zero. `Hold` and `Move` do not work with a `Deform`.
+**With a `Deform`.** Atoms held by `Hold` or by a `movable` column are carried with the box
+like all the others. Held along x, y and z, they stay at the same fractions of the box
+vectors, and their velocities stay zero. `Move` does not work with a `Deform`.
 
 **Temperature.** The temperature in `thermo`, which the thermostat also controls, counts
 only the directions along which atoms can move, without those that a control or a `movable`
@@ -205,8 +206,8 @@ The controls themselves raise `InvalidParameter` for:
 - an atom that is both held and moved, is moved by two controls, is in two baths, or is
   moved and in a bath;
 - two controls with the same name;
-- atoms moved by `Move` with a barostat, in LAMMPS also held atoms with a barostat, and held
-  or moved atoms with a `Deform`;
+- atoms moved by `Move` with a barostat or a `Deform`, in LAMMPS also held atoms with a
+  barostat;
 - a `Langevin` bath with `"nvt"`, `"npt"` or `"nphug"`, and any control with `"msst"`;
 - on the GPU, more than 31 groups in one run, counting those of `Move`, of `Langevin` and
   the `mask` of an `ElectronicStopping` or a `TwoTemperature`;

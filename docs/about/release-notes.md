@@ -8,13 +8,21 @@
   cutoff itself and returns a `QuasiparticleEnergies` with the error of this limit. Any wave vector can be
   asked for. `gw_band_structure` computes the bands along a path as a `QuasiparticleBandStructure`, and
   `plot.quasiparticle_bands` draws them. Cells with Γ alone are computed in real arithmetic.
+- New: [electric field gradients](../dft/field-gradients.md). The method `field_gradients` of
+  `ElectronicStructure` computes the gradient at every nucleus with PAW datasets, as a
+  `FieldGradients` with the principal values and axes, the asymmetry, the quadrupole coupling
+  constants of NMR and, for iron and tin, the splitting of the Mössbauer line.
 - New: [kinetic Monte Carlo of a vacancy](../simulation/vacancy-monte-carlo.md). `vacancy_monte_carlo`
   in `mdapy.simulation.monte_carlo` follows in seconds how an fcc, bcc or hcp alloy orders or precipitates,
   over billions of jumps, as a `VacancyMonteCarloResult`. `fit_vacancy_jumps` fits the barriers to a
   potential as a `VacancyJumpModel`, with its error in a `VacancyJumpFit`. Energies from a paper can be
-  given instead.
+  given instead. With `basins=True` a vacancy that goes back and forth between a few sites leaves them in
+  one step.
 - The random numbers of Monte Carlo and of the thermostats on the processor are drawn faster, with the
   same values.
+- [`Hold`](../simulation/controls.md) works with a [`Deform`](../simulation/deformation.md), in MDAPY
+  and in LAMMPS: the held atoms go with the box as it is stretched or sheared, without moving on
+  their own.
 - New: [EXAFS](../analysis/exafs.md). `EXAFS` in `mdapy.analysis.xray` computes the fine structure
   above an X-ray absorption edge from a structure or the frames of a simulation, with single scattering
   by all atoms and multiple scattering over two and three atoms. Its `EXAFSResult` has the parts of each

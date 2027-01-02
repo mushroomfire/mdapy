@@ -125,6 +125,8 @@ CASES = {
                                "barostat": "tri"}),
     "shear": (crystal, eam, {"ensemble": "nvt", "temperature": 300,
                              "controls": [Deform(xy=0.5, zz=-0.3)]}),
+    "shear held": (crystal, eam, {"ensemble": "nvt", "temperature": 300, "controls": [
+        Hold(bottom), Deform(xy=0.5, zz=-0.3)]}),
     "npt rod": (rod(crystal, eam.cutoff), eam,
                 {"ensemble": "npt", "temperature": 300, "pressure": 0.0,
                  "barostat": "aniso"}),

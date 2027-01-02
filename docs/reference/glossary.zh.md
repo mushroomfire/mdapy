@@ -116,7 +116,7 @@
 | 质心维里估计量（centroid-virial estimator） | 由珠子上的力及其相对质心的距离得到的量子原子核动能 3Nk_BT/2 − Σ(q−q_c)·F/2P；路径积分的 `kinetic_energy` |
 | 初级离位原子、PKA（primary knock-on atom） | 中子或离子首先撞击的原子，它引发晶体中的级联碰撞；`set_pka` 给一个原子赋予其能量 |
 | 对象动力学蒙特卡洛（object kinetic Monte Carlo） | 不用原子，把空位、间隙原子和它们的团簇当作一个个有位置的对象。对象扩散、相遇、发射缺陷或被吸收，发生的时刻按速率随机抽取；`object_monte_carlo` |
-| 首次通过方法（first-passage method） | 用于扩散的对象：它何时、从哪里离开周围的空区域，按扩散方程的精确解抽取，所以一步就能穿过这片区域；`object_monte_carlo` |
+| 首次通过方法（first-passage method） | 用于扩散的对象：它何时离开周围的空区域、从哪一点离开，按扩散方程的精确解抽取，所以一步就能穿过这片区域；`object_monte_carlo` |
 | 团簇动力学、速率理论（cluster dynamics, rate theory） | `cluster_dynamics` 所用的方法：列出方程，计算晶体中含不同数目空位或间隙原子的团簇各有多少、怎样随时间变化，不考虑团簇的位置 |
 | dpa（displacements per atom） | 辐照剂量：平均每个原子被撞离格点的次数；`Stage` 的 `dose_rate` 是每秒的 dpa |
 | 肿胀（swelling） | `RateTheoryResult` 中空洞的体积与晶体体积之比 |

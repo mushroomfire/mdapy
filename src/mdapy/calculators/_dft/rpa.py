@@ -220,11 +220,13 @@ class Response:
     def __init__(
         self, arguments: tuple, cell: np.ndarray, grid: tuple, cutoff: float,
         mesh: Mesh, operations: symmetries.Symmetry, spins: int, comm: Any = None,
-        spare: bool = False,
+        spare: int = 0, real: bool = False,
     ):  # fmt: skip
-        """With spare each spin has a slot more, for wave vectors beyond the mesh."""
+        """With spare each spin has as many slots more, for wave vectors beyond the
+        mesh. With real the bands of Γ, the only wave vector, are real functions, as
+        the quasiparticle energies take them."""
         self.__gpu = loader.module()
-        self.calls = self.__gpu.Rpa(*arguments)
+        self.calls = (self.__gpu.GammaRpa if real else self.__gpu.Rpa)(*arguments)
         self.cell, self.mesh, self.spins, self.comm = cell, mesh, spins, comm
         self.grid, self.cutoff, self.operations = list(grid), cutoff, operations
         self.volume = abs(float(np.linalg.det(cell)))
@@ -233,7 +235,6 @@ class Response:
         self.__own = np.arange(rank, len(mesh.points), size, dtype=np.int32)
         self.__share = (rank, size)
         self.slots = len(mesh.first) + spare  # of each spin
-        self.__spare = spare
         self.__more = 0  # wave vectors beyond the mesh
 
     def sum(self, x: np.ndarray) -> np.ndarray:
@@ -253,8 +254,6 @@ class Response:
             for i, point in enumerate(mesh.first):
                 slot = s * self.slots + i
                 energies.append(self.calls.solve(slot, s, k[point].tolist(), keep))
-            if self.__spare:  # the slots are filled in turn
-                self.calls.solve((s + 1) * self.slots - 1, s, k[0].tolist(), 1)
         spheres = [
             self.__gpu.sphere(self.cell, k[i].tolist(), self.cutoff, self.grid)[0]
             for i in mesh.first
@@ -283,18 +282,33 @@ class Response:
         )
 
     def beyond(self, k: np.ndarray) -> tuple[int, np.ndarray]:
-        """A wave vector beyond the mesh, whose bands are those that the spare
+        """A wave vector beyond the mesh, whose bands are those that the last
         slot of a spin holds when it is used: its index, and the reciprocal
         vector by which k is beyond the point of that index."""
         shift = np.floor(k)
-        inside = (k - shift).tolist()
-        waves = len(self.__gpu.sphere(self.cell, inside, self.cutoff, self.grid)[0])
-        self.calls.add_point(
-            inside, self.slots - 1, np.arange(waves, dtype=np.int32),
-            np.ones(waves, dtype=complex), False,
-        )  # fmt: skip
+        return self.add(k - shift, self.slots - 1), shift.astype(np.int32)
+
+    def add(
+        self, k: np.ndarray, slot: int, first: np.ndarray | None = None,
+        operation: int = 0, sign: float = 1.0,
+    ) -> int:  # fmt: skip
+        """The index of a wave vector k beyond the mesh, whose bands are those of
+        a slot of each spin: of k, or of the wave vector first of which k is the
+        image by an operation and a sign."""
+        miller = self.__gpu.sphere(self.cell, k.tolist(), self.cutoff, self.grid)[0]
+        if first is None:
+            source = np.arange(len(miller), dtype=np.int32)
+            phase = np.ones(len(miller), dtype=complex)
+        else:
+            source, phase = image(
+                k, miller, first,
+                self.__gpu.sphere(self.cell, first.tolist(), self.cutoff, self.grid)[0],
+                self.operations.rotations[operation],
+                self.operations.translations[operation], sign,
+            )  # fmt: skip
+        self.calls.add_point(k.tolist(), slot, source, phase, bool(sign < 0))
         self.__more += 1
-        return len(self.mesh.points) + self.__more - 1, shift.astype(np.int32)
+        return len(self.mesh.points) + self.__more - 1
 
     def occupy(self, occupations: np.ndarray) -> None:
         """The occupations (S, I, B), 0 to 1."""
@@ -511,12 +525,12 @@ class Crystal:
             electrons, semilocal, comm,
         )  # fmt: skip
 
-    def bands(self, counts, spare: bool = False) -> "Response":
+    def bands(self, counts, spare: int = 0, real: bool = False) -> "Response":
         """The bands of a mesh, not yet solved."""
         return Response(
             self.arguments, self.arguments[0], self.grid, self.cutoff,
             Mesh.of(counts, self.operations), self.operations, self.spins, self.comm,
-            spare,
+            spare, real,
         )  # fmt: skip
 
 
@@ -603,18 +617,31 @@ def energy(
 
 def _check_memory(
     gpu: Any, volume: float, cutoff: float, largest: float, points: int, count: int,
-    extra: int = 0,
+    extra: int = 0, real: bool = False,
 ) -> None:  # fmt: skip
     """Refuses a system whose bands and response, with extra rows beside its
     components, do not fit the GPU."""
-    waves = volume * (2 * cutoff) ** 1.5 / (6 * math.pi**2)
-    response = volume * (2 * largest) ** 1.5 / (6 * math.pi**2) + extra
-    need = 16.0 * (waves**2 * (points + 4) + response**2 * (count + 2)) + 2e9
-    memory = gpu.memory()
-    free = memory["free"] + memory["reserved"] - memory["in_use"]
+    need, free, waves = _memory(
+        gpu, volume, cutoff, largest, points, count, extra, real
+    )
     if need > free:
         raise ValueError(
             f"all {waves:.0f} bands of {points} wave vectors and their response take "
             f"about {need / 1e9:.1f} GB, and the GPU has {free / 1e9:.1f} GB: a smaller "
             "cell, encut or mesh, or a GPU with more memory"
         )
+
+
+def _memory(
+    gpu: Any, volume: float, cutoff: float, largest: float, points: int, count: int,
+    extra: int = 0, real: bool = False,
+) -> tuple[float, float, float]:  # fmt: skip
+    """The bytes that these take, half of it as real numbers, those that are free,
+    and the plane waves of a wave vector."""
+    waves = volume * (2 * cutoff) ** 1.5 / (6 * math.pi**2)
+    response = volume * (2 * largest) ** 1.5 / (6 * math.pi**2) + extra
+    need = (8.0 if real else 16.0) * (
+        waves**2 * (points + 4) + response**2 * (count + 2)
+    ) + 2e9
+    memory = gpu.memory()
+    return need, memory["free"] + memory["reserved"] - memory["in_use"], waves

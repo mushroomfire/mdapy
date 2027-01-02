@@ -18,6 +18,7 @@
 #include "bindings/control.h"
 #include "build/crystal.h"
 #include "build/packing.h"
+#include "build/dislocation_loop.h"
 #include "build/polycrystal.h"
 #include "build/sqs.h"
 #include "core/buffer.h"
@@ -33,6 +34,7 @@ using Types = nb::ndarray<const std::int32_t, nb::ndim<1>, nb::c_contig, nb::dev
 using Values = nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
 using Points = nb::ndarray<const double, nb::shape<-1, 3>, nb::c_contig, nb::device::cpu>;
 using Matrices = nb::ndarray<const double, nb::shape<-1, 3, 3>, nb::c_contig, nb::device::cpu>;
+using Triangles = Matrices;
 using Matrix = nb::ndarray<const double, nb::shape<3, 3>, nb::c_contig, nb::device::cpu>;
 using Vector3 = nb::ndarray<const double, nb::shape<3>, nb::c_contig, nb::device::cpu>;
 using Spans = nb::ndarray<const std::int64_t, nb::shape<-1, 3>, nb::c_contig, nb::device::cpu>;
@@ -279,6 +281,49 @@ nb::tuple pack(Offsets offsets, Points local, Points centers, Quaternions turns,
     return nb::make_tuple(to_array(std::move(positions), {local.shape(0), 3}), packed.fitted);
 }
 
+template <class Array>
+auto span_of(const Array& values) {
+    return std::span(values.data(), values.size());
+}
+
+nb::object loop_displacements(Points points, Points corners, Offsets offsets, Points burgers,
+                              Points shifts, double poisson) {
+    const std::size_t polygons = burgers.shape(0);
+    if (offsets.shape(0) != polygons + 1 ||
+        !splits(offsets, static_cast<std::int64_t>(corners.shape(0)))) {
+        throw std::invalid_argument("the corners, polygons and Burgers vectors do not fit");
+    }
+    for (std::size_t p = 0; p < polygons; ++p) {
+        if (offsets.data()[p + 1] - offsets.data()[p] < 3) {
+            throw std::invalid_argument("a polygon has at least three corners");
+        }
+    }
+    const build::DislocationLoops loops{.corners = span_of(corners),
+                                        .offsets = span_of(offsets),
+                                        .burgers = span_of(burgers),
+                                        .shifts = span_of(shifts),
+                                        .poisson = poisson};
+    Buffer<double> out(points.size(), 0.0);
+    run_released(
+        [&](const Control& control) {
+            build::add_loop_displacements(loops, span_of(points), std::span(out.data(), out.size()),
+                                          control);
+        },
+        nb::none(), nullptr);
+    return to_array(std::move(out), {points.shape(0), 3});
+}
+
+nb::object points_inside(Triangles triangles, Points points) {
+    Buffer<std::uint8_t> inside(points.shape(0), 0);
+    run_released(
+        [&](const Control& control) {
+            build::points_inside(span_of(triangles), span_of(points),
+                                 std::span(inside.data(), inside.size()), control);
+        },
+        nb::none(), nullptr);
+    return to_array(std::move(inside), {points.shape(0)});
+}
+
 }  // namespace
 
 void bind_build(nb::module_& m) {
@@ -301,6 +346,9 @@ void bind_build(nb::module_& m) {
     m.def("pack", &pack, nb::arg("offsets"), nb::arg("local"), nb::arg("centers"), nb::arg("turns"),
           nb::arg("fixed"), nb::arg("sites"), nb::arg("space"), nb::arg("tolerance"),
           nb::arg("seed"), nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
+    m.def("loop_displacements", &loop_displacements, nb::arg("points"), nb::arg("corners"),
+          nb::arg("offsets"), nb::arg("burgers"), nb::arg("shifts"), nb::arg("poisson"));
+    m.def("points_inside", &points_inside, nb::arg("triangles"), nb::arg("points"));
     m.def("sqs_objective", &sqs_objective, nb::arg("offsets"), nb::arg("neighbors"),
           nb::arg("shell"), nb::arg("shells"), nb::arg("type"), nb::arg("elements"),
           nb::arg("weights"));

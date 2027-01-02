@@ -115,6 +115,7 @@ large = replicate(unit, (10, 10, 10))
 | single dislocation (cylinder, or edge in a slab) | `Dislocation`, `DISLOCATIONS`, `dislocation_cylinder`, `edge_dislocation` | `structures/build/dislocations.md` |
 | Wulff particles, nanowires, icosahedra (geometry only; core-shell by `substitute`) | `WulffShape`, `build_nanowire`, `build_icosahedron` | `structures/build/nanoparticles.md` |
 | water, mixtures, solvent around a slab or solute | `pack_molecules`, `build_molecule`, `MOLECULES`; part of the box: `Sphere`, `Cylinder`, `Block` | `structures/build/molecules.md` |
+| dislocation loops (sign of `burgers · normal`: interstitial > 0, vacancy < 0), stacking fault tetrahedra, precipitates, bubbles | `insert_dislocation_loop`, `insert_stacking_fault_tetrahedron`, `insert_particle`; a void is `filter` with a mask | `structures/build/loops-and-precipitates.md` |
 | added atoms, vacancies | `add_interstitials`, `add_vacancies`, `substitute` | `structures/build/defects.md` |
 | orthogonal box; affine map | `mdapy.transform.orthogonal_cell`; `mdapy.transform.affine` | `structures/build/orthogonal-cell.md`, `structures/build/affine.md` |
 | atoms a slice keeps; join; bonds | `mdapy.transform.slice_mask`; `mdapy.transform.combine`; `mdapy.transform.create_bonds` | `structures/build/slice.md`, `structures/build/combine.md`, `structures/build/bonds.md` |

@@ -416,6 +416,8 @@
 | 微分位移（differential displacement） | 位错线方向上一列原子相对相邻一列移动了多少（相对完美晶体，扣除整数个 Burgers 矢量）；`DifferentialDisplacement`。其螺分量沿位错线，刃分量沿 Burgers 矢量的刃分量方向。 |
 | Nye 张量（Nye tensor） | 原子处的位错密度（1/Å）：分量 [i, j] 是沿 j 的位错线单位面积的沿 i 的 Burgers 矢量；`NyeTensor`。 |
 | 对应矩阵（correspondence） | 原子的矩阵，把到其近邻的矢量变为完美晶体中的矢量：弹性变形梯度的逆。 |
+| 棱柱位错环、滑移位错环、层错环（prismatic、glide、faulted loop） | 棱柱位错环的 Burgers 矢量指向环面以外，环内多出或缺少一层原子，也就是间隙原子环或空位环；滑移位错环的 Burgers 矢量在环面内；层错环内有层错，例如 fcc 中的 Frank 环 1/3⟨111⟩。三种都可以用 `insert_dislocation_loop` 构建。 |
+| 层错四面体（stacking-fault tetrahedron） | fcc 晶体中的一种空位团簇：四个面都是层错，六条棱上各有一条压杆位错；`insert_stacking_fault_tetrahedron`。 |
 | 错排量（disregistry） | 位错滑移面上方原子面相对下方沿滑移面移动了多少：跨位错芯从 0 到 Burgers 矢量；`disregistry`。 |
 | 广义层错能面、γ 面（gamma surface） | 晶体沿某平面按面内任意矢量滑移后单位面积的能量（原子沿法向弛豫）：以图呈现的广义层错能；`gamma_surface`。 |
 | Peierls 应力（Peierls stress） | 0 K 下使直位错在晶体中运动所需的剪应力；Peierls 能量是无应力时移到下一排原子的势垒。`peierls_nabarro` 给出它们的数量级。 |
@@ -705,4 +707,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 37be33b0a6e9 -->
+<!-- translated from cc6c946eb3a8 -->

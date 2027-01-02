@@ -21,6 +21,11 @@ from mdapy.build._dislocation_models import (
     dislocation_cylinder,
     dislocation_quadrupole,
 )
+from mdapy.build._extended_defects import (
+    insert_dislocation_loop,
+    insert_particle,
+    insert_stacking_fault_tetrahedron,
+)
 from mdapy.build._grain_boundary import (
     GrainBoundary,
     TwinBoundary,
@@ -79,6 +84,9 @@ __all__ = [
     "dislocation_quadrupole",
     "edge_dislocation",
     "insert_dislocation",
+    "insert_dislocation_loop",
+    "insert_particle",
+    "insert_stacking_fault_tetrahedron",
     "pack_molecules",
     "random_alloy",
     "gradient_seeds",

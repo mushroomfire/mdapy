@@ -136,6 +136,17 @@ Gill, Simple models for difficult electronic excitations, *J. Chem. Theory Compu
 [doi:10.1021/acs.jctc.7b00994](https://doi.org/10.1021/acs.jctc.7b00994)
 { #barca2018 }
 
+**Barnett (1985).** D. M. Barnett, The displacement field of a triangular dislocation
+loop, *Philos. Mag. A* **51**, 383–387 (1985).
+[doi:10.1080/01418618508237562](https://doi.org/10.1080/01418618508237562)
+{ #barnett1985 }
+
+**Barnett and Balluffi (2007).** D. M. Barnett and R. W. Balluffi, The displacement field
+of a triangular dislocation loop – a correction with commentary, *Philos. Mag. Lett.*
+**87**, 943–944 (2007).
+[doi:10.1080/09500830701601748](https://doi.org/10.1080/09500830701601748)
+{ #barnett2007 }
+
 **Barnett, Magland and af Klinteberg (2019).** A. H. Barnett, J. Magland and
 L. af Klinteberg, A parallel nonuniform fast Fourier transform library based on an
 "exponential of semicircle" kernel, *SIAM J. Sci. Comput.* **41**, C479 (2019).
@@ -2101,6 +2112,11 @@ stress, *Phys. Rev. B* **69**, 134103 (2004).
 [doi:10.1103/PhysRevB.69.134103](https://doi.org/10.1103/PhysRevB.69.134103)
 { #shinoda2004 }
 
+**Silcox and Hirsch (1959).** J. Silcox and P. B. Hirsch, Direct observations of defects in
+quenched gold, *Philos. Mag.* **4**, 72–89 (1959).
+[doi:10.1080/14786435908238228](https://doi.org/10.1080/14786435908238228)
+{ #silcox1959 }
+
 **Simoncelli et al. (2019).** M. Simoncelli, N. Marzari and F. Mauri, Unified theory of
 thermal transport in crystals and glasses, *Nat. Phys.* **15**, 809-813 (2019).
 [doi:10.1038/s41567-019-0520-x](https://doi.org/10.1038/s41567-019-0520-x)
@@ -2475,6 +2491,11 @@ scattering in systems of interacting particles, *Phys. Rev.* **95**, 249 (1954).
 scattering in ferromagnetic crystals, *Phys. Rev.* **95**, 1374 (1954).
 [doi:10.1103/PhysRev.95.1374](https://doi.org/10.1103/PhysRev.95.1374)
 { #vanhove1954b }
+
+**Van Oosterom and Strackee (1983).** A. Van Oosterom and J. Strackee, The solid angle of a
+plane triangle, *IEEE Trans. Biomed. Eng.* **BME-30**, 125–126 (1983).
+[doi:10.1109/TBME.1983.325207](https://doi.org/10.1109/TBME.1983.325207)
+{ #vanoosterom1983 }
 
 **Varvenne and Clouet (2017).** C. Varvenne and E. Clouet, Elastic dipoles of point
 defects from atomistic simulations, *Phys. Rev. B* **96**, 224103 (2017).

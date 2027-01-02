@@ -278,10 +278,11 @@ $$
 
 ## 另见 { #see-also }
 
+- [位错环](loops-and-precipitates.md)介绍怎样构建闭合的位错线，可以带间隙原子或空位，也可以都不带。
 - [位错芯](../../analysis/dislocation-cores.md)计算这些模型的微分位移、Nye 张量和错排量。
 - [表面与滑移系](slip-systems.md)列出这些位错的滑移系。
 - [缺陷能量](../../properties/defect-energies.md)计算它们的层错能。
 - 对于方向相反的 Burgers 矢量，atomsk 的 [`-dislocation`](https://atomsk.univ-lille.fr/doc/en/option_disloc.html) 给出相同的位置，只差舍入误差，因为 atomsk 遵循 Hirth 和 Lothe 的约定。这适用于各向同性的螺位错和刃位错；使用弹性张量时，适用于位错线沿 z、切割面垂直于 y 的情况。
 - [matscipy](https://github.com/libAtoms/matscipy) 有一个位错模块，可以构建同样的模型。
 
-<!-- translated from a2daefe9ac36 -->
+<!-- translated from b8b4aff22189 -->

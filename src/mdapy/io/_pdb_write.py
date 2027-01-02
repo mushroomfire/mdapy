@@ -113,7 +113,11 @@ def _frame(system: System) -> tuple[str | None, str]:
     numbers = _column(table, "residue_number")
     if numbers is None:
         numbers = _column(table, "molecule")
-    numbers = [1] * n if numbers is None else numbers.tolist()
+    if numbers is None:
+        numbers = np.ones(n)
+    if not (np.isfinite(numbers).all() and (numbers == np.round(numbers)).all()):
+        raise InvalidParameter("residue numbers must be whole numbers")
+    numbers = numbers.astype(np.int64).tolist()
     charges = _column(table, "charge")
     charge_words = [""] * n
     if charges is not None:

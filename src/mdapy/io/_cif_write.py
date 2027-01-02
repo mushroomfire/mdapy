@@ -204,10 +204,14 @@ def _block(system: System, name: str, symmetry: bool, tolerance: float) -> str:
     if symmetry:
         if not box.pbc.all():
             raise InvalidParameter("symmetry=True needs a periodic box")
-        if moments is not None and np.abs(moments).max() > 1e-8:
-            raise InvalidParameter(
-                "symmetry=True does not write magnetic space groups: use symmetry=False"
-            )
+        if moments is not None:
+            if np.abs(moments).max() > 1e-8:
+                raise InvalidParameter(
+                    "symmetry=True does not write magnetic space groups: use "
+                    "symmetry=False"
+                )
+            # a loop of moments would make the reader take magnetic operations
+            moments = None
         alike = [pl.Series("type", types)]
         for key, values in (("occupancy", occupancy), ("iso", iso)):
             if values is not None:

@@ -231,6 +231,7 @@ def test_refusals(tmp_path):
         (cu.with_columns(occupancy=np.full(n, 1000.0)), "occupancies"),
         (cu.with_columns(b_factor=np.full(n, -100.0)), "temperature factors"),
         (cu.with_columns(residue_number=np.full(n, 10**8)), "does not fit 4"),
+        (cu.with_columns(residue_number=np.full(n, 1.5)), "whole numbers"),
         (cu.with_columns(u_aniso=np.full((n, 9), 1e3)), "ANISOU"),
         (cu.with_box(mdapy.Box(1e6)), "cell lengths"),
     ]

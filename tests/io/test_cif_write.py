@@ -461,6 +461,14 @@ def test_space_group_of_a_supercell_with_an_origin_shift(tmp_path):
     )
 
 
+def test_zero_moments_keep_the_space_group(tmp_path):
+    system = mdapy.build.build_crystal("fcc", 3.6, elements="Cu")
+    path = tmp_path / "s.cif"
+    mdapy.io.write(path, system.with_columns(magmoms=np.zeros(4)), symmetry=True)
+    assert "moment" not in path.read_text()
+    assert len(mdapy.io.read(path)) == 4
+
+
 def test_refusals(tmp_path):
     path = tmp_path / "a.cif"
     cu = mdapy.build.build_crystal("fcc", 3.6, elements="Cu")

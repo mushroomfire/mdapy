@@ -34,6 +34,7 @@ from mdapy.properties import (
 )
 from mdapy.properties._bonding import CrystalOrbitalPopulations
 from mdapy.properties._electron_phonon import ElectronPhononCoupling
+from mdapy.properties._energy_loss import EnergyLoss
 from mdapy.properties._hot_electrons import (
     _LEAST,
     HotElectrons,
@@ -80,6 +81,14 @@ _SPACING = 0.15
 _THERMAL_SPACING = 0.05
 # the same of a dielectric function: the free carriers of aluminium within 1 %
 _OPTICAL_SPACING = 0.08
+# that of the energy loss at a finite momentum: a plasmon of aluminium within
+# 0.02 eV
+_LOSS_SPACING = 0.1
+# its largest spacing in 1/Å times the momentum in 1/Å for each eV of the
+# broadening: the energy of a transition then changes by at most four half
+# widths from one wave vector to the next, and the loss of aluminium at 0.8 and
+# 2 1/Å is right within 2 %; twice as far apart, within 10 %
+_LOSS_STEP = 0.5
 # that of the dielectric response, whose sums over the occupied bands converge
 # sooner: 9 x 9 x 9 for silicon
 _DIELECTRIC_SPACING = 0.25
@@ -1619,6 +1628,145 @@ class ElectronicStructure:
             f"{used} bands reach {top:.4g} eV above the Fermi level, not the highest "
             f"photon energy of {photons.max():g} eV above the states that are filled: "
             "give more bands or lower energies"
+        )
+
+    def energy_loss(
+        self,
+        q: ArrayLike,
+        energies: ArrayLike | None = None,
+        *,
+        mesh: int | ArrayLike | None = None,
+        broadening: float = 0.5,
+        kernel: str = "adiabatic",
+        cutoff: float = 80.0,
+    ) -> EnergyLoss:
+        """The energy loss of fast electrons or X-rays to the valence electrons
+        at finite momentum transfers, from all bands of the self-consistent
+        field, at the ``electron_temperature`` of the calculator when it has one.
+
+        Parameters
+        ----------
+        q : array_like of float64
+            (3,) or (Q, 3) momentum transfers in 1/Å, Cartesian, with the factor
+            2π; not zero. They may lie outside the first Brillouin zone.
+        energies : array_like of float64, optional
+            (W,) energy losses in eV, positive. Default 0.05 to 50 eV in steps
+            of 0.05.
+        mesh : int32 or array_like, optional
+            Number of wave vectors along each reciprocal lattice vector, of a
+            mesh through Γ. Default about the fewest that leave at most 0.1 1/Å
+            between neighbours and join ``q``.
+        broadening : float64, optional
+            Half width at half maximum in eV of the Lorentzian of each
+            transition. Default 0.5.
+        kernel : {"adiabatic", "rpa"}, optional
+            How the electrons respond to each other: by the Coulomb interaction
+            and the change of the exchange-correlation potential of the
+            functional, or by the Coulomb interaction alone. Default
+            "adiabatic".
+        cutoff : float64, optional
+            Largest kinetic energy in eV of the plane waves of the response, at
+            most ``encut``. Default 80.
+
+        Returns
+        -------
+        EnergyLoss
+            The inverse dielectric function at each momentum transfer and
+            energy, from which the loss function, the plasmon energies and the
+            dynamic structure factor follow.
+
+        Raises
+        ------
+        InvalidParameter
+            For a momentum transfer of zero or beyond ``cutoff``, energies, a
+            broadening, a cutoff or a mesh that are not positive, a cutoff above
+            ``encut``, another kernel, a cell that does not fit the GPU, a
+            density that vanishes somewhere with the adiabatic kernel, or with
+            the smearing of Methfessel and Paxton or of Marzari and Vanderbilt,
+            ultrasoft or PAW pseudopotentials, r2SCAN, HSE06, a functional of
+            the electron temperature, spinors, constrained moments, a total
+            magnetization, the dipole correction, DFT+U, an excited state or a
+            cell with a charge.
+
+        Warns
+        -----
+        UserWarning
+            If the mesh is too coarse for ``broadening``, or for a momentum
+            transfer shorter than two of its steps.
+        """
+        fixed, calculator = self.__fixed, self.__calculator
+        calculator._check_response(fixed, "energy_loss")
+        waves = np.atleast_2d(np.asarray(q, dtype=float))
+        if waves.ndim != 2 or waves.shape[1] != 3 or not np.isfinite(waves).all():
+            raise InvalidParameter("q must be (3,) or (Q, 3) in 1/Å")
+        if not len(waves) or np.linalg.norm(waves, axis=1).min() < 1e-3:
+            raise InvalidParameter(
+                "q must not be zero: dielectric_function(...).energy_loss is the loss "
+                "of a small momentum"
+            )
+        losses = (
+            0.05 * np.arange(1, 1001)
+            if energies is None
+            else np.atleast_1d(np.array(energies, dtype=float))
+        )
+        if losses.ndim != 1 or losses.size == 0 or not (
+            np.isfinite(losses).all() and losses.min() > 0
+        ):  # fmt: skip
+            raise InvalidParameter("energies must be positive, (W,) in eV")
+        if not (np.isfinite(broadening) and broadening > 0):
+            raise InvalidParameter(f"broadening must be positive, not {broadening!r}")
+        if kernel not in ("adiabatic", "rpa"):
+            raise InvalidParameter(
+                f'kernel must be "adiabatic" or "rpa", not {kernel!r}'
+            )
+        if not 0 < cutoff <= calculator.encut * (1 + 1e-9):
+            raise InvalidParameter(
+                "cutoff must be positive and at most encut, "
+                f"{calculator.encut:g} eV, not {cutoff!r}"
+            )
+        reciprocal = fixed["reciprocal"]
+        fractions = waves @ np.linalg.inv(reciprocal)
+        if mesh is None:
+            from mdapy.calculators._dft import energy_loss
+
+            counts = energy_loss.mesh_of(
+                fixed, fractions, np.linalg.norm(reciprocal, axis=1), _LOSS_SPACING
+            )
+        else:
+            counts = np.asarray(_repeat(mesh, "mesh"), dtype=np.int64)
+        lengths = np.linalg.norm(waves, axis=1)
+        spacing = float((np.linalg.norm(reciprocal, axis=1) / counts).max())
+        if lengths.min() < 2 * spacing * (1 - 1e-9):
+            warnings.warn(
+                f"a momentum transfer of {lengths.min():.3g} 1/Å is shorter than two "
+                f"steps of the mesh, each {spacing:.3g} 1/Å: use a denser mesh, or "
+                "dielectric_function(...).energy_loss for a small momentum",
+                UserWarning,
+                stacklevel=2,
+            )
+        widest = _LOSS_STEP * broadening / lengths.max()
+        if spacing > widest * (1 + 1e-9):
+            warnings.warn(
+                f"the mesh is coarse for a broadening of {broadening:g} eV at "
+                f"{lengths.max():.3g} 1/Å, where single transitions may show as false "
+                f"peaks: use at most {widest:.2g} 1/Å between the wave vectors, or "
+                f"a broadening of {broadening * spacing / widest:.2g} eV",
+                UserWarning,
+                stacklevel=2,
+            )
+        inverse, electrons = calculator._energy_loss(
+            fixed, counts, fractions, losses,
+            float(broadening), float(cutoff), kernel == "adiabatic",
+        )  # fmt: skip
+        return EnergyLoss(
+            q=np.array(waves),
+            energies=losses,
+            inverse_epsilon=inverse,
+            f_sum=electrons,
+            volume=float(self.system.box.volume),
+            temperature=float(calculator.electron_temperature or 0.0),
+            broadening=float(broadening),
+            mesh=counts.astype(np.int32),
         )
 
     def rpa(

@@ -1588,6 +1588,22 @@ def phonon_line_shape(
     return ax
 
 
+def energy_loss(result: Any, *, ax: Any = None, **options: Any) -> Any:
+    """The loss function of a ``mdapy.properties.electronic.EnergyLoss``, a
+    curve for each momentum transfer with its length as the label. ``options``
+    go to ``ax.plot``."""
+    ax = _axes(ax)
+    for q, loss in zip(result.q, result.loss):
+        name = {"label": f"{np.linalg.norm(q):.2f} 1/Å", **options}
+        ax.plot(result.energies, loss, **name)
+    ax.set_xlabel("energy loss (eV)")
+    ax.set_ylabel("−Im 1/ε")
+    ax.set_xlim(0, result.energies.max())
+    ax.set_ylim(0, None)
+    ax.legend()
+    return ax
+
+
 def electronic_dos(result: Any, *, ax: Any = None) -> Any:
     """The electronic density of states of a
     ``mdapy.properties.electronic.ElectronicDOS``, energies relative to the

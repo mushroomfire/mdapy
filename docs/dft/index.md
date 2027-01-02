@@ -141,6 +141,8 @@ of silicon. [The DFT calculator](dft.md) explains every parameter.
   effective charges of an insulator. `dielectric`
 - **[Optical spectra](dielectric-function.md)** The refractive index, reflectivity and
   absorption of light, of hot metals too. `dielectric_function`
+- **[Energy loss at finite momentum](energy-loss.md)** The plasmons and other losses that EELS
+  and inelastic X-ray scattering see, with the electrons responding to each other. `energy_loss`
 - **[Electron-phonon coupling](electron-phonon.md)** How fast the electrons of a metal heat
   its atoms: G of the two-temperature model, λ and α²F. `electron_phonon`
 
@@ -230,9 +232,10 @@ GPUs](gpus.md#many-gpus)).
 - **Size.** One GPU can compute cells of up to a few hundred atoms, and several GPUs can
   share one cell. [Performance](../performance/dft.md) shows how long this takes.
 - **Periodic cells only.** To compute a molecule or a slab, put vacuum around it.
-- **Excited states** in two cases only: [an electron moved to another
-  level](excited-states.md), and electrons in real time, [around a fast
-  atom](electronic-stopping.md) or [in a laser pulse](laser-pulses.md). There is no GW, and
+- **Excited states** in three cases only: [an electron moved to another
+  level](excited-states.md), electrons in real time, [around a fast
+  atom](electronic-stopping.md) or [in a laser pulse](laser-pulses.md), and the [energy
+  loss](energy-loss.md) of fast electrons and X-rays. There is no GW, and
   the [optical spectra](dielectric-function.md) treat the electrons as independent.
 - **Accuracy.** [Verification](verification.md) compares the results with those of another
   plane-wave code on the same input, and with all-electron codes.

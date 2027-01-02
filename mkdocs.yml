@@ -249,6 +249,7 @@ plugins:
             Hessian labels: Hessian 标签
             Dielectric response: 介电响应
             Optical spectra: 光学谱
+            Energy loss at finite momentum: 有限动量的能量损失
             Electron-phonon coupling: 电声耦合
             Surfaces and defects: 表面与缺陷
             Slabs, dipoles and work functions: 平板模型、偶极与功函数
@@ -795,6 +796,7 @@ nav:
           - Hessian labels: dft/hessian-labels.md
           - Dielectric response: dft/dielectric.md
           - Optical spectra: dft/dielectric-function.md
+          - Energy loss at finite momentum: dft/energy-loss.md
           - Electron-phonon coupling: dft/electron-phonon.md
       - Surfaces and defects:
           - Slabs, dipoles and work functions: dft/slabs.md

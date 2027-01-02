@@ -26,6 +26,7 @@ functional, where what remains is the error of the pseudopotentials.
 | exchange interactions, stiffness and Curie temperatures from flat spirals | classical Heisenberg models of known J, in the tests; bcc iron against the k-points and published values | J of the models 1e-12 meV; iron: J and T<sub>C</sub> converged to 2 % with 16³ k-points, the stiffness from 24³ on, where it agrees with a published plane-wave value and lies a fifth to a third below those of the atomic sphere approximation | [Exchange interactions](#exchange-interactions) |
 | the density of the states between two energies, and STM images | `pp.x` on the same input; the energies of the bands; plane waves of a much higher cutoff | 1e-7 to 1e-5 of the largest value of `pp.x`; from 3 to 6 Å above flat surfaces the average within 4 % of the high cutoff | [STM images](#stm-images) |
 | exact exchange and RPA correlation | formulas in NumPy, the electron gas, ABINIT with the same pseudopotential | response and energies 1e-12 of NumPy, its long waves 1e-8; silicon: exchange 1e-6 hartree from ABINIT, correlation without the long waves at **q** = 0 8e-6 | [Exact exchange and RPA energies](#exact-exchange-and-rpa-energies) |
+| energy loss at finite momentum: RPA and the adiabatic kernel, LDA and PBE, cold and hot electrons | formulas in NumPy, free electrons, `turbo_eels.x` with the same pseudopotential; the relations between the spectrum and its sums | NumPy 2e-3 of the response; `turbo_eels.x` mostly 1e-5 to 5e-4 of a peak of 0.5 to 8, at most 5e-3 | [Energy loss at finite momentum](#energy-loss-at-finite-momentum) |
 | charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06 | `pw.x` with `tot_charge` on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq | energy 1e-7 hartree, all of it the Ewald sum of `pw.x`, forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value | [Charged cells](#charged-cells) |
 | excited states with given occupations: energy, forces, stress, levels; norm-conserving, ultrasoft, PAW, HSE06, r2SCAN, DFT+U | differences of the energy; dE/df against the eigenvalues; the state of a fixed moment; `pw.x` with `occupations = 'from_input'` | dE/df 1e-7 hartree, forces 3e-7 hartree/bohr (norm-conserving); `pw.x` within 2e-6 hartree, forces 1e-5 hartree/bohr | [Excited states](#excited-states) |
 | zero-field splitting: the tensor of Gaussian orbitals; O₂, CH₂ | integrals in closed form, point dipoles, exact spin algebra; PyZFS on the same orbitals; published and measured values | 1e-6 of the closed forms, 4e-8 of PyZFS with its sum over the images | [Zero-field splitting](#zero-field-splitting) |
@@ -2163,6 +2164,59 @@ exchange alone is then longer than the published 4.104 Å, and the cause of that
 Silicon was not tested in this way.
 
 The tests of `rpa` pass on an NVIDIA V100 and on an AMD MI250X.
+
+## Energy loss at finite momentum
+
+[`energy_loss`](energy-loss.md) is compared with formulas written out in NumPy, with free electrons and
+with `turbo_eels.x` of Quantum ESPRESSO 7.6. The largest differences that the tests allow are:
+
+| Quantity | Compared with | Difference |
+|---|---|---|
+| 1/ε of a metal of two spins in different potentials, at a momentum outside the first zone, with the GGA kernel | NumPy, all pairs of bands in both orders and the inverse of the whole matrix | 2e-3 of the largest \|1/ε − 1\|, from the spacing of the energies |
+| the sum rule of this metal | NumPy | 1e-7 relative |
+| 1/ε and the sum rule of electrons without a potential | sums over plane waves; the number of electrons | 2e-3 of the largest value; 1e-5 relative |
+| bands solved at **k** + **q** | the same bands from the mesh | 1e-8 relative |
+| silicon with and without its symmetry, and with two equal spins | each other | 1e-5 |
+| aluminum: 1/ε at zero energy and the integral of the loss, by Kramers and Kronig | each other | 1e-3 |
+| aluminum: the integral of energy times loss | `f_sum` | 5e-3 relative |
+
+**`turbo_eels.x`** solves the same equations by another method, a chain of Lanczos steps without empty bands. Both programs
+computed the field and the loss with the same pseudopotential, a cutoff of 10 hartree and a broadening of 0.04 Ry.
+Here the response of MDAPY has a cutoff of 200 eV, and
+`turbo_eels.x` made 4000 steps, for silicon at 1.74 1/Å 1600. The table lists the largest difference of the loss function at
+any energy up to 60 eV:
+
+| | momentum, 1/Å | peak | RPA | adiabatic |
+|---|---:|---:|---:|---:|
+| Al, LDA, 8 × 8 × 8 | 0.78 | 8.0 | 3.2e-4 | 5.5e-4 |
+| Al, LDA | 2.09 | 0.6 | 4.6e-5 | 6.7e-5 |
+| Al, PBE | 0.78 | 8.0 | 3.0e-4 | 1.5e-3 |
+| Al, PBE | 2.09 | 0.6 | 4.3e-5 | 2.5e-4 |
+| Al, LDA, electrons at 39 500 K | 0.78 | 5.2 | 5.3e-3 | 4.2e-3 |
+| Al, LDA, electrons at 39 500 K | 2.09 | 0.5 | 3.7e-5 | 6.2e-5 |
+| Si, LDA, 6 × 6 × 6 | 1.74 | 0.9 | 2.3e-4 | 3.6e-4 |
+| Si, LDA, a momentum that does not fit the mesh | 0.58 | 2.8 | 2.8e-3 | 3.4e-3 |
+
+Two rows agree less well. At 0.78 1/Å the plasmon of the hot electrons lies 1 meV higher in MDAPY. The
+cause is not known: 8000 steps instead of 4000, 20 or 28 bands instead of 24 and no symmetry in
+`turbo_eels.x` change nothing, and neither does a finer spacing of the energies in MDAPY. For silicon at 0.58 1/Å,
+the difference changes its sign from one energy to the next, and its cause is not known either.
+
+Two settings of `turbo_eels.x` matter for such a comparison. The chain needs many steps: for aluminum at 2.09 1/Å,
+1200 steps leave differences of 2.6e-3 and 4000 steps 4.6e-5. The symmetry has to be switched off with
+`nosym` and `noinv` in `pw.x`. With it, version 7.6 gives another spectrum for silicon at **q** = (1, 1, ½) 2π/*a*, with a
+negative loss at some energies, while the energies of the two fields are the same.
+
+`turbo_eels.x` does not compute magnetic crystals. The loss with two different spins is therefore compared
+with NumPy only.
+
+**The sum rule with semicore electrons.** For aluminum with 11 electrons `f_sum` is far from 11. The same number
+follows without any empty band from the commutator of the Hamiltonian with exp(i**q**·**r**) in the
+occupied states. An independent NumPy program gives 15.898 with a mesh of 2 and 30 hartree, and
+`energy_loss` 15.900. So the large value belongs to the nonlocal part of this pseudopotential.
+
+MDAPY was not compared with a measured spectrum yet. The tests of `energy_loss` pass on an NVIDIA
+V100 and on an AMD MI250X.
 
 ## STM images
 

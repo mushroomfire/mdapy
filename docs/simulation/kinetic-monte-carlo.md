@@ -21,6 +21,10 @@ MDAPY does this in two functions:
 This is the adaptive kinetic Monte Carlo of [Henkelman and Jónsson
 (2001)](../reference/references.md#henkelman2001).
 
+If the atoms of an alloy stay on a crystal lattice and move by the jumps of a vacancy, the [kinetic
+Monte Carlo of a vacancy](vacancy-monte-carlo.md) makes billions of jumps, with barriers from a
+fitted model.
+
 The example looks for the events of a vacancy in copper at 600 K. The searches start around
 the twelve atoms that miss a neighbor:
 

@@ -182,6 +182,7 @@ plugins:
             Saddle points from one state: 从单个状态寻找鞍点
             Rates from transition state theory: 由过渡态理论计算速率
             Kinetic Monte Carlo: 动力学蒙特卡洛
+            Kinetic Monte Carlo of a vacancy: 空位的动力学蒙特卡洛
             Running molecular dynamics: 运行分子动力学
             Ensembles: 系综
             Records and frames: 记录与帧
@@ -886,6 +887,7 @@ nav:
           - Grand canonical Monte Carlo: simulation/grand-canonical-monte-carlo.md
           - Force-bias Monte Carlo: simulation/force-bias.md
           - Kinetic Monte Carlo: simulation/kinetic-monte-carlo.md
+          - Kinetic Monte Carlo of a vacancy: simulation/vacancy-monte-carlo.md
           - Parallel tempering: simulation/parallel-tempering.md
   - Properties:
       - properties/index.md

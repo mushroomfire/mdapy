@@ -17,6 +17,7 @@ molecular dynamics does not cross, and for radiation damage over years. Overview
 | the same between the steps, as between arrivals on a film | `mdapy.simulation.controls.ForceBias` | as above, many processes too, in molecular dynamics | `simulation/force-bias.md` |
 | events out of a state, with barriers | `mdapy.simulation.monte_carlo.find_events` | processor, GPU potential; any calculator | `simulation/kinetic-monte-carlo.md` |
 | long times of rare jumps | `mdapy.simulation.monte_carlo.kinetic_monte_carlo` | as above | `simulation/kinetic-monte-carlo.md` |
+| ordering or precipitation of an fcc or bcc alloy with time, by the jumps of one vacancy | `mdapy.simulation.monte_carlo.vacancy_monte_carlo`, barriers from `fit_vacancy_jumps` or `VacancyJumpModel` | processor, one thread; the fit with any calculator | `simulation/vacancy-monte-carlo.md` |
 | replica exchange | `mdapy.simulation.ParallelTempering`, `mdapy.simulation.temperature_ladder` | processor, GPU potential, many processes; any calculator | `simulation/parallel-tempering.md` |
 | saddle point from one state | `mdapy.simulation.dimer` | processor, GPU potential; any calculator | `simulation/dimer.md` |
 | path between two states | `mdapy.simulation.neb` | any calculator | `simulation/neb.md` |
@@ -48,6 +49,11 @@ molecular dynamics does not cross, and for radiation damage over years. Overview
   left in one step, exactly. Then `states[i]` is not the state that step i left: use
   `walk.catalogs[walk.left[i]].events[int(walk.events[i])]`, and average over time with
   `walk.occupation`.
+- `vacancy_monte_carlo` needs a whole periodic crystal with exactly one vacant site
+  (`add_vacancies(alloy, atoms=[0])`). Its `time` is in seconds and inversely proportional to
+  `vacancy_concentration`, vacancies per site of the alloy, or with `matrix="Al"` of the pure matrix
+  of a dilute alloy. Look at `model.fit.error` first, and at `raised`, which must stay near 0. Fit
+  at the composition and volume of the run. Pass a result in place of the system to go on.
 - Parallel tempering needs more replicas as the system grows: tens to thousands of atoms.
 
 ```python
@@ -64,6 +70,20 @@ alloy = random_alloy(
 done = swap_monte_carlo(alloy, potential, temperature=600.0, swaps=2000, seed=1)
 ordered = done.system  # the composition and positions are those of alloy
 done.attempted  # swaps whose energy was computed
+```
+
+```python
+from mdapy.build import add_vacancies
+from mdapy.simulation.monte_carlo import fit_vacancy_jumps, vacancy_monte_carlo
+
+model = fit_vacancy_jumps(
+    alloy, potential, temperature=600.0, jumps=20, shells=1
+)  # 300 or more
+aged = vacancy_monte_carlo(
+    add_vacancies(alloy, atoms=[0]), model, temperature=600.0, jumps=10_000,
+    vacancy_concentration=1e-8,
+)  # fmt: skip
+aged.time, aged.system  # s, and the atoms then
 ```
 
 ```python

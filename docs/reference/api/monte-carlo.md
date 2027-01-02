@@ -27,6 +27,18 @@ Parallel tempering and the controls `SwapAtoms`, `ChangeElements`, `ExchangeAtom
 
 ::: mdapy.simulation.monte_carlo.KineticMonteCarloResult
 
+## Kinetic Monte Carlo of a vacancy
+
+::: mdapy.simulation.monte_carlo.vacancy_monte_carlo
+
+::: mdapy.simulation.monte_carlo.VacancyMonteCarloResult
+
+::: mdapy.simulation.monte_carlo.fit_vacancy_jumps
+
+::: mdapy.simulation.monte_carlo.VacancyJumpModel
+
+::: mdapy.simulation.monte_carlo.VacancyJumpFit
+
 ## Monte Carlo of swaps
 
 ::: mdapy.simulation.monte_carlo.swap_monte_carlo

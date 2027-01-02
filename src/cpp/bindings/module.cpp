@@ -48,6 +48,7 @@ NB_MODULE(_core, m) {
 
     nb::module_ calculators = m.def_submodule("calculators", "Compiled calculators.");
     mdapy::bindings::bind_calculators(calculators);
+    mdapy::bindings::bind_vacancy(calculators);
 
     nb::module_ training = m.def_submodule("training", "Frames of the training of potentials.");
     mdapy::bindings::bind_training(training);

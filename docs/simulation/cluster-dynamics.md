@@ -252,7 +252,8 @@ A warning appears when more than 0.5 % of the clusters have a negative number. T
 - **Large clusters that meet.** Two immobile voids or loops never join, and the dislocation density
   does not change.
 - **Solutes, helium and stress.** You can change a barrier to describe traps, but there is no second
-  element.
+  element. How solutes order and precipitate by vacancies follows from the [kinetic Monte Carlo of a
+  vacancy](vacancy-monte-carlo.md).
 - **Crowded voids.** When voids are dense, each one absorbs a little more than it would alone. In the
   example at 100 dpa this lowers the density of voids by at most about 27 %, raises their diameter by
   at most about 9 % and lowers the swelling by at most about 7 %. Below 0.1 dpa the effect is smaller than 5 %.

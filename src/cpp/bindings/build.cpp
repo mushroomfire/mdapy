@@ -10,12 +10,15 @@
 
 #include <cstdint>
 #include <initializer_list>
+#include <span>
 #include <stdexcept>
 #include <utility>
 #include <vector>
 
 #include "bindings/control.h"
 #include "build/crystal.h"
+#include "build/packing.h"
+#include "build/dislocation_loop.h"
 #include "build/polycrystal.h"
 #include "build/sqs.h"
 #include "core/buffer.h"
@@ -31,9 +34,12 @@ using Types = nb::ndarray<const std::int32_t, nb::ndim<1>, nb::c_contig, nb::dev
 using Values = nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
 using Points = nb::ndarray<const double, nb::shape<-1, 3>, nb::c_contig, nb::device::cpu>;
 using Matrices = nb::ndarray<const double, nb::shape<-1, 3, 3>, nb::c_contig, nb::device::cpu>;
+using Triangles = Matrices;
 using Matrix = nb::ndarray<const double, nb::shape<3, 3>, nb::c_contig, nb::device::cpu>;
 using Vector3 = nb::ndarray<const double, nb::shape<3>, nb::c_contig, nb::device::cpu>;
 using Spans = nb::ndarray<const std::int64_t, nb::shape<-1, 3>, nb::c_contig, nb::device::cpu>;
+using Quaternions = nb::ndarray<const double, nb::shape<-1, 4>, nb::c_contig, nb::device::cpu>;
+using Periodic = nb::ndarray<const bool, nb::shape<3>, nb::c_contig, nb::device::cpu>;
 using Counts = nb::ndarray<const std::int64_t, nb::shape<3>, nb::c_contig, nb::device::cpu>;
 
 void check_pairs(const Offsets& offsets, const Neighbors& neighbors, const Shells& shell,
@@ -197,6 +203,127 @@ nb::tuple fill_grains(Points seeds, Matrices rotations, Values radii, Spans span
                           to_array(std::move(atoms.site), {n}), copy, edge);
 }
 
+// Where packed molecules may be, from the numbers of a region of mdapy.build:
+// its shape, whether the outside is meant, its center or lower corner, its upper
+// corner, its axis and its radius.
+build::Space space_of(const Matrix& matrix, const Vector3& origin, const Periodic& pbc, int shape,
+                      bool outside, const Vector3& low, const Vector3& high, int axis,
+                      double radius) {
+    if (shape < 0 || shape > 3 || axis < 0 || axis > 2) {
+        throw std::invalid_argument("no such region");
+    }
+    const build::Region region{.shape = static_cast<build::Region::Shape>(shape),
+                               .outside = outside,
+                               .center = {low.data()[0], low.data()[1], low.data()[2]},
+                               .axis = axis,
+                               .radius = radius,
+                               .low = {low.data()[0], low.data()[1], low.data()[2]},
+                               .high = {high.data()[0], high.data()[1], high.data()[2]}};
+    return build::Space(std::span<const double, 9>(matrix.data(), 9),
+                        std::span<const double, 3>(origin.data(), 3),
+                        std::span<const bool, 3>(pbc.data(), 3), region);
+}
+
+build::Bodies bodies_of(const Offsets& offsets, const Points& local, const Points& centers,
+                        const Quaternions& turns) {
+    if (!splits(offsets, static_cast<std::int64_t>(local.shape(0))) ||
+        centers.shape(0) + 1 != offsets.shape(0) || turns.shape(0) != centers.shape(0)) {
+        throw std::invalid_argument("the molecules and their atoms do not fit");
+    }
+    return {.offsets = {offsets.data(), offsets.shape(0)}, .local = {local.data(), local.size()}};
+}
+
+nb::object region_holds(const build::Space& space, Points points) {
+    const std::size_t n = points.shape(0);
+    Buffer<std::uint8_t> held(n);
+    run_released(
+        [&](const Control& control) {
+            parallel_for(
+                static_cast<std::int64_t>(n), 0,
+                [&](std::int64_t begin, std::int64_t end) {
+                    for (std::int64_t i = begin; i < end; ++i) {
+                        held[i] = space.holds(points.data() + 3 * i) ? 1 : 0;
+                    }
+                },
+                control);
+        },
+        nb::none(), nullptr);
+    return to_array(std::move(held), {n});
+}
+
+nb::tuple packing_penalty(Offsets offsets, Points local, Points centers, Quaternions turns,
+                          Points fixed, const build::Space& space, double tolerance) {
+    const build::Bodies bodies = bodies_of(offsets, local, centers, turns);
+    const std::size_t n = centers.shape(0);
+    Buffer<double> gradient(6 * n);
+    const double penalty = build::packing_penalty(
+        bodies, {centers.data(), centers.size()}, {turns.data(), turns.size()},
+        {fixed.data(), fixed.size()}, space, tolerance, gradient);
+    return nb::make_tuple(penalty, to_array(std::move(gradient), {n, 6}));
+}
+
+nb::tuple pack(Offsets offsets, Points local, Points centers, Quaternions turns, Points fixed,
+               Points sites, const build::Space& space, double tolerance, std::uint64_t seed,
+               nb::handle progress, const CancelToken* cancel) {
+    const build::Bodies bodies = bodies_of(offsets, local, centers, turns);
+    if (sites.shape(0) == 0 || !(tolerance > 0.0)) {
+        throw std::invalid_argument("packing needs sites and a positive tolerance");
+    }
+    build::Packed packed;
+    run_released(
+        [&](const Control& control) {
+            packed = build::pack(bodies, {centers.data(), centers.size()},
+                                 {turns.data(), turns.size()}, {fixed.data(), fixed.size()},
+                                 {sites.data(), sites.size()}, space, tolerance, seed, control);
+        },
+        progress, cancel);
+    Buffer<double> positions(packed.positions.begin(), packed.positions.end());
+    return nb::make_tuple(to_array(std::move(positions), {local.shape(0), 3}), packed.fitted);
+}
+
+template <class Array>
+auto span_of(const Array& values) {
+    return std::span(values.data(), values.size());
+}
+
+nb::object loop_displacements(Points points, Points corners, Offsets offsets, Points burgers,
+                              Points shifts, double poisson) {
+    const std::size_t polygons = burgers.shape(0);
+    if (offsets.shape(0) != polygons + 1 ||
+        !splits(offsets, static_cast<std::int64_t>(corners.shape(0)))) {
+        throw std::invalid_argument("the corners, polygons and Burgers vectors do not fit");
+    }
+    for (std::size_t p = 0; p < polygons; ++p) {
+        if (offsets.data()[p + 1] - offsets.data()[p] < 3) {
+            throw std::invalid_argument("a polygon has at least three corners");
+        }
+    }
+    const build::DislocationLoops loops{.corners = span_of(corners),
+                                        .offsets = span_of(offsets),
+                                        .burgers = span_of(burgers),
+                                        .shifts = span_of(shifts),
+                                        .poisson = poisson};
+    Buffer<double> out(points.size(), 0.0);
+    run_released(
+        [&](const Control& control) {
+            build::add_loop_displacements(loops, span_of(points), std::span(out.data(), out.size()),
+                                          control);
+        },
+        nb::none(), nullptr);
+    return to_array(std::move(out), {points.shape(0), 3});
+}
+
+nb::object points_inside(Triangles triangles, Points points) {
+    Buffer<std::uint8_t> inside(points.shape(0), 0);
+    run_released(
+        [&](const Control& control) {
+            build::points_inside(span_of(triangles), span_of(points),
+                                 std::span(inside.data(), inside.size()), control);
+        },
+        nb::none(), nullptr);
+    return to_array(std::move(inside), {points.shape(0)});
+}
+
 }  // namespace
 
 void bind_build(nb::module_& m) {
@@ -208,6 +335,20 @@ void bind_build(nb::module_& m) {
           nb::arg("sites"), nb::arg("centers_of"), nb::arg("centers"), nb::arg("axis"),
           nb::arg("tolerance"), nb::arg("copies"), nb::arg("margin"),
           nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
+    nb::class_<build::Space>(m, "PackingSpace", "Where the atoms of packed molecules may be")
+        .def("holds", &region_holds, nb::arg("points"));
+    m.def("packing_space", &space_of, nb::arg("matrix"), nb::arg("origin"), nb::arg("pbc"),
+          nb::arg("shape"), nb::arg("outside"), nb::arg("low"), nb::arg("high"), nb::arg("axis"),
+          nb::arg("radius"));
+    m.def("packing_penalty", &packing_penalty, nb::arg("offsets"), nb::arg("local"),
+          nb::arg("centers"), nb::arg("turns"), nb::arg("fixed"), nb::arg("space"),
+          nb::arg("tolerance"));
+    m.def("pack", &pack, nb::arg("offsets"), nb::arg("local"), nb::arg("centers"), nb::arg("turns"),
+          nb::arg("fixed"), nb::arg("sites"), nb::arg("space"), nb::arg("tolerance"),
+          nb::arg("seed"), nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
+    m.def("loop_displacements", &loop_displacements, nb::arg("points"), nb::arg("corners"),
+          nb::arg("offsets"), nb::arg("burgers"), nb::arg("shifts"), nb::arg("poisson"));
+    m.def("points_inside", &points_inside, nb::arg("triangles"), nb::arg("points"));
     m.def("sqs_objective", &sqs_objective, nb::arg("offsets"), nb::arg("neighbors"),
           nb::arg("shell"), nb::arg("shells"), nb::arg("type"), nb::arg("elements"),
           nb::arg("weights"));

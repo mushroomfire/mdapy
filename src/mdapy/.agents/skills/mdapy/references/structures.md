@@ -84,7 +84,13 @@ large = replicate(unit, (10, 10, 10))
 
 - `build_crystal(structure, a)`: the structure comes first, the element is a keyword. Names
   are in `mdapy.build.STRUCTURES`; hcp takes `c=` too. A compound takes one element per
-  sublattice: `build_crystal("rocksalt", 5.64, elements=["Na", "Cl"])`.
+  sublattice: `build_crystal("rocksalt", 5.64, elements=["Na", "Cl"])`. Besides the simple
+  ones there are L1_0, D0_3, L2_1, D0_19, D0_22, A15, C14, C15, C36, spinel, bct, omega and
+  NiAs, with ideal internal positions.
+- Any other crystal: `mdapy.build.build_from_space_group(227, "Si", (1/8,)*3, a=5.43)`
+  takes the number or symbol, the elements and fractional positions of the inequivalent
+  atoms and `a=`, `c=`, ... The standard setting has origin choice 2 (pymatgen takes 1 for
+  Fd-3m); `setting="1"` or `"R"` chooses another.
 - `orientation` holds three right-handed, mutually perpendicular directions of the crystal.
   Orientations of common slip systems and surfaces: `structures/build/slip-systems.md`.
 - Atoms of a polycrystal at the boundaries are where the geometry put them. `minimize` before
@@ -92,17 +98,25 @@ large = replicate(unit, (10, 10, 10))
 - Grains must stay larger than twice the width of a boundary, some 1 nm: count the atoms
   that are not fcc before calling a small sample a polycrystal.
 - Dislocations need the elastic constants and an orientation: `structures/build/dislocations.md`.
+- `pack_molecules(slab, "water", density=1.0, seed=1)` keeps the atoms of `slab` and fills the
+  free volume of its box. It only avoids overlaps: relax and equilibrate before measuring.
 - A random structure needs `seed=` to be made again.
 
 ## More builders and transforms
 
 | What | Function | Page |
 |---|---|---|
+| single-walled nanotubes (C, BN); multi-walled with `combine` | `build_nanotube(n, m)` | `structures/build/nanotubes.md` |
+| bend or roll a sheet; twist a wire | `mdapy.transform.bend(system, angle)`, `twist(system, angle)` | `structures/build/bending.md` |
 | bicrystals, coincidence and twin boundaries | `build_bicrystal`, `coincidence_boundaries`, `GrainBoundary`, `TwinBoundary` | `structures/build/grain-boundaries.md` |
+| interface of two crystals, twisted bilayers (`angle=`, `max_atoms=`) | `match_lattices` or `commensurate_twists` return `LatticeMatch`es; `build_interface(match, (6, 3), vacuum=15.0)` takes lattice planes of each, and needs `gap=` for a sheet in vacuum | `structures/build/matched-interfaces.md` |
 | lamellae of twins | `twin_lamellae` | `structures/build/polycrystals.md` |
 | textured or graded grains; graphene on boundaries | `rotations_about`, `random_rotations`, `gradient_seeds`, `add_graphene` | `structures/build/polycrystals.md`, `structures/build/graphene.md` |
 | nanoporous, bicontinuous solid (random field or TPMS) | `build_porous(system, 0.3, 50.0, seed=1)`, fraction kept and wavelength in Å | `structures/build/porous.md` |
 | single dislocation (cylinder, or edge in a slab) | `Dislocation`, `DISLOCATIONS`, `dislocation_cylinder`, `edge_dislocation` | `structures/build/dislocations.md` |
+| Wulff particles, nanowires, icosahedra (geometry only; core-shell by `substitute`) | `WulffShape`, `build_nanowire`, `build_icosahedron` | `structures/build/nanoparticles.md` |
+| water, mixtures, solvent around a slab or solute | `pack_molecules`, `build_molecule`, `MOLECULES`; part of the box: `Sphere`, `Cylinder`, `Block` | `structures/build/molecules.md` |
+| dislocation loops (sign of `burgers · normal`: interstitial > 0, vacancy < 0), stacking fault tetrahedra, precipitates, bubbles | `insert_dislocation_loop`, `insert_stacking_fault_tetrahedron`, `insert_particle`; a void is `filter` with a mask | `structures/build/loops-and-precipitates.md` |
 | added atoms, vacancies | `add_interstitials`, `add_vacancies`, `substitute` | `structures/build/defects.md` |
 | orthogonal box; affine map | `mdapy.transform.orthogonal_cell`; `mdapy.transform.affine` | `structures/build/orthogonal-cell.md`, `structures/build/affine.md` |
 | atoms a slice keeps; join; bonds | `mdapy.transform.slice_mask`; `mdapy.transform.combine`; `mdapy.transform.create_bonds` | `structures/build/slice.md`, `structures/build/combine.md`, `structures/build/bonds.md` |

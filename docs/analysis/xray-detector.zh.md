@@ -170,7 +170,7 @@ counts = image.photons(1e12 / area, atoms=area * 5e4 * 4 / 3.615**3, seed=1)
 | `anomalous` | dict of str to tuple of float64 | None | 电子 | 某些元素在束流能量处的反常项 f′ 和 f″，加到形状因子上成为 f + f′ + i f″ |
 | `weights` | dict of str to float64 | None | 电子 | 代替某些元素形状因子的数 |
 | `tolerance` | float64 | 0.01 | | 对像素、能带和发散度求平均的误差，从 1e-6 到 0.1，见[下文](#accuracy) |
-| `method` | str | "auto" | | `"direct"` 在每个波矢处对原子逐个求和，`"transform"` 用非均匀快速 Fourier 变换。`"auto"` 对小样品直接求和 |
+| `method` | str | "auto" | | `"direct"` 在每个波矢处对原子逐个求和，`"transform"` 用非均匀快速傅里叶变换。`"auto"` 对小样品直接求和 |
 | `device`, `precision` | str | "cpu", "mixed" | | `device="cuda"` 在 [GPU](../simulation/gpu.md) 上计算，`"mixed"` 时用单精度。CPU 始终用双精度 |
 
 `compute(system, *, progress=None, cancel=None)` 接受一个体系，或者原子数相同的若干帧，返回这些图像的平均。每个体系都需要 `element` 列。`progress` 和 `cancel` 与[其他分析](index.md#parameters)相同。

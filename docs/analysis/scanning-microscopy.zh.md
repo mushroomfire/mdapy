@@ -196,7 +196,7 @@ $$
 e^{2\pi i\mathbf k\cdot(\mathbf r-\mathbf r_0)},
 $$
 
-其中 $\chi$ 是透镜的相位。它穿过样品的过程见[透射电子显微术](electron-microscopy.md#definition)，样品后面的 $|\psi(\mathbf k)|^2$ 就是衍射花样。探测器在它的角度 $\lambda k$ 范围内对花样求和。质心是 $\langle\mathbf k\rangle = \sum\mathbf k|\psi(\mathbf k)|^2/\sum|\psi(\mathbf k)|^2$，相位 $\varphi$ 通过 Fourier 级数，在最小二乘的意义上满足
+其中 $\chi$ 是透镜的相位。它穿过样品的过程见[透射电子显微术](electron-microscopy.md#definition)，样品后面的 $|\psi(\mathbf k)|^2$ 就是衍射花样。探测器在它的角度 $\lambda k$ 范围内对花样求和。质心是 $\langle\mathbf k\rangle = \sum\mathbf k|\psi(\mathbf k)|^2/\sum|\psi(\mathbf k)|^2$，相位 $\varphi$ 通过傅里叶级数，在最小二乘的意义上满足
 
 $$
 \nabla\varphi = 2\pi\langle\mathbf k\rangle .

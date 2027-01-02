@@ -132,7 +132,7 @@ with MolecularDynamics(iron, potential, timestep=0.001) as md:
     still = md.thermo
 ```
 
-设了 `longitudinal` 时，热浴把磁矩作为矢量移动，所以磁矩的大小会变，`damping` 必须为 0。没有 `longitudinal` 时，只有 Gilbert 阻尼起作用，它让每个磁矩在球面上移动，大小不变。
+同时设 `precession=False` 和 `longitudinal` 时，热浴把磁矩作为矢量移动，所以磁矩的大小会变，`damping` 必须为 0。只设 `precession=False` 时，Gilbert 阻尼让每个磁矩在球面上移动，大小不变。
 
 `thermo` 的 `mean_moment` 列记录磁矩的平均大小。使用 `"npt"` 时，盒子随原子和磁矩的总压强变化，所以可以得到磁体在某个温度下的晶格常数。对静止晶格上大小不变的磁矩，[`spin_monte_carlo`](spin-monte-carlo.md) 直接计算这些平均值。如果要在这里模拟它们，请用 [`Hold`](controls.md) 固定所有原子。
 
@@ -296,4 +296,4 @@ LAMMPS 在每次转动开始时计算易轴的力矩和阻尼，会损失能量�
 - [Leimkuhler 和 Matthews (2013)](../reference/references.md#leimkuhler2013) 把一步的随机运动分到相邻两步。
 - [Nurdin 和 Schotte (2000)](../reference/references.md#nurdin2000) 推导了怎样由磁矩的构型计算温度。
 
-<!-- translated from 4da0e393420d -->
+<!-- translated from f8e09600be23 -->

@@ -66,7 +66,7 @@ with plot.style():
 
 *左：单位体积内的空洞数随剂量的变化，含两个或更多空位的都算空洞。右：四个剂量下空洞直径的分布。位错吸收的间隙原子比空位略多，剩下的空位使空洞长大。*
 
-在 Apple M5 上，这次计算约用 0.3 s。能量、扩散参数和速率取自 [Kohnert、Wirth 和 Capolungo (2018)](../reference/references.md#kohnert2018) 的表 2。这张表没有说明空位离位错多近时会被俘获。我们假定这个距离为 3.7 Å，与 `contact` 相同，按[下面的公式](#the-efficiency-of-dislocations)得到吸收效率 1.36，间隙原子的效率再大 5 %。因此，这个例子只用来说明怎样计算，不是对铁的预测。
+在 Apple M5 上，这次计算约用 0.3 s。能量、扩散参数和其他数值取自 [Kohnert、Wirth 和 Capolungo (2018)](../reference/references.md#kohnert2018) 的表 2。这张表没有说明空位离位错多近时会被俘获。我们假定这个距离为 3.7 Å，与 `contact` 相同，按[下面的公式](#the-efficiency-of-dislocations)得到吸收效率 1.36，间隙原子的效率再大 5 %。因此，这个例子只用来说明怎样计算，不是对铁的预测。
 
 ## 输入参数的影响有多大 { #how-much-the-input-matters }
 
@@ -261,4 +261,4 @@ MDAPY 的测试把反应速率与一个逐个写出每个反应的程序比较�
 - [Golubov 等 (2001)](../reference/references.md#golubov2001)，每组有两个未知数的分组方法
 - [Jourdan 等 (2014)](../reference/references.md#jourdan2014)，有移动团簇时的高效求解
 
-<!-- translated from a804c47dde42 -->
+<!-- translated from b2c2f19c38e1 -->

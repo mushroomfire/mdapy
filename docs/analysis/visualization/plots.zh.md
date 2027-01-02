@@ -118,7 +118,7 @@ with plot.style():
 | `unfolded_phonons(result, *, ax=None, frequencies=None, sigma=0.1, element=None, vmax=None, cmap="viridis")` | 超胞的[声子谱函数](../../properties/phonon-unfolding.md)沿小晶胞路径的色图，每个模式用 `sigma` THz 展宽。`element` 只画一种元素的部分，`vmax` 是最后一种颜色对应的值 |
 | `phonon_spectral_function(result, *, ax=None, temperature=None, frequencies=None, broadening=0.03, vmax=None, cmap="viridis")` | 晶体在一个温度下的[声子谱函数](../../properties/phonon-line-shapes.md)沿路径的色图，对各模式求和，每条谱线用半宽为 `broadening` THz 的Lorentz 函数展宽。`vmax` 是最后一种颜色对应的值 |
 | `phonon_line_shape(result, q, mode, *, ax=None, frequencies=None, broadening=0.0)` | 一个模式在各个温度下的[谱线](../../properties/phonon-line-shapes.md)，点线标出简谐频率。`q` 和 `mode` 是波矢和模式的索引 |
-| `electronic_bands(result, *, ax=None, color=None)` | 沿路径的电子能量，相对于 Fermi 能级，标出特殊点。有自旋时，自旋向上为实线，向下为虚线 |
+| `electronic_bands(result, *, ax=None, color=None)` | 沿路径的电子能量，相对于费米能级，标出特殊点。有自旋时，自旋向上为实线，向下为虚线 |
 | `unfolded_bands(result, *, ax=None, color=None, size=4.0)` | 超胞的能带反折叠到原胞的路径上。每个态是一个点，面积为 `size` 乘以它的谱权重，权重低于 1 % 的态略去。有自旋时，向上和向下用两种颜色 |
 | `electronic_dos(result, *, ax=None)` | 电子态密度，能量向上，便于放在能带图旁边。有自旋时，向上在右边，向下在左边 |
 
@@ -142,7 +142,7 @@ with plot.style():
 | 函数 | 画出 |
 |---|---|
 | `site_potentials(result, *, ax=None)` | [带电缺陷](../../properties/charged-defects.md)周围每个原子处的势随距离的变化，以及点电荷的势和两者之差。虚线以外差值的平均用来对齐晶胞 |
-| `formation_energies(result, *, ax=None, **options)` | 缺陷的形成能随 Fermi 能级的变化：每个电荷态一条细线，沿稳定的电荷态一条粗线，每个跃迁处一个点 |
+| `formation_energies(result, *, ax=None, **options)` | 缺陷的形成能随费米能级的变化：每个电荷态一条细线，沿稳定的电荷态一条粗线，每个跃迁处一个点 |
 | `huang_rhys_factors(result, *, ax=None, smearing=0.006, **options)` | [缺陷](../../properties/luminescence.md)的光学跃迁与声子的耦合，对声子能量：谱函数中每个模式是 `smearing` eV 的高斯峰；每个模式的因子画成一根柱，它的坐标轴在右边 |
 | `lineshape(result, *, ax=None, **options)` | 缺陷的发光带或吸收带，对光子能量 |
 | `configuration_coordinate(result, *, ax=None)` | 缺陷的两个态沿它们的结构之间的路径的能量，画出给定的点和拟合的曲线 |

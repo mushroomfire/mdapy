@@ -127,3 +127,5 @@ atom of an element that one of the calculators does not have.
 ## See also
 
 - [`pair_style hybrid/overlay`](https://docs.lammps.org/pair_hybrid.html) of LAMMPS
+- [Structures from measured scattering](../structure-refinement.md), where an `Overlay` adds
+  measured data to a potential

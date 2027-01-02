@@ -151,6 +151,7 @@ MDAPY 有自己的分子动力学（MD）引擎，它是为材料写的，适用
 - **[原子组与控制项](controls.md)** 固定、移动或推动一组原子，或者让它们保持某个温度。`Hold`、`Move`、`AddForce`、`Langevin` · *CPU · GPU · LAMMPS*
 - **[自适应时间步长](adaptive-timestep.md)** 原子运动很快时，用更小的时间步长。`AdaptiveTimestep` · *CPU · GPU · LAMMPS*
 - **[势函数之间的切换](switching.md)** 在模拟过程中，把一个势函数逐渐变成另一个。`Switch` · *CPU · GPU*
+- **[由实测散射数据得到结构](structure-refinement.md)** 为玻璃或液体找出既符合实测 S(q) 或 G(r)、能量又低的结构。`refine_structure`、`MeasuredScattering` · *CPU*
 
 </div>
 
@@ -266,4 +267,4 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 
 `md.thermo` 是一张 polars 表，每次记录占一行。`md.frames`、`md.iterate` 和 `md.system` 返回 `System` 对象，和从文件读入的结构一样，可以用于所有[分析](../analysis/index.md)和[画图](../analysis/visualization/rendering.md)。有三个例子演示了完整的研究：[铜团簇熔化](../examples/cluster-melting.md)、[钨和 MoNbTaVW 的辐照损伤](../examples/radiation-cascade.md)以及[铜的冲击与层裂](../examples/shock.md)。
 
-<!-- translated from 2ef3828a9e63 -->
+<!-- translated from 624ed288bbc2 -->

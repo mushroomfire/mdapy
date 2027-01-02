@@ -200,6 +200,9 @@ The page of each feature says more, for example whether it runs on many processe
   `AdaptiveTimestep` · *processor · GPU · LAMMPS*
 - **[Switching between potentials](switching.md)** Turn one potential into another during a
   run. `Switch` · *processor · GPU*
+- **[Structures from measured scattering](structure-refinement.md)** Find structures of a glass or a
+  liquid that agree with a measured S(q) or G(r) and have a low energy. `refine_structure`,
+  `MeasuredScattering` · *processor*
 
 </div>
 

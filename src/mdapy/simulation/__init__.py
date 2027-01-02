@@ -14,6 +14,7 @@ from mdapy.simulation._dimer import DimerResult, dimer
 from mdapy.simulation._dynamics import MolecularDynamics
 from mdapy.simulation._minimize import MinimizeResult, minimize
 from mdapy.simulation._neb import NEBResult, neb
+from mdapy.simulation._refinement import StructureRefinementResult, refine_structure
 from mdapy.simulation._tempering import ParallelTempering, temperature_ladder
 from mdapy.simulation._velocities import set_pka, thermal_velocities
 
@@ -23,9 +24,11 @@ __all__ = [
     "MolecularDynamics",
     "NEBResult",
     "ParallelTempering",
+    "StructureRefinementResult",
     "dimer",
     "minimize",
     "neb",
+    "refine_structure",
     "set_pka",
     "temperature_ladder",
     "thermal_velocities",

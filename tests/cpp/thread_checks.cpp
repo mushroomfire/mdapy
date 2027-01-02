@@ -24,6 +24,7 @@
 #include <cstring>
 #include <memory>
 #include <random>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <thread>
@@ -58,6 +59,7 @@
 #include "calculators/once.h"
 #include "calculators/nep.h"
 #include "calculators/pair.h"
+#include "calculators/scattering.h"
 #include "calculators/stillinger_weber.h"
 #include "calculators/tersoff.h"
 #include "core/parallel.h"
@@ -2663,6 +2665,80 @@ void clusters_in_time() {
 
 }  // namespace
 
+void measured_scattering() {
+    // atoms at random in a triclinic box: the shared numbers of pairs and the
+    // forces have the same bits for any number of threads, each pair counts
+    // once in all, and the forces add up to zero
+    const double matrix[9] = {24.0, 0.0, 0.0, 5.0, 23.0, 0.0, -3.0, 4.0, 25.0};
+    const double origin[3] = {1.0, -2.0, 0.5};
+    const double cutoff = 9.0;
+    const int intervals = 120;
+    const std::size_t n = 800;
+    std::mt19937_64 random(5);
+    std::uniform_real_distribution<double> uniform(-0.2, 1.1);
+    std::vector<double> positions(3 * n);
+    std::vector<std::int32_t> species(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        const double f[3] = {uniform(random), uniform(random), uniform(random)};
+        for (std::size_t d = 0; d < 3; ++d) {
+            positions[3 * i + d] =
+                origin[d] + f[0] * matrix[d] + f[1] * matrix[3 + d] + f[2] * matrix[6 + d];
+        }
+        species[i] = static_cast<std::int32_t>(i % 2);
+    }
+    const auto columns = static_cast<std::size_t>(intervals + 3);
+    const std::size_t rows = 90, channels = 3;
+    std::vector<double> kernel(rows * columns), weights(rows * channels, 0.5);
+    for (std::size_t i = 0; i < rows; ++i) {
+        for (std::size_t k = 0; k < columns; ++k) {
+            kernel[i * columns + k] = std::cos(0.01 * static_cast<double>(i * k));
+        }
+    }
+    std::vector<std::int64_t> first_counts;
+    std::vector<double> first_forces, first_curve, first_splines;
+    for (int threads : kThreads) {
+        mdapy::set_num_threads(threads);
+        const mdapy::calculators::ScatteringPairs pairs(positions, species, 2, matrix, origin,
+                                                        cutoff, intervals);
+        const mdapy::calculators::PairCounts shared = pairs.histogram();
+        std::vector<double> values(shared.counts.size());
+        double total = 0.0;
+        for (std::size_t k = 0; k < values.size(); ++k) {
+            values[k] = static_cast<double>(shared.counts[k]) * shared.unit;
+            total += values[k];
+        }
+        const double whole = std::round(total);
+        check(whole > 1000.0 && std::abs(total - whole) < 1e-3 &&
+                  whole <= static_cast<double>(pairs.most_pairs()),
+              "whole number of pairs of a structure factor");
+        std::vector<double> curve(rows), splines(values.size());
+        mdapy::calculators::project(kernel, weights, values, rows, columns, channels, curve);
+        mdapy::calculators::project_back(kernel, weights, curve, rows, columns, channels,
+                                         splines);
+        std::vector<double> forces(3 * n);
+        double virial[9];
+        pairs.forces(splines, forces, std::span<double, 9>(virial));
+        double sum[3] = {0.0, 0.0, 0.0}, largest = 0.0;
+        for (std::size_t i = 0; i < 3 * n; ++i) {
+            sum[i % 3] += forces[i];
+            largest = std::max(largest, std::abs(forces[i]));
+        }
+        check(largest > 0.0 &&
+                  std::abs(sum[0]) + std::abs(sum[1]) + std::abs(sum[2]) < 1e-9 * largest,
+              "forces of a structure factor add up to zero");
+        forces.insert(forces.end(), virial, virial + 9);
+        if (first_counts.empty()) {
+            first_counts = shared.counts;
+            first_forces = forces;
+            first_curve = curve;
+            first_splines = splines;
+        }
+        check(shared.counts == first_counts && forces == first_forces && curve == first_curve &&
+                  splines == first_splines,
+              "structure factor and its forces are independent of the threads");
+    }
+}
+
 int main() {
     loops_and_reductions();
     density_of_electrons();
@@ -2692,6 +2768,7 @@ int main() {
     polycrystals();
     crystals();
     coverage();
+    measured_scattering();
     if (failures == 0) {
         std::printf("all checks passed\n");
     }

@@ -440,6 +440,8 @@ the top of the page finds any name.
 | reciprocal lattice units | r.l.u., the coordinates (h, k, l) of a wave vector q = 2π (h/a, k/a, l/a) of a cubic crystal of lattice constant a; Bragg peaks of a bcc crystal at h + k + l even, its B2 superstructure peaks at h + k + l odd, as H = (1 0 0) |
 | Laue units | the diffuse intensity over the variance of the weights of the atoms, 1 on average for atoms of random kinds on the sites |
 | reduced pair distribution function | G(r) = 4πρr[g(r) − 1], the Fourier transform of q[S(q) − 1], as total scattering experiments report it |
+| hybrid reverse Monte Carlo | finds structures that agree with measured scattering and have a low energy of a potential, by moves of atoms judged by the sum of both; MDAPY samples the same structures with forces; `refine_structure`, `MeasuredScattering` |
+| misfit | the mean over all measured points of the squared difference between model and data, divided by the squared error, about 1 where the model agrees within the error; `ScatteringComparison.misfit` |
 | powder diffraction | the intensity scattered by a powder of crystals at each angle 2θ, λ = 2d sin θ, with its Lorentz and polarization factors; `PowderDiffraction` |
 | Lorentz factor | 1 / (sin²θ cos θ), how a powder spreads the intensity of each wave vector over its cone of 2θ; `lorentz` |
 | polarization factor | 1 + cos² 2θ, how an unpolarized beam of X-rays scatters at 2θ; `polarization="unpolarized"`, none for a beam polarized normal to the plane of scattering or for neutrons |

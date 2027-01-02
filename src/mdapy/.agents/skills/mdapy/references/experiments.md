@@ -48,7 +48,7 @@ differently: say which radiation, and compare with an experiment of the same.
 
 | What | Class | Page |
 |---|---|---|
-| total scattering S(q) and G(r) of glasses and liquids | `TotalScattering` | `analysis/total-scattering.md` |
+| total scattering S(q) and G(r) of glasses and liquids | `TotalScattering` | `analysis/total-scattering.md`; fit to a measurement: `refine_structure`, `simulation/structure-refinement.md` |
 | diffuse scattering around a point of reciprocal space | `DiffuseScattering`, giving `PowderProfile` as its powder average | `analysis/diffuse-scattering.md` |
 | powder pattern against 2θ | `PowderDiffraction` | `analysis/powder-diffraction.md` |
 | selected area electron diffraction, one scattering only | `ElectronDiffraction` | `analysis/electron-diffraction.md` |

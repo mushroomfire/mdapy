@@ -504,6 +504,33 @@ def structure_factor(result: Any, *, ax: Any = None) -> Any:
     return ax
 
 
+def scattering_fit(result: Any, *, ax: Any = None) -> Any:
+    """A measured structure factor or pair distribution function beside that
+    of the structures, one of the ``sets`` of a
+    ``mdapy.calculators.MeasuredScattering.compare``: the points measured, the
+    curve as the pairs up to the cutoff show it, and the mean of the
+    structures, with a band of one standard deviation among them."""
+    ax = _axes(ax)
+    x = result.r if result.q is None else result.q
+    # the measured points in gray, behind
+    ax.plot(x, result.measured, "o", color="#9aa0a6", ms=2, mew=0, label="measured")
+    if result.q is not None:
+        ax.plot(x, result.smoothed, color="#000000", lw=0.8, label="measured, smoothed")
+    (line,) = ax.plot(x, result.model, color="#d55e00", label="model")
+    ax.fill_between(
+        x,
+        result.model - result.scatter,
+        result.model + result.scatter,
+        color=line.get_color(),
+        alpha=0.3,
+        lw=0,
+    )
+    ax.set_xlabel("q (1/Å)" if result.r is None else "r (Å)")
+    ax.set_ylabel("S(q)" if result.r is None else r"G(r) (Å$^{-2}$)")
+    ax.legend()
+    return ax
+
+
 def fine_structure(result: Any, *, ax: Any = None, weight: int = 2) -> Any:
     """The fine structure of a ``mdapy.analysis.xray.EXAFSResult`` times a power of k,
     or the modulus of its transform, a ``mdapy.analysis.xray.EXAFSTransform``.

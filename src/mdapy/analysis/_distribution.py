@@ -286,6 +286,15 @@ METHODS = ("direct", "debye")
 _DEBYE_DR = 0.01
 
 
+def _debye_kernel(
+    q: np.ndarray, r: np.ndarray, window: np.ndarray, factor: float = 1.0
+) -> np.ndarray:
+    """factor r² sin(qr) / (qr) times a window of r, (len(q), len(r)): what a
+    pair at each distance adds to the structure factor at each q, times r²,
+    as the Debye method and MeasuredScattering both take it."""
+    return factor * np.sin(np.outer(q, r)) * (r * window) / q[:, None]
+
+
 class StructureFactor:
     """The static structure factor S(q) of a periodic system and its partial
     factors.
@@ -414,10 +423,8 @@ class StructureFactor:
             # 4 pi rho r sin(qr) / q w(r) dr, w a window that goes to zero at
             # the cutoff against its ripples
             density = n / system.box.volume
-            kernel = (
-                4.0 * np.pi * density * dr
-                * np.sin(np.outer(q, r)) * (r * np.sinc(r / cutoff)) / q[:, None]
-            )  # fmt: skip
+            window = np.sinc(r / cutoff)
+            kernel = _debye_kernel(q, r, window, 4.0 * np.pi * density * dr)
             s = 1.0 + kernel @ (rdf.g - 1.0) if n else np.full(bins, np.nan)
             pairs = {}
             if found is not None and n:

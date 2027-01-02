@@ -96,5 +96,6 @@ with MolecularDynamics(crystal, overlay, timestep=0.0005) as md:
 ## 另见 { #see-also }
 
 - LAMMPS 的 [`pair_style hybrid/overlay`](https://docs.lammps.org/pair_hybrid.html)
+- [由实测散射数据得到结构](../structure-refinement.md)，其中用 `Overlay` 把测量数据加到势函数上
 
-<!-- translated from e4bc85227ad1 -->
+<!-- translated from 871c544acd92 -->

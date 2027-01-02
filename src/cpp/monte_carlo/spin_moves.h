@@ -30,6 +30,7 @@
 #include <cmath>
 #include <cstdint>
 
+#include "calculators/spin_bonds.h"
 #include "core/index.h"
 #include "core/philox.h"
 
@@ -41,60 +42,17 @@ constexpr std::uint64_t kSpinStream = 11;  // of the random numbers, besides tho
 // tried and those accepted.
 enum SpinMove { kHeatBath = 0, kOverRelaxation = 1, kCone = 2, kMirror = 3, kSpinMoves = 4 };
 
-// The bonds of the spins: those of spin i are at first(i) + p stride, p < count(i).
+using calculators::spin_field;
+
+// The spins, their bonds and the rest of their energy.
 struct SpinView {
     std::int64_t n;
-    std::int64_t stride;          // 1, or that between the bonds of a spin on the device
-    const std::int64_t* offsets;  // (n + 1), on the processor
-    const std::int32_t* counts;   // (n), on the device
-    const index_t* neighbors;
-    const double* couplings;    // J, eV, every pair counted twice in the energy
-    const std::int32_t* kinds;  // the tensor each bond adds to J in table, or null
-    const double* table;        // (kinds, 9) eV
-    const double* fields;       // (n, 3) eV, of a magnet
-    const double* anisotropy;   // (n) eV, or null without any
-    const double* axes;         // (n, 3) unit vectors
-    const std::int64_t* ids;    // (n) by which each draws its random numbers
-
-    MDAPY_HOST_DEVICE std::int64_t first(std::int64_t i) const {
-        return offsets != nullptr ? offsets[i] : i;
-    }
-    MDAPY_HOST_DEVICE std::int64_t count(std::int64_t i) const {
-        return offsets != nullptr ? offsets[i + 1] - offsets[i] : counts[i];
-    }
+    calculators::SpinBonds bonds;
+    const double* fields;      // (n, 3) eV, of a magnet
+    const double* anisotropy;  // (n) eV, or null without any
+    const double* axes;        // (n, 3) unit vectors
+    const std::int64_t* ids;   // (n) by which each draws its random numbers
 };
-
-// Adds J e of bond at to sum.
-MDAPY_HOST_DEVICE inline void add_bond(const SpinView& s, std::int64_t at, const double* e,
-                                       double* sum) {
-    const double c = s.couplings[at];
-    sum[0] += c * e[0];
-    sum[1] += c * e[1];
-    sum[2] += c * e[2];
-    if (s.kinds != nullptr) {
-        const double* t = s.table + 9 * static_cast<std::int64_t>(s.kinds[at]);
-        sum[0] += t[0] * e[0] + t[1] * e[1] + t[2] * e[2];
-        sum[1] += t[3] * e[0] + t[4] * e[1] + t[5] * e[2];
-        sum[2] += t[6] * e[0] + t[7] * e[1] + t[8] * e[2];
-    }
-}
-
-// The field h on spin i in eV: twice the exchange with its neighbors, and the magnet;
-// with spin other, if there is one, pointing along instead.
-MDAPY_HOST_DEVICE inline void spin_field(const SpinView& s, const double* spins, std::int64_t i,
-                                         double* h, std::int64_t other = -1,
-                                         const double* instead = nullptr) {
-    double sum[3] = {0.0, 0.0, 0.0};
-    const std::int64_t first = s.first(i), count = s.count(i);
-    for (std::int64_t p = 0; p < count; ++p) {
-        const std::int64_t at = first + p * s.stride;
-        const auto j = static_cast<std::int64_t>(s.neighbors[at]);
-        add_bond(s, at, j == other ? instead : spins + 3 * j, sum);
-    }
-    for (int a = 0; a < 3; ++a) {
-        h[a] = 2.0 * sum[a] + s.fields[3 * i + a];
-    }
-}
 
 MDAPY_HOST_DEVICE inline double dot3(const double* a, const double* b) {
     return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -156,7 +114,7 @@ MDAPY_HOST_DEVICE inline int move_spin(const SpinView& s, std::int64_t i, double
     }
     double* e = spins + 3 * i;
     double h[3], next[3];
-    spin_field(s, spins, i, h);
+    spin_field(s.bonds, s.fields, spins, i, h);
     const random::Block words =
         random::philox({{static_cast<std::uint64_t>(s.ids[i]), sweep, pass, 0}}, seed, kSpinStream);
     const std::uint64_t* w = words.v;
@@ -215,7 +173,7 @@ MDAPY_HOST_DEVICE inline double spin_energy(const SpinView& s, const double* spi
     const double* e = spins + 3 * i;
     const double* f = s.fields + 3 * i;
     double h[3];
-    spin_field(s, spins, i, h);
+    spin_field(s.bonds, s.fields, spins, i, h);
     double energy = -0.5 * (dot3(e, h) + dot3(e, f));
     if (s.anisotropy != nullptr) {
         const double* axis = s.axes + 3 * i;

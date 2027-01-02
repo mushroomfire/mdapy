@@ -135,6 +135,7 @@ Controls go in `controls=[...]` of `md.run`, from `mdapy.simulation.controls`.
 | shocks: piston; Hugoniostat; MSST | `Wall`; `ensemble="nphug"`; `ensemble="msst"` | processor, GPU, LAMMPS | `simulation/shock.md` |
 
 - Velocities of a temperature as a function: `mdapy.simulation.thermal_velocities`.
+- `SpinHamiltonian` with shells, bonds or `dmi`: hold every atom with a `Hold`, without a barostat.
 - Results of `minimize`, `neb`, `dimer` are a `MinimizeResult`, `NEBResult`, `DimerResult`.
 - Resume a long run: `run(..., restart=, restart_every=)`, then `MolecularDynamics.load`
   (`simulation/restart.md`). Large systems over MPI: `simulation/processes.md`.

@@ -19,6 +19,7 @@
 #include <cstdint>
 #include <limits>
 #include <optional>
+#include <span>
 #include <string>
 #include <stdexcept>
 #include <type_traits>
@@ -170,17 +171,26 @@ nb::object reverse_pairs(Offsets offsets, Neighbors neighbors, Shifts shifts) {
     return result;
 }
 
-// One sweep of the directions of the magnetic moments, in place.
+// One sweep of the directions of the magnetic moments, in place. anisotropy and axes: of
+// each atom, or one for all; kinds and table: the tensors the pairs add to their couplings.
 void spin_sweep(nb::ndarray<double, nb::shape<-1, 3>, nb::c_contig, nb::device::cpu> spins,
-                Offsets order, Offsets offsets, Neighbors neighbors, Flat couplings, Flat rates,
-                Positions fields, double anisotropy, Flat axis, double h, bool cayley,
+                Offsets order, Offsets offsets, Neighbors neighbors, Flat couplings,
+                std::optional<Species> kinds, std::optional<SpinTensors> table, Flat rates,
+                Positions fields, Flat anisotropy, Positions axes, double h, bool cayley,
                 int iterations, double damping, std::optional<Positions> noise) {
     const auto n = static_cast<std::int64_t>(spins.shape(0));
     const auto pairs = static_cast<std::int64_t>(neighbors.shape(0));
+    const bool of_atoms = anisotropy.shape(0) != 1;
     if (offsets.shape(0) != static_cast<std::size_t>(n) + 1 || offsets.data()[0] != 0 ||
         offsets.data()[n] != pairs || couplings.shape(0) != neighbors.shape(0) ||
         !within(neighbors.data(), pairs, n) || rates.shape(0) != spins.shape(0) ||
-        fields.shape(0) != spins.shape(0) || axis.shape(0) != 3 ||
+        fields.shape(0) != spins.shape(0) || axes.shape(0) != anisotropy.shape(0) ||
+        (of_atoms && anisotropy.shape(0) != spins.shape(0)) ||
+        kinds.has_value() != table.has_value() ||
+        (kinds && (kinds->shape(0) != neighbors.shape(0) ||
+                   !std::all_of(kinds->data(), kinds->data() + pairs,
+                                [rows = static_cast<std::int64_t>(table->shape(0))](
+                                    std::int32_t k) { return k >= 0 && k < rows; }))) ||
         (noise && noise->shape(0) != spins.shape(0))) {
         throw std::invalid_argument("the terms of the moments do not fit the atoms");
     }
@@ -189,18 +199,23 @@ void spin_sweep(nb::ndarray<double, nb::shape<-1, 3>, nb::c_contig, nb::device::
             throw std::invalid_argument("the terms of the moments do not fit the atoms");
         }
     }
-    for (std::size_t k = 0; k < order.shape(0); ++k) {
-        if (order.data()[k] < 0 || order.data()[k] >= n) {
-            throw std::invalid_argument("the order of the sweep names atoms that are not there");
-        }
+    const std::span<const std::int64_t> turned(order.data(), order.shape(0));
+    if (std::ranges::any_of(turned, [n](std::int64_t i) { return i < 0 || i >= n; })) {
+        throw std::invalid_argument("the order of the sweep names atoms that are not there");
     }
-    const calculators::SpinTerms terms{n, offsets.data(), neighbors.data(), couplings.data(),
-                                       rates.data(), fields.data(), anisotropy,
-                                       {axis.data()[0], axis.data()[1], axis.data()[2]}};
+    const calculators::SpinTerms terms{.bonds = {.offsets = offsets.data(),
+                                                 .neighbors = neighbors.data(),
+                                                 .couplings = couplings.data(),
+                                                 .kinds = kinds ? kinds->data() : nullptr,
+                                                 .table = table ? table->data() : nullptr},
+                                       .rates = rates.data(),
+                                       .fields = fields.data(),
+                                       .anisotropy = anisotropy.data(),
+                                       .axes = axes.data(),
+                                       .of_atoms = of_atoms};
     const double* drawn = noise ? noise->data() : nullptr;
     nb::gil_scoped_release release;
-    calculators::spin_sweep(terms, order.data(), static_cast<std::int64_t>(order.shape(0)), h,
-                            cayley, iterations, damping, drawn, spins.data());
+    calculators::spin_sweep(terms, turned, h, cayley, iterations, damping, drawn, spins.data());
 }
 
 // The bond of each pair, or -1.
@@ -1493,8 +1508,9 @@ void bind_calculators(nb::module_& m) {
     m.def("reverse_pairs", &reverse_pairs, nb::arg("offsets"), nb::arg("neighbors"),
           nb::arg("shifts"));
     m.def("spin_sweep", &spin_sweep, nb::arg("spins").noconvert(), nb::arg("order"),
-          nb::arg("offsets"), nb::arg("neighbors"), nb::arg("couplings"), nb::arg("rates"),
-          nb::arg("fields"), nb::arg("anisotropy"), nb::arg("axis"), nb::arg("h"),
+          nb::arg("offsets"), nb::arg("neighbors"), nb::arg("couplings"),
+          nb::arg("kinds").none(), nb::arg("table").none(), nb::arg("rates"), nb::arg("fields"),
+          nb::arg("anisotropy"), nb::arg("axes"), nb::arg("h"),
           nb::arg("cayley"), nb::arg("iterations"), nb::arg("damping"),
           nb::arg("noise").none() = nb::none());
     m.def("match_bonds", &match_bonds, nb::arg("offsets"), nb::arg("neighbors"),

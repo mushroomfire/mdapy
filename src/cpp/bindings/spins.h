@@ -31,8 +31,10 @@ using SpinReals = nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::devic
 using SpinVectors = nb::ndarray<const double, nb::shape<-1, 3>, nb::c_contig, nb::device::cpu>;
 using SpinTensors = nb::ndarray<const double, nb::shape<-1, 9>, nb::c_contig, nb::device::cpu>;
 
-// Throws std::invalid_argument unless the rows of a list of n spins name others of them.
-inline void check_bonds(std::int64_t n, const SpinLongs& offsets, const SpinIndices& neighbors) {
+// Throws std::invalid_argument unless the rows of a list of n spins name others of them,
+// or with own themselves too.
+inline void check_bonds(std::int64_t n, const SpinLongs& offsets, const SpinIndices& neighbors,
+                        bool own = false) {
     const auto pairs = static_cast<std::int64_t>(neighbors.shape(0));
     bool good = offsets.shape(0) == static_cast<std::size_t>(n) + 1 && offsets.data()[0] == 0 &&
                 offsets.data()[n] == pairs;
@@ -42,7 +44,7 @@ inline void check_bonds(std::int64_t n, const SpinLongs& offsets, const SpinIndi
     for (std::int64_t i = 0; good && i < n; ++i) {
         for (std::int64_t p = offsets.data()[i]; good && p < offsets.data()[i + 1]; ++p) {
             const std::int64_t j = neighbors.data()[p];
-            good = j >= 0 && j < n && j != i;
+            good = j >= 0 && j < n && (own || j != i);
         }
     }
     if (!good) throw std::invalid_argument("the bonds do not fit the spins");

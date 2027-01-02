@@ -36,7 +36,12 @@ import numpy as np
 
 from mdapy import _core, units
 from mdapy.calculators import _gpu
-from mdapy.calculators._base import MFORCES, Calculator, CalculatorResult
+from mdapy.calculators._base import (
+    MFORCES,
+    WITHOUT_ENERGY,
+    Calculator,
+    CalculatorResult,
+)
 from mdapy.core.system import System
 from mdapy.errors import InvalidParameter, MissingProperty
 from mdapy.neighbor import NeighborList
@@ -79,6 +84,22 @@ class _Terms(NamedTuple):
     landau: tuple[float, float, float] = (0.0, 0.0, 0.0)
     kinds: np.ndarray | None = None
     table: np.ndarray | None = None
+
+    def own(self) -> np.ndarray:
+        """(P,) whether each pair is an atom and its own image, in a box that
+        thin. Its J and D make a constant energy, whatever the moment; a tensor
+        would not and is refused."""
+        i = np.repeat(np.arange(len(self.sizes)), np.diff(self.offsets))
+        own = i == self.j
+        if self.kinds is not None and own.any():
+            tensors = self.table[self.kinds[own]]
+            uneven = np.abs(tensors + tensors.transpose(0, 2, 1)).max()
+            if uneven > 1e-12 * np.abs(tensors).max():
+                raise InvalidParameter(
+                    "the box is so thin that an atom is its own neighbor by a tensor "
+                    "J that is not a number: take a larger one"
+                )
+        return own
 
     def along(self, directions: np.ndarray) -> np.ndarray:
         """(N,) the part of each direction along its axis."""
@@ -433,7 +454,7 @@ class SpinHamiltonian(Calculator):
             well[: len(given)] = given
         self.__landau = (float(well[0]), float(well[1]), float(well[2]))
         self.__gpu: _gpu.OnDevice | None = None
-        if self.device == "cuda" and not self._at_rest:
+        if self.device == "cuda":
             none = np.zeros(0)
             curve = self.__curve or (0.0, 0.0, 1.0)
             shells = self.__shells or (none, none)
@@ -444,10 +465,13 @@ class SpinHamiltonian(Calculator):
                     np.ascontiguousarray(shells[1]),
                     self.cutoff,
                     self.__offset,
-                    self.__anisotropy,
-                    self.__axis,
+                    # by type: those of each atom, as _terms_of_atoms gives them
+                    0.0 if self.__typed else self.__anisotropy,
+                    np.array([0.0, 0.0, 1.0]) if self.__typed else self.__axis,
                     MU_B * self.__field,
                     np.array(self.__landau),
+                    self.__bonds is None,
+                    self._of_atoms,
                 ),
                 self.cutoff,
             )
@@ -472,10 +496,48 @@ class SpinHamiltonian(Calculator):
         return self.__curve is None or self.__dmi is not None
 
     @property
-    def _at_rest(self) -> bool:
-        """Whether it has terms that the dynamics does not take: bonds, a
-        DMI, or an anisotropy by type."""
-        return self.__bonds is not None or self.__dmi is not None or self.__typed
+    def _bonded(self) -> bool:
+        """Whether it has terms bond by bond, an exchange or a DMI, which hold
+        for the atoms where they are."""
+        return self.__bonds is not None or self.__dmi is not None
+
+    @property
+    def _of_atoms(self) -> bool:
+        """Whether terms of each atom are more than the distances of its
+        pairs tell: bonds, a DMI, or an anisotropy by type."""
+        return self._bonded or self.__typed
+
+    def _terms_of_atoms(self, terms: _Terms) -> dict[str, np.ndarray | None]:
+        """Those terms, of the terms of a system, as the atoms on the GPU
+        take them (Atoms.set_spin_terms): the anisotropy and the axis of each
+        atom and, of bonds, the pairs that have one with what they add to the
+        exchange by distance; None for no bonds."""
+        n = len(terms.sizes)
+        out: dict[str, np.ndarray | None] = {
+            "anisotropy": np.ascontiguousarray(np.broadcast_to(terms.anisotropy, n)),
+            "axes": np.ascontiguousarray(np.broadcast_to(terms.axis, (n, 3))),
+        } | dict.fromkeys(("offsets", "neighbors", "couplings", "kinds", "table"))
+        if not self._bonded:
+            return out
+        couplings = terms.couplings
+        if self.__bonds is None:  # the GPU adds the exchange by distance
+            couplings = np.zeros(len(terms.j))
+        live = couplings != 0.0
+        if terms.kinds is not None:
+            live |= terms.table.any(axis=(1, 2))[terms.kinds]
+            out["kinds"] = terms.kinds[live]
+            out["table"] = np.ascontiguousarray(terms.table.reshape(-1, 9))
+        before = np.concatenate([[0], np.cumsum(live)]).astype(np.int64)
+        return out | {
+            "offsets": before[terms.offsets],
+            "neighbors": terms.j[live],
+            "couplings": couplings[live],
+        }
+
+    @property
+    def _leaves_energy_out(self) -> bool:
+        """Whether the forces alone take less: there are none of bonds."""
+        return self.__bonds is not None
 
     @property
     def _offset(self) -> float:
@@ -600,6 +662,17 @@ class SpinHamiltonian(Calculator):
         neighbors: NeighborList | None = None,
     ) -> CalculatorResult:
         wanted = self._check_properties(properties)
+        if (
+            self._leaves_energy_out
+            and WITHOUT_ENERGY in properties
+            and MFORCES not in wanted
+        ):
+            return CalculatorResult(
+                energy=math.nan,
+                forces=np.zeros((len(system), 3)),
+                virial=np.zeros((3, 3)) if "virial" in wanted else None,
+                volume=system.box.volume,
+            )
         terms = self._spin_terms(system, neighbors)
         e, m = terms.directions, terms.sizes
         n = len(system)

@@ -262,6 +262,8 @@ class Spins:
         self.rates[has] = G / (HBAR * m[has])
         self.count = int(has.sum())
         self.terms: _Terms | None = None
+        # whether the terms stay those of the start of the run: no atom moves
+        self.fixed = False
         self.__ids = np.arange(len(m), dtype=np.int64)
         self.ordered = False
         self.set_order(None)
@@ -281,7 +283,7 @@ class Spins:
 
     def __getstate__(self) -> dict[str, Any]:
         # a restart keeps the moments, not the pairs of the atoms
-        return vars(self) | {"terms": None}
+        return vars(self) | {"terms": None, "fixed": False}
 
     @property
     def magmoms(self) -> np.ndarray:
@@ -360,6 +362,8 @@ class Spins:
         t = self.terms
         h = 0.25 * dt
         alpha = self.damping
+        table = None if t.table is None else t.table.reshape(-1, 9)
+        anisotropy = np.atleast_1d(np.asarray(t.anisotropy, dtype=float))
         for order in (self.__forward, self.__backward):
             noise = None
             seed, draw = self.draw(kt)
@@ -371,8 +375,9 @@ class Spins:
                     self.__ids, seed, _SPIN_STREAM, draw
                 )
             _core.calculators.spin_sweep(
-                self.directions, order, t.offsets, t.j, t.couplings, self.rates,
-                t.fields, t.anisotropy, t.axis, h, CAYLEY, PASSES, alpha, noise,
+                self.directions, order, t.offsets, t.j, t.couplings, t.kinds, table,
+                self.rates, t.fields, anisotropy, np.atleast_2d(t.axis), h, CAYLEY,
+                PASSES, alpha, noise,
             )  # fmt: skip
 
     def kick(self, kt: float, ahead: bool) -> tuple[int, int]:
@@ -528,18 +533,24 @@ class Spins:
         temperature of a configuration of moments, the mean square of the
         gradient of the energy on the sphere of each over the mean of its
         Laplacian there (Nurdin and Schotte, Phys. Rev. E 61, 3579 (2000)),
-        2 e . H for the exchange and the field H, K (6 (e . n)² - 2) for an
-        easy axis."""
+        2 e . H for the exchange with other atoms and the field H,
+        K (6 (e . n)² - 2) for an easy axis."""
         t = self.terms
         e = self.directions
         has = self.sizes > 0
         mean = self.magmoms.sum(axis=0) / max(self.count, 1)
         pulls = t.pulls(e)
         twist = np.cross(e, pulls)
-        along = (e @ t.axis)[has]
-        curvature = 2.0 * np.einsum("ij,ij->", e, t.linear(e)) + t.anisotropy * float(
-            (6.0 * along * along - 2.0).sum()
+        along = (e @ t.axis if t.axis.ndim == 1 else t.along(e))[has]
+        bend = 6.0 * along * along - 2.0
+        curvature = 2.0 * np.einsum("ij,ij->", e, t.linear(e)) + (
+            float(t.anisotropy[has] @ bend)
+            if np.ndim(t.anisotropy)
+            else t.anisotropy * float(bend.sum())
         )
+        own = t.own()
+        if own.any():  # of an atom and its own image the energy stays
+            curvature -= 4.0 * float(t.couplings[own].sum())
         gradient = float(np.einsum("ij,ij->", twist, twist))
         return {
             "magnetization": [float(x) for x in mean],

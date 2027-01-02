@@ -122,6 +122,55 @@ void Atoms::Impl::ordered() {
     stale = true;
 }
 
+calculators::SpinBonds Atoms::Impl::bonds() {
+    if (bond_list == nullptr) return {};
+    if (!bonds_placed) {
+        const SpinBondList& list = *bond_list;
+        const auto count = static_cast<std::size_t>(n);
+        const std::size_t rows = list.offsets.size() - 1;
+        const auto& o = order();
+        const auto caller = [&](std::size_t p) {
+            return o.empty() ? p : static_cast<std::size_t>(o[p]);
+        };
+        std::vector<index_t> place(count);
+        for (std::size_t p = 0; p < count; ++p) place[caller(p)] = static_cast<index_t>(p);
+        std::vector<std::int32_t> counts(count);
+        std::int64_t most = 0;
+        for (std::size_t p = 0; p < count; ++p) {
+            const std::size_t i = caller(p) % rows;
+            counts[p] = static_cast<std::int32_t>(list.offsets[i + 1] - list.offsets[i]);
+            most = std::max<std::int64_t>(most, counts[p]);
+        }
+        // the bonds of an atom a row of places apart; what lies beyond its last is not read
+        const auto wide = static_cast<std::size_t>(most) * count;
+        std::vector<index_t> neighbors(wide);
+        std::vector<double> couplings(wide);
+        std::vector<std::int32_t> kinds(list.kinds.empty() ? 0 : wide);
+        for (std::size_t p = 0; p < count; ++p) {
+            const std::size_t atom = caller(p), i = atom % rows, copy = atom - i;
+            auto from = static_cast<std::size_t>(list.offsets[i]);
+            for (std::size_t at = p; from < static_cast<std::size_t>(list.offsets[i + 1]);
+                 ++from, at += count) {
+                neighbors[at] = place[copy + static_cast<std::size_t>(list.neighbors[from])];
+                couplings[at] = list.couplings[from];
+                if (!kinds.empty()) kinds[at] = list.kinds[from];
+            }
+        }
+        bond_counts.upload(counts.data(), counts.size());
+        bond_neighbors.upload(neighbors.data(), neighbors.size());
+        bond_couplings.upload(couplings.data(), couplings.size());
+        bond_kinds.upload(kinds.data(), kinds.size());
+        bond_table.upload(list.table.data(), list.table.size());
+        bonds_placed = true;
+    }
+    return {.stride = n,
+            .counts = bond_counts.data(),
+            .neighbors = bond_neighbors.data(),
+            .couplings = bond_couplings.data(),
+            .kinds = bond_list->kinds.empty() ? nullptr : bond_kinds.data(),
+            .table = bond_table.data()};
+}
+
 void Atoms::Impl::permute(const std::int32_t* order) {
     ordered();
     reordered(n, 1, order, x, spare);
@@ -136,6 +185,8 @@ void Atoms::Impl::permute(const std::int32_t* order) {
     reordered(n, 1, order, spin_sizes, spare);
     reordered(n, 1, order, spin_rates, spare);
     reordered(n, 3, order, spins, spare);
+    reordered(n, 4, order, spin_axes, spare);
+    bonds_placed = false;
     reordered(n, 3, order, spin_fields, spare);
     reordered(n, 3, order, spin_from, spare);
     reordered(n, 3, order, velocities, spare);

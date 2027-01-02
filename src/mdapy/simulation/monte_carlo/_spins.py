@@ -182,16 +182,7 @@ def _colored(system: System, terms: _Terms, has: np.ndarray) -> dict[str, np.nda
     live = terms.couplings != 0.0
     if terms.kinds is not None:
         live |= terms.table.any(axis=(1, 2))[terms.kinds]
-    itself = live & (i == terms.j)
-    if terms.kinds is not None and itself.any():
-        # an atom and its own image: J and D make a constant, the rest would not
-        own = terms.table[terms.kinds[itself]]
-        if np.abs(own + own.transpose(0, 2, 1)).max() > 1e-12 * np.abs(own).max():
-            raise InvalidParameter(
-                "the box is so thin that an atom is its own neighbor by a tensor J that "
-                "is not a number: take a larger one"
-            )
-    live &= ~itself
+    live &= ~terms.own()
     i, j, couplings = i[live], terms.j[live], terms.couplings[live]
     kinds = None if terms.kinds is None else terms.kinds[live]
     del live

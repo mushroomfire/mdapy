@@ -72,18 +72,16 @@ SpinChain::SpinChain(const SpinSample& s) : colors_(s.colors), groups_(s.group_c
 }
 
 SpinView SpinChain::view() const {
-    return {size(),
-            1,
-            offsets_.data(),
-            nullptr,
-            neighbors_.data(),
-            couplings_.data(),
-            kinds_.empty() ? nullptr : kinds_.data(),
-            table_.data(),
-            fields_.data(),
-            anisotropy_.empty() ? nullptr : anisotropy_.data(),
-            axes_.data(),
-            ids_.data()};
+    return {.n = size(),
+            .bonds = {.offsets = offsets_.data(),
+                      .neighbors = neighbors_.data(),
+                      .couplings = couplings_.data(),
+                      .kinds = kinds_.empty() ? nullptr : kinds_.data(),
+                      .table = table_.data()},
+            .fields = fields_.data(),
+            .anisotropy = anisotropy_.empty() ? nullptr : anisotropy_.data(),
+            .axes = axes_.data(),
+            .ids = ids_.data()};
 }
 
 template <int Move>

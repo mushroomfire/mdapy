@@ -18,6 +18,8 @@ from mdapy.calculators import EAM, Morse, Overlay, SpinHamiltonian, _gpu
 from mdapy.errors import InvalidParameter
 from mdapy.simulation import MolecularDynamics
 from mdapy.simulation.controls import Hold, SpinLangevin
+from simulation.spin_terms import CUTOFF as CUTOFF_OF_TERMS
+from simulation.spin_terms import TERMS, hamiltonian, held, magnet
 
 from calculators.gpu_stand_in import stand_in
 
@@ -290,3 +292,81 @@ def test_the_two_schemes_and_a_restart_on_the_device(gpu, tmp_path):
     np.testing.assert_allclose(
         again.system["positions"], finals[0]["positions"], atol=1e-11
     )
+
+
+@pytest.mark.parametrize("term", TERMS)
+def test_the_terms_of_each_bond_and_atom(gpu, monkeypatch, term):
+    """The sweeps with a bath, and all the moments together, as on the processor."""
+    system = magnet(6, bare=0.05)
+    options = {
+        "controls": [held(system), SpinLangevin((300.0, 500.0), 0.1, seed=2)],
+        "thermo": 10,
+    }
+    reach = {} if term == "all" else {"field": (0.0, 3.0, 10.0)}
+    on_gpu = hamiltonian(term, device="cuda", **reach)
+    on_cpu = hamiltonian(term, **reach)
+    plain = run(system, on_cpu, 40, **options)
+    ours = run(system, on_gpu, 40, **options)
+    assert np.abs(plain[0]["magmoms"] - ours[0]["magmoms"]).max() > 1e-7
+    assert np.abs(system["magmoms"] - ours[0]["magmoms"]).max() > 0.5
+    monkeypatch.setattr(spins_module, "BOARD", CUTOFF_OF_TERMS + SKIN)
+    same(ours, run(system, on_cpu, 40, **options))
+    assert ours[1]["potential_energy"][-1] == pytest.approx(
+        on_cpu.compute(ours[0]).energy, rel=1e-11
+    )
+    monkeypatch.setattr(spins_module, "TOGETHER", True)
+    same(run(system, on_gpu, 20, **options), run(system, on_cpu, 20, **options))
+
+
+@pytest.mark.parametrize("term", ["bonds", "dmi and a curve", "types"])
+def test_the_terms_in_a_thin_box(gpu, monkeypatch, term):
+    # the potential computes copies of the atoms, and the sweeps run on the processor
+    system = magnet(1)
+    options = {"controls": [held(system)], "thermo": 5}
+    on_gpu, on_cpu = (
+        hamiltonian(term, field=(0.0, 3.0, 10.0), device=device)
+        for device in ("cuda", "cpu")
+    )
+    same(run(system, on_gpu, 20, **options), run(system, on_cpu, 20, **options))
+    monkeypatch.setattr(spins_module, "TOGETHER", True)
+    same(run(system, on_gpu, 20, **options), run(system, on_cpu, 20, **options))
+
+
+@pytest.mark.parametrize("repeat", [4, 1])
+def test_an_anisotropy_by_type_of_atoms_that_move(gpu, monkeypatch, repeat):
+    # one cell is thin: the potentials compute copies, the processor sweeps
+    system = iron(repeat=repeat)
+    system = system.with_columns(type=np.arange(len(system)) % 3 + 1)
+    terms = {
+        "anisotropy": [5e-3, 0.0, -8e-3],
+        "axis": [(0, 0, 1), (1, 0, 0), (1, 1, 0)],
+    }
+    on_gpu = run(system, potential("cuda", **terms), 40)
+    if repeat == 4:
+        monkeypatch.setattr(spins_module, "BOARD", CUTOFF + SKIN)
+    same(on_gpu, run(system, potential("cpu", **terms), 40))
+    monkeypatch.setattr(spins_module, "BOARD", None)
+    monkeypatch.setattr(spins_module, "TOGETHER", True)
+    same(
+        run(system, potential("cuda", **terms), 20),
+        run(system, potential("cpu", **terms), 20),
+    )
+
+
+def test_a_restart_with_bonds_on_the_device(gpu, tmp_path):
+    system, spin = magnet(3, seed=7), hamiltonian("all", device="cuda")
+    options = {"controls": [held(system), SpinLangevin(200.0, 0.1, seed=5)]}
+    whole = run(system, spin, 20, **options)[0]["magmoms"]
+    path = tmp_path / "md.restart"
+    with MolecularDynamics(system, spin, timestep=1e-3) as md:
+        frames = md.iterate(
+            20, save_every=10, restart=path, restart_every=10, **options
+        )
+        for frame in frames:
+            if frame.info["timestep"] >= 20:
+                break
+        frames.close()
+    again = MolecularDynamics.load(path, spin)
+    assert again.step == 10
+    again.resume()
+    np.testing.assert_allclose(again.system["magmoms"], whole, atol=1e-11)

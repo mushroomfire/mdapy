@@ -50,8 +50,8 @@ def _centered(*points: tuple[float, float, float]) -> tuple:
 
 # The Wyckoff sites are those of the Strukturbericht types, as in the AFLOW
 # Encyclopedia of Crystallographic Prototypes (Mehl et al., Comput. Mater. Sci.
-# 136, S1 (2017)). Where a site has a free parameter, it takes the value of
-# close-packed equal spheres, which the tests check by the neighbor distances.
+# 136, S1 (2017)). Where a site has a free parameter, it takes the value that
+# makes the nearest neighbors of a kind equally far, which the tests check by the neighbor distances.
 # Laves phases AB2: A on a diamond lattice (8a) and B on 16d of C15.
 _DIAMOND = _centered((0, 0, 0), (0.75, 0.75, 0.75))
 _PYROCHLORE = _centered(

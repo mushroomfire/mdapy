@@ -146,7 +146,7 @@ write_png(
 | `"nias"` | 六方 | 4 | $\sqrt{8/3}$ | B8<sub>1</sub> 型 NiAs 的 (Ni, As) |
 | `"omega"` | 六方 | 3 | $\sqrt{3/8}$ | 顶角上的原子、蜂窝上的两个原子 |
 
-有些结构的内部坐标不由对称性决定，例如 Laves 相 `"c14"` 和 `"c36"`、D0<sub>19</sub>，以及尖晶石中的氧。这时结构采用等径球密堆积对应的值，实际化合物与它略有差别。要用实测值，请[按空间群](#space-group)搭建晶体。
+有些结构的内部坐标不由对称性决定，例如 Laves 相 `"c14"` 和 `"c36"`、D0<sub>19</sub>，以及尖晶石中的氧。这时结构采用理想值，使同类近邻原子的间距都相等，实际化合物与它略有差别。要用实测值，请[按空间群](#space-group)搭建晶体。
 
 立方晶胞的晶格矢量是 $a\,\mathbf x$、$a\,\mathbf y$ 和 $a\,\mathbf z$，四方晶胞的晶格矢量是 $a\,\mathbf x$、$a\,\mathbf y$ 和 $c\,\mathbf z$。六方晶胞的晶格矢量是 $\mathbf a_1 = a\,\mathbf x$、$\mathbf a_2 = a(-\tfrac12\,\mathbf x + \tfrac{\sqrt3}{2}\,\mathbf y)$ 和 $\mathbf c = c\,\mathbf z$，所以它的盒子不是正交的。
 
@@ -238,4 +238,4 @@ assert len(diamond) == 8
 - LAMMPS 的 [`lattice`](https://docs.lammps.org/lattice.html) 加上 `orient`，可以在 LAMMPS 脚本里做同样的事。
 - [表面与滑移系](slip-systems.md)列出了常见表面和滑移面的取向。
 
-<!-- translated from 00378d259481 -->
+<!-- translated from 2046e331f286 -->

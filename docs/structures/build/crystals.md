@@ -157,9 +157,10 @@ The tetragonal and the further hexagonal structures have a default $c/a$ of thei
 | `"omega"` | hexagonal | 3 | $\sqrt{3/8}$ | the atom at the corner, the two atoms of the honeycomb |
 
 Where the symmetry leaves an internal coordinate free, as in the Laves phases `"c14"` and
-`"c36"`, in D0<sub>19</sub> and for the oxygen of spinel, the structure takes the value of
-close-packed equal spheres. Real compounds differ a little from it. To use the measured
-values, build the crystal [from its space group](#space-group).
+`"c36"`, in D0<sub>19</sub> and for the oxygen of spinel, the structure takes the ideal
+value, at which the nearest neighbors of a kind are equally far. Real compounds differ a
+little from it. To use the measured values, build the crystal
+[from its space group](#space-group).
 
 The cubic cell has the lattice vectors $a\,\mathbf x$, $a\,\mathbf y$ and $a\,\mathbf z$,
 and the tetragonal cell $a\,\mathbf x$, $a\,\mathbf y$ and $c\,\mathbf z$.

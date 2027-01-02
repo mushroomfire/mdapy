@@ -97,6 +97,21 @@ class Crystal:
             total = total + (np.abs(rho) ** 2 * smaller).sum(axis=(1, 2))
         return total
 
+    def polarizability(self, q, g, z, full):
+        """chi0(z) of the components g of q, (Z, G, G): every ordered pair, and
+        no use of time reversal."""
+        scale = full / (len(self.points) * self.volume)
+        total = 0.0
+        for i in range(len(self.points)):
+            j, rho = self.products(i, q, g)
+            d = (self.e[j][None] - self.e[i][:, None]).ravel()
+            weight = scale * (self.f[i][:, None] - self.f[j][None]).ravel()
+            rows = rho.reshape(len(g), -1)
+            total = total + np.array([
+                (rows * (weight / (x - d))) @ rows.conj().T for x in z
+            ])  # fmt: skip
+        return total
+
 
 def lindhard(q, w, kf):
     """The function of Lindhard at iw, of both spins (negative)."""
@@ -297,6 +312,26 @@ class Calls:
             np.reshape(x, shape if i < 2 else (*shape, extra, extra))
             for i, x in enumerate(out)
         )
+
+    def begin_spectrum(self, components, nodes):
+        self.g, self.nodes = components, nodes
+        self.x = np.zeros((len(nodes), len(components), len(components)), dtype=complex)  # fmt: skip
+
+    def add_spectrum(self, spin, first, second, shifts, scales):
+        for i, j, shift, scale in zip(first, second, shifts, scales):
+            shape = self.exchange_grid
+            a, b, rho, _ = self._pairs(spin, i, j, shift, shape)
+            rows = rho[(..., *np.mod(self.g, shape).T)]
+            d = b["e"][None] - a["e"][:, None]
+            weight = scale * a["f"][:, None] * (1 - b["f"][None]) * np.where(d < 0, -1, 1)  # fmt: skip
+            # the shares of the nodes: linear in the energy
+            shares = np.array([
+                np.interp(np.abs(d), self.nodes, one) for one in np.eye(len(self.nodes))
+            ])  # fmt: skip
+            self.x += np.einsum("eab,ab,abg,abh->ehg", shares, weight, rows, rows.conj(), optimize=True)  # fmt: skip
+
+    def combine(self, coefficients):
+        return np.tensordot(coefficients, self.x, 1)
 
     def curvature(self, slot, spin, k):
         return self.slots[slot]["f"].sum() * np.eye(3)

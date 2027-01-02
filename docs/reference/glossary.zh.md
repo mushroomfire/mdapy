@@ -237,7 +237,7 @@
 | 磁各向异性、力定理（magnetic anisotropy, force theorem） | 磁体磁化沿一个方向与沿另一方向的能量差，来自自旋轨道耦合；按力定理（`ElectronicStructure.magnetic_anisotropy`），是带自旋轨道耦合的旋量在同一共线场势中、磁化转向各方向时能带自由能之差。见[磁各向异性](../dft/magnetic-anisotropy.md) |
 | 标量相对论平均（scalar-relativistic average） | 全相对论赝势中每个 l 的 j = l + 1/2 和 l − 1/2 投影函数按权重 2j + 1 合并为一个，与 Quantum ESPRESSO 的 `average_pp` 相同：`DFT` 不带 `spin_orbit` 时对这类文件的处理 |
 | 自旋螺旋、广义 Bloch 定理（spin spiral, generalized Bloch theorem） | 从原点晶胞到晶胞 **R** 处绕 z 转过 2π **q** · **R** 的磁矩，平面或锥形；不带自旋轨道耦合时，其旋量取自旋向上于平面波 **k** − **q**/2 + **G**、自旋向下于 **k** + **q**/2 + **G**，因此任意 **q** 的螺旋都可在其原子的晶胞中计算，密度和场取在随之旋转的坐标系中；`DFT(spin_spiral=q)`。`spiral_supercell` 构建含有整个波的磁矩的超胞。见[自旋螺旋](../dft/spin-spirals.md) |
-| 交换相互作用、Heisenberg 模型（exchange interactions, Heisenberg model） | H = −Σ<sub>i≠j</sub> J<sub>ij</sub> **e**<sub>i</sub> · **e**<sub>j</sub> 中的 J（磁矩单位矢量上，每对计两次，J > 0 为铁磁）；铁磁体的 J 由网格上平面自旋螺旋的能量经 Fourier 求和得到，并给出自旋波刚度以及平均场和无规相近似下的居里温度；`mdapy.properties.magnetism.exchange`。见[交换相互作用](../dft/exchange.md) |
+| 交换相互作用、Heisenberg 模型（exchange interactions, Heisenberg model） | H = −Σ<sub>i≠j</sub> J<sub>ij</sub> **e**<sub>i</sub> · **e**<sub>j</sub> 中的 J（磁矩单位矢量上，每对计两次，J > 0 为铁磁）；铁磁体的 J 由网格上平面自旋螺旋的能量经傅里叶求和得到，并给出自旋波刚度以及平均场和无规相近似下的居里温度；`mdapy.properties.magnetism.exchange`。见[交换相互作用](../dft/exchange.md) |
 | 星（star） | 晶体的对称操作相互变换的一组矢量。一个波矢星中的波矢（也可借助时间反演）能量和频率相同，因此每个星只计算一个；一个近邻星中的近邻距离相同、J 也相同，同一距离的近邻壳层可以含有几个星；[`exchange`](../dft/exchange.md) 的 `shells` |
 | Dzyaloshinskii–Moriya 相互作用、螺旋化（Dzyaloshinskii–Moriya interaction, spiralization） | 无反演对称晶体中偏好磁矩某一旋转方向的自旋轨道耦合能量；对缓变磁矩，是小 **q** 平面螺旋（磁矩绕 **n** 转动）每晶胞能量 **n** · D **q** 的张量 D，单位 meV Å，或按体积用 mJ/m²；`mdapy.properties.magnetism.spiralization`。见[Dzyaloshinskii–Moriya 相互作用](../dft/dmi.md) |
 | 自旋波刚度（spin-wave stiffness） | 小 **q** 自旋波能量 ħω = **q** · D **q** 中的 D，单位 meV Å²；`Exchange.stiffness`。见[交换相互作用](../dft/exchange.md) |
@@ -345,9 +345,11 @@
 | 红外强度（infrared intensity） | Γ 点某模式的红外强度：晶胞偶极矩沿其简正坐标变化的平方，由 Born 有效电荷得到，e²/amu（`Phonons.infrared_intensities`）。见[声子](../properties/phonons.md#results) |
 | 介电张量、Born 有效电荷（dielectric tensor, Born effective charges） | 用密度泛函微扰理论得到的绝缘体电子对均匀电场的响应：离子固定时的 ε∞，以及单位电场下每个原子所受的力（单位 e）（`DielectricResponse`，来自 `ElectronicStructure.dielectric`）。见[介电响应](../dft/dielectric.md#definition) |
 | 介电函数（dielectric function） | 光频下的介电张量；虚部代表吸收，折射率、反射率和吸收系数由它得到（`DielectricFunction`，来自 `ElectronicStructure.dielectric_function`）。见[光学谱](../dft/dielectric-function.md) |
+| 能量损失、等离激元（energy loss, plasmon） | 快电子或 X 射线光子在动量转移 **q** 处交给晶体价电子的能量：即损失函数 −Im 1/ε(**q**, E)，其中的尖峰是等离激元，即全部电子的集体振荡（`EnergyLoss`，来自 `ElectronicStructure.energy_loss`）。见[有限动量的能量损失](../dft/energy-loss.md) |
+| 电子的动态结构因子（dynamic structure factor of the electrons） | S(**q**, E)，每个晶胞，单位 1/eV，表示晶胞中的电子吸收动量 **q** 和能量 E 的概率；可用 X 射线和快电子测量（`EnergyLoss.structure_factor`）。原子的动态结构因子是 `DynamicStructureFactor` |
 | RPA 能量、精确交换（RPA energy, exact exchange） | 把泛函的交换和关联换成占据能带的精确交换和无规相近似（RPA）关联后的晶胞能量；RPA 关联由独立电子在虚频率下的响应得到，包含范德华吸引；使用 PBE 能带时记作 (EXX+RPA)@PBE（`RPAEnergy`，来自 `ElectronicStructure.rpa`）。见[精确交换与 RPA 能量](../dft/rpa.md) |
 | 自由载流子、等离子体频率、阻尼（free carriers, plasma frequency, damping） | 金属费米面处的电子，受电场加速；ω<sub>p</sub>² 衡量它们的数量和轻重，阻尼 ħ/τ 衡量它们失去动量的快慢。见[光学谱](../dft/dielectric-function.md#the-damping-of-a-metal) |
-| 动力学矩阵（dynamical matrix） | 晶胞能量对两个原子位移的二阶导数，位移随波矢 **q** 在晶胞间变化，即力常数的 Fourier 和；除以质量后其本征值是 **q** 处声子频率的平方 |
+| 动力学矩阵（dynamical matrix） | 晶胞能量对两个原子位移的二阶导数，位移随波矢 **q** 在晶胞间变化，即力常数的傅里叶和；除以质量后其本征值是 **q** 处声子频率的平方 |
 | 波矢小群（small group of a wave vector） | 把波矢 **q** 变为其自身（相差一个倒格矢）的晶体操作；连同把它变为 −**q** 的操作（时间反演带回），它们把响应在 **q** 处的电子波矢和位移原子联系起来，使 `ElectronicStructure.phonons` 只需求解彼此不相关的部分。见[电子结构](../dft/electronic-structure.md#results)。 |
 | NEMD | 非平衡分子动力学：冷热两个热浴驱动热流穿过晶体，热流除以两者间温度梯度即热导率，`nemd` |
 | HNEMD | 均匀非平衡分子动力学：每个原子经其维里受一个小场推动，使热沿场流动；平均热流除以场即热导率，`hnemd` |
@@ -414,9 +416,9 @@
 | 中间散射函数（intermediate scattering function） | F(**q**, t)，某波矢处密度的时间关联除以原子数；非相干（自）部分是每个原子与自身的关联；`DynamicStructureFactorResult.f`、`incoherent_f` |
 | 动态结构因子（dynamic structure factor） | S(**q**, ν)（1/THz），F(**q**, t) 的频谱，由中子和 X 射线非弹性散射测量；`DynamicStructureFactor` |
 | 自旋结构因子（spin structure factor） | 磁矩的 S(**q**, ν)（μ<sub>B</sub>²/THz），其垂直于磁矩轴分量的谱线即自旋波；`SpinStructureFactor` |
-| 磁振子、自旋波（magnon, spin wave） | 绕轴依次转动的磁矩形成的波，能量 hν；线性理论中用 [`spin_waves`](../properties/spin-waves.md) 和 `Exchange.magnons`，由运行得到用 `SpinStructureFactor` |
-| 线性自旋波理论（linear spin-wave theory） | 把磁结构的能量按磁矩的小转动展开到二阶，其量子是彼此没有相互作用的磁振子；对 0 K 下只有交换作用的铁磁体是精确的，对其他磁结构是 1/S 展开的首阶；`mdapy.properties.magnetism.spin_waves`。见[自旋波](../properties/spin-waves.md) |
-| 磁形状因子（magnetic form factor） | 磁性离子的磁化强度有一定的空间范围，它的中子散射因此随 **q** 的长度减弱，这就是减弱的倍数；这里指自旋部分。见[形状因子](../properties/spin-waves.md#form-factors) |
+| 磁振子、自旋波（magnon, spin wave） | 绕轴依次转动的磁矩形成的波，能量 hν；线性理论中用 [`spin_waves`](../properties/spin-waves.md) 和 `Exchange.magnons`，由一段模拟得到时用 `SpinStructureFactor` |
+| 线性自旋波理论（linear spin-wave theory） | 把磁结构的能量按磁矩的小转动展开到二阶，其量子是彼此没有相互作用的磁振子；对 0 K 下只有交换作用的铁磁体是精确的，对其他磁结构是 1/S 展开的领头阶；`mdapy.properties.magnetism.spin_waves`。见[自旋波](../properties/spin-waves.md) |
+| 磁形状因子（magnetic form factor） | 磁性离子的磁化强度有一定的空间范围，它的中子散射因此随 **q** 的长度减弱，形状因子就是这个减弱因子；这里指自旋部分。见[形状因子](../properties/spin-waves.md#form-factors) |
 | 自 Van Hove 函数（self Van Hove function） | G<sub>s</sub>(r, t)，原子从起点经时间 t 后到达位置的密度，以距离分布 4πr² G<sub>s</sub>（1/Å）给出；`SelfVanHove` |
 | 非高斯参数（non-Gaussian parameter） | 某时间内位移的 α₂ = 3⟨r⁴⟩ / (5⟨r²⟩²) − 1，高斯分布时为 0，原子运动越不均匀越大；`SelfVanHoveResult.non_gaussian` |
 | 键取向关联（bond-orientational correlation） | G<sub>l</sub>(r)，距离 r 处两原子的键取向一致程度，由 Steinhardt 参数的球谐 q<sub>lm</sub> 得到：单晶中为 1，彼此毫不相关的环境间为 0；`BondOrientationalCorrelation`。 |
@@ -430,7 +432,7 @@
 | 漫散射（diffuse scattering） | 晶体在 Bragg 峰之间及周围散射的强度，来自化学短程有序、反相畴和原子位移，在倒易空间的立方体中；`DiffuseScattering` |
 | 倒格子单位（reciprocal lattice units） | r.l.u.，晶格常数 a 的立方晶体中波矢 q = 2π (h/a, k/a, l/a) 的坐标 (h, k, l)；bcc 晶体的 Bragg 峰在 h + k + l 为偶数处，其 B2 超结构峰在 h + k + l 为奇数处，如 H = (1 0 0) |
 | Laue 单位（Laue units） | 漫散射强度除以原子权重的方差，格点上原子种类随机时平均为 1 |
-| 约化对分布函数（reduced pair distribution function） | G(r) = 4πρr[g(r) − 1]，即 q[S(q) − 1] 的 Fourier 变换，全散射实验所报告的量 |
+| 约化对分布函数（reduced pair distribution function） | G(r) = 4πρr[g(r) − 1]，即 q[S(q) − 1] 的傅里叶变换，全散射实验所报告的量 |
 | 粉末衍射（powder diffraction） | 晶体粉末在每个角度 2θ（λ = 2d sin θ）处的散射强度，含 Lorentz 和偏振因子；`PowderDiffraction` |
 | Lorentz 因子（Lorentz factor） | 1 / (sin²θ cos θ)，粉末把每个波矢的强度分散到其 2θ 锥面上；`lorentz` |
 | 偏振因子（polarization factor） | 1 + cos² 2θ，非偏振 X 射线束在 2θ 处的散射；`polarization="unpolarized"`，偏振方向垂直于散射面的束流和中子则没有偏振因子 |
@@ -438,8 +440,11 @@
 | Friedel 对（Friedel pair） | 波矢 q 与其相反的 −q，实权重对它们散射相同；反常项使无对称中心的晶体对它们散射不同，即 Bijvoet 差 |
 | 部分强度（partial intensity） | 元素 s 和 t 原子振幅的 Re(A<sub>s</sub> A<sub>t</sub>\*)；任意权重将它们相加即 q 和 −q 的强度；`DiffuseScatteringResult.partial` |
 | 粉末剖面（powder profile） | 原点周围倒易空间立方体内的强度对方向平均：Bragg 峰之间的球壳上平均值，以及 h² + k² + l² 相同的每族 Bragg 峰之和；`PowderProfile`，来自 `DiffuseScatteringResult.powder` |
-| 非均匀快速 Fourier 变换、NUFFT（non-uniform fast Fourier transform） | 任意位置原子在盒子整数模式上的求和：用核函数把它们铺到细网格上再对网格做快速 Fourier 变换，在给定容差内；`method="nufft"` |
+| 非均匀快速傅里叶变换、NUFFT（non-uniform fast Fourier transform） | 任意位置原子在盒子整数模式上的求和：用核函数把它们铺到细网格上再对网格做快速傅里叶变换，在给定容差内；`method="nufft"` |
 | Laue 图像（Laue picture） | 单晶在宽能带 X 射线束中产生的斑点图，每个反射各自取用满足条件的能量；带 `spectrum` 的 `XrayBeam`。见[X 射线探测器图像](../analysis/xray-detector.md) |
+| 扩展 X 射线吸收精细结构（EXAFS） | 吸收边以上吸收系数的振荡，来自近邻把电子波散射回吸收原子；`EXAFS`。见 [EXAFS](../analysis/exafs.md) |
+| 多重散射（multiple scattering，EXAFS） | 电子先后经两个或更多原子散射再返回的路径；`EXAFS` 的 `multiple_scattering` |
+| S0² | 其他电子对空穴的响应使 EXAFS 减弱的常数因子，通常为 0.7 到 1；`EXAFS` 的 `amplitude` |
 | 渐变权重（taper） | 原子的平滑权重，在盒子的周期性端面上为零，用来去掉这些端面在图像中造成的条纹；`DetectorDiffraction` 的 `taper` |
 | 电子衍射、SAED（electron diffraction, SAED） | 选区电子衍射：透射电子显微镜的电子在屏上形成的斑点或环，即 Ewald 球上的倒格矢；`ElectronDiffraction` |
 | Ewald 球（Ewald sphere） | 过倒易空间原点、半径 1/λ、球心沿晶带轴在 1/λ 处的球面，位于其上的矢量散射波长为 λ 的束流 |
@@ -685,4 +690,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 9a0152d3442f -->
+<!-- translated from 6aedeeb82439 -->

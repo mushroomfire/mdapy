@@ -250,7 +250,7 @@ $$
 
 其中 $m_i$ 是原子 $i$ 的质量。$q_k$ 的第二种形式使用激发态的力 $\mathbf F^e_i$ 和基态的力 $\mathbf F^g_i$。
 
-谱函数 $A$ 给出声子带走能量 $\varepsilon$ 的概率。它是生成函数的 Fourier 变换（[Lax 1952](../reference/references.md#lax1952)；[Kubo 和 Toyozawa 1955](../reference/references.md#kubo1955)）：
+谱函数 $A$ 给出声子带走能量 $\varepsilon$ 的概率。它是生成函数的傅里叶变换（[Lax 1952](../reference/references.md#lax1952)；[Kubo 和 Toyozawa 1955](../reference/references.md#kubo1955)）：
 
 $$
 A(\varepsilon) = \frac{1}{2\pi\hbar} \int e^{i\varepsilon t/\hbar - w|t|/2\hbar}\,

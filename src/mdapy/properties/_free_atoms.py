@@ -179,6 +179,62 @@ def _gradient_correction(
     return np.where(density > _THIN, change, 0.0)
 
 
+def _derivatives(r: np.ndarray, step: float) -> tuple[np.ndarray, np.ndarray]:
+    """On a mesh of ln r: the matrix of d/dr between functions times r^(1/2), and that
+    of the second derivative by ln r."""
+    count = np.arange(len(r))
+    apart = np.subtract.outer(count, count)
+    sign = np.where(apart % 2, -1.0, 1.0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        first = np.where(apart == 0, 0.0, sign / apart) / step
+        second = np.where(apart == 0, -(math.pi**2) / 3, -2 * sign / apart**2)
+    root = np.sqrt(r)
+    return first / np.outer(root, root), second / step**2
+
+
+def _states(
+    kappa: int, potential: np.ndarray, r: np.ndarray, derivative: np.ndarray
+) -> tuple[np.ndarray, np.ndarray, int]:
+    """The energies and the states of one kappa, the two components below each other,
+    and the place of the lowest electron state."""
+    points = len(r)
+    matrix = np.zeros((2 * points, 2 * points))
+    np.fill_diagonal(matrix, np.concatenate([potential, potential - 2 * LIGHT**2]))
+    matrix[points:, :points] = LIGHT * (derivative + np.diag(kappa / r))
+    energies, vectors = np.linalg.eigh(matrix)  # of the lower triangle
+    lowest = int(np.searchsorted(energies, -(LIGHT**2))) + (kappa > 0)
+    return energies, vectors, lowest
+
+
+def orbital(atom: FreeAtom, shell: str, double: int) -> np.ndarray:
+    """The large component of an orbital of an atom in the local density approximation.
+
+    Parameters
+    ----------
+    atom : FreeAtom
+        The atom, solved with the functional "lda".
+    shell : str
+        The shell, such as "2p".
+    double : int32
+        Twice the total angular momentum, such as 3.
+
+    Returns
+    -------
+    numpy.ndarray
+        (M,) float64 r times the radial function on the mesh of the atom; its square
+        and that of the small component integrate to 1.
+    """
+    step = math.log(atom.r[1] / atom.r[0])
+    angular = "spdf".index(shell[1])
+    kappa = angular if double < 2 * angular else -angular - 1
+    potential = -atom.screened / atom.r + _exchange_correlation(atom.density)
+    _, vectors, lowest = _states(
+        kappa, potential, atom.r, _derivatives(atom.r, step)[0]
+    )
+    state = vectors[: len(atom.r), lowest + int(shell[0]) - angular - 1]
+    return state / np.sqrt(step * atom.r)
+
+
 @functools.lru_cache(maxsize=None)
 def free_atom(
     element: str,
@@ -233,13 +289,8 @@ def free_atom(
         inner = set(core)
     x = np.linspace(math.log(1e-5 / number), math.log(_REACH), _POINTS)
     h, r = x[1] - x[0], np.exp(x)
-    apart = np.subtract.outer(np.arange(_POINTS), np.arange(_POINTS))
-    sign = np.where(apart % 2, -1.0, 1.0)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        first = np.where(apart == 0, 0.0, sign / apart) / h
-        second = np.where(apart == 0, -(math.pi**2) / 3, -2 * sign / apart**2) / h**2
+    derivative, second = _derivatives(r, h)
     root = np.sqrt(r)
-    derivative = first / np.outer(root, root)
     # the potential of the electrons: that of a density number a^3 exp(-a r) / 8 pi,
     # known, and r^(-1/2) y of the rest, y'' - y / 4 = -4 pi r^(5/2) n
     green = np.linalg.inv(second - 0.25 * np.eye(_POINTS))
@@ -264,15 +315,8 @@ def free_atom(
         if functional != "lda":
             potential += _gradient_correction(functional, density, r, h)
         total, core, levels = np.zeros(_POINTS), np.zeros(_POINTS), {}
-        size = 2 * _POINTS
         for kappa, names in channels.items():
-            matrix = np.zeros((size, size))
-            np.fill_diagonal(
-                matrix, np.concatenate([potential, potential - 2 * LIGHT**2])
-            )
-            matrix[_POINTS:, :_POINTS] = LIGHT * (derivative + np.diag(kappa / r))
-            energies, vectors = np.linalg.eigh(matrix)  # of the lower triangle
-            lowest = int(np.searchsorted(energies, -(LIGHT**2))) + (kappa > 0)
+            energies, vectors, lowest = _states(kappa, potential, r, derivative)
             for name in names:
                 angular = "spdf".index(name[1])
                 at = lowest + int(name[0]) - angular - 1

@@ -172,9 +172,9 @@ with MolecularDynamics(iron, potential, timestep=0.001) as md:
     still = md.thermo
 ```
 
-With `longitudinal` the bath moves the moments as vectors, so their sizes change, and
-`damping` must be 0. Without `longitudinal` only the Gilbert damping acts. It moves each
-moment on a sphere and keeps its size.
+With `precession=False` and `longitudinal`, the bath moves the moments as vectors, so their
+sizes change, and `damping` must be 0. With `precession=False` alone, the Gilbert damping
+moves each moment on a sphere and keeps its size.
 
 The mean size of the moments is recorded in the column `mean_moment` of `thermo`. With
 `"npt"` the box follows the pressure of the atoms and the moments together, so you obtain
@@ -279,8 +279,8 @@ A run with moving moments adds these columns to `thermo`:
 
 Without moving moments `thermo` does not have these columns.
 
-`compute` of a `SpinHamiltonian` returns `mforces` in addition to the energy, the forces and
-the virial if you ask for it. This is an (N, 3) float64 array, minus the derivative of the
+`compute` of a `SpinHamiltonian` gives the energy, the forces and the virial, and `mforces` if
+you ask for them. This is an (N, 3) float64 array, minus the derivative of the
 energy with respect to the moment of each atom, in eV per Bohr magneton. It is the field
 that turns the moment.
 

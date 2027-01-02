@@ -162,7 +162,7 @@ E = h \sum_i \gamma(\boldsymbol\delta_i)
 \qquad \boldsymbol\rho = \frac{d\boldsymbol\delta}{dx} ,
 $$
 
-$\gamma$ 是 γ 面，由其 Fourier 级数求值；$\boldsymbol\rho$ 在相邻两排之间为常数。$K$ 是各向异性晶体中直位错的能量因子：外半径每变为原来的 $e$ 倍，弹性能增加 $\mathbf b \cdot K \mathbf b / 4\pi$。在各向同性晶体中，刃型部分的能量因子为 $\mu / (1 - \nu)$，螺型部分为 $\mu$。除了 `fault` 中已经包含的弛豫之外，模型不包含垂直于滑移面的位移。
+$\gamma$ 是 γ 面，由其傅里叶级数求值；$\boldsymbol\rho$ 在相邻两排之间为常数。$K$ 是各向异性晶体中直位错的能量因子：外半径每变为原来的 $e$ 倍，弹性能增加 $\mathbf b \cdot K \mathbf b / 4\pi$。在各向同性晶体中，刃型部分的能量因子为 $\mu / (1 - \nu)$，螺型部分为 $\mu$。除了 `fault` 中已经包含的弛豫之外，模型不包含垂直于滑移面的位移。
 
 如果 $\gamma = \gamma_u \sin^2 (\pi \delta / b)$，并且各排原子靠得很近，位错芯就是 Peierls 和 Nabarro 的结果：
 

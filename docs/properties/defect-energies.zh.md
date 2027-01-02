@@ -94,7 +94,7 @@ with plot.style():
 | `InterstitialResult` | `energy`，单位 eV；能量 `perfect` 和 `defect`，单位 eV；含间隙原子的晶体在弛豫前（`initial`）和弛豫后（`system`）的结构，添加的原子排在最后 |
 | `SurfaceResult` | `energy`，单位 J/m²；能量 `bulk` 和 `slab`，单位 eV；一个表面的面积 `area`，单位 Å²；弛豫后的 `system` |
 | `StackingFaultResult` | 占滑移矢量的比例 `fraction`，(P,)；`displacement`，单位 Å，(P, 3)；相对于无滑移时的能量 `energy`，单位 J/m²，(P,)；层错的面积 `area`，单位 Å² |
-| `GammaSurfaceResult` | γ 面的两个周期矢量 `vectors`，单位 Å，(2, 3)；`energy`，单位 J/m²，(n1, n2)，其中 (i, j) 项对应的滑移是第一个矢量的 i/n1 加第二个矢量的 j/n2；层错的面积 `area`，单位 Å²。`at(displacement)` 返回任意滑移矢量的能量，单位 J/m²，滑移矢量的单位为 Å，(P, 3)；能量由通过各计算点的 Fourier 级数得到 |
+| `GammaSurfaceResult` | γ 面的两个周期矢量 `vectors`，单位 Å，(2, 3)；`energy`，单位 J/m²，(n1, n2)，其中 (i, j) 项对应的滑移是第一个矢量的 i/n1 加第二个矢量的 j/n2；层错的面积 `area`，单位 Å²。`at(displacement)` 返回任意滑移矢量的能量，单位 J/m²，滑移矢量的单位为 Å，(P, 3)；能量由通过各计算点的傅里叶级数得到 |
 
 这个[示例](../examples/gamma-surface.md)绘制 γ 面。[Peierls–Nabarro 模型](peierls-nabarro.md)用 γ 面计算位错芯。
 

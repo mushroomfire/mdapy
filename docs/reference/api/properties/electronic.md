@@ -36,6 +36,8 @@
 
 ::: mdapy.properties.electronic.DielectricFunction
 
+::: mdapy.properties.electronic.EnergyLoss
+
 ::: mdapy.properties.electronic.RPAEnergy
 
 ::: mdapy.properties.electronic.BaderResult

@@ -29,6 +29,7 @@ import os
 import shutil
 import subprocess
 import sys
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -330,6 +331,11 @@ def electronic(comm=None):
     projected = structure.projected_dos(2, sigma=0.2)
     unfolded = structure.unfold(system, path, points=5)
     correlated = structure.rpa(2, exchange_mesh=2, frequencies=4)
+    with warnings.catch_warnings():  # the mesh is small
+        warnings.simplefilter("ignore", UserWarning)
+        loss = structure.energy_loss(
+            [[0.8, 0.0, 0.0], [0.3, 0.2, 0.1]], [5.0, 20.0], mesh=2
+        )
     # the bands of HSE06, in the exchange of those that all processes hold
     hse = DFT(8 * 27.211386245988, kpoints=(2, 1, 1), smearing="fixed", functional="hse",
               pseudopotentials=files, tolerance=1e-9, comm=comm)  # fmt: skip
@@ -347,6 +353,7 @@ def electronic(comm=None):
         "phonons": structure.phonons(2).force_constants.tolist(),
         "cohp": structure.cohp(2.0, 3, sigma=0.2).cohp.tolist(),
         "rpa": [correlated.exchange, *correlated.correlations.tolist()],
+        "energy_loss": loss.loss.tolist(),
     }
 
 
@@ -541,6 +548,7 @@ def test_the_electronic_structure(tmp_path):
             "phonons",
             "hybrid",
             "rpa",
+            "energy_loss",
         )
         np.testing.assert_allclose(many[key], one[key], rtol=0, atol=1e-7 if loose else 1e-9, err_msg=key)  # fmt: skip
 

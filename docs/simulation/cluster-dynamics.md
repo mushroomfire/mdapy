@@ -77,7 +77,7 @@ with plot.style():
 distributed at four doses. The voids grow because the dislocations absorb a few more interstitials
 than vacancies, so some vacancies are left over for the voids.*
 
-The run takes about 0.3 s on an Apple M5. The energies, the diffusion and the rates are those of
+The run takes about 0.3 s on an Apple M5. The energies, the diffusion and the other numbers are those of
 table 2 of [Kohnert, Wirth and Capolungo (2018)](../reference/references.md#kohnert2018). That
 table does not say how near to a dislocation a vacancy is captured. We assumed 3.7 Å, the value of
 `contact`, which makes the efficiency 1.36 by the [formula below](#the-efficiency-of-dislocations).

@@ -1409,6 +1409,35 @@ NB_MODULE(_dft, m) {
         nb::arg("a"), nb::arg("cutoff"), nb::arg("functional"), nb::arg("rho"), nb::arg("q"), nb::arg("drho"),
         nb::arg("core") = nb::none(), nb::arg("dcore") = nb::none(), nb::arg("threshold") = 1e-10);
 
+    // the kernel of exchange and correlation between the components (n, 3) of
+    // a wave vector q, mdapy::dft::exchange_correlation_kernel, of the
+    // densities rho (spins, n1, n2, n3): (spins n, spins n) by columns, element
+    // (j, i) is the change of i by j
+    m.def(
+        "exchange_correlation_kernel",
+        [](Matrix a, double cutoff, const std::string& name, Spins rho, nb::object core, std::array<double, 3> q,
+           Integers3 components, double threshold, const std::string& kernels) {
+            const Int3 g{static_cast<int>(rho.shape(1)), static_cast<int>(rho.shape(2)),
+                         static_cast<int>(rho.shape(3))};
+            const int spins = static_cast<int>(rho.shape(0));
+            const mdapy::dft::Lattice lattice = lattice_of(a);
+            mdapy::dft::Potentials pot(lattice, g, cutoff, functional_of(name), spins, threshold, nullptr,
+                                       mdapy::dft::kernels_of(kernels));
+            if (!core.is_none()) pot.set_core(nb::cast<Grid3>(core).data());
+            DeviceArray<double> r;
+            r.upload(rho.data(), rho.size());
+            const auto waves = triples_of(components);
+            const auto k = mdapy::dft::exchange_correlation_kernel(
+                pot, r.data(), spins, lattice.cartesian(q, Int3{0, 0, 0}), waves);
+            const std::size_t n = static_cast<std::size_t>(spins) * waves.size();
+            std::complex<double>* out = nullptr;
+            auto result = new_array<std::complex<double>>({n, n}, out);
+            std::copy_n(reinterpret_cast<const std::complex<double>*>(k.data()), k.size(), out);
+            return result;
+        },
+        nb::arg("a"), nb::arg("cutoff"), nb::arg("functional"), nb::arg("rho"), nb::arg("core").none(), nb::arg("q"),
+        nb::arg("components"), nb::arg("threshold") = 1e-10, nb::arg("kernels") = "mdapy");
+
     // the lowest eigenpairs of a Hamiltonian by block Davidson from the guess
     // psi (bands, rows: 2 n of spinors): eigenvalues, eigenvectors (bands, rows),
     // iterations, converged bands and the largest residual norm; with single,
@@ -2617,6 +2646,29 @@ NB_MODULE(_dft, m) {
             const std::size_t c = counts.size(), f = chosen.size(), h = d.head.empty() ? 0 : 3;
             return nb::make_tuple(array_of(d.logarithm, {c, f}), array_of(d.trace, {c, f}),
                                   array_of(d.head, {c, f, h, h}), array_of(d.bare, {c, f, h, h}));
+        })
+        .def("begin_spectrum", [](mdapy::dft::Rpa& r, Integers3 components, Doubles1 nodes) {
+            r.begin_spectrum(triples_of(components), {nodes.data(), nodes.data() + nodes.size()});
+        })
+        .def("add_spectrum", [](mdapy::dft::Rpa& r, int spin, Kinds first, Kinds second, Integers3 shifts,
+                                Doubles1 scales) {
+            const auto moved = triples_of(shifts);
+            nb::gil_scoped_release released;
+            r.add_spectrum(spin, std::span(first.data(), first.size()), std::span(second.data(), second.size()), moved,
+                           std::span(scales.data(), scales.size()));
+        })
+        // the sums of the nodes by the rows of coefficients (rows, nodes), (rows, size, size) by columns
+        .def("combine", [](mdapy::dft::Rpa& r, nb::ndarray<const std::complex<double>, nb::ndim<2>, nb::c_contig,
+                                                          nb::device::cpu> coefficients) {
+            std::vector<Complex> x;
+            {
+                nb::gil_scoped_release released;
+                x = r.combine(std::span(as_device(coefficients.data()), coefficients.size()));
+            }
+            std::complex<double>* out = nullptr;
+            auto result = new_array<std::complex<double>>({coefficients.shape(0), r.size(), r.size()}, out);
+            std::copy_n(reinterpret_cast<const std::complex<double>*>(x.data()), x.size(), out);
+            return result;
         })
         .def("curvature", [](mdapy::dft::Rpa& r, std::size_t slot, int spin, std::array<double, 3> k) {
             const auto sum = r.curvature(slot, spin, Vec3{k[0], k[1], k[2]});

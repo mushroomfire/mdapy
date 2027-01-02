@@ -3226,7 +3226,8 @@ class DFT(Calculator):
             The state of ``_fixed_density``.
         response : str
             ``"dielectric"``, ``"phonons"``, ``"electron_phonon"``,
-            ``"hessian"``, ``"dielectric_function"`` or ``"rpa"``.
+            ``"hessian"``, ``"dielectric_function"``, ``"rpa"`` or
+            ``"energy_loss"``.
 
         Raises
         ------
@@ -3257,9 +3258,10 @@ class DFT(Calculator):
             settings["hubbard with ultrasoft pseudopotentials or PAW datasets"] = (
                 bool(ground["hubbard"]) and ultrasoft
             )
-        if response == "rpa":
+        if response in ("rpa", "energy_loss"):
             settings["ultrasoft pseudopotentials or PAW datasets"] = ultrasoft
-            settings["electron_temperature"] = self.electron_temperature is not None
+            if response == "rpa":
+                settings["electron_temperature"] = self.electron_temperature is not None
             # occupations that do not fall with the energy of the band
             settings[f'smearing="{self.smearing}"'] = self.smearing in (
                 "methfessel-paxton", "marzari-vanderbilt",
@@ -4110,6 +4112,54 @@ class DFT(Calculator):
             found[name] = found[name] * HARTREE
         found["plasma"] = found["plasma"] * HARTREE**2
         return found
+
+    def _energy_loss(
+        self, ground: dict[str, Any], mesh: np.ndarray, q: np.ndarray,
+        energies: np.ndarray, broadening: float, cutoff: float, adiabatic: bool,
+    ) -> tuple[np.ndarray, np.ndarray]:  # fmt: skip
+        """The inverse dielectric function at wave vectors and energies.
+
+        Parameters
+        ----------
+        ground : dict
+            The state of ``_fixed_density``, which ``_check_response`` let pass.
+        mesh : numpy.ndarray
+            (3,) int64 wave vectors along each reciprocal lattice vector.
+        q : numpy.ndarray
+            (Q, 3) float64 in units of the reciprocal lattice vectors.
+        energies : numpy.ndarray
+            (W,) float64 in eV.
+        broadening : float64
+            In eV.
+        cutoff : float64
+            That of the response in eV.
+        adiabatic : bool
+            Whether exchange and correlation respond.
+
+        Returns
+        -------
+        tuple
+            The inverse dielectric function (Q, W) complex128, and the
+            electrons of the cell in its sum rule (Q,) float64.
+
+        Raises
+        ------
+        InvalidParameter
+            For what the response does not take.
+        """
+        from mdapy.calculators._dft import energy_loss, scf
+
+        self.__select_device()
+        with together(self.comm):
+            try:
+                return energy_loss.inverse_dielectric(
+                    ground, self.functional or scf.functional_of(ground["pseudos"]),
+                    self.encut / HARTREE, mesh, q, energies / HARTREE,
+                    broadening / HARTREE, cutoff / HARTREE, adiabatic, self.smearing,
+                    self.sigma / HARTREE, self.comm, self.kernels,
+                )  # fmt: skip
+            except ValueError as error:
+                raise InvalidParameter(f"energy_loss: {error}") from None
 
     def _velocities(
         self, ground: dict[str, Any], kpoints: np.ndarray, bands: int

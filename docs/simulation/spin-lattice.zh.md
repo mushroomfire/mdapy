@@ -1,11 +1,11 @@
 # 自旋-晶格 MD
 
-<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md)，要求原子的势函数也在 GPU 上 · 单个进程 · 不支持 LAMMPS</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md)，要求原子的势函数也在 GPU 上 · 单个进程 · 不能在 LAMMPS 中运行</p>
 
 !!! tip "使用 LAMMPS 势函数时"
     LAMMPS 引擎不移动磁矩。请把磁矩的能量加到 LAMMPS 的势函数上：`Overlay([LAMMPS(...), SpinHamiltonian(...)])`。无论是否设 `engine="mdapy"`，`Overlay` 总是使用 MDAPY 自带的分子动力学。这时 LAMMPS 计算原子受的力，磁矩按本页的方法运动。
 
-在磁性金属中，原子的磁矩与晶格的振动互相影响。自旋-晶格（spin-lattice）MD 同时模拟这两者，它就是使用特殊势函数的[分子动力学](running.md)：这种势函数除了力，还计算作用在磁矩上的场。
+在磁性金属中，原子的磁矩与晶格的振动互相影响。自旋-晶格（spin-lattice）MD 同时模拟这两者，它就是[分子动力学](running.md)，只是所用的势函数除了力，还计算作用在磁矩上的场。
 
 `SpinHamiltonian` 就是这样的势函数。每个磁矩绕自己的场进动，这个场来自与近邻的交换作用、易轴和外磁场。交换作用随原子对的距离变化，所以也对原子产生力，磁矩和晶格就这样交换能量。
 
@@ -117,9 +117,9 @@ with plot.style():
 
 *a：最后 1.5 ps 内磁矩的大小，以及 1000 K 时势阱中单个磁矩的概率密度。b：磁矩和原子的温度。磁矩开始时全部同向，而且比能量最低时的大小要小。磁矩只有 128 个，所以它们的温度涨落很大。*
 
-## 不进动的平均 { #averages-without-precession }
+## 不计进动求平均值 { #averages-without-precession }
 
-!!! warning "这里磁矩的时间没有意义"
+!!! warning "这时磁矩的时间演化没有意义"
     `SpinLangevin(..., precession=False)` 只能用来求某个温度下的平均值，例如磁化强度、居里温度或磁矩的大小。这时只有热浴让磁矩运动。它使磁矩达到这个温度下的分布，但过程与磁矩真实的时间演化不同，所以自旋波、弛豫时间和其他一切与时间有关的结果，都不是这个磁体的。原子照常运动，但周围磁矩的运动并不真实，所以晶格也只能使用平均值。
 
 进动不改变磁矩在某个温度下的分布。但如果所有磁矩一起转动，跟踪进动就很费时，使用 `longitudinal` 或其他计算器的场时就是这样。以 1 fs 的时间步长模拟 bcc 铁时，每一步要多算大约五到六次磁矩的场，时间步长还受最快的进动限制。没有进动时，每一步只需要计算力的那一次，时间步长也可以用原子的：
@@ -132,7 +132,7 @@ with MolecularDynamics(iron, potential, timestep=0.001) as md:
     still = md.thermo
 ```
 
-设了 `longitudinal` 时，热浴把磁矩作为矢量移动，所以磁矩的大小会变，`damping` 必须为 0。没有 `longitudinal` 时，只有 Gilbert 阻尼起作用，它让每个磁矩在球面上移动，大小不变。
+同时设 `precession=False` 和 `longitudinal` 时，热浴把磁矩作为矢量移动，所以磁矩的大小会变，`damping` 必须为 0。只设 `precession=False` 时，Gilbert 阻尼让每个磁矩在球面上移动，大小不变。
 
 `thermo` 的 `mean_moment` 列记录磁矩的平均大小。使用 `"npt"` 时，盒子随原子和磁矩的总压强变化，所以可以得到磁体在某个温度下的晶格常数。对静止晶格上大小不变的磁矩，[`spin_monte_carlo`](spin-monte-carlo.md) 直接计算这些平均值。如果要在这里模拟它们，请用 [`Hold`](controls.md) 固定所有原子。
 
@@ -159,7 +159,7 @@ with MolecularDynamics(iron, potential, timestep=0.001) as md:
 
 | 数组 | 类型 | 单位 | 含义 |
 |---|---|---|---|
-| `vectors` | (B, 3) float64 | Å | 从一个原子到近邻的矢量。矢量与某个键相差不到 0.1 Å 的原子对取这个键；没有相符的键时没有相互作用 |
+| `vectors` | (B, 3) float64 | Å | 从一个原子到近邻的矢量。原子对的矢量与某个键的矢量相差不到 0.1 Å 时取这个键；没有相符的键时没有相互作用 |
 | `exchange` 的 `values` | (B,) 或 (B, 3, 3) float64 | eV | 键的 J，可以是一个数，也可以是张量 |
 | `dmi` 的 `values` | (B, 3) float64 | eV | 键的矢量 **D** |
 | `types` | (B, 2) int32 | | 原子和近邻的 `type`，不小于 1。不给时，这些键适用于所有原子 |
@@ -247,16 +247,16 @@ $$
 - **时间步长。** 铁中的交换场在几飞秒内就能让磁矩转过一弧度，0.1 到 1 fs 的时间步长可以跟上。使用其他计算器的场或 `longitudinal` 时，在居里温度附近请用 0.5 fs。
 - **使用 `SpinHamiltonian`** 且磁矩大小固定时，磁矩逐个转动。每个磁矩在原子这一步的中间，绕其他磁矩当时产生的场转动（[Omelyan、Mryglod 和 Folk 2001](../reference/references.md#omelyan2001)）。LAMMPS 的 `fix nve/spin` 也是这样做的（[Tranchida 等 2018](../reference/references.md#tranchida2018)）。GPU 按另一种顺序，逐个格子转动磁矩。动力学和精度相同，但轨迹与 CPU 上的不同，在 GPU 上续算后的轨迹也会不同。
 - **使用其他计算器的场或 `longitudinal` 时**，所有磁矩一起转动，绕的是转动中点处的场（[Mentink 等 2010](../reference/references.md#mentink2010)）。MDAPY 用 [Anderson (1965)](../reference/references.md#anderson1965) 的混合方法迭代求出这个场。对 bcc 铁，除了算力的那一次，时间步长为 1 fs 时每一步还要计算大约五到六次场，为 0.1 fs 时两到三次。如果 20 次仍不够，MDAPY 会发出警告。
-- **什么守恒。** 转动不改变磁矩的大小。原子和磁矩的总能量守恒，误差是时间步长的二阶；如果只有交换作用，磁矩之和也同样守恒。所以交换作用可以在磁矩和原子之间传递能量，但不能改变磁矩之和。全部同向的磁矩，只有通过热浴或易轴才会失去有序。
+- **守恒量。** 转动不改变磁矩的大小。原子和磁矩的总能量守恒，误差是时间步长的二阶；如果只有交换作用，磁矩之和也同样守恒。所以交换作用可以在磁矩和原子之间传递能量，但不能改变磁矩之和。全部同向的磁矩，只有通过热浴或易轴才会失去有序。
 
 原子的恒温器、恒压器和控制项，作用与没有磁矩时相同。
 
 ### 热浴 { #the-bath }
 
 - **`damping`** 让每个磁矩绕 $(\boldsymbol\omega - \alpha\, \boldsymbol\omega \times \mathbf e + \boldsymbol\eta) / (1 + \alpha^2)$ 转动，因而逐渐转向自己的场。随机场 η 在一次转动时间内的方差是 2α (1 + α²) k<sub>B</sub>T g / (m ħ)，它使磁矩保持温度 T（[Brown 1963](../reference/references.md#brown1963)）。0 K 时，热浴只有阻尼作用，磁矩稳定在低能量的状态。
-- **`longitudinal`** 让每个磁矩在转动之外，还按 $d\mathbf m_i / dt = \gamma\, \mathbf h_i + \boldsymbol\xi_i$ 移动。其中 $\mathbf h_i = -\partial E / \partial \mathbf m_i$，ξ 是随机运动，单位时间内沿每个方向的方差是 2γ k<sub>B</sub>T（[Ma 和 Dudarev 2012](../reference/references.md#ma2012)）。这时磁矩矢量的概率密度是 exp(−E / k<sub>B</sub>T)，大小为 m 的磁矩还要乘以球壳的权重 m²。平均值与 γ 无关，γ 只决定大小和方向多快稳定下来。对铁，Ma 和 Dudarev 用薄膜受激光脉冲照射后磁化强度的下降，拟合出 59 μ<sub>B</sub>²/(eV ps)。
+- **`longitudinal`** 让每个磁矩在转动之外，还按 $d\mathbf m_i / dt = \gamma\, \mathbf h_i + \boldsymbol\xi_i$ 移动。其中 $\mathbf h_i = -\partial E / \partial \mathbf m_i$，ξ 是随机运动，单位时间内沿每个方向的方差是 2γ k<sub>B</sub>T（[Ma 和 Dudarev 2012](../reference/references.md#ma2012)）。这时磁矩矢量的概率密度是 exp(−E / k<sub>B</sub>T)，因此大小 m 的分布带有球壳的权重 m²。平均值与 γ 无关，γ 只决定大小和方向多快稳定下来。对铁，Ma 和 Dudarev 用薄膜受激光脉冲照射后磁化强度的下降，拟合出 59 μ<sub>B</sub>²/(eV ps)。
 - **没有 `precession` 时**，只有热浴让磁矩运动，每一步计算一次势函数。用 `longitudinal` 时，平均值的误差是时间步长的二阶：γ = 600 μ<sub>B</sub>²/(eV ps)、时间步长 4 fs 时，磁矩的温度偏高 1.5 %。用 `damping` 时，磁矩的温度偏低，相对偏差约为 α g k<sub>B</sub>T Δt / (2 ħ m)，在 α = 0.1、1 fs、2 μ<sub>B</sub> 和 300 K 时是 0.2 %。
-- **磁矩一起转动而要求平均值时**，例如某个温度下的磁化强度，请只用 `longitudinal`，或再加上很小的 `damping`。阻尼会使这些平均值偏移，偏移与 α 和时间步长成正比，在 α = 0.1 和 1 fs 时，是磁矩能量的 1 到 2 %。使用磁矩大小固定的 `SpinHamiltonian` 时，没有这种偏移。
+- **磁矩一起转动而要求平均值时**，例如某个温度下的磁化强度，请只用 `longitudinal`，或再加上很小的 `damping`。阻尼会使这些平均值偏移，偏移量与 α 和时间步长成正比；α = 0.1、时间步长 1 fs 时，为磁矩能量的 1 到 2 %。使用磁矩大小固定的 `SpinHamiltonian` 时，没有这种偏移。
 
 ### 磁矩的温度 { #the-temperature-of-the-moments }
 
@@ -277,7 +277,7 @@ LAMMPS 在每次转动开始时计算易轴的力矩和阻尼，会损失能量�
 |---|---|
 | `MissingProperty` | 势函数计算磁矩的场，但体系没有 `magmoms` 列 |
 | `InvalidParameter` | `SpinHamiltonian` 的参数无效：`exchange` 不是上述形式之一，有的数值不是有限数，`d` 或截断半径不为正，壳层的距离不为正或有重复，键重复给出、与反向的键不一致或没有原子对与之相符，轴为零，或者 `landau` 不是两个或三个数，或其中最后一个不为 0 的数不为正 |
-| `InvalidParameter` | `SpinLangevin` 的参数无效：`damping` 为负，或者没有 `longitudinal` 时为 0；`longitudinal` 不为正；温度为负；`precession` 不是 bool，或者它为 `False`，设了 `longitudinal` 而阻尼不为 0 |
+| `InvalidParameter` | `SpinLangevin` 的参数无效：`damping` 为负，或者没有 `longitudinal` 时为 0；`longitudinal` 不为正；温度为负；`precession` 不是 bool，或者在设了 `longitudinal` 且阻尼不为 0 时取了 `False` |
 | `InvalidParameter` | 使用了 `SpinLangevin`，而势函数不计算磁矩的场，或者模拟在 LAMMPS 引擎中运行，或者用了两个 |
 | `InvalidParameter` | `Overlay` 中有两个 `SpinHamiltonian`，使用按壳层给的交换作用、键的列表或 `dmi` 时原子或盒子在变动，盒子太薄使原子通过张量成为自己的近邻，或者盒子的第一个矢量不沿 x 或第二个不在 xy 平面内 |
 | `InvalidParameter` | 磁矩与 `beads`、多个进程、`"msst"`、[`Switch`](switching.md)、[`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics)、[`Deposit`](deposition.md) 或计算热导率的热场一起使用 |
@@ -296,4 +296,4 @@ LAMMPS 在每次转动开始时计算易轴的力矩和阻尼，会损失能量�
 - [Leimkuhler 和 Matthews (2013)](../reference/references.md#leimkuhler2013) 把一步的随机运动分到相邻两步。
 - [Nurdin 和 Schotte (2000)](../reference/references.md#nurdin2000) 推导了怎样由磁矩的构型计算温度。
 
-<!-- translated from 4da0e393420d -->
+<!-- translated from f8e09600be23 -->

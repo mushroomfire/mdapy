@@ -504,6 +504,41 @@ def structure_factor(result: Any, *, ax: Any = None) -> Any:
     return ax
 
 
+def fine_structure(result: Any, *, ax: Any = None, weight: int = 2) -> Any:
+    """The fine structure of a ``mdapy.analysis.xray.EXAFSResult`` times a power of k,
+    or the modulus of its transform, a ``mdapy.analysis.xray.EXAFSTransform``.
+
+    Parameters
+    ----------
+    result : EXAFSResult or EXAFSTransform
+        What to draw.
+    ax : matplotlib.axes.Axes, optional
+        Where to draw. Default a new figure.
+    weight : int32, optional
+        The power of k for an EXAFSResult; a transform has its own. Default 2.
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes.
+    """
+    ax = _axes(ax)
+    if hasattr(result, "chi_r"):
+        ax.plot(result.r, np.abs(result.chi_r))
+        ax.set_xlabel("R (Å)")
+        ax.set_ylabel(rf"|$\chi$(R)| (Å$^{{-{result.weight + 1}}}$)")
+        ax.set_xlim(0, 6)
+        ax.set_ylim(0, None)
+        return ax
+    ax.plot(result.k, result.k**weight * result.chi)
+    power = {0: "", 1: "k "}.get(weight, rf"k$^{weight}$ ")
+    unit = {0: "", 1: " (1/Å)"}.get(weight, rf" (Å$^{{-{weight}}}$)")
+    ax.set_xlabel("k (1/Å)")
+    ax.set_ylabel(rf"{power}$\chi$(k){unit}")
+    ax.set_xlim(0, result.k[-1])
+    return ax
+
+
 def bond_angles(result: Any, *, ax: Any = None) -> Any:
     """The bond angle distribution of a
     ``mdapy.analysis.BondAngleResult``."""
@@ -1549,6 +1584,22 @@ def phonon_line_shape(
     ax.set_ylim(0.0, None)
     ax.set_xlabel("frequency (THz)")
     ax.set_ylabel("spectral function (1/THz)")
+    ax.legend()
+    return ax
+
+
+def energy_loss(result: Any, *, ax: Any = None, **options: Any) -> Any:
+    """The loss function of a ``mdapy.properties.electronic.EnergyLoss``, a
+    curve for each momentum transfer with its length as the label. ``options``
+    go to ``ax.plot``."""
+    ax = _axes(ax)
+    for q, loss in zip(result.q, result.loss):
+        name = {"label": f"{np.linalg.norm(q):.2f} 1/Å", **options}
+        ax.plot(result.energies, loss, **name)
+    ax.set_xlabel("energy loss (eV)")
+    ax.set_ylabel("−Im 1/ε")
+    ax.set_xlim(0, result.energies.max())
+    ax.set_ylim(0, None)
     ax.legend()
     return ax
 

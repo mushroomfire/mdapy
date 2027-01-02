@@ -120,6 +120,7 @@ it first. The links below are the Markdown of the pages.
 - [Densities and potentials on the grid](https://mushroomfire.github.io/mdapy/dev/dft/fields.md): A self-consistent calculation gives the density of the electrons and their potential at every point of a grid.
 - [Charges and moments of the atoms](https://mushroomfire.github.io/mdapy/dev/dft/charges.md): To assign a charge and a magnetic moment to each atom, the electron density of the cell has to be divided among the atoms.
 - [Exact exchange and RPA energies](https://mushroomfire.github.io/mdapy/dev/dft/rpa.md): LDA and GGA functionals compute exchange and correlation from the density at each point.
+- [Quasiparticle energies with GW](https://mushroomfire.github.io/mdapy/dev/dft/gw.md): LDA and GGA functionals make the band gaps of semiconductors and insulators much too small: PBE finds 0.6 eV for silicon, where experiments find 1.2 eV.
 
 ## DFT: Phonons and response
 

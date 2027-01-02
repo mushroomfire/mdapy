@@ -1038,6 +1038,8 @@
       
         
       
+        
+      
     
     
     
@@ -2624,7 +2626,7 @@
 <ul>
 <li><strong>电子与空穴的吸引。</strong> 没有考虑这种作用，所以硅在 3.4 eV 处的第一个强峰偏弱。对 MgO、LiF 和金刚石等宽带隙晶体，带隙以下的束缚激子完全没有出现。</li>
 <li><strong>局域场。</strong> 电子不响应彼此的场，因此静态极限比包含局域场的 <a href="../dielectric/"><code>dielectric</code></a> 的结果高几个百分点。</li>
-<li><strong>正确的带隙。</strong> LDA 和 GGA 泛函的带隙偏小，因此吸收开始的能量偏低，静态极限偏大。<code>scissors</code> 按 <a href="../../reference/references/#levine1989">Levine 和 Allan (1989)</a> 的方法把空带整体向上移动一个常数，能带之间的位置矩阵元保持不变。光谱整体向高能移动而形状不变，静态极限降低。</li>
+<li><strong>正确的带隙。</strong> LDA 和 GGA 泛函的带隙偏小，因此吸收开始的能量偏低，静态极限偏大。<code>scissors</code> 按 <a href="../../reference/references/#levine1989">Levine 和 Allan (1989)</a> 的方法把空带整体向上移动一个常数，能带之间的位置矩阵元保持不变。光谱整体向高能移动而形状不变，静态极限降低。这个常数可以由 <a href="../gw/"><code>gw</code></a> 算出的带隙得到。</li>
 <li><strong>声子。</strong> 只包括波矢相同的跃迁，所以硅和金刚石在直接带隙以下都是透明的。</li>
 </ul>
 <p>对平板模型，张量是整个晶胞的张量，包括真空。</p>
@@ -2674,7 +2676,7 @@
 \]</div>
 <p>其中 <span class="arithmatex">\(\gamma\)</span> 就是 <code>damping</code>。位置矩阵元由速度矩阵元得到，<span class="arithmatex">\(r_{nm} = -i\, v_{nm} / (\varepsilon_n - \varepsilon_m)\)</span>。速度包含动能和赝势投影子对波矢的导数；对超软赝势和 PAW 数据集，还包含重叠算符的导数和缀加电荷的偶极矩（<a href="../../reference/references/#tobik2004">Tóbik 和 Dal Corso 2004</a>）。对简并能带，<span class="arithmatex">\(v^a v^b\)</span> 是它们所有矩阵元之和，与简并能带的选取方式无关。</p>
 <p>虚部在间隔 0.01 eV 的点上计算，点与点之间为线性。不设置 <code>sigma</code> 时，每个点的值是在线性四面体中对 <span class="arithmatex">\(\varepsilon_{mn}\)</span> 等值面的积分（<a href="../../reference/references/#blochl1994">Blöchl 等 1994</a>，不含其中的修正）。在每个四面体内，<span class="arithmatex">\((f_n - f_m)\, v^a v^b\)</span> 是线性的，积分结果再除以 <span class="arithmatex">\(\omega^2\)</span>。费米面上的积分用同样的方法计算。实部是对这个分段线性虚部的严格 Kramers-Kronig 积分。对称性等价的波矢只求解一个，再把它的张量旋转到其他波矢。</p>
-<!-- translated from 5d9e3fb070b0 -->
+<!-- translated from 7757d97788c9 -->
 
 
 

@@ -3424,6 +3424,14 @@ the top of the page finds any name.</p>
 <td>the energy of a cell in which the exchange and the correlation of the functional are replaced by the exact exchange of the occupied bands and the correlation in the random-phase approximation, which follows from the response of independent electrons at imaginary frequencies and contains the van der Waals attraction; written (EXX+RPA)@PBE for the bands of PBE (<code>RPAEnergy</code>, from <code>ElectronicStructure.rpa</code>). See <a href="../../dft/rpa/">Exact exchange and RPA energies</a></td>
 </tr>
 <tr>
+<td>quasiparticle energy, GW</td>
+<td>the energy at which a crystal gives up an electron of a band or takes one, and so what photoemission measures; the difference of the two at the edges is the band gap. In the GW approximation it follows from the exact exchange and the screened response of the other electrons, starting from the bands of a functional (G<sub>0</sub>W<sub>0</sub>@PBE) (<code>QuasiparticleEnergies</code>, from <code>ElectronicStructure.gw</code>). See <a href="../../dft/gw/">Quasiparticle energies with GW</a></td>
+</tr>
+<tr>
+<td>renormalization Z</td>
+<td>the share of an added or removed electron that stays in the quasiparticle; the rest goes into excitations of the other electrons (<code>QuasiparticleEnergies.renormalization</code>). See <a href="../../dft/gw/#doubtful-energies">Doubtful energies</a></td>
+</tr>
+<tr>
 <td>free carriers, plasma frequency, damping</td>
 <td>the electrons at the Fermi surface of a metal, which a field accelerates; ω<sub>p</sub>² measures how many there are and how light, and the damping ħ/τ how fast they lose their momentum. See <a href="../../dft/dielectric-function/#the-damping-of-a-metal">Optical spectra</a></td>
 </tr>

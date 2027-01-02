@@ -26,6 +26,7 @@ functional, where what remains is the error of the pseudopotentials.
 | exchange interactions, stiffness and Curie temperatures from flat spirals | classical Heisenberg models of known J, in the tests; bcc iron against the k-points and published values | J of the models 1e-12 meV; iron: J and T<sub>C</sub> converged to 2 % with 16³ k-points, the stiffness from 24³ on, where it agrees with a published plane-wave value and lies a fifth to a third below those of the atomic sphere approximation | [Exchange interactions](#exchange-interactions) |
 | the density of the states between two energies, and STM images | `pp.x` on the same input; the energies of the bands; plane waves of a much higher cutoff | 1e-7 to 1e-5 of the largest value of `pp.x`; from 3 to 6 Å above flat surfaces the average within 4 % of the high cutoff | [STM images](#stm-images) |
 | exact exchange and RPA correlation | formulas in NumPy, the electron gas, ABINIT with the same pseudopotential | response and energies 1e-12 of NumPy, its long waves 1e-8; silicon: exchange 1e-6 hartree from ABINIT, correlation without the long waves at **q** = 0 8e-6 | [Exact exchange and RPA energies](#exact-exchange-and-rpa-energies) |
+| quasiparticle energies with GW | sums over all poles of the response in NumPy, ABINIT with the same pseudopotential, published PAW values | sums 1e-6 hartree; correction of the gap 0.01 eV from ABINIT for silicon and 0.02 eV for MgO; gaps of C, Si, SiC and MgO 0.02 to 0.22 eV from the published ones | [Quasiparticle energies with GW](#quasiparticle-energies-with-gw) |
 | energy loss at finite momentum: RPA and the adiabatic kernel, LDA and PBE, cold and hot electrons; norm-conserving, ultrasoft, PAW | formulas in NumPy, free electrons, `turbo_eels.x` with the same pseudopotential; the relations between the spectrum and its sums | NumPy 2e-3 of the response; `turbo_eels.x` mostly 1e-5 to 5e-4 of a peak of 0.5 to 8, at most 5e-3, with ultrasoft pseudopotentials 2e-3 to 1e-2 | [Energy loss at finite momentum](#energy-loss-at-finite-momentum) |
 | charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06 | `pw.x` with `tot_charge` on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq | energy 1e-7 hartree, all of it the Ewald sum of `pw.x`, forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value | [Charged cells](#charged-cells) |
 | excited states with given occupations: energy, forces, stress, levels; norm-conserving, ultrasoft, PAW, HSE06, r2SCAN, DFT+U | differences of the energy; dE/df against the eigenvalues; the state of a fixed moment; `pw.x` with `occupations = 'from_input'` | dE/df 1e-7 hartree, forces 3e-7 hartree/bohr (norm-conserving); `pw.x` within 2e-6 hartree, forces 1e-5 hartree/bohr | [Excited states](#excited-states) |
@@ -2165,6 +2166,115 @@ exchange alone is then longer than the published 4.104 Å, and the cause of that
 Silicon was not tested in this way.
 
 The tests of `rpa` pass on an NVIDIA V100 and on an AMD MI250X.
+
+## Quasiparticle energies with GW
+
+[`gw`](gw.md) is compared with formulas written out in NumPy, with ABINIT 10.0.3 and with published values.
+The largest differences that the tests find or allow are:
+
+| Quantity | Compared with | Difference |
+|---|---|---|
+| exchange and correlation part of a state | NumPy: all poles of the response, found as eigenvalues, so that the self-energy is a plain sum; random potentials in a skewed cell, with three directions of **q** at Γ | 1e-9 and 1e-6 hartree |
+| the sum over the frequencies for a model with known poles | the sum over the poles | 1e-7 hartree at the edges of the gap |
+| response and screened interaction at complex frequencies, in each state | NumPy, for random potentials; one and two spins | 1e-7 relative |
+| the sum over the lattice in the metric of a dielectric tensor | the integral and the sum written out | 1e-8 relative |
+| solutions of the equation for the energy | a self-energy with one pole, which has three solutions | all three found |
+| silicon with and without its symmetry | each other | 2e-6 eV |
+| silicon without spin and with two equal spins | each other | 1e-4 eV |
+| silicon as 2 atoms with a mesh of 2 and as 16 atoms with Γ alone | each other | 2e-3 eV |
+| silicon stretched along one axis, with a mesh of 2 × 2 × 1, and the same crystal turned in space | each other | 1e-3 eV |
+
+**ABINIT** computed silicon by the same method, contour deformation, with the same pseudopotential, LDA, a lattice constant of
+10.26 bohr, a cutoff of 10 hartree, a 4 × 4 × 4 mesh and a response up to 5 hartree. ABINIT used 380 bands
+and MDAPY all bands, about 410. For this table MDAPY was given the plane waves of the response and the constant of ABINIT at
+**q** = 0, and no limit of the cutoff was taken. All values are in eV:
+
+| State | exchange: MDAPY | ABINIT | correlation: MDAPY | ABINIT |
+|---|---:|---:|---:|---:|
+| Γ, lowest band | −16.986 | −16.986 | 6.266 | 6.313 |
+| Γ, highest occupied | −12.533 | −12.533 | 0.604 | 0.590 |
+| Γ, lowest empty | −5.661 | −5.661 | −4.183 | −4.190 |
+| Γ, next empty | −5.772 | −5.772 | −4.838 | −4.847 |
+| X, lowest band | −15.504 | −15.504 | 4.252 | 4.269 |
+| X, highest occupied | −12.939 | −12.939 | 1.703 | 1.693 |
+| X, lowest empty | −5.098 | −5.098 | −3.753 | −3.759 |
+
+The exchange-correlation potential of the valence electrons, −11.230 eV in the highest occupied state, is also the same to 0.001 eV.
+The direct gap at Γ is 3.159 eV with MDAPY and 3.165 eV with ABINIT.
+
+- *Near the gap*, 0.005 to 0.015 eV remain in the correlation part, and the cause is not known. The frequencies alone
+  are not the cause, because a prototype of MDAPY and ABINIT differ by as much when both use a plasmon pole. Within the contour deformation of
+  ABINIT, the number of points on the imaginary axis, 20 to 160, changes the values by 0.008 eV, and another
+  kind of mesh there by 0.04 eV. Its real frequencies, its broadening and the wings of the response at **q** = 0 change them by less than
+  0.004 eV. ABINIT was available in single precision only, and double precision was not tested.
+- *For the lowest band*, 12 eV below the gap, the self-energy changes quickly with the energy. In MDAPY it changes by up to 0.1 eV, and the
+  quasiparticle energy by 0.025 eV, with the distance and the broadening of the real frequencies. In ABINIT it changes by 0.03 eV. The two
+  agree within that. The real frequencies must reach beyond the depth of the band. With a limit of 10.9 eV, ABINIT gave
+  a correlation part 0.27 eV lower.
+
+**MgO** with PBE, a cutoff of 20 hartree, a 4 × 4 × 4 mesh and a response up to 6 hartree was compared in the same way. The parts of the
+self-energy in eV, with ABINIT's broadening of the real frequencies, 0.1 eV, in both programs, are:
+
+| State | exchange: MDAPY | ABINIT | correlation: MDAPY | ABINIT |
+|---|---:|---:|---:|---:|
+| Γ, 2s of oxygen | −30.195 | −30.182 | 9.046 | 9.120 |
+| Γ, highest occupied | −24.814 | −24.801 | 3.413 | 3.392 |
+| Γ, lowest empty | −8.660 | −8.674 | −3.587 | −3.579 |
+| X, 2s of oxygen | −31.505 | −31.499 | 8.779 | 8.756 |
+| X, highest occupied | −23.927 | −23.914 | 3.550 | 3.540 |
+| X, lowest empty | −3.860 | −3.868 | −4.065 | −4.065 |
+
+- The correction of the direct gap is 2.075 eV with MDAPY and 2.095 eV with ABINIT. ABINIT solves the equation for the energy with a line through
+  the energy of the band. With the same line MDAPY also gives 2.095 eV.
+- *The 2s states*, 18 eV below the gap, depend on the broadening. With 1 eV in both programs, their correlation part at Γ
+  is 8.64 eV with MDAPY and 8.68 eV with ABINIT, and with 0.4 eV 8.82 and 8.84 eV. MDAPY normally takes a broadening that grows with the frequency, and its energies of these states then
+  change by 0.06 eV. The energies of the two programs differ by 0.2 to 0.3 eV. Here the line of ABINIT is a poor approximation: in MDAPY it changes
+  the energy at Γ by 0.5 eV.
+- The gap of PBE itself is 4.285 eV with MDAPY and with pw.x 7.6, and 4.219 eV with ABINIT. A finer grid does not change this in
+  ABINIT or in pw.x, and the cause is not known.
+
+**The limit of the cutoff** is an extrapolation, so it was tested with larger cutoffs. The corrections at Γ in eV with a 2 × 2 × 2 mesh are:
+
+| Crystal | `encut` | `cutoff` | highest occupied | lowest empty | gap | largest of `errors` |
+|---|---:|---:|---:|---:|---:|---:|
+| Si | 300 | 150 | −0.978 | −0.195 | 0.783 | 0.006 |
+| Si | 450 | 225 | −0.973 | −0.203 | 0.770 | 0.004 |
+| Si | 600 | 300 | −0.969 | −0.203 | 0.766 | 0.001 |
+| C | 800 | 400 | −1.170 | 0.445 | 1.615 | 0.006 |
+| C | 1200 | 600 | −1.177 | 0.436 | 1.613 | 0.002 |
+| C | 1600 | 800 | −1.173 | 0.434 | 1.607 | 0.002 |
+| MgO | 800 | 400 | −1.737 | 0.247 | 1.984 | 0.016 |
+| MgO | 1200 | 600 | −1.789 | 0.217 | 2.007 | 0.006 |
+| MgO | 1600 | 800 | −1.803 | 0.206 | 2.009 | 0.003 |
+| GaAs, 3s3p3d | 1200 | 600 | −0.884 | −0.391 | 0.493 | 0.017 |
+| GaAs, 3s3p3d | 1633 | 816 | −0.893 | −0.361 | 0.532 | 0.008 |
+| GaAs, 3s3p3d | 2000 | 1000 | −0.900 | −0.357 | 0.543 | 0.003 |
+
+So `errors` shows the size of the uncertainty, but the true change can be larger: up to three times for the gaps, and four times for the
+highest occupied state of MgO, 0.066 eV against 0.016 eV.
+
+**Published values.** [Klimeš, Kaltak and Kresse (2014)](../reference/references.md#klimes2014) computed the same approximation with PAW
+potentials made for GW, the limit of the cutoff and a mesh of 6. The [page of `gw`](gw.md#how-good-the-energies-are) lists the gaps. The
+highest occupied state moves as follows, in eV:
+
+| | C | SiC | Si | MgO |
+|---|---:|---:|---:|---:|
+| MDAPY | −1.21 | −1.03 | −0.85 | −2.01 |
+| published | −1.22 | −1.05 | −0.72 | −2.16 |
+
+The highest occupied state of silicon differs by 0.13 eV and its gaps by 0.02 to 0.10 eV. In MgO the highest occupied state differs by 0.15 eV and the gap
+at Γ by 0.22 eV. The causes are not known. The pseudopotentials differ, and their effect was not tested.
+
+**An incomplete shell.** GaAs was computed by ABINIT with two pairs of pseudopotentials of PseudoDojo, both at 60 hartree and with a mesh
+of 4, in the plasmon-pole approximation. With 3d, 4s and 4p in the valence, the 3d states of gallium move up by 2.7 eV. With 3s and 3p as
+well, they move down by 1.9 eV, towards the published position. The highest occupied state moves by −0.94 eV and −0.57 eV. So MDAPY refuses the
+first kind of file.
+
+**Zinc oxide**, in the zinc blende structure with ABINIT, shows how a small renormalization depends on the mesh. From a mesh of 4 to one of 6, the
+renormalization of the states beside the gap rises from 0.58 to 0.71 and from 0.62 to 0.77, and the correction of the gap from
+0.58 to 0.88 eV.
+
+The tests of `gw` pass on an NVIDIA V100 and on an AMD MI250X.
 
 ## Energy loss at finite momentum
 

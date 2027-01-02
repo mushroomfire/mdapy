@@ -1934,6 +1934,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.gw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        gw
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.phonons" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2627,6 +2638,56 @@
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.QuasiparticleEnergies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        QuasiparticleEnergies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="QuasiparticleEnergies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.QuasiparticleEnergies.gap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        gap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.QuasiparticleEnergies.direct_gap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        direct_gap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.QuasiparticleEnergies.self_energy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        self_energy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3668,6 +3729,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.gw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        gw
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.phonons" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4361,6 +4433,56 @@
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.QuasiparticleEnergies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        QuasiparticleEnergies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="QuasiparticleEnergies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.QuasiparticleEnergies.gap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        gap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.QuasiparticleEnergies.direct_gap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        direct_gap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.QuasiparticleEnergies.self_energy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        self_energy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -6775,6 +6897,195 @@ ultrasoft or PAW pseudopotentials, r2SCAN, HSE06, an electron
 temperature, spinors, constrained moments, a total magnetization,
 the dipole correction, DFT+U, an excited state or a cell with a
 charge.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.ElectronicStructure.gw" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">gw</span>
+
+
+<a href="#mdapy.properties.electronic.ElectronicStructure.gw" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">gw</span><span class="p">(</span><span class="n">kpoints</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The quasiparticle energies of a crystal with a gap in the one-shot GW
+approximation, on the bands of the self-consistent field, all those of its
+plane waves.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>kpoints</code>
+            </td>
+            <td>
+                  <code>array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(K, 3) float64 or one of (3,) wave vectors of <code>mesh</code>, fractions of
+the reciprocal lattice vectors. Default those that no symmetry of
+the crystal relates.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>bands</code>
+            </td>
+            <td>
+                  <code>array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(2,) int32 the first and the last band, counted from 0. Default the
+four highest occupied and the four lowest empty ones.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mesh</code>
+            </td>
+            <td>
+                  <code>int32 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of wave vectors along each reciprocal lattice vector, one
+count or (3,) int32, of a mesh through Γ. Default that of the
+self-consistent field.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cutoff</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Largest kinetic energy in eV of the plane waves of the response,
+at most two thirds of <code>encut</code>. Default half of <code>encut</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="QuasiparticleEnergies
+
+
+  
+      dataclass
+   (mdapy.properties._gw.QuasiparticleEnergies)" href="#mdapy.properties.electronic.QuasiparticleEnergies">QuasiparticleEnergies</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The energies, their parts and their uncertainty.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Warns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="UserWarning">UserWarning</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For energies beside the gap that are doubtful: less than 0.6 of the
+state is in the quasiparticle, or the equation has several
+solutions.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a metal, a wave vector that is not one of <code>mesh</code>, bands or a
+cutoff that there are not, a cell that does not fit the GPU, a
+pseudopotential with d or f electrons but not the others of their
+shell, or with ultrasoft or PAW pseudopotentials, r2SCAN, HSE06,
+an electron temperature, spinors, constrained moments, a total
+magnetization, the dipole correction, DFT+U, an excited state or
+a cell with a charge.</p>
               </div>
             </td>
           </tr>
@@ -12607,6 +12918,449 @@ eV², zero of an insulator.</p>
 
 
 
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.electronic.QuasiparticleEnergies" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">QuasiparticleEnergies</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.electronic.QuasiparticleEnergies" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">QuasiparticleEnergies</span><span class="p">(</span><span class="n">energies</span><span class="p">,</span> <span class="n">errors</span><span class="p">,</span> <span class="n">kohn_sham</span><span class="p">,</span> <span class="n">exchange</span><span class="p">,</span> <span class="n">correlation</span><span class="p">,</span> <span class="n">semilocal</span><span class="p">,</span> <span class="n">renormalization</span><span class="p">,</span> <span class="n">doubtful</span><span class="p">,</span> <span class="n">kpoints</span><span class="p">,</span> <span class="n">bands</span><span class="p">,</span> <span class="n">occupied</span><span class="p">,</span> <span class="n">fermi</span><span class="p">,</span> <span class="n">mesh</span><span class="p">,</span> <span class="n">cutoffs</span><span class="p">,</span> <span class="n">dielectric</span><span class="p">,</span> <span class="n">_tables</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The energies at which a crystal gives up and takes an electron, in the
+one-shot GW approximation on the bands of its self-consistent field. S is
+the spins, K the wave vectors and B the bands computed.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.QuasiparticleEnergies.energies">energies</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, K, B) float64 the quasiparticle energies in eV relative to
+<code>fermi</code>, without a cutoff of the response.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.QuasiparticleEnergies.errors">errors</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, K, B) float64 the uncertainty in eV of <code>energies</code> from that
+cutoff alone, by how much they change when the limit is taken from the
+upper half of <code>cutoffs</code>. It holds nothing of the mesh, of <code>encut</code>,
+of the pseudopotentials or of the approximation.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.QuasiparticleEnergies.kohn_sham">kohn_sham</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, K, B) float64 the energies of the bands in eV relative to
+<code>fermi</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.QuasiparticleEnergies.exchange">exchange</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, K, B) float64 the exact exchange of each state with the valence
+electrons in eV.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.QuasiparticleEnergies.correlation">correlation</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, K, B) float64 the correlation self-energy in eV at <code>energies</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.QuasiparticleEnergies.semilocal">semilocal</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, K, B) float64 the exchange-correlation potential of the valence
+electrons in each state in eV, which the two replace.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.QuasiparticleEnergies.renormalization">renormalization</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, K, B) float64 the share of a state that the quasiparticle keeps.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.QuasiparticleEnergies.doubtful">doubtful</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, K, B) bool where the energy is doubtful: <code>renormalization</code> is
+below 0.6, or the equation has several solutions, of which that with
+the largest <code>renormalization</code> is taken, or none around the energy of
+the band.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.QuasiparticleEnergies.kpoints">kpoints</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(K, 3) float64 the wave vectors, fractions of the reciprocal lattice
+vectors.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.QuasiparticleEnergies.bands">bands</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(2,) int32 the first and the last band, counted from 0.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.QuasiparticleEnergies.occupied">occupied</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S,) int32 number of bands that hold electrons.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.QuasiparticleEnergies.fermi">fermi</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The zero of the energies in eV, that of the bands of the
+<code>ElectronicStructure</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.QuasiparticleEnergies.mesh">mesh</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) int32 wave vectors along each reciprocal lattice vector.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.QuasiparticleEnergies.cutoffs">cutoffs</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(C,) float64 cutoffs of the response in eV, from the largest.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.QuasiparticleEnergies.dielectric">dielectric</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3, 3) float64 the static dielectric tensor of the electrons, in the
+random-phase approximation with local fields.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="mdapy.properties.electronic.QuasiparticleEnergies.gap" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">gap</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#mdapy.properties.electronic.QuasiparticleEnergies.gap" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">gap</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The lowest energy of an empty band less the highest of an occupied
+one in eV, float64, among the wave vectors and bands computed; infinite
+where these hold only one of the two.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="mdapy.properties.electronic.QuasiparticleEnergies.direct_gap" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">direct_gap</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#mdapy.properties.electronic.QuasiparticleEnergies.direct_gap" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">direct_gap</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The same at one wave vector, the smallest in eV, float64, of each
+spin with itself.</p>
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.QuasiparticleEnergies.self_energy" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">self_energy</span>
+
+
+<a href="#mdapy.properties.electronic.QuasiparticleEnergies.self_energy" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">self_energy</span><span class="p">(</span><span class="n">kpoint</span><span class="p">,</span> <span class="n">band</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The correlation self-energy of a state around the energy of its band,
+from which its quasiparticle energy comes: where the line <code>energy - kohn_sham - exchange + semilocal</code> meets it.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>kpoint</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Index among <code>kpoints</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>band</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of the band, counted from 0, one of those of <code>bands</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>spin</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>0 or 1. Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+<th>Name</th>          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+<td><code>energies</code></td>            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(E,) float64 energies in eV relative to <code>fermi</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+<td><code>values</code></td>            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(E,) float64 the self-energy in eV.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>kpoint</code>, <code>band</code> or <code>spin</code> is not one that was computed.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
 
 
 

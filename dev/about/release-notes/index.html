@@ -3633,6 +3633,10 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>New: <a href="../../dft/gw/">quasiparticle energies with GW</a>. <code>ElectronicStructure.gw</code> computes the band
+  gap and the bands of semiconductors and insulators in the one-shot GW approximation, from all bands
+  of the plane waves and at the exact frequencies, without a plasmon pole. It takes the limit of the
+  cutoff itself and returns a <code>QuasiparticleEnergies</code> with the error of this limit.</li>
 <li>New: <a href="../../dft/field-gradients/">electric field gradients</a>. The method <code>field_gradients</code> of
   <code>ElectronicStructure</code> computes the gradient at every nucleus with PAW datasets, as a
   <code>FieldGradients</code> with the principal values and axes, the asymmetry, the quadrupole coupling

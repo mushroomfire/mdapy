@@ -3424,6 +3424,14 @@
 <td>把泛函的交换和关联换成占据能带的精确交换和无规相近似（RPA）关联后的晶胞能量；RPA 关联由独立电子在虚频率下的响应得到，包含范德华吸引；使用 PBE 能带时记作 (EXX+RPA)@PBE（<code>RPAEnergy</code>，来自 <code>ElectronicStructure.rpa</code>）。见<a href="../../dft/rpa/">精确交换与 RPA 能量</a></td>
 </tr>
 <tr>
+<td>准粒子能量、GW（quasiparticle energy, GW）</td>
+<td>晶体从某条能带失去一个电子或得到一个电子的能量，也就是光电子能谱测量的量；两个带边的能量之差就是带隙。GW 近似从泛函的能带出发（G<sub>0</sub>W<sub>0</sub>@PBE），由精确交换和其他电子的屏蔽响应算出它（<code>QuasiparticleEnergies</code>，来自 <code>ElectronicStructure.gw</code>）。见<a href="../../dft/gw/">GW 准粒子能量</a></td>
+</tr>
+<tr>
+<td>重整化因子 Z（renormalization）</td>
+<td>加入或移走的电子留在准粒子中的份额，其余部分变成其他电子的激发（<code>QuasiparticleEnergies.renormalization</code>）。见<a href="../../dft/gw/#doubtful-energies">可疑的能量</a></td>
+</tr>
+<tr>
 <td>自由载流子、等离子体频率、阻尼（free carriers, plasma frequency, damping）</td>
 <td>金属费米面处的电子，受电场加速；ω<sub>p</sub>² 衡量它们的数量和轻重，阻尼 ħ/τ 衡量它们失去动量的快慢。见<a href="../../dft/dielectric-function/#the-damping-of-a-metal">光学谱</a></td>
 </tr>
@@ -4880,7 +4888,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 575a5f7e1370 -->
+<!-- translated from f57b69f984b0 -->
 
 
 

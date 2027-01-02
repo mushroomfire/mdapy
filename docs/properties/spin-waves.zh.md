@@ -2,9 +2,9 @@
 
 <p class="runs-on" markdown>**运行环境** CPU，使用 [`SpinHamiltonian`](../simulation/spin-lattice.md#parameters)</p>
 
-晶体中一个磁矩稍稍转动，近邻的磁矩会跟着转，于是有一列波在晶体中传播。它的量子是磁振子（magnon）。`spin_waves` 用线性自旋波理论，由磁矩之间的相互作用算出磁振子的能量。它还计算中子能看到的部分，因此可以拿一组相互作用与实验比较。磁体可以是铁磁体、反铁磁体、亚铁磁体、倾斜结构或螺旋。
+晶体中某个磁矩稍稍转动时，近邻的磁矩会跟着转，于是有一列波在晶体中传播。它的量子是磁振子（magnon）。`spin_waves` 用线性自旋波理论，由磁矩之间的相互作用算出磁振子的能量。它还计算中子散射能观测到的内容，这样就能拿一组相互作用与实验比较。磁体可以是铁磁体、反铁磁体、亚铁磁体、倾斜结构或螺旋。
 
-如果想看高温下的自旋波，或原子运动时的自旋波，改为计算模拟的[自旋结构因子](../analysis/spin-structure-factor.md)。
+如果想看高温下或原子运动时的自旋波，应改为计算一段模拟的[自旋结构因子](../analysis/spin-structure-factor.md)。
 
 下面的例子是 MnF<sub>2</sub>，一种磁矩沿 c 方向的反铁磁体。它的交换相互作用由 [Morano 等 (2025)](../reference/references.md#morano2025) 拟合中子散射得到：
 
@@ -104,11 +104,11 @@ with plot.style():
 
 *a：Γ 附近的磁振子，没有磁场（虚线），以及 10 T 磁场垂直于易轴（蓝色）。磁场把两个磁振子分开，其中一个的能量几乎与两者原来共有的能量相同。b：没有磁场时粉末在 5 K 下的谱。*
 
-如果磁矩方向来自位数很少的文件，`relax=True` 也有用。它找到最近的极小值，不搜索基态。要找基态，用[蒙特卡洛](../simulation/spin-monte-carlo.md)让磁体降温。
+如果磁矩方向读自只保留很少几位数字的文件，`relax=True` 也很有用。它找到最近的极小值，不搜索基态。要找基态，用[蒙特卡洛](../simulation/spin-monte-carlo.md)让磁体降温。
 
 ## 螺旋 { #spirals }
 
-对于螺旋，把波矢 **q** 传给 `spiral`。位于格矢 **R** 的晶胞，其磁矩是 `system` 的磁矩绕 `axis` 转过 2π **q** · **R**。螺旋不需要与任何超胞匹配。在下面这条链中，第二近邻的作用与第一近邻相反，磁矩因此逐个转动：
+对于螺旋，把波矢 **q** 传给 `spiral`。格矢 **R** 处晶胞的磁矩，由 `system` 中的磁矩绕 `axis` 转过 2π **q** · **R** 得到。螺旋不需要与任何超胞匹配。在下面这条链中，第二近邻的作用与第一近邻相反，磁矩因此逐个转动：
 
 ```python
 J1, J2 = 3e-3, -1.9e-3  # eV
@@ -121,16 +121,16 @@ helix = spin_waves(
 helix.energies([[0, 0, 0], [turn, 0, 0], [0.5, 0, 0]])  # 在 Γ 和螺旋的 q 处为零
 ```
 
-`energies`、`band_structure` 和 `dos` 使用随磁矩一起转动的坐标系中的波矢。`scattering` 和 `powder` 使用中子的波矢：中子在 **q** 处看到每个磁振子，在向两侧各移动一个螺旋波矢的位置也能看到。
+`energies`、`band_structure` 和 `dos` 使用随磁矩一起转动的坐标系中的波矢。`scattering` 和 `powder` 使用中子的波矢：中子在 **q** 处，以及向两侧各偏移一个螺旋波矢处，都能看到每个磁振子。
 
-只有当这些转动不改变哈密顿量时，才能这样计算。因此 **D** 矢量、各向异性的轴和磁场都必须沿 `axis`。如果相邻晶胞之间正好转半圈，各向异性的轴也可以垂直于它。其他情况下 `spin_waves` 都会报错。这时用 [`spiral_supercell`](../dft/spin-spirals.md) 做一个超胞，传入时不给 `spiral`。超胞可以包含所有的项。
+只有当这些转动不改变哈密顿量时，才能这样计算。因此 **D** 矢量、各向异性的轴和磁场都必须沿 `axis`。如果相邻晶胞之间正好转半圈，各向异性的轴也可以垂直于它。其他情况下 `spin_waves` 都会报错。这时用 [`spiral_supercell`](../dft/spin-spirals.md) 做一个超胞，传入时不给 `spiral`。超胞可以带任何一项。
 
 ## 来自 DFT 的相互作用 { #interactions-from-dft }
 
-[`exchange`](../dft/exchange.md) 计算晶胞中只有一个磁性原子的铁磁体的交换相互作用。把结果写成 `SpinHamiltonian(result, cutoff)` 传入，得到的能量就是 `Exchange.magnons` 的能量，还可以加上各向异性、磁场和 Dzyaloshinskii–Moriya 相互作用。
+[`exchange`](../dft/exchange.md) 计算晶胞中只有一个磁性原子的铁磁体的交换相互作用。把它的结果传给 `SpinHamiltonian(result, cutoff)`，得到的能量就是 `Exchange.magnons` 的能量，还可以加上各向异性、磁场和 Dzyaloshinskii–Moriya 相互作用。
 
-!!! note "晶胞中有几个磁性原子"
-    MDAPY 的 DFT 还不能计算不同亚晶格之间的交换相互作用。对于反铁磁体或亚铁磁体，从文献或其他程序取得这些相互作用。
+!!! note "晶胞中有多个磁性原子"
+    MDAPY 的 DFT 还不能计算不同亚晶格之间的交换相互作用。对于反铁磁体或亚铁磁体，需要从文献或其他程序取得这些相互作用。
 
 [`spiralization`](../dft/dmi.md) 返回的是描述缓变磁矩的一个张量，不是每个键的 **D** 矢量。如果把它放到一个近邻壳层上，长波的结果是正确的，短波的结果则取决于所选的壳层：
 
@@ -189,7 +189,7 @@ model = SpinHamiltonian(result, 8.0, dmi=(bonds, d))
 
 画图用 `plot.band_structure`、`plot.phonon_dos` 和 `plot.magnon_spectrum`。
 
-**能量为零的磁振子。** 没有各向异性和磁场时，所有磁矩一起转动不需要能量，因此在 Γ 或磁 Bragg 点的波矢处，有一个磁振子的能量为零。它的强度在那里没有极限，所以只有这条谱线的强度是 NaN，`spectrum` 和 `powder` 会略去它。把波矢取在这个点旁边一点即可。能量本身只在约 10⁻⁷ 的相对精度内为零（相对于最高的能量）。
+**能量为零的磁振子。** 没有各向异性和磁场时，所有磁矩一起转动不需要能量，因此在 Γ 或磁 Bragg 点的波矢处，有一个磁振子的能量为零。它的强度在那里没有极限，所以只有这条谱线的强度是 NaN，`spectrum` 和 `powder` 会略去它。把波矢取在这个点旁边一点即可。算出的能量本身也只是近似为零，偏差约为最高能量的 10⁻⁷。
 
 ### 形状因子 { #form-factors }
 
@@ -216,18 +216,18 @@ left.settled.all()  # True
 | `temperatures` | (T,) float64 | K |
 | `moments` | (T, N) float64 | 每个原子沿自身方向的平均磁矩，μ<sub>B</sub> |
 | `errors` | (T, N) float64 | 改用密度减半的网格计算时磁矩的变化，μ<sub>B</sub> |
-| `settled` | (T, N) bool | 网格加密时，磁矩的损失是否趋于极限 |
-| `losses` | (3, T, N) float64 | 用 `mesh` 的四分之一、一半和全部计算的损失，μ<sub>B</sub> |
+| `settled` | (T, N) bool | 网格加密时，磁矩的减小量是否趋于极限 |
+| `losses` | (3, T, N) float64 | 用 `mesh` 的四分之一、一半和全部计算的磁矩减小量，μ<sub>B</sub> |
 | `mesh` | (3,) int64 | 沿每个倒格矢的波矢个数 |
 
-损失随网格变化很慢，所以 `moments` 用三套网格计算，再外推。如果磁矩排成一个平面或一条链，又没有各向异性和磁场，那么在 0 K 以上损失会无限增大，不存在长程有序。这时 `settled` 为 `False`，磁矩为 NaN。对于高盒子中的单个平面，传入 `(64, 64, 1)` 这样的网格。网格的每个数必须是 4 的倍数，或者是 1。
+磁矩减小量随网格变化很慢，所以 `moments` 用三套网格计算，再外推。如果磁矩排成一个平面或一条链，又没有各向异性和磁场，那么在 0 K 以上磁矩减小量会无限增大，不存在长程有序。这时 `settled` 为 `False`，磁矩为 NaN。如果盒子很高、其中只有一层磁矩，传入 `(64, 64, 1)` 这样的网格。网格的每个数必须是 4 的倍数，或者是 1。
 
-## 线性理论没有包含什么 { #what-linear-theory-leaves-out }
+## 线性理论忽略了什么 { #what-linear-theory-leaves-out }
 
 - **磁振子之间没有相互作用。** 能量是 0 K 时的能量。真实磁体中，能量随温度升高而降低，谱线变宽。这里温度只改变强度和平均磁矩。不要由 `moments` 读出居里温度或奈尔温度，应该用[蒙特卡洛](../simulation/spin-monte-carlo.md)。
 - **没有阻尼。** 谱中谱线的宽度就是你设定的 `resolution`。
-- **同时涉及两个磁振子的过程**不在强度之内，有序磁矩的 Bragg 散射也不在其中。
-- g 因子是 2，与[磁矩的动力学](../simulation/spin-lattice.md)相同。没有偶极-偶极相互作用。
+- **强度中不包括双磁振子过程**，也不包括有序磁矩的 Bragg 散射。
+- g 因子是 2，与[磁矩的动力学](../simulation/spin-lattice.md)相同。不考虑偶极-偶极相互作用。
 
 ## 错误 { #errors }
 
@@ -249,7 +249,7 @@ H_{ij}(\mathbf k) = -2 \sum_{\mathbf R} J_{ij}(\mathbf R)\, e^{i \mathbf k \cdot
 + \delta_{ij} \left( \mathbf h_i \cdot \mathbf v_i - 2 K_i \mathbf n_i \mathbf n_i^T \right),
 $$
 
-其中 $J_{ij}$ 是一个键的 3 × 3 张量，包含它的 **D** 矢量。每个转动用算符 $b$ 和 $b^\dagger$ 表示，它们使自旋 S = m/2 减少或增加一个量子。这样，能量就成为一个 Hermite 矩阵 M(**k**)，阶数是磁矩数的两倍，作用在 $(b_{\mathbf k}, b^\dagger_{-\mathbf k})$ 上。磁振子的能量是 gM 的本征值，其中 g = diag(1, −1)。对于晶胞中只有一个原子的铁磁体，它等于 $4\,[J(0) - J(\mathbf q)]/m$。[Toth 和 Lake (2015)](../reference/references.md#toth2015) 介绍了这个方法，也包括螺旋。
+其中 $J_{ij}$ 是一个键的 3 × 3 张量，包含它的 **D** 矢量。每个转动用算符 $b$ 和 $b^\dagger$ 表示，它们分别湮灭和产生自旋 S = m/2 的一个量子。这样，能量就成为一个厄米矩阵 M(**k**)，阶数是磁矩数的两倍，作用在 $(b_{\mathbf k}, b^\dagger_{-\mathbf k})$ 上。磁振子的能量是 gM 的本征值，其中 g = diag(1, −1)。对于晶胞中只有一个原子的铁磁体，它等于 $4\,[J(0) - J(\mathbf q)]/m$。[Toth 和 Lake (2015)](../reference/references.md#toth2015) 介绍了这个方法，也包括螺旋。
 
 强度来自磁矩 $\mathbf M_{\mathbf q} = \sum_i f_i\, \mathbf m_i\, e^{-i \mathbf q \cdot \mathbf r_i}$。中子产生一个磁振子的权重是 n + 1，吸收一个磁振子的权重是 n，其中 n 是该温度下的 Bose 因子。非极化中子只能看到垂直于 **q** 的分量：
 

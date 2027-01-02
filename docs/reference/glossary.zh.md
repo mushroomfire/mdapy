@@ -343,7 +343,7 @@
 | 红外强度（infrared intensity） | Γ 点某模式的红外强度：晶胞偶极矩沿其简正坐标变化的平方，由 Born 有效电荷得到，e²/amu（`Phonons.infrared_intensities`）。见[声子](../properties/phonons.md#results) |
 | 介电张量、Born 有效电荷（dielectric tensor, Born effective charges） | 用密度泛函微扰理论得到的绝缘体电子对均匀电场的响应：离子固定时的 ε∞，以及单位电场下每个原子所受的力（单位 e）（`DielectricResponse`，来自 `ElectronicStructure.dielectric`）。见[介电响应](../dft/dielectric.md#definition) |
 | 介电函数（dielectric function） | 光频下的介电张量；虚部代表吸收，折射率、反射率和吸收系数由它得到（`DielectricFunction`，来自 `ElectronicStructure.dielectric_function`）。见[光学谱](../dft/dielectric-function.md) |
-| 能量损失、等离激元（energy loss, plasmon） | 快电子或 X 射线光子以动量转移 **q** 把能量交给晶体的价电子：损失函数为 −Im 1/ε(**q**, E)，其中的尖峰是等离激元，即全部电子的集体振荡（`EnergyLoss`，来自 `ElectronicStructure.energy_loss`）。见[有限动量的能量损失](../dft/energy-loss.md) |
+| 能量损失、等离激元（energy loss, plasmon） | 快电子或 X 射线光子在动量转移 **q** 处交给晶体价电子的能量：即损失函数 −Im 1/ε(**q**, E)，其中的尖峰是等离激元，即全部电子的集体振荡（`EnergyLoss`，来自 `ElectronicStructure.energy_loss`）。见[有限动量的能量损失](../dft/energy-loss.md) |
 | 电子的动态结构因子（dynamic structure factor of the electrons） | S(**q**, E)，每个晶胞，单位 1/eV，表示晶胞中的电子吸收动量 **q** 和能量 E 的概率；可用 X 射线和快电子测量（`EnergyLoss.structure_factor`）。原子的动态结构因子是 `DynamicStructureFactor` |
 | RPA 能量、精确交换（RPA energy, exact exchange） | 把泛函的交换和关联换成占据能带的精确交换和无规相近似（RPA）关联后的晶胞能量；RPA 关联由独立电子在虚频率下的响应得到，包含范德华吸引；使用 PBE 能带时记作 (EXX+RPA)@PBE（`RPAEnergy`，来自 `ElectronicStructure.rpa`）。见[精确交换与 RPA 能量](../dft/rpa.md) |
 | 自由载流子、等离子体频率、阻尼（free carriers, plasma frequency, damping） | 金属费米面处的电子，受电场加速；ω<sub>p</sub>² 衡量它们的数量和轻重，阻尼 ħ/τ 衡量它们失去动量的快慢。见[光学谱](../dft/dielectric-function.md#the-damping-of-a-metal) |
@@ -414,9 +414,9 @@
 | 中间散射函数（intermediate scattering function） | F(**q**, t)，某波矢处密度的时间关联除以原子数；非相干（自）部分是每个原子与自身的关联；`DynamicStructureFactorResult.f`、`incoherent_f` |
 | 动态结构因子（dynamic structure factor） | S(**q**, ν)（1/THz），F(**q**, t) 的频谱，由中子和 X 射线非弹性散射测量；`DynamicStructureFactor` |
 | 自旋结构因子（spin structure factor） | 磁矩的 S(**q**, ν)（μ<sub>B</sub>²/THz），其垂直于磁矩轴分量的谱线即自旋波；`SpinStructureFactor` |
-| 磁振子、自旋波（magnon, spin wave） | 绕轴依次转动的磁矩形成的波，能量 hν；线性理论中用 [`spin_waves`](../properties/spin-waves.md) 和 `Exchange.magnons`，由运行得到用 `SpinStructureFactor` |
-| 线性自旋波理论（linear spin-wave theory） | 把磁结构的能量按磁矩的小转动展开到二阶，其量子是彼此没有相互作用的磁振子；对 0 K 下只有交换作用的铁磁体是精确的，对其他磁结构是 1/S 展开的首阶；`mdapy.properties.magnetism.spin_waves`。见[自旋波](../properties/spin-waves.md) |
-| 磁形状因子（magnetic form factor） | 磁性离子的磁化强度有一定的空间范围，它的中子散射因此随 **q** 的长度减弱，这就是减弱的倍数；这里指自旋部分。见[形状因子](../properties/spin-waves.md#form-factors) |
+| 磁振子、自旋波（magnon, spin wave） | 绕轴依次转动的磁矩形成的波，能量 hν；线性理论中用 [`spin_waves`](../properties/spin-waves.md) 和 `Exchange.magnons`，由一段模拟得到时用 `SpinStructureFactor` |
+| 线性自旋波理论（linear spin-wave theory） | 把磁结构的能量按磁矩的小转动展开到二阶，其量子是彼此没有相互作用的磁振子；对 0 K 下只有交换作用的铁磁体是精确的，对其他磁结构是 1/S 展开的领头阶；`mdapy.properties.magnetism.spin_waves`。见[自旋波](../properties/spin-waves.md) |
+| 磁形状因子（magnetic form factor） | 磁性离子的磁化强度有一定的空间范围，它的中子散射因此随 **q** 的长度减弱，形状因子就是这个减弱因子；这里指自旋部分。见[形状因子](../properties/spin-waves.md#form-factors) |
 | 自 Van Hove 函数（self Van Hove function） | G<sub>s</sub>(r, t)，原子从起点经时间 t 后到达位置的密度，以距离分布 4πr² G<sub>s</sub>（1/Å）给出；`SelfVanHove` |
 | 非高斯参数（non-Gaussian parameter） | 某时间内位移的 α₂ = 3⟨r⁴⟩ / (5⟨r²⟩²) − 1，高斯分布时为 0，原子运动越不均匀越大；`SelfVanHoveResult.non_gaussian` |
 | 键取向关联（bond-orientational correlation） | G<sub>l</sub>(r)，距离 r 处两原子的键取向一致程度，由 Steinhardt 参数的球谐 q<sub>lm</sub> 得到：单晶中为 1，彼此毫不相关的环境间为 0；`BondOrientationalCorrelation`。 |

@@ -6,13 +6,13 @@
 // The flights of ions into a target of layers, each ion on its own. A layer is
 // a cell of atoms repeated along its first two vectors, which lie in the
 // surface, and along the third as well unless it is a film. The depth is z,
-// from 0 at the surface. Each image of an atom has a thermal displacement of
-// its own, computed from the seed, the ion, the image and the atom when the ion
-// comes near, so that no crystal is stored and no thread matters.
+// from 0 at the surface. The flight itself is in flight.h.
 
 #pragma once
 
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -23,9 +23,7 @@
 
 namespace mdapy::ions {
 
-inline constexpr std::size_t kMostLayers = 16;
-// An ion with no atom this near loses nothing to electrons.
-inline constexpr double kMatterReach = 4.0;
+inline constexpr int kMostAtoms = 384;  // near an ion
 
 // The cell of a layer with atoms at fractional places from 0 to 1.
 struct Frame {
@@ -36,7 +34,7 @@ struct Frame {
 struct Layer {
     std::array<double, 9> cell;       // rows; the third components of the first two are 0
     std::vector<Frame> frames;        // an ion meets one of them
-    std::vector<double> roots;        // (kinds, 3, 3) R of the mean products R R^T of the displacements
+    std::vector<double> roots;        // (kinds, 3, 3) R of the mean products R R^T
     double thickness;                 // Angstrom, may be infinite
     bool repeated;                    // along the third vector
     bool shifted;                     // each image along it moved sideways at random
@@ -59,33 +57,12 @@ struct LocalStopping {
     int points = 0;
 };
 
-enum Fate : std::int32_t { kStopped = 0, kReflected = 1, kTransmitted = 2, kUnfinished = 3 };
+// The energy given along the depth is kept in bins of this width in Angstrom, which
+// doubles until this number of them reaches the depth.
+inline constexpr double kFirstWidth = 0.5;
+inline constexpr std::size_t kMostBins = 4096;
 
-struct Ion {
-    double position[3];
-    double direction[3];
-    double energy;      // kinetic and potential
-    double electronic;  // given to electrons and to atoms
-    double nuclear;
-    double path;
-    double violation;  // of the balance of the energy, relative
-    std::int32_t fate;
-    std::int32_t reserved;
-};
-
-struct Recoil {
-    std::int64_t ion;
-    double position[3];  // of the site
-    double direction[3];
-    double energy;
-    std::int32_t atom;
-    std::int32_t kind;
-    std::int32_t layer;
-    std::int32_t reserved;
-};
-
-// Energy given to electrons and to atoms along the depth by one ion, on bins of
-// `width`, which doubles when they get many.
+// Energy given to electrons and to atoms along the depth by one ion.
 struct Losses {
     double width;
     std::vector<double> electronic, nuclear;
@@ -119,43 +96,100 @@ public:
     // The part of a layer, seen alone, in which an atom is within kMatterReach,
     // and the mean of the local factor over it (1 if there is none), from
     // `samples` even points.
-    std::array<double, 2> mean_factor(std::size_t layer, std::int64_t samples,
-                                      std::uint64_t seed, const Control& control) const;
+    std::array<double, 2> mean_factor(int layer, std::int64_t samples, std::uint64_t seed,
+                                      const Control& control) const;
+
+    // The target as flight.h takes it, each table where `put` puts it: put(span)
+    // returns the pointer to its copy of the values.
+    template <class Put>
+    TargetView view(Put&& put) const;
+
+    // The most atoms within a radius, for a target of even density.
+    double atoms_within(double radius) const;
+    double radius() const { return radius_; }
 
 private:
     struct Cells {  // the atoms of a frame sorted into bins of its cell
-        std::array<int, 3> shape;
         std::vector<std::int32_t> first, atoms;
     };
-    struct Site {
-        double position[3];
-        std::uint64_t image;
-        std::int32_t atom;
-        std::int32_t kind;
-    };
 
-    template <class Found>
-    void sites(std::size_t layer, double top, double bottom, const double* center, double radius,
-               std::uint64_t seed, std::uint64_t ion, Found&& found) const;
-    template <class Found>
-    void sites(const double* center, double radius, std::uint64_t seed, std::uint64_t ion,
-               Found&& found) const;
-    void displace(const Site& site, std::uint64_t seed, std::uint64_t ion, double* out) const;
-    std::size_t layer_at(double depth) const;
-    void fly(std::uint64_t seed, std::uint64_t number, double threshold, Ion& ion,
-             std::vector<Recoil>& recoils, Losses& losses) const;
-
-    std::vector<Layer> layers_;
+    std::vector<Layer> layers_;  // the atoms in the order of the bins
     std::vector<double> tops_;  // of each layer and the bottom of the last
     std::vector<std::vector<Cells>> cells_;
     std::vector<std::array<double, 9>> inverses_;
+    std::vector<std::array<int, 3>> shapes_;
     Pairs pairs_;
     LocalStopping local_;
-    std::vector<Repulsion> repulsions_;
     double ion_mass_;
     double cutoff_;  // of the repulsion
-    double reach_;   // of everything
+    double radius_;  // of the list of an ion
     double margin_;  // of the displacements
 };
+
+template <class Put>
+TargetView Target::view(Put&& put) const {
+    const auto all = [&](const auto& values) { return put(std::span(values)); };
+    const double* coefficients = all(pairs_.coefficients);
+    std::vector<Repulsion> pairs;
+    for (std::size_t k = 0; k < pairs_.charges.size(); ++k) {
+        pairs.push_back(
+            {.coefficients = coefficients + 4 * k * static_cast<std::size_t>(pairs_.count),
+             .count = pairs_.count,
+             .inverse_step = pairs_.count / pairs_.cutoffs[k],
+             .charge = pairs_.charges[k],
+             .shift = pairs_.shifts[k],
+             .slope = pairs_.slopes[k],
+             .cutoff = pairs_.cutoffs[k]});
+    }
+    std::vector<LayerView> layers;
+    for (std::size_t n = 0; n < layers_.size(); ++n) {
+        const Layer& layer = layers_[n];
+        std::vector<FrameView> frames;
+        for (std::size_t k = 0; k < layer.frames.size(); ++k) {
+            frames.push_back({.places = all(layer.frames[k].places),
+                              .kinds = all(layer.frames[k].kinds),
+                              .first = all(cells_[n][k].first),
+                              .atoms = all(cells_[n][k].atoms)});
+        }
+        LayerView& to = layers.emplace_back();
+        const auto& inverse = inverses_[n];
+        std::ranges::copy(layer.cell, to.cell);
+        std::ranges::copy(inverse, to.inverse);
+        std::ranges::copy(shapes_[n], to.shape);
+        for (std::size_t d = 0; d < 3; ++d) {
+            to.slopes[d] = std::hypot(inverse[d], inverse[3 + d], inverse[6 + d]);
+        }
+        to.frame_count = static_cast<int>(frames.size());
+        to.frames = all(frames);
+        to.roots = all(layer.roots);
+        to.top = tops_[n];
+        to.bottom = tops_[n + 1];
+        to.repeated = layer.repeated;
+        to.shifted = layer.shifted;
+        to.stopping = {.energies = all(layer.energies),
+                       .values = all(layer.stopping),
+                       .count = static_cast<int>(layer.energies.size())};
+        to.norm = layer.norm;
+    }
+    TargetView out{};
+    out.layer_count = static_cast<int>(layers.size());
+    out.layers = all(layers);
+    out.pairs = all(pairs);
+    out.inverse_masses = all(pairs_.inverse_masses);
+    out.ion_mass = ion_mass_;
+    out.inverse_ion_mass = 1.0 / ion_mass_;
+    out.radius = radius_;
+    out.kept = radius_ - margin_;
+    out.margin = margin_;
+    out.end = tops_.back() + cutoff_ + margin_;
+    out.local_on = local_.on;
+    out.local = {.densities = all(local_.densities),
+                 .factors = all(local_.factors),
+                 .count = static_cast<int>(local_.densities.size()),
+                 .power = local_.power};
+    out.electrons = all(local_.electrons);
+    out.points = local_.points;
+    return out;
+}
 
 }  // namespace mdapy::ions

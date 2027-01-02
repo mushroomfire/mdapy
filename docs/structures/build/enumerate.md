@@ -96,6 +96,9 @@ do not take the third picture as settled: a potential only ranks the structures 
 give it, and as well as it can. A structure can also leave its lattice when it relaxes;
 compare its space group before and after.
 
+[`phase_stability`](../../properties/phase-stability.md) tells from such energies which structures
+are stable against all others, for any number of elements.
+
 ## Sites, vacancies and compositions
 
 `species` says what the sites may hold. One list, as above, means every site. To change the

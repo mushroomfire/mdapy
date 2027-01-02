@@ -164,6 +164,11 @@ constants of a solid under stress, *Proc. Phys. Soc.* **85**, 523 (1965).
 [doi:10.1088/0370-1328/85/3/313](https://doi.org/10.1088/0370-1328/85/3/313)
 { #barron1965 }
 
+**Bartel (2022).** C. J. Bartel, Review of computational approaches to predict the
+thermodynamic stability of inorganic solids, *J. Mater. Sci.* **57**, 10475 (2022).
+[doi:10.1007/s10853-022-06915-4](https://doi.org/10.1007/s10853-022-06915-4)
+{ #bartel2022 }
+
 **Bartók, Kondor and Csányi (2013).** A. P. Bartók, R. Kondor and G. Csányi,
 On representing chemical environments, *Phys. Rev. B* **87**, 184115 (2013).
 [doi:10.1103/PhysRevB.87.184115](https://doi.org/10.1103/PhysRevB.87.184115)
@@ -1805,6 +1810,11 @@ Ni-Au intermetallics: First-principles study of temperature-composition phase di
 structure, *Phys. Rev. B* **57**, 6427 (1998).
 [doi:10.1103/PhysRevB.57.6427](https://doi.org/10.1103/PhysRevB.57.6427)
 { #ozolins1998 }
+
+**Ong et al. (2008).** S. P. Ong, L. Wang, B. Kang and G. Ceder, Li-Fe-P-O<sub>2</sub>
+phase diagram from first principles calculations, *Chem. Mater.* **20**, 1798 (2008).
+[doi:10.1021/cm702327g](https://doi.org/10.1021/cm702327g)
+{ #ong2008 }
 
 **Pajda et al. (2001).** M. Pajda, J. Kudrnovský, I. Turek, V. Drchal and P. Bruno,
 Ab initio calculations of exchange interactions, spin-wave stiffness constants, and

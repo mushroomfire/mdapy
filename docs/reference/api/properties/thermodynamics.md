@@ -71,3 +71,11 @@
 ::: mdapy.properties.thermodynamics.pressure_temperature_diagram
 
 ::: mdapy.properties.thermodynamics.PressureTemperatureDiagram
+
+## Stability of phases at 0 K
+
+::: mdapy.properties.thermodynamics.phase_stability
+
+::: mdapy.properties.thermodynamics.PhaseStability
+
+::: mdapy.properties.thermodynamics.StabilityRegion

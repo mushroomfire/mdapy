@@ -163,7 +163,8 @@ k-point to the next. In diamond at 700 eV the maximum along the path lies 6 meV 
 
 **The energies** are the computed ones, for the same cell, cutoffs, k-points and functional.
 The chemical potentials are on the same scale, for example the energy per atom of the
-crystal of an element.
+crystal of an element. For a compound, [`phase_stability`](phase-stability.md) finds the
+potentials at which it is stable.
 
 ## Parameters
 

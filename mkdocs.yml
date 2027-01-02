@@ -320,6 +320,7 @@ plugins:
             Hugoniot of a shock: 冲击的 Hugoniot 曲线
             Phase diagrams of two elements: 二元相图
             Pressure-temperature diagrams: 压强–温度相图
+            Stability of phases at 0 K: 0 K 下的相稳定性
             Analysis: 分析
             Structure identification: 结构识别
             Common neighbor analysis: 共近邻分析
@@ -963,6 +964,7 @@ nav:
           - Hugoniot of a shock: properties/shock-hugoniot.md
           - Phase diagrams of two elements: properties/phase-diagram.md
           - Pressure-temperature diagrams: properties/pressure-temperature.md
+          - Stability of phases at 0 K: properties/phase-stability.md
   - Analysis:
       - analysis/index.md
       - Structure identification:

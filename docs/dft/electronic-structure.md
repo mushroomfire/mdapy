@@ -20,7 +20,7 @@ silicon = primitive_cell(build_crystal("diamond", 5.431, elements="Si"))
 dft = DFT(500.0, kspacing=0.2, smearing="fixed")  # eV, 1/Å
 structure = electronic_structure(silicon, dft)
 
-structure.energies([0.5, 0.5, 0.5])  # eV relative to the Fermi level, at X
+structure.energies([0.5, 0, 0])  # eV relative to the Fermi level, at X
 bands = structure.band_structure("fcc", bands=8)  # Γ–X–U|K–Γ–L–W–X
 dos = structure.dos(14, bands=8)  # states per eV of the cell, 14 × 14 × 14 wave vectors
 
@@ -146,6 +146,7 @@ are fixed.
 | `populations()` | `OrbitalPopulations` | the number of electrons in each pseudo-orbital of the atoms, and with spin the moments ([page](projections.md)) |
 | `cohp(cutoff, mesh=None, *, energies=None, sigma=None, bands=None)` | `CrystalOrbitalPopulations` | the COHP and COOP of the pairs of atoms closer than `cutoff` Å, with their integrals ([page](bonding.md)) |
 | `hyperfine(isotopes=None)` | [`HyperfineTensors`](hyperfine.md#results) | for a molecule or a defect with a spin, the hyperfine tensors of the nuclei, MHz; needs PAW datasets |
+| `field_gradients(isotopes=None)` | [`FieldGradients`](field-gradients.md#results) | the electric field gradient at every nucleus, V/Å², with the quadrupole couplings, MHz; needs PAW datasets |
 | `zero_field_splitting()` | [`ZeroFieldSplitting`](zero-field-splitting.md#results) | for a spin of 1 or more, computed at Γ, the zero-field splitting from the dipolar interaction of the electrons, MHz |
 | `unfold(primitive, path, *, points=51, bands=None)` | `UnfoldedBandStructure` | the bands of a supercell unfolded onto a path of a primitive cell ([page](unfolding.md)) |
 | `bader()` | `BaderResult` | the Bader charge and volume of each atom, and with spin the moment ([page](charges.md#bader-charges-of-a-ground-state)) |
@@ -189,6 +190,7 @@ if the self-consistent field does not converge. Its methods raise:
 The other methods have their errors on their own pages: [`cohp`](bonding.md#errors),
 [`stm` and `local_dos`](stm.md#errors),
 [`hyperfine`](hyperfine.md#errors),
+[`field_gradients`](field-gradients.md#errors),
 [`zero_field_splitting`](zero-field-splitting.md#errors),
 [`dielectric_function`](dielectric-function.md#errors),
 [`energy_loss`](energy-loss.md#errors),
@@ -205,7 +207,8 @@ particular support only some of the methods:
 - **[Constrained moments](constraints.md).** The bands cannot be computed yet, because
   solving for them at the fixed density would leave out the field that holds the moments.
   This rules out `energies`, `band_structure`, `dos` and every other method that needs
-  bands. The fields on the grid, `bader`, `hyperfine` and `work_function` still work.
+  bands. The fields on the grid, `bader`, `hyperfine`, `field_gradients` and
+  `work_function` still work.
 - **[HSE06](functionals.md#hse06-bands).** `mesh_error`, `magnetic_anisotropy`,
   `dielectric`, `dielectric_function`, `phonons`, `hessian`, `electron_phonon`, `stm`
   and `rpa` never work. No method that computes bands works if the self-consistent field ran on more

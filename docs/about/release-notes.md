@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- New: [electric field gradients](../dft/field-gradients.md). The method `field_gradients` of
+  `ElectronicStructure` computes the gradient at every nucleus with PAW datasets, as a
+  `FieldGradients` with the principal values and axes, the asymmetry, the quadrupole coupling
+  constants of NMR and, for iron and tin, the splitting of the Mössbauer line.
 - New: [kinetic Monte Carlo of a vacancy](../simulation/vacancy-monte-carlo.md). `vacancy_monte_carlo`
   in `mdapy.simulation.monte_carlo` follows in seconds how an fcc, bcc or hcp alloy orders or precipitates,
   over billions of jumps, as a `VacancyMonteCarloResult`. `fit_vacancy_jumps` fits the barriers to a

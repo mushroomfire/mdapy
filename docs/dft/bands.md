@@ -20,7 +20,7 @@ from mdapy.visualization import plot
 
 silicon = primitive_cell(build_crystal("diamond", 5.431, elements="Si"))
 structure = electronic_structure(silicon, DFT(500.0, kspacing=0.2, smearing="fixed"))
-structure.energies([0.5, 0.5, 0.5])  # eV relative to the Fermi level, at X
+structure.energies([0.5, 0, 0])  # eV relative to the Fermi level, at X
 bands = structure.band_structure("fcc", bands=8)  # Γ–X–U|K–Γ–L–W–X
 dos = structure.dos(14, bands=8)  # states per eV of the cell, 14 × 14 × 14 wave vectors
 
@@ -51,12 +51,12 @@ and the bands of tungsten with spin-orbit coupling.
   crystal must have the orientation that `build_crystal` gives it, but the cell may be
   primitive or not.
 - A list of sections is a path of your own, such as
-  `[[("Γ", (0, 0, 0)), ("X", (0.5, 0.5, 0.5))], ...]`, with each wave vector in units of the
+  `[[("Γ", (0, 0, 0)), ("X", (0.5, 0, 0))], ...]`, with each wave vector in units of the
   reciprocal vectors of your cell.
 
 Be careful when you copy a path of your own from a table, because the numbers depend on
-the cell. In the primitive cell of an fcc lattice from `primitive_cell`, X is (0.5, 0.5,
-0.5) and not the (0.5, 0, 0.5) of textbooks, whose primitive vectors are different.
+the cell. In the primitive cell of an fcc lattice from `primitive_cell`, the line from Γ to X
+ends at (0.5, 0, 0) and not at the (0.5, 0, 0.5) of textbooks, whose primitive vectors are different.
 `points` is the number of wave vectors on each line, including both ends.
 
 | Attribute | Type | Meaning |

@@ -63,6 +63,7 @@ from mdapy.properties._phonons import (
     _without_moments,
     primitive_cell,
 )
+from mdapy.properties._rpa import RPAEnergy
 from mdapy.properties._tunneling import TunnelingScan
 from mdapy.properties._zero_field import ZeroFieldSplitting, _occupied, _spin_spin
 from mdapy.transform._periodic import replicate
@@ -1619,6 +1620,78 @@ class ElectronicStructure:
             f"photon energy of {photons.max():g} eV above the states that are filled: "
             "give more bands or lower energies"
         )
+
+    def rpa(
+        self,
+        mesh: int | ArrayLike | None = None,
+        *,
+        exchange_mesh: int | ArrayLike | None = None,
+        cutoff: float | None = None,
+        frequencies: int = 16,
+    ) -> RPAEnergy:
+        """The energy with exact exchange and the correlation energy of the
+        random-phase approximation, both of the bands of the self-consistent
+        field, all those of its plane waves.
+
+        Parameters
+        ----------
+        mesh : int32 or array_like, optional
+            Number of wave vectors along each reciprocal lattice vector, one
+            count or (3,) int32, of a mesh through Γ. Default that of the
+            self-consistent field.
+        exchange_mesh : int32 or array_like, optional
+            The same of the exact exchange of an insulator. Default twice
+            ``mesh``; a metal takes ``mesh`` alone.
+        cutoff : float64, optional
+            Largest kinetic energy in eV of the plane waves of the response,
+            at most two thirds of ``encut``. Default half of ``encut``.
+        frequencies : int32, optional
+            Number of imaginary frequencies. Default 16.
+
+        Returns
+        -------
+        RPAEnergy
+            The energy and its parts, the correlation energy for each cutoff,
+            and the dielectric tensor at the imaginary frequencies.
+
+        Raises
+        ------
+        InvalidParameter
+            For a mesh, a cutoff or frequencies that are not positive, a
+            cutoff above two thirds of ``encut``, an ``exchange_mesh`` of a
+            metal, a cell that does not fit the GPU, a metal with the smearing
+            of Methfessel and Paxton or of Marzari and Vanderbilt, or with
+            ultrasoft or PAW pseudopotentials, r2SCAN, HSE06, an electron
+            temperature, spinors, constrained moments, a total magnetization,
+            the dipole correction, DFT+U, an excited state or a cell with a
+            charge.
+        """
+        fixed = self.__fixed
+        calculator = self.__calculator
+        calculator._check_response(fixed, "rpa")
+        counts = fixed["mesh"] if mesh is None else _repeat(mesh, "mesh")
+        if exchange_mesh is not None:
+            exchange_mesh = _repeat(exchange_mesh, "exchange_mesh")
+        if int(frequencies) < 1:
+            raise InvalidParameter(
+                f"frequencies must be at least 1, not {frequencies!r}"
+            )
+        found = calculator._rpa(fixed, counts, exchange_mesh, cutoff, int(frequencies))
+        replaced = found["exchange"] + found["correlation"] - found["semilocal"]
+        return RPAEnergy(
+            # with half of -TS: what is left changes least with the smearing
+            energy=fixed["energy"] - 0.5 * fixed["entropy"] + replaced,
+            entropy_term=fixed["entropy"],
+            plasma_frequency=found["plasma"],
+            **{
+                name: found[name]
+                for name in (
+                    "error", "exchange", "correlation", "semilocal", "cutoffs",
+                    "correlations", "frequencies", "dielectric", "mesh",
+                    "exchange_mesh", "bands",
+                )
+            },
+        )  # fmt: skip
 
     def __more_bands(self, bands: int, top: float, reach: float) -> int:
         """More bands than bands, whose highest ends at top eV from the Fermi

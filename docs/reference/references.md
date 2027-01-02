@@ -898,6 +898,12 @@ Wannier-functions study, *Phys. Rev. B* **86**, 165449 (2012).
 [doi:10.1103/PhysRevB.86.165449](https://doi.org/10.1103/PhysRevB.86.165449)
 { #hardrat2012 }
 
+**Harl et al. (2010).** J. Harl, L. Schimka and G. Kresse, Assessing the quality of the
+random phase approximation for lattice constants and atomization energies of solids,
+*Phys. Rev. B* **81**, 115126 (2010).
+[doi:10.1103/PhysRevB.81.115126](https://doi.org/10.1103/PhysRevB.81.115126)
+{ #harl2010 }
+
 **He et al. (2024).** M. He, W. J. Davids, A. J. Breen and S. P. Ringer, Quantifying
 short-range order using atom probe tomography, *Nat. Mater.* **23**, 1200 (2024).
 [doi:10.1038/s41563-024-01912-1](https://doi.org/10.1038/s41563-024-01912-1)
@@ -1721,6 +1727,12 @@ molecular dynamics, *Phys. Rev. E* **78**, 021204 (2008).
 [doi:10.1103/PhysRevE.78.021204](https://doi.org/10.1103/PhysRevE.78.021204)
 { #palla2008 }
 
+**Patrick and Thygesen (2015).** C. E. Patrick and K. S. Thygesen, Adiabatic-connection
+fluctuation-dissipation DFT for the structural properties of solids: The renormalized ALDA
+and electron gas kernels, *J. Chem. Phys.* **143**, 102802 (2015).
+[doi:10.1063/1.4919236](https://doi.org/10.1063/1.4919236)
+{ #patrick2015 }
+
 **Perdew and Wang (1992).** J. P. Perdew and Y. Wang, Accurate and simple
 analytic representation of the electron-gas correlation energy, *Phys. Rev. B*
 **45**, 13244 (1992).
@@ -2026,6 +2038,12 @@ potential for 16 elemental metals and their alloys, *Nat. Commun.* **15**,
 10208 (2024).
 [doi:10.1038/s41467-024-54554-x](https://doi.org/10.1038/s41467-024-54554-x)
 { #song2024 }
+
+**Spencer and Alavi (2008).** J. Spencer and A. Alavi, Efficient calculation of the exact
+exchange energy in periodic systems using a truncated Coulomb potential, *Phys. Rev. B*
+**77**, 193110 (2008).
+[doi:10.1103/PhysRevB.77.193110](https://doi.org/10.1103/PhysRevB.77.193110)
+{ #spencer2008 }
 
 **Steinhardt et al. (1983).** P. J. Steinhardt, D. R. Nelson and M.
 Ronchetti, Bond-orientational order in liquids and glasses, *Phys. Rev. B*

@@ -1,0 +1,151 @@
+// Copyright (c) 2022-2026, Yongchao Wu
+// This Source Code Form is subject to the terms of the Mozilla Public License,
+// v. 2.0. If a copy of the MPL was not distributed with this file, You can
+// obtain one at https://mozilla.org/MPL/2.0/.
+//
+// What the correlation energy of the random-phase approximation and the exact
+// exchange take from the GPU, of norm-conserving pseudopotentials and bands of
+// one component, in hartree atomic units. All bands of the irreducible
+// k-points come from the dense Hamiltonian; those of the other k-points of a
+// mesh are images of them, turned in reciprocal space. With rho_p(G) = <n k|
+// exp(-i(q+G).r) |n' k+q>, D = e_n'k+q - e_nk and c = 4 without spin, 2 for
+// each of two spins, over the N k-points of the mesh,
+//   X_GG'(iw) = -v^1/2 chi v^1/2 = c 4 pi / (N Omega) sum_p g_p D / (D^2 + w^2)
+//     rho_p(G) conj(rho_p(G')) / (|q+G| |q+G'|),
+// n over the bands that hold electrons, n' over all, g = f_n for an empty n'
+// and (f_n - f_n') / 2 for one that holds some: by time reversal the pair
+// (n' -k-q, n -k) is the pair (n k, n' k+q) again. Every term is positive.
+// At q = 0 three rows come first, the limits of rho / |q| along x, y and z,
+// <n|v|n'> / D (Hybertsen and Louie, Phys. Rev. B 35, 5585 (1987)).
+#pragma once
+
+#include <array>
+#include <cstddef>
+#include <memory>
+#include <span>
+#include <vector>
+
+#include "dft/blas/blas.h"
+#include "dft/core/device.h"
+#include "dft/fft/fft.h"
+#include "dft/hamiltonian/hamiltonian.h"
+#include "dft/lapack/lapack.h"
+
+namespace mdapy::dft {
+
+// The logarithms of the determinants of 1 + X of one wave vector, a row for
+// each pair of a cutoff and a frequency, the cutoffs the slower.
+struct RpaDeterminants {
+    std::vector<double> logarithm;  // ln det of the body, without the rows of q = 0
+    std::vector<double> trace;      // tr X of the body
+    std::vector<double> head;       // 9 each: 1 + X of the three first rows less what the wings screen; empty elsewhere
+    std::vector<double> bare;       // 9 each: X of the three first rows alone
+};
+
+class Rpa {
+public:
+    // potentials: V of each spin on the grid (spins n1 n2 n3 values of the host)
+    Rpa(const Lattice& lattice, const Int3& grid, double cutoff, std::vector<SpeciesProjectors> species,
+        std::vector<Atom> atoms, std::span<const double> potentials, Kernels kernels);
+
+    // All eigenvalues of spin at k (fractions of the reciprocal vectors),
+    // ascending. The lowest keep bands (all when negative) stay on the GPU as
+    // those of slot, which is made when it is the next one.
+    std::vector<double> solve(std::size_t slot, int spin, const Vec3& k, int keep);
+    // The occupations (0 to 1) of the bands of a slot, from the lowest; those
+    // not given are empty.
+    void occupy(std::size_t slot, std::span<const double> f);
+    // The bands kept of a slot, (bands, plane waves), for the tests.
+    std::vector<Complex> bands(std::size_t slot) const;
+
+    // The mesh: its k-points and how each is made from a solved one, the
+    // index among the irreducible ones, and of each plane wave g of k (in the
+    // order of make_sphere) the coefficient source[g] of the other times
+    // phase[g], and its conjugate for an image by time reversal. The slot of
+    // spin s and irreducible index i is s irreducible + i.
+    void set_mesh(std::size_t irreducible);
+    void add_point(const Vec3& k, std::size_t from, std::span<const int> source, std::span<const Complex> phase,
+                   bool conjugate);
+
+    // sum_p min(f_n, f_n') |rho_p(G)|^2 over the bands that hold electrons of
+    // the pairs (first[i], second[i]) of points of the mesh, k + q = k_second +
+    // shift: on exchange_grid(), which holds every product of two bands of the
+    // mesh, the values on the host.
+    Int3 exchange_grid() const;
+    std::vector<double> exchange(int spin, std::span<const int> first, std::span<const int> second,
+                                 std::span<const Int3> shifts);
+
+    // A wave vector q: the components G of its response in the order of |q + G|,
+    // 1 / |q + G| of each, the imaginary frequencies, and whether q is zero,
+    // G = 0 then left out. X starts at zero.
+    void begin(std::vector<Int3> components, std::vector<double> roots, std::vector<double> frequencies, bool zero);
+    // X += its sum over the pairs of points of a spin, scale before g D / (D^2 + w^2).
+    void add(int spin, std::span<const int> first, std::span<const int> second, std::span<const Int3> shifts,
+             double scale);
+    // X of every frequency (frequencies, size(), size()), Hermitian, and what
+    // other processes made of it put in its place.
+    std::size_t size() const noexcept { return components_.size() + extra_; }
+    std::vector<Complex> matrices() const;
+    void set_matrices(std::span<const Complex> x);
+    // of q = 0, 4 pi sum_p scale g Re(conj(<n|v_a|n'>) <n|v_b|n'>) / D, what the
+    // transitions take of the sum rule of the plasma frequency
+    const std::array<double, 9>& transitions() const noexcept { return transitions_; }
+    // For each cutoff the first counts[c] components times windows[c
+    // components + g], and for each of the frequencies chosen.
+    RpaDeterminants determinants(std::span<const int> counts, std::span<const double> windows,
+                                 std::span<const int> chosen);
+
+    // sum_n f_n <n|d2H/dk_a dk_b|n> of the bands of a slot at k, (3, 3), from
+    // differences of the velocity in a vector potential.
+    std::array<double, 9> curvature(std::size_t slot, int spin, const Vec3& k);
+
+private:
+    struct Slot {
+        DeviceArray<Complex> bands;  // (plane waves, kept)
+        std::size_t waves = 0;
+        int kept = 0, held = 0;  // held: the bands from the lowest up to the last that holds electrons
+        std::vector<double> energies, occupations;
+    };
+    struct Point {
+        Vec3 k{};
+        std::size_t from = 0;
+        bool conjugate = false;
+        std::vector<Int3> miller;
+        DeviceArray<int> source;
+        DeviceArray<Complex> phase;
+    };
+    const Slot& slot_of(int spin, const Point& p) const;
+    void set_potential(int spin);
+    // the bands [first, first + count) of a point, as plane waves of its own
+    void turned(const Slot& s, const Point& p, int first, int count, Complex* out);
+    // and in the boxes of a transform, its plane waves moved by -shift
+    void in_boxes(const Slot& s, const Point& p, const Int3& shift, int first, int count, Fft& fft, Complex* boxes);
+    static std::vector<std::int64_t> places(const std::vector<Int3>& miller, const Int3& shift, const Int3& grid);
+
+    Lattice lattice_;
+    Int3 grid_;
+    double cutoff_;
+    Kernels kernels_;
+    Hamiltonian h_;
+    Blas blas_;
+    Lapack lapack_;
+    std::unique_ptr<Fft> exchange_fft_;  // of exchange_grid()
+    std::vector<double> potentials_;
+    std::size_t points_ = 0;  // of the grid
+    int spin_ = -1;           // of the potential in h_
+    std::vector<Slot> slots_;
+    std::size_t irreducible_ = 0;
+    std::vector<Point> mesh_;
+    int largest_[3] = {0, 0, 0};  // the largest Miller indices of the mesh
+
+    std::vector<Int3> components_;
+    std::vector<double> roots_host_, frequencies_;
+    std::size_t extra_ = 0;  // 3 at q = 0
+    std::unique_ptr<Fft> pair_fft_;  // the smallest grid on which the response is right
+    DeviceArray<Complex> x_;         // (size, size, frequencies)
+    DeviceArray<double> roots_;
+    std::array<double, 9> transitions_{};
+    DeviceArray<Complex> coefficients_;
+};
+
+}  // namespace mdapy::dft

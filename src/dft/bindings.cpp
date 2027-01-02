@@ -27,6 +27,7 @@
 #include <cstdint>
 #include <cstring>
 #include <optional>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -45,6 +46,7 @@
 #include "dft/orbital_free/orbital_free.h"
 #include "dft/propagation/chebyshev.h"
 #include "dft/propagation/propagation.h"
+#include "dft/response/rpa.h"
 #include "dft/response/velocity.h"
 #include "dft/scf/augmentation.h"
 #include "dft/scf/occupations.h"
@@ -177,6 +179,16 @@ using Coefficients1 = nb::ndarray<const std::complex<double>, nb::ndim<1>, nb::c
 std::vector<double> doubles_of(nb::handle h) {
     auto a = nb::cast<nb::ndarray<const double, nb::c_contig, nb::device::cpu>>(h);
     return std::vector<double>(a.data(), a.data() + a.size());
+}
+
+using Doubles1 = nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
+using Integers3 = nb::ndarray<const std::int32_t, nb::ndim<2>, nb::c_contig, nb::device::cpu>;
+
+std::vector<Int3> triples_of(Integers3 a) {
+    if (a.shape(1) != 3) throw std::invalid_argument("three integers a row");
+    std::vector<Int3> rows(a.shape(0));
+    for (std::size_t i = 0; i < rows.size(); ++i) rows[i] = {a(i, 0), a(i, 1), a(i, 2)};
+    return rows;
 }
 
 mdapy::dft::SpeciesAugmentation augmentation_of(nb::handle item) {
@@ -2502,6 +2514,113 @@ NB_MODULE(_dft, m) {
         .def("restore", [](mdapy::dft::Propagation& p, double time, double step, Rows history) {
             p.restore(time, step, static_cast<int>(history.shape(0)),
                       std::vector<double>(history.data(), history.data() + history.size()));
+        });
+
+    // The response of the random-phase approximation and the exact exchange
+    // (dft/response/rpa.h): a, grid, cutoff, the species and the atoms as
+    // Hamiltonian takes them, potential (spins, n1, n2, n3) in hartree; points
+    // of the mesh by their indices, int32, and shifts (pairs, 3) int32.
+    nb::class_<mdapy::dft::Rpa>(m, "Rpa")
+        .def("__init__",
+             [](mdapy::dft::Rpa* self, Matrix a, std::array<int, 3> grid, double cutoff, nb::list tables,
+                nb::list angular, nb::list dij, double dq, Rows positions, Kinds species, Spins potential,
+                const std::string& kernels) {
+                 if (static_cast<int>(potential.shape(1)) != grid[0] || static_cast<int>(potential.shape(2)) != grid[1] ||
+                     static_cast<int>(potential.shape(3)) != grid[2])
+                     throw std::invalid_argument("a potential (spins, n1, n2, n3) on the grid");
+                 new (self) mdapy::dft::Rpa(lattice_of(a), grid_of(grid), cutoff, species_of(tables, angular, dij, dq),
+                                            atoms_of(positions, species), std::span(potential.data(), potential.size()),
+                                            mdapy::dft::kernels_of(kernels));
+             },
+             nb::arg("a"), nb::arg("grid"), nb::arg("cutoff"), nb::arg("tables"), nb::arg("angular"), nb::arg("dij"),
+             nb::arg("dq"), nb::arg("positions"), nb::arg("species"), nb::arg("potential"),
+             nb::arg("kernels") = "mdapy")
+        // the eigenvalues of a k-point, those of the lowest keep bands kept with them
+        .def(
+            "solve",
+            [](mdapy::dft::Rpa& r, std::size_t slot, int spin, std::array<double, 3> k, int keep) {
+                std::vector<double> e;
+                {
+                    nb::gil_scoped_release released;
+                    e = r.solve(slot, spin, Vec3{k[0], k[1], k[2]}, keep);
+                }
+                return array_of(e, {e.size()});
+            },
+            nb::arg("slot"), nb::arg("spin"), nb::arg("k"), nb::arg("keep") = -1)
+        .def("occupy", [](mdapy::dft::Rpa& r, std::size_t slot, Doubles1 f) {
+            r.occupy(slot, std::span(f.data(), f.size()));
+        })
+        // the bands kept of a slot, (bands, plane waves)
+        .def("bands", [](const mdapy::dft::Rpa& r, std::size_t slot, std::size_t waves) {
+            const auto c = r.bands(slot);
+            std::complex<double>* out = nullptr;
+            auto result = new_array<std::complex<double>>({c.size() / std::max<std::size_t>(waves, 1), waves}, out);
+            std::copy_n(reinterpret_cast<const std::complex<double>*>(c.data()), c.size(), out);
+            return result;
+        })
+        .def("set_mesh", &mdapy::dft::Rpa::set_mesh)
+        .def("add_point", [](mdapy::dft::Rpa& r, std::array<double, 3> k, std::size_t from, Kinds source,
+                             Coefficients1 phase, bool conjugate) {
+            r.add_point(Vec3{k[0], k[1], k[2]}, from, std::span(source.data(), source.size()),
+                        std::span(as_device(phase.data()), phase.size()), conjugate);
+        })
+        .def_prop_ro("exchange_grid", [](const mdapy::dft::Rpa& r) {
+            const Int3 g = r.exchange_grid();
+            return nb::make_tuple(g[0], g[1], g[2]);
+        })
+        .def("exchange", [](mdapy::dft::Rpa& r, int spin, Kinds first, Kinds second, Integers3 shifts) {
+            const Int3 g = r.exchange_grid();
+            const auto moved = triples_of(shifts);
+            std::vector<double> s;
+            {
+                nb::gil_scoped_release released;
+                s = r.exchange(spin, std::span(first.data(), first.size()), std::span(second.data(), second.size()),
+                               moved);
+            }
+            return array_of(s, {static_cast<std::size_t>(g[0]), static_cast<std::size_t>(g[1]),
+                                static_cast<std::size_t>(g[2])});
+        })
+        .def("begin", [](mdapy::dft::Rpa& r, Integers3 components, Doubles1 roots, Doubles1 frequencies, bool zero) {
+            r.begin(triples_of(components), {roots.data(), roots.data() + roots.size()},
+                    {frequencies.data(), frequencies.data() + frequencies.size()}, zero);
+        })
+        .def("add", [](mdapy::dft::Rpa& r, int spin, Kinds first, Kinds second, Integers3 shifts, double scale) {
+            const auto moved = triples_of(shifts);
+            nb::gil_scoped_release released;
+            r.add(spin, std::span(first.data(), first.size()), std::span(second.data(), second.size()), moved, scale);
+        })
+        // X of each frequency, (frequencies, size, size), stored by columns: element (f, j, i) is X_ij
+        .def("matrices", [](const mdapy::dft::Rpa& r) {
+            const auto x = r.matrices();
+            const std::size_t n = r.size();
+            std::complex<double>* out = nullptr;
+            auto result = new_array<std::complex<double>>({x.size() / (n * n), n, n}, out);
+            std::copy_n(reinterpret_cast<const std::complex<double>*>(x.data()), x.size(), out);
+            return result;
+        })
+        .def("set_matrices", [](mdapy::dft::Rpa& r, nb::ndarray<const std::complex<double>, nb::ndim<3>, nb::c_contig,
+                                                               nb::device::cpu> x) {
+            r.set_matrices(std::span(as_device(x.data()), x.size()));
+        })
+        .def_prop_ro("transitions", [](const mdapy::dft::Rpa& r) {
+            return array_of(std::vector<double>(r.transitions().begin(), r.transitions().end()), {3, 3});
+        })
+        // (ln det, trace), each (cutoffs, frequencies), and of q = 0 the
+        // matrices of the first rows, screened and bare, (cutoffs, frequencies, 3, 3)
+        .def("determinants", [](mdapy::dft::Rpa& r, Kinds counts, Rows windows, Kinds chosen) {
+            mdapy::dft::RpaDeterminants d;
+            {
+                nb::gil_scoped_release released;
+                d = r.determinants(std::span(counts.data(), counts.size()), std::span(windows.data(), windows.size()),
+                                   std::span(chosen.data(), chosen.size()));
+            }
+            const std::size_t c = counts.size(), f = chosen.size(), h = d.head.empty() ? 0 : 3;
+            return nb::make_tuple(array_of(d.logarithm, {c, f}), array_of(d.trace, {c, f}),
+                                  array_of(d.head, {c, f, h, h}), array_of(d.bare, {c, f, h, h}));
+        })
+        .def("curvature", [](mdapy::dft::Rpa& r, std::size_t slot, int spin, std::array<double, 3> k) {
+            const auto sum = r.curvature(slot, spin, Vec3{k[0], k[1], k[2]});
+            return array_of(std::vector<double>(sum.begin(), sum.end()), {3, 3});
         });
 
     // the coefficients of the second-order extrapolation from the positions

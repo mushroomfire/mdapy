@@ -343,6 +343,7 @@
 | 红外强度（infrared intensity） | Γ 点某模式的红外强度：晶胞偶极矩沿其简正坐标变化的平方，由 Born 有效电荷得到，e²/amu（`Phonons.infrared_intensities`）。见[声子](../properties/phonons.md#results) |
 | 介电张量、Born 有效电荷（dielectric tensor, Born effective charges） | 用密度泛函微扰理论得到的绝缘体电子对均匀电场的响应：离子固定时的 ε∞，以及单位电场下每个原子所受的力（单位 e）（`DielectricResponse`，来自 `ElectronicStructure.dielectric`）。见[介电响应](../dft/dielectric.md#definition) |
 | 介电函数（dielectric function） | 光频下的介电张量；虚部代表吸收，折射率、反射率和吸收系数由它得到（`DielectricFunction`，来自 `ElectronicStructure.dielectric_function`）。见[光学谱](../dft/dielectric-function.md) |
+| RPA 能量、精确交换（RPA energy, exact exchange） | 把泛函的交换和关联换成占据能带的精确交换和无规相近似（RPA）关联后的晶胞能量；RPA 关联由独立电子在虚频率下的响应得到，包含范德华吸引；使用 PBE 能带时记作 (EXX+RPA)@PBE（`RPAEnergy`，来自 `ElectronicStructure.rpa`）。见[精确交换与 RPA 能量](../dft/rpa.md) |
 | 自由载流子、等离子体频率、阻尼（free carriers, plasma frequency, damping） | 金属费米面处的电子，受电场加速；ω<sub>p</sub>² 衡量它们的数量和轻重，阻尼 ħ/τ 衡量它们失去动量的快慢。见[光学谱](../dft/dielectric-function.md#the-damping-of-a-metal) |
 | 动力学矩阵（dynamical matrix） | 晶胞能量对两个原子位移的二阶导数，位移随波矢 **q** 在晶胞间变化，即力常数的 Fourier 和；除以质量后其本征值是 **q** 处声子频率的平方 |
 | 波矢小群（small group of a wave vector） | 把波矢 **q** 变为其自身（相差一个倒格矢）的晶体操作；连同把它变为 −**q** 的操作（时间反演带回），它们把响应在 **q** 处的电子波矢和位移原子联系起来，使 `ElectronicStructure.phonons` 只需求解彼此不相关的部分。见[电子结构](../dft/electronic-structure.md#results)。 |
@@ -682,4 +683,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from c76de9e2a3e0 -->
+<!-- translated from 08fcc07711d4 -->

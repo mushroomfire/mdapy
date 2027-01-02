@@ -83,6 +83,8 @@
 #define make_cuDoubleComplex make_hipDoubleComplex
 #define cuConjf hipConjf
 #define cuConj hipConj
+#define cuCmul hipCmul
+#define cuCdiv hipCdiv
 
 // hipBLAS, with the complex numbers of HIP (HIPBLAS_V2, set by the build)
 #define cublasHandle_t hipblasHandle_t

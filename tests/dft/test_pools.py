@@ -336,6 +336,7 @@ def electronic(comm=None):
         loss = structure.energy_loss(
             [[0.8, 0.0, 0.0], [0.3, 0.2, 0.1]], [5.0, 20.0], mesh=2
         )
+        lone = structure.gw([[0, 0, 0], [0.5, 0, 0]])
     # the bands of HSE06, in the exchange of those that all processes hold
     hse = DFT(8 * 27.211386245988, kpoints=(2, 1, 1), smearing="fixed", functional="hse",
               pseudopotentials=files, tolerance=1e-9, comm=comm)  # fmt: skip
@@ -354,6 +355,7 @@ def electronic(comm=None):
         "cohp": structure.cohp(2.0, 3, sigma=0.2).cohp.tolist(),
         "rpa": [correlated.exchange, *correlated.correlations.tolist()],
         "energy_loss": loss.loss.tolist(),
+        "gw": [lone.energies.tolist(), lone.exchange.tolist(), lone.errors.tolist()],
     }
 
 
@@ -549,6 +551,7 @@ def test_the_electronic_structure(tmp_path):
             "hybrid",
             "rpa",
             "energy_loss",
+            "gw",
         )
         np.testing.assert_allclose(many[key], one[key], rtol=0, atol=1e-7 if loose else 1e-9, err_msg=key)  # fmt: skip
 

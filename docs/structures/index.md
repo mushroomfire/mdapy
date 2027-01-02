@@ -119,6 +119,8 @@ teach the same step by step.
   `match_lattices`, `commensurate_twists`, `build_interface`
 - **[Packing molecules](build/molecules.md)** Fill a box or a part of it with water or other
   molecules, also around a surface or a solute. `pack_molecules`
+- **[Ice](build/ice.md)** Build hexagonal or cubic ice with disordered hydrogen atoms and no
+  net dipole. `build_ice`
 
 </div>
 

@@ -45,6 +45,8 @@ the top of the page finds any name.
 | molecular polycrystal | A polycrystal of whole molecules, from a unit with a `molecule` column: `build_polycrystal`. |
 | gradient polycrystal | A polycrystal whose grain size changes along one direction, from the seeds of `gradient_seeds`. |
 | packing | Molecules placed at random positions and in random orientations, no two atoms of different molecules closer than a `tolerance`: `pack_molecules`. See [Packing molecules](../structures/build/molecules.md). |
+| ice rules | Each water molecule in ice donates two hydrogen bonds and accepts two, and each hydrogen bond has one hydrogen atom: `build_ice`. See [Ice](../structures/build/ice.md). |
+| ice Ih and Ic | The hexagonal and the cubic form of ice, whose oxygen atoms sit on the sites of lonsdaleite and of diamond; in both, the directions of the molecules are disordered. |
 | free volume | The part of a region at least a `tolerance` away from every atom already there, which the `density` of `pack_molecules` refers to. |
 | bicrystal | Two grains of one crystal in a periodic box, with two like boundaries between them: `build_bicrystal`. See [Grain boundaries](../structures/build/grain-boundaries.md). |
 | coincidence site lattice | The lattice sites that two grains have in common; one in sigma (Σ) sites belongs to it, `GrainBoundary.sigma`. |

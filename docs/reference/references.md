@@ -147,6 +147,11 @@ of a triangular dislocation loop – a correction with commentary, *Philos. Mag.
 [doi:10.1080/09500830701601748](https://doi.org/10.1080/09500830701601748)
 { #barnett2007 }
 
+**Barkema and Newman (1998).** G. T. Barkema and M. E. J. Newman, Monte Carlo simulation of
+ice models, *Phys. Rev. E* **57**, 1155 (1998).
+[doi:10.1103/PhysRevE.57.1155](https://doi.org/10.1103/PhysRevE.57.1155)
+{ #barkema1998 }
+
 **Barnett, Magland and af Klinteberg (2019).** A. H. Barnett, J. Magland and
 L. af Klinteberg, A parallel nonuniform fast Fourier transform library based on an
 "exponential of semicircle" kernel, *SIAM J. Sci. Comput.* **41**, C479 (2019).
@@ -211,6 +216,11 @@ Rod and P. Erhart, Dynasor 2: From simulation to experiment through correlation 
 *Comput. Phys. Commun.* **316**, 109759 (2025).
 [doi:10.1016/j.cpc.2025.109759](https://doi.org/10.1016/j.cpc.2025.109759)
 { #berger2025 }
+
+**Bernal and Fowler (1933).** J. D. Bernal and R. H. Fowler, A theory of water and ionic
+solution, with particular reference to hydrogen and hydroxyl ions, *J. Chem. Phys.* **1**, 515
+(1933). [doi:10.1063/1.1749327](https://doi.org/10.1063/1.1749327)
+{ #bernal1933 }
 
 **Berglund and Wieser (2011).** M. Berglund and M. E. Wieser, Isotopic compositions of the
 elements 2009 (IUPAC Technical Report), *Pure Appl. Chem.* **83**, 397-410 (2011).
@@ -1809,6 +1819,11 @@ reference system in fluid-phase free-energy calculations, *J. Chem. Phys.* **145
 [doi:10.1063/1.4967775](https://doi.org/10.1063/1.4967775)
 { #paulaleite2016 }
 
+**Pauling (1935).** L. Pauling, The structure and entropy of ice and of other crystals with
+some randomness of atomic arrangement, *J. Am. Chem. Soc.* **57**, 2680 (1935).
+[doi:10.1021/ja01315a102](https://doi.org/10.1021/ja01315a102)
+{ #pauling1935 }
+
 **Peng et al. (1996).** L.-M. Peng, G. Ren, S. L. Dudarev and M. J. Whelan,
 Robust parameterization of elastic and absorptive electron atomic scattering
 factors, *Acta Cryst.* **A52**, 257 (1996).
@@ -1919,6 +1934,11 @@ Mag.* **97**, 2164 (2017).
 [doi:10.1103/PhysRev.136.A405](https://doi.org/10.1103/PhysRev.136.A405)
 { #rahman1964 }
 
+**Rahman and Stillinger (1972).** A. Rahman and F. H. Stillinger, Proton distribution in ice
+and the Kirkwood correlation factor, *J. Chem. Phys.* **57**, 4009 (1972).
+[doi:10.1063/1.1678874](https://doi.org/10.1063/1.1678874)
+{ #rahman1972 }
+
 **Rakić et al. (1998).** A. D. Rakić, A. B. Djurišić, J. M. Elazar and M. L. Majewski,
 Optical properties of metallic films for vertical-cavity optoelectronic devices, *Appl.
 Opt.* **37**, 5271 (1998).
@@ -1984,6 +2004,12 @@ algorithm to model field evaporation in atom probe tomography, *Microsc. Microan
 **21**, 1649 (2015).
 [doi:10.1017/S1431927615015184](https://doi.org/10.1017/S1431927615015184)
 { #rolland2015 }
+
+**Röttger et al. (1994).** K. Röttger, A. Endriss, J. Ihringer, S. Doyle and W. F. Kuhs,
+Lattice constants and thermal expansion of H₂O and D₂O ice Ih between 10 and 265 K, *Acta
+Cryst. B* **50**, 644 (1994).
+[doi:10.1107/S0108768194004933](https://doi.org/10.1107/S0108768194004933)
+{ #rottger1994 }
 
 **Rosengaard and Johansson (1997).** N. M. Rosengaard and B. Johansson,
 Finite-temperature study of itinerant ferromagnetism in Fe, Co, and Ni, *Phys. Rev. B*

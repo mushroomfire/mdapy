@@ -33,6 +33,7 @@ from mdapy.build._grain_boundary import (
     coincidence_boundaries,
 )
 from mdapy.build._graphene import add_graphene
+from mdapy.build._ice import build_ice
 from mdapy.build._interface import (
     LatticeMatch,
     build_interface,
@@ -72,6 +73,7 @@ __all__ = [
     "build_bicrystal",
     "build_crystal",
     "build_from_space_group",
+    "build_ice",
     "build_icosahedron",
     "build_interface",
     "build_molecule",

@@ -286,7 +286,7 @@ def inverse_dielectric(
     reciprocal = 2 * math.pi * np.linalg.inv(cell).T
     steps = q * mesh
     joins = np.abs(steps - np.rint(steps)).max(axis=1) < _ON_MESH
-    bands = crystal.bands(mesh, spare=not joins.all())
+    bands = crystal.bands(mesh, spare=int(not joins.all()))
     if augmented is not None:
         bands.calls.set_augmentation(
             augmented.overlaps, augmented.strengths, augmented.left, augmented.right

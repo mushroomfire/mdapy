@@ -36,7 +36,9 @@ Each frame contains:
 | `info` | `virial` | (3, 3) in eV, from `FORCE on cell =-STRESS`, if VASP computed the stress tensor (ISIF ≥ 2) |
 | `info` | `converged` | whether the electronic iteration reached EDIFF |
 
-The format [`outcar`](../reference/formats/outcar.md) describes the details.
+The format [`outcar`](../reference/formats/outcar.md) describes the details. If you have the
+vasprun.xml files instead, read them in the same way: they give the same names and units (see
+[VASP vasprun.xml](../reference/formats/vasprun.md)).
 
 ## Writing
 

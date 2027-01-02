@@ -112,10 +112,39 @@ A dump does not store the types of its columns, so every numeric column comes ba
 `float64`, except `id`, `type`, `mol`, `ix iy iz` and the integers named above. Use the
 [MDAPY format](mdapy.md) to keep the types.
 
+## Binary dumps { #binary }
+
+A dump whose file name ends in `.bin` is written in binary by LAMMPS. MDAPY reads it as the format
+`lammps-binary`, which it recognizes by the extensions `.bin` and `.lammpsbin`; for other names pass
+`format="lammps-binary"`. The frames, columns and conversions are those of the text dump above,
+whatever the byte order of the machine that wrote the file, and the chunks of all processes are put
+together. MDAPY does not write binary dumps.
+
+<!-- skip-test -->
+```python
+from mdapy.io import read_trajectory
+
+frames = read_trajectory("run.bin", elements=["Cu", "Zr"])
+```
+
+A binary dump holds no element names: the columns `element` and `typelabel` hold the numbers of the
+types. MDAPY reads them as `type`, and `elements=` names the elements. The other options are `units`
+and `elements`, as above, and `columns`, the names of the columns, for files of old LAMMPS versions
+that do not store them:
+
+<!-- skip-test -->
+```python
+read("old.bin", columns=["id", "type", "x", "y", "z"])
+```
+
+A file that ends inside a frame, or that is not a binary dump of the styles `atom` or `custom`,
+raises [`FileFormatError`](../api/utilities.md#mdapy.errors.FileFormatError) with the byte at which
+the frame starts.
+
 ## Errors
 
-- When you read a binary dump or a dump of the style `local`, `grid`, `cfg`, `yaml` or `xyz`,
-  `read` raises [`UnsupportedFormat`](../api/utilities.md#mdapy.errors.UnsupportedFormat) and names
+- When you read a binary dump as a text dump, or a dump of the style `local`, `grid`, `cfg`, `yaml`
+  or `xyz`, `read` raises [`UnsupportedFormat`](../api/utilities.md#mdapy.errors.UnsupportedFormat) and names
   the style. A dump of the style `xyz` is a plain XYZ file: it can be read with `format="extxyz"`
   if `dump_modify element` wrote chemical symbols into it instead of the numbers of the types (see
   [extended XYZ](extxyz.md)).

@@ -30,6 +30,8 @@ with read_trajectory("run.dump.gz") as trajectory:  # frames are read when used
 - Atoms of a dump may change order between frames. Analyses that compare frames match them
   by the `id` column; for your own arithmetic take `frame.sort("id")` first.
 - `info` holds what the file says of the frame, such as `timestep`, `energy`, `virial`.
+- Written: `.cif` (P1, or `symmetry=True` for the space group), `.pdb` (bonds as CONECT). Read
+  only: `OUTCAR`, `vasprun.xml`, `XDATCAR`, binary dumps `.bin` (pass `elements=`).
 - Options of each format: `reference/formats/lammps-dump.md` and its neighbors.
 
 ## Selecting and changing
@@ -98,6 +100,8 @@ large = replicate(unit, (10, 10, 10))
 - Grains must stay larger than twice the width of a boundary, some 1 nm: count the atoms
   that are not fcc before calling a small sample a polycrystal.
 - Dislocations need the elastic constants and an orientation: `structures/build/dislocations.md`.
+- `pack_molecules(slab, "water", density=1.0, seed=1)` keeps the atoms of `slab` and fills the
+  free volume of its box. It only avoids overlaps: relax and equilibrate before measuring.
 - A random structure needs `seed=` to be made again.
 - All orderings or magnetic orders up to a size: `mdapy.build.ordered_structures`, `magnetic_orders`
   (an `Enumeration`; `structures/build/enumerate.md`). `len()` first: they grow very fast.
@@ -106,10 +110,17 @@ large = replicate(unit, (10, 10, 10))
 
 | What | Function | Page |
 |---|---|---|
+| single-walled nanotubes (C, BN); multi-walled with `combine` | `build_nanotube(n, m)` | `structures/build/nanotubes.md` |
+| bend or roll a sheet; twist a wire | `mdapy.transform.bend(system, angle)`, `twist(system, angle)` | `structures/build/bending.md` |
 | bicrystals, coincidence and twin boundaries | `build_bicrystal`, `coincidence_boundaries`, `GrainBoundary`, `TwinBoundary` | `structures/build/grain-boundaries.md` |
+| interface of two crystals, twisted bilayers (`angle=`, `max_atoms=`) | `match_lattices` or `commensurate_twists` return `LatticeMatch`es; `build_interface(match, (6, 3), vacuum=15.0)` takes lattice planes of each, and needs `gap=` for a sheet in vacuum | `structures/build/matched-interfaces.md` |
 | lamellae of twins | `twin_lamellae` | `structures/build/polycrystals.md` |
 | textured or graded grains; graphene on boundaries | `rotations_about`, `random_rotations`, `gradient_seeds`, `add_graphene` | `structures/build/polycrystals.md`, `structures/build/graphene.md` |
+| nanoporous, bicontinuous solid (random field or TPMS) | `build_porous(system, 0.3, 50.0, seed=1)`, fraction kept and wavelength in Å | `structures/build/porous.md` |
 | single dislocation (cylinder, or edge in a slab) | `Dislocation`, `DISLOCATIONS`, `dislocation_cylinder`, `edge_dislocation` | `structures/build/dislocations.md` |
+| Wulff particles, nanowires, icosahedra (geometry only; core-shell by `substitute`) | `WulffShape`, `build_nanowire`, `build_icosahedron` | `structures/build/nanoparticles.md` |
+| water, mixtures, solvent around a slab or solute | `pack_molecules`, `build_molecule`, `MOLECULES`; part of the box: `Sphere`, `Cylinder`, `Block` | `structures/build/molecules.md` |
+| dislocation loops (sign of `burgers · normal`: interstitial > 0, vacancy < 0), stacking fault tetrahedra, precipitates, bubbles | `insert_dislocation_loop`, `insert_stacking_fault_tetrahedron`, `insert_particle`; a void is `filter` with a mask | `structures/build/loops-and-precipitates.md` |
 | added atoms, vacancies | `add_interstitials`, `add_vacancies`, `substitute` | `structures/build/defects.md` |
 | orthogonal box; affine map | `mdapy.transform.orthogonal_cell`; `mdapy.transform.affine` | `structures/build/orthogonal-cell.md`, `structures/build/affine.md` |
 | atoms a slice keeps; join; bonds | `mdapy.transform.slice_mask`; `mdapy.transform.combine`; `mdapy.transform.create_bonds` | `structures/build/slice.md`, `structures/build/combine.md`, `structures/build/bonds.md` |

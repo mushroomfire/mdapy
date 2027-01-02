@@ -378,6 +378,8 @@ The cores of edge dislocations leave a stress that falls with the area of the bo
 
 ## See also
 
+- [Dislocation loops](loops-and-precipitates.md) builds closed lines, by themselves or with
+  interstitials or vacancies.
 - [Dislocation cores](../../analysis/dislocation-cores.md) computes the differential
   displacements, the Nye tensor and the disregistry of these models.
 - [Surfaces and slip systems](slip-systems.md) lists the slip systems of these

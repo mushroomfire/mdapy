@@ -99,6 +99,10 @@ The two can be far apart:
 | FeCo, LDA | Fe–Co, first neighbors | 38.8 | 25.2 |
 | | Fe–Fe, second neighbors | −3.1 | 2.4 |
 
+The two also differ for long waves. In iron with LDA, the wave (0 0 ⅛) costs 16.1 meV per atom with `J` and 19.0 meV with
+`J_bare`. The magnetization inside an atom does not turn exactly as one: its change also contains a small dipole, which grows with the wave
+vector. `J` lets this dipole follow and `J_bare` does not, so the two also give different stiffnesses of the spin waves.
+
 Which of the two is nearer to measured magnons of high energy is not settled, and MDAPY has not been compared with such a
 measurement. To use `J_bare`, pass the bonds yourself:
 

@@ -88,6 +88,8 @@ $$
 | FeCo，LDA | Fe–Co，最近邻 | 38.8 | 25.2 |
 | | Fe–Fe，次近邻 | −3.1 | 2.4 |
 
+两者在长波处也不同。用 LDA 计算铁时，波矢为 (0 0 ⅛) 的波，按 `J` 算每个原子的能量是 16.1 meV，按 `J_bare` 算是 19.0 meV。原子内部的磁化并不完全作为一个整体转动：它的变化还包含一个小的偶极分量，随波矢增大。`J` 允许这个分量跟随变化，`J_bare` 不允许，所以两者给出的自旋波刚度也不同。
+
 对于高能量的自旋波，哪一种更接近实验测量，目前还没有定论，MDAPY 也没有与这样的实验比较过。如果要使用 `J_bare`，请自己传入各个键：
 
 <!-- skip-test -->
@@ -183,4 +185,4 @@ result = pair_exchange(alloy, dft, mesh=4, follow="Pt")
 
 MDAPY 在共线计算的势场中计算能带，再由能带得到：场有微小变化时，磁化强度在垂直于轴的方向上如何响应。同一个原子内，电子转过的角度可以随位置变化。这种变化用光滑函数描述，所含的球谐函数最高到 l = 4。对于 PBE 和 PBEsol，交换关联场的变化包含梯度项，与[非共线计算](noncollinear.md)相同。使用 `hubbard` 时，轨道的占据也随之转动。`J` 是磁矩固定时由响应得到的，方法由 [Solovyev (2021)](../reference/references.md#solovyev2021) 提出；`J_bare` 与 [Durhuus 等 (2023)](../reference/references.md#durhuus2023) 一样在平面波中计算。
 
-<!-- translated from 95149784dd02 -->
+<!-- translated from aadbd8072b99 -->

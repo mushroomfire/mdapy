@@ -48,11 +48,11 @@ The first rows of the table, in meV:
 
 | `first` | `second` | `distance` (Å) | `count` | `J` | `J_bare` |
 |---:|---:|---:|---:|---:|---:|
-| 0 | 1 | 3.127 | 6 | −4.21 | @B1@ |
-| 0 | 0 | 3.159 | 6 | −3.45 | @B2@ |
-| 1 | 1 | 3.159 | 6 | −3.45 | @B2@ |
-| 0 | 1 | 4.445 | 6 | −2.84 | @B3@ |
-| 0 | 0 | 5.399 | 6 | −0.03 | @B4@ |
+| 0 | 1 | 3.127 | 6 | −4.21 | −3.71 |
+| 0 | 0 | 3.159 | 6 | −3.45 | −2.78 |
+| 1 | 1 | 3.159 | 6 | −3.45 | −2.78 |
+| 0 | 1 | 4.445 | 6 | −2.84 | −3.12 |
+| 0 | 0 | 5.399 | 6 | −0.03 | 0.00 |
 
 ![Spin waves of MnO](images/pair-exchange-mno.png)
 
@@ -94,8 +94,8 @@ The two can be far apart:
 |---|---|---:|---:|
 | iron, LDA | first neighbors | 14.3 | 15.2 |
 | | second neighbors | 11.4 | 8.7 |
-| iron, PBE | first neighbors | 9.0 | @F1@ |
-| | second neighbors | 15.8 | @F2@ |
+| iron, PBE | first neighbors | 9.0 | 13.9 |
+| | second neighbors | 15.8 | 11.1 |
 | FeCo, LDA | Fe–Co, first neighbors | 38.8 | 25.2 |
 | | Fe–Fe, second neighbors | −3.1 | 2.4 |
 
@@ -123,15 +123,14 @@ followed the Heisenberg model exactly, both would agree. Iron does not:
 
 | Wave vector | `exchange`, spiral (meV) | from `J` (meV) | from `J_bare` (meV) |
 |---|---:|---:|---:|
-| (0 0 ⅛) | 15.6 | 16.7 | @S1@ |
-| (0 0 ¼) | 79.0 | 47.1 | @S2@ |
-| (0 0 ½), N | 240.8 | 159.4 | @S3@ |
-| (½ ½ −½), H | 504.4 | 127.4 | @S4@ |
+| (0 0 ⅛) | 15.6 | 16.7 | 21.6 |
+| (0 0 ¼) | 79.0 | 47.1 | 68.4 |
+| (0 0 ½), N | 240.8 | 159.4 | 181.4 |
+| (½ ½ −½), H | 504.4 | 127.4 | 207.6 |
 
 *Energy per atom of a flat spiral in bcc iron with PBE, 16³ k-points: computed by `exchange`, and from the interactions of `pair_exchange`.*
 
-Only the longest wave, in which neighbors turn by at most 45° against each other, costs about the same. In the spirals N and H the moments of iron also shrink, by 21 % and 43 %.
-
+Only for the longest wave, in which neighbors turn by at most 45° against each other, does `J` give about the energy of the spiral. In the spirals N and H the moments of iron also shrink, by 21 % and 43 %.
 
 So J belongs to the magnetic order it was computed in. Do not use the J of a ferromagnet for an antiferromagnet of the same crystal.
 In MnO with +U the model works better. The ferromagnet lies 158 meV per magnetic cell above the antiferromagnet, and J of the antiferromagnet predicts 163 meV.
@@ -166,7 +165,7 @@ farther are folded onto those inside. Insulators need few wave vectors, metals m
 you use J beyond the second neighbors. The k-points must be a multiple of the mesh. Metals need k-points as dense as
 for a [magnetic anisotropy](magnetic-anisotropy.md).
 
-**Bands.** The default number of bands gives J to about 1 %. More bands cost time and memory. [How it was checked](verification.md#how-the-defaults-were-chosen) has the numbers.
+**Bands.** The default number of bands gives the J of near neighbors to better than 2 %. More bands cost time and memory. [How it was checked](verification.md#how-the-defaults-were-chosen) has the numbers.
 
 **Spheres.** The moments are held in spheres around the atoms, those of `constrain_moments`. The `moment_radius` of the calculator changes their radius.
 

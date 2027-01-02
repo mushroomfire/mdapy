@@ -179,4 +179,4 @@ $$
 
 `exchange` 不支持每个晶胞有几个磁性原子、锥形自旋螺旋，也不支持固定磁矩的大小；除无规相近似外，它不对居里温度做其他修正。由自旋轨道耦合引起的 [Dzyaloshinskii–Moriya 相互作用](dmi.md)另有一页。
 
-<!-- translated from fe84a6df9d2d -->
+<!-- translated from 9c10a7fb8197 -->

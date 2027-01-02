@@ -270,4 +270,4 @@ $$
 !!! quote "请引用"
     方法请引用 [Toth 和 Lake (2015)](../reference/references.md#toth2015)，使用形状因子时另外引用 [Brown (2006)](../reference/references.md#brown2006)。
 
-<!-- translated from b376a60fd20d -->
+<!-- translated from fab79ad27be0 -->

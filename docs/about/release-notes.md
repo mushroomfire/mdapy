@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New: [exchange between all magnetic atoms](../dft/pair-exchange.md). `pair_exchange` in
+  `mdapy.properties.magnetism` computes the exchange interactions J of antiferromagnets, ferrimagnets
+  and alloys from one self-consistent calculation of the magnetic cell, also with +U. Its `PairExchange`
+  gives J with the moments held and everything else free to follow, and beside it the J of the magnetic
+  force theorem. `SpinHamiltonian` and `spin_waves` take the result.
 - New: [more crystal structures](../structures/build/crystals.md). `build_crystal` also builds
   L1<sub>0</sub>, D0<sub>3</sub>, L2<sub>1</sub>, D0<sub>19</sub>, D0<sub>22</sub>, A15, the Laves
   phases C14, C15 and C36, spinel, body-centered tetragonal, omega and NiAs. The new function

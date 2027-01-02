@@ -268,4 +268,4 @@ run.systems[-1]  # 沿立方体对角线的螺旋
 !!! quote "请引用"
     热浴法请引用 [Miyatake 等 (1986)](../reference/references.md#miyatake1986)，过弛豫请引用 [Creutz (1987)](../reference/references.md#creutz1987)，给出 `direction` 时请引用 [Asselin 等 (2010)](../reference/references.md#asselin2010)。
 
-<!-- translated from bcd0b6282d6d -->
+<!-- translated from ab4daefafd22 -->

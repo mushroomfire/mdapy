@@ -296,4 +296,4 @@ LAMMPS 在每次转动开始时计算易轴的力矩和阻尼，会损失能量�
 - [Leimkuhler 和 Matthews (2013)](../reference/references.md#leimkuhler2013) 把一步的随机运动分到相邻两步。
 - [Nurdin 和 Schotte (2000)](../reference/references.md#nurdin2000) 推导了怎样由磁矩的构型计算温度。
 
-<!-- translated from f8e09600be23 -->
+<!-- translated from 04ee2ce8f28b -->

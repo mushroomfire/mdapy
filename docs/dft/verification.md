@@ -2741,6 +2741,8 @@ cell, k-points and spheres, and `pair_exchange` its default settings. The k-poin
 | | | 12° | 119.3 | |
 | Fe, PBE | the same | 6° | 112.8 | 110.4 |
 | | | 12° | 114.0 | |
+| Fe, LDA | a wave of four planes: the first and third turned, opposite to each other | 6° | 9.5 | 8.8 |
+| Fe, PBE | the same | 6° | 30.1 | 30.6 |
 | Fe, PBE | the corner against the center | 5° | 77.9 | 77.1 |
 | | | 10° | 83.3 | |
 | MnO, PBE with U = 4 eV | the two sublattices against each other, oxygen held at zero | 5° | −67.5 | −69.8 |
@@ -2749,11 +2751,12 @@ cell, k-points and spheres, and `pair_exchange` its default settings. The k-poin
 | | | 10° | −99.6 | |
 | | | 20° | −102.7 | |
 
-The values are in meV: for the first two rows Σ<sub>b</sub> J<sub>1b</sub>(0) − J<sub>11</sub>(**q**) at **q** = (0 0 ½) of the cubic cell, for the others J<sub>12</sub>(0), the sum
+The values are in meV: for the waves in iron Σ<sub>b</sub> J<sub>1b</sub>(0) − J<sub>11</sub>(**q**), at **q** = (0 0 ½) of the cubic cell, and for the wave of four planes at (0 0 ¼) of the primitive cell, where 400 bands give 9.2 and 31.3; for the others J<sub>12</sub>(0), the sum
 of J between an atom and the other sublattice. The energies of the held moments change with the angle, and `pair_exchange` is their limit for small angles. For this table
 the moment of oxygen was held too, as `constrain_moments` does. `pair_exchange` itself lets oxygen follow, and then finds −40.9 meV for MnO and −62.0 meV for NiO.
 
-`J_bare` for the same quantities is 126.2, 153.5 and 125.3 meV for iron. The force theorem differs by 8 % with LDA and by 36 to 60 % with PBE.
+`J_bare` gives for the same quantities of iron, from the top, 126.2, 138.0, 26.3, 55.5 and 113.2 meV. These are 8 to 45 % above the energies of the held moments,
+and for the wave of four planes 2.8 times the energy with LDA and 1.8 times with PBE.
 
 ### Against other magnetic orders
 
@@ -2777,7 +2780,24 @@ The angle by which the electrons of an atom turn may vary inside the atom, and i
 
 ### Against published values and experiment
 
-@@PUBLISHED@@
+The papers use other functionals, other values of U and other ways to divide the space among the atoms, so only the size and the sign
+can be expected to agree. All values are in the convention of `pair_exchange`, in meV.
+
+| Crystal | Source | J₁ | J₂ |
+|---|---|---:|---:|
+| iron, LDA | `J` | 14.3 | 11.4 |
+| | `J_bare` | 15.2 | 8.7 |
+| | [Pajda et al. (2001)](../reference/references.md#pajda2001), force theorem | 19.5 | 11.1 |
+| MnO | `J`, U = 4 eV | −3.5 and −4.2 | −2.8 |
+| | `J_bare`, U = 4 eV | −2.8 and −3.7 | −3.1 |
+| | [Jacobsson et al. (2013)](../reference/references.md#jacobsson2013), from energies with U = 6.9 eV | −2.6 and −3.1 | −3.0 |
+| | fit to neutron data, cited there | −2.0 and −2.7 | −2.6 |
+| | [dos Santos et al. (2026)](../reference/references.md#dossantos2026), from energies with U = 4.3 eV | −2.3 and −2.9 | −3.7 |
+| | the same paper, force theorem | −5.2 and −7.7 | −6.4 |
+
+MnO has two values of J₁, first for neighbors with parallel moments, then for those with opposite moments. With U = 4 eV, J₁ of MDAPY is about 1.6 times the fit to the neutron data. dos Santos et al. find that the spin waves
+from energies of magnetic orders agree with the measured ones in NiO and MnO, while those from their force theorem are up to 25 meV too high in MnO.
+They say that this may come from details of the implementation.
 
 ## Dzyaloshinskii–Moriya interaction
 

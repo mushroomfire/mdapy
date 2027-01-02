@@ -1494,6 +1494,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1610,6 +1614,28 @@
     <span class="md-ellipsis">
       
         Reading
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#magnetic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Magnetic CIF
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#writing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Writing
       
     </span>
   </a>
@@ -1850,6 +1876,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../vasprun/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VASP vasprun.xml
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../xdatcar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VASP XDATCAR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../mdapy/" class="md-nav__link">
         
   
@@ -1989,6 +2071,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#magnetic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Magnetic CIF
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#writing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Writing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2031,9 +2135,10 @@
 
 
 <h1 id="cif">CIF<a class="headerlink" href="#cif" title="Permanent link">&para;</a></h1>
-<p>MDAPY reads Crystallographic Information Files, but does not write them. A CIF lists only the atom
-sites of the asymmetric unit and the symmetry operations, and MDAPY applies the operations to
-obtain all atoms of the cell. <code>read</code> recognizes the format <code>cif</code> by the extension <code>.cif</code>.</p>
+<p>MDAPY reads and writes Crystallographic Information Files, magnetic ones too. A CIF usually lists
+only the atom sites of the asymmetric unit and the symmetry operations, and MDAPY applies the
+operations to obtain all atoms of the cell. <code>read</code> and <code>write</code> recognize the format <code>cif</code> by the
+extension <code>.cif</code> or <code>.mcif</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
@@ -2109,12 +2214,51 @@ center of octahedra of oxygen (red).</em></p>
 <td><code>_space_group_symop_operation_xyz</code> or <code>_symmetry_equiv_pos_as_xyz</code></td>
 <td>the operations, such as <code>-x+1/2,y,z+1/2</code></td>
 </tr>
+<tr>
+<td><code>_atom_site_label</code></td>
+<td>column <code>site_label</code></td>
+</tr>
+<tr>
+<td><code>_atom_type_oxidation_number</code>, else the sign of a type symbol such as <code>Fe3+</code></td>
+<td>column <code>charge</code>, the formal charge</td>
+</tr>
+<tr>
+<td><code>_atom_site_occupancy</code>, when a site is partly occupied</td>
+<td>column <code>occupancy</code></td>
+</tr>
+<tr>
+<td><code>_atom_site_U_iso_or_equiv</code> or <code>_atom_site_B_iso_or_equiv</code></td>
+<td>column <code>u_iso</code>, Å²</td>
+</tr>
+<tr>
+<td><code>_atom_site_aniso_U_11</code> ... <code>U_23</code>, or the <code>B</code> values</td>
+<td>column <code>u_aniso</code>, the Cartesian tensor in Å², 9 numbers per atom; <code>u_iso</code> is then a third of its trace where the file gives none</td>
+</tr>
+<tr>
+<td><code>_atom_site_disorder_group</code></td>
+<td>column <code>disorder_group</code>, text</td>
+</tr>
+<tr>
+<td><code>_atom_site_moment.crystalaxis_x</code>, <code>_y</code>, <code>_z</code>, or <code>.Cartn_x</code>, <code>_y</code>, <code>_z</code></td>
+<td>column <code>magmoms</code>, Cartesian, μB</td>
+</tr>
 </tbody>
 </table>
+<p>A column appears only when the file gives the item. Unknown values, written as <code>.</code> or <code>?</code>, are NaN
+in <code>u_iso</code> and <code>u_aniso</code>. The displacement tensors and the moments of the images are turned with
+the symmetry operation. Sites whose <code>_atom_site_calc_flag</code> is <code>dum</code> are dummies and are left out
+with a warning.</p>
 <p><strong>Atoms.</strong> MDAPY applies every operation to each site and moves the image into the cell, to
 fractional coordinates in [0, 1). The atoms are in the order of the sites, and those of one site in
-the order of the operations. A file without operations is read as it is, but only if it names no
-space group, by symbol, number or Hall symbol, or names P1.</p>
+the order of the operations.</p>
+<p><strong>Space groups by symbol.</strong> Some files name the space group but do not list its operations. MDAPY
+then takes the operations from the database of <a href="https://spglib.readthedocs.io">spglib</a>, first by the
+Hall symbol, else by the Hermann-Mauguin symbol. A short symbol of a monoclinic group, such as
+<code>P 21/c</code>, means the setting with the unique axis b. Where a symbol has two origin choices, as
+<code>F d -3 m</code> does, add <code>:1</code> or <code>:2</code> to it; MDAPY does not guess. For a rhombohedral group, such as
+<code>R -3 c</code>, the cell tells hexagonal from rhombohedral axes, and <code>:H</code> or <code>:R</code> says it too. A space
+group number alone does not say in which setting the coordinates are, so MDAPY refuses such a file.
+A file that names no space group, or P1, is read as it is.</p>
 <p><strong>Special positions.</strong> Several operations bring a site on a special position to the same place.
 MDAPY makes one atom of these images, at their mean. Images closer than 0.01 Å always count as one
 atom. A file with few digits may place them further apart, such as the three images of 0.333, 0.667
@@ -2127,13 +2271,67 @@ the masses of the isotopes for these atoms.</p>
 <p><strong>Labels without type symbols.</strong> If a file has no type symbols, a label in capitals such as <code>CA1</code>
 may mean calcium or a carbon atom named A1. MDAPY reads it as the element of two letters, here
 calcium, and warns you with a list of such labels.</p>
-<p><strong>Occupancies.</strong> MDAPY does not keep the occupancies. If different atoms partly occupy the same
-site, the system contains them on top of each other, and <code>read</code> warns you.</p>
+<p><strong>Occupancies and disorder.</strong> If different atoms partly occupy the same site, the system contains
+them on top of each other, and <code>read</code> warns you. Use the columns <code>occupancy</code> and <code>disorder_group</code>
+to choose among them, for example with <code>system.filter("occupancy &gt; 0.5")</code>.</p>
 <p><strong>Syntax.</strong> Numbers may carry a standard uncertainty, as in <code>4.5937(2)</code>. Upper and lower case make
 no difference in the names of tags, and names of CIF 2 with a dot, such as <code>_cell.length_a</code>, are
 the same as those with <code>_</code>. A value may be quoted with <code>'</code> or <code>"</code>, or fill several lines between
 two that start with <code>;</code>. A <code>#</code> starts a comment. MDAPY ignores all items that the table does not
-list.</p>
+list. Each data block with atom sites is one frame, so blocks such as <code>data_global</code>, which hold only
+facts about a paper, are passed over.</p>
+<h2 id="magnetic">Magnetic CIF<a class="headerlink" href="#magnetic" title="Permanent link">&para;</a></h2>
+<p>A magnetic CIF lists its operations in <code>_space_group_symop_magn_operation.xyz</code>, each ending in <code>+1</code>
+or <code>-1</code> for time reversal, and adds translations in <code>_space_group_symop_magn_centering.xyz</code>. MDAPY
+applies them to the positions and to the moments, which are axial vectors. Components along
+<code>crystalaxis</code> are along unit vectors of the lattice, and <code>Cartn</code> components are Cartesian. When the
+images of one atom get different moments, MDAPY keeps their mean and warns you. Moments in
+spherical coordinates are not read, and a magnetic space group given only by its symbol is not
+enough: the file has to list the operations.</p>
+<h2 id="writing">Writing<a class="headerlink" href="#writing" title="Permanent link">&para;</a></h2>
+<p><code>write</code> puts each system in a data block of its own, named after <code>info["name"]</code>. By default the
+block is in space group P1 and lists all atoms. With <code>symmetry=True</code>, spglib finds the space group
+and the block lists only the atoms that it does not make from each other, with the operations.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">write</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">write</span><span class="p">(</span><span class="s2">"rutile_p1.cif"</span><span class="p">,</span> <span class="n">rutile</span><span class="p">)</span>  <span class="c1"># all six atoms</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">write</span><span class="p">(</span><span class="s2">"rutile_symmetry.cif"</span><span class="p">,</span> <span class="n">rutile</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># 1 Ti and 1 O</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>symmetry</code></td>
+<td>bool</td>
+<td><code>False</code></td>
+<td>Write the space group and the inequivalent atoms.</td>
+</tr>
+<tr>
+<td><code>tolerance</code></td>
+<td>float64</td>
+<td><code>1e-5</code></td>
+<td>Distance in Å within which spglib counts atoms as images of each other.</td>
+</tr>
+</tbody>
+</table>
+<p>The columns <code>site_label</code>, <code>charge</code>, <code>occupancy</code>, <code>u_iso</code>, <code>u_aniso</code>, <code>disorder_group</code> and
+<code>magmoms</code> are written if the system has them, and hydrogen with the mass of an isotope is written
+as <code>D</code> or <code>T</code>. Repeated labels get <code>_2</code>, <code>_3</code> and so on, and atoms without labels are numbered by
+element. Moments are written as components along the lattice vectors; a <code>magmoms</code> column of numbers
+is written as moments along z. The charges become oxidation numbers.</p>
+<p>A CIF describes a periodic crystal with the lengths and angles of its cell, so MDAPY turns the box
+to put a along x and b in the xy plane, and the vectors and tensors turn with it. A left-handed
+cell exchanges b and c. The origin of the box is not kept.</p>
+<p>With <code>symmetry=True</code>, the box must be periodic, the cell must hold at most 2000 atoms, all moments
+must be zero, and <code>u_aniso</code> has to follow the symmetry. The symbol of the space group is written
+only when the cell is in its standard setting; the operations and the number are always written.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>When a file cannot be read, <code>read</code> raises
 <a href="../../api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>
@@ -2145,9 +2343,16 @@ and names the line. This happens in these situations:</p>
   number cannot be read.</li>
 <li><strong>Sites:</strong> there are no atom sites or no elements, their numbers differ, or an element is
   unknown.</li>
-<li><strong>Symmetry:</strong> the file names a space group other than P1 but not its operations, or an operation
-  does not consist of three expressions in x, y and z.</li>
+<li><strong>Symmetry:</strong> the file names a space group other than P1 without its operations, and the symbol
+  does not determine them, or an operation does not consist of three expressions in x, y and z
+  (and <code>+1</code> or <code>-1</code> in a magnetic CIF).</li>
+<li><strong>Other loops:</strong> the displacement parameters or moments name a site that does not exist, miss a
+  component, or a file has moments and symmetry operations but no magnetic operations.</li>
 </ul>
+<p><code>write</code> raises <a href="../../api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a> without
+element symbols, and <a href="../../api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> for a
+system without atoms, a column with missing values, a label with blanks or quotes, and for what
+<code>symmetry=True</code> cannot write.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../../structures/io/">Reading and writing files</a></li>

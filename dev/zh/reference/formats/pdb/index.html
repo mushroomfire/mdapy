@@ -1496,6 +1496,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1731,6 +1735,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#writing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        写出
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#large-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        超过 99,999 个原子
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1832,6 +1858,62 @@
     
   
     VASP POSCAR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vasprun/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VASP vasprun.xml
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../xdatcar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VASP XDATCAR
   
 
     
@@ -1991,6 +2073,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#writing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        写出
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#large-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        超过 99,999 个原子
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2033,7 +2137,7 @@
 
 
 <h1 id="pdb">PDB<a class="headerlink" href="#pdb" title="Permanent link">&para;</a></h1>
-<p>MDAPY 读取蛋白质数据库（Protein Data Bank）的文件，但不写出。从中得到每个模型的原子及其名称和残基、晶胞，以及 <code>CONECT</code> 记录中的键。扩展名为 <code>.pdb</code> 或 <code>.ent</code> 时，<code>read</code> 会自动把文件识别为 <code>pdb</code> 格式。</p>
+<p>MDAPY 读写蛋白质数据库（Protein Data Bank）的文件。从中得到每个模型的原子及其名称和残基、晶胞，以及 <code>CONECT</code> 记录中的键。扩展名为 <code>.pdb</code> 或 <code>.ent</code> 时，<code>read</code> 和 <code>write</code> 会自动把文件识别为 <code>pdb</code> 格式。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2091,7 +2195,7 @@
 <tr>
 <td><code>ATOM</code>、<code>HETATM</code></td>
 <td>序号 7–11</td>
-<td><code>id</code>；序号不是数字时为原子的编号；序号有重复时，所有原子编为 1 到 N</td>
+<td><code>id</code>，也可以是 <a href="#large-files">hybrid-36</a> 编码；序号不是数字时为原子的编号；序号有重复时，所有原子编为 1 到 N</td>
 </tr>
 <tr>
 <td></td>
@@ -2114,6 +2218,16 @@
 <td><code>element</code>；缺省时取原子名对应的元素：当第一列为空或数字时取第二列（<code>CA</code> 是碳，<code>1HB</code> 是氢）；以 H 开头的四个字符的名称为氢（<code>HG11</code>）；否则若前两个字母是元素则取它们（<code>CL1</code> 是氯），否则取第一个字母。<code>D</code> 和 <code>T</code> 读为氢，这时体系还有 <code>mass</code> 列，给出同位素的质量</td>
 </tr>
 <tr>
+<td></td>
+<td>链 22，占有率 55–60，温度因子 61–66，电荷 79–80</td>
+<td><code>chain</code>、<code>occupancy</code>、<code>b_factor</code>（Å²）、<code>charge</code>：当某个原子的值不是空白、1、0 和无电荷时，才有相应的列</td>
+</tr>
+<tr>
+<td><code>ANISOU</code></td>
+<td>U 29–70，单位 10⁻⁴ Å²</td>
+<td><code>u_aniso</code>，张量，Å²，每个原子 9 个数，没有该记录的原子为 NaN</td>
+</tr>
+<tr>
 <td><code>MODEL</code>、<code>ENDMDL</code></td>
 <td></td>
 <td>每个模型一帧；没有 <code>MODEL</code> 的文件为一帧</td>
@@ -2133,22 +2247,41 @@
 <p><strong>晶胞。</strong> 第一个原子或模型之前的 <code>CRYST1</code> 记录适用于所有模型，除非某个模型有自己的记录。有些程序会为分子写一个 1 Å × 1 Å × 1 Å 的晶胞。遇到这样的记录，或者根本没有记录时，盒子按原子的范围确定，而且没有周期性。</p>
 <p><strong>键</strong>只取自 <code>CONECT</code>。如果想像 OVITO 那样，把距离足够近的原子也都连上键，请使用 <a href="../../../analysis/visualization/rendering/#molecules"><code>covalent_bonds</code></a>。</p>
 <p><strong>交替位置。</strong> 如果文件为同一个原子给出几个位置，第 17 列会作出标记。MDAPY 保留其中在文件里最先出现的一个。如果同一处有两种残基，就保留第一种。警告会指出舍去了哪些原子，它们的键也一并舍去。</p>
-<p><strong>重复的序号。</strong> 序号只有五列，放不下超过 99,999 的数，所以更大的文件中序号会重复。这时 MDAPY 从 1 开始给原子重新编号，并发出警告。如果 <code>CONECT</code> 的键指向几个原子共有的序号，文件没有说明是哪个原子，MDAPY 就舍去这个键，并发出警告。</p>
-<p>其他的记录，以及原子的链、占有率和温度因子，MDAPY 都会忽略。</p>
+<p><strong>重复的序号。</strong> 序号只有五列，放不下超过 99,999 的数，有些程序在更大的文件中会从 0 重新开始。这时 MDAPY 从 1 开始给原子重新编号，并发出警告。如果 <code>CONECT</code> 的键指向几个原子共有的序号，文件没有说明是哪个原子，MDAPY 就舍去这个键，并发出警告。</p>
+<p>其他的记录和插入码，MDAPY 都会忽略。PDBx/mmCIF 文件不能读取。</p>
+<h2 id="writing">写出<a class="headerlink" href="#writing" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">write</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">write</span><span class="p">(</span><span class="s2">"ethanol_out.pdb"</span><span class="p">,</span> <span class="n">ethanol</span><span class="p">)</span>
+</code></pre></div>
+<p><code>write</code> 按格式的 3.3 版写出，没有参数。写出的内容如下：</p>
+<ul>
+<li>盒子有周期性时写 <code>CRYST1</code>，空间群为 P 1。PDB 只保存长度和角度，所以原子随之旋转，使 a 沿 x、b 在 xy 平面内；左手系的晶胞交换 b 和 c。只在部分方向周期的盒子，读回后各方向都是周期性的，<code>write</code> 会发出警告。</li>
+<li>传入多个体系时，每个体系写一个 <code>MODEL</code>。与第一个不同的晶胞写在它自己的模型里。</li>
+<li>蛋白质和核酸的标准残基写为 <code>ATOM</code>，其余写为 <code>HETATM</code>。没有 <code>atom_name</code>、<code>residue</code>、<code>residue_number</code> 和 <code>chain</code> 列时，原子以元素命名，残基为 <code>MOL</code>，残基号取 <code>molecule</code> 或 1。序号为 1 到 N。</li>
+<li><code>occupancy</code>、<code>b_factor</code>（没有时由 <code>u_iso</code> 得到）、不超过 9 的整数电荷、由 <code>u_aniso</code> 得到的 <code>ANISOU</code>，质量为同位素质量的氢写作 <code>D</code> 和 <code>T</code>。</li>
+<li>拓扑中的键写为 <code>CONECT</code>。这些记录对所有模型只写一次，所以各体系的原子和键必须相同。</li>
+</ul>
+<p>速度、力和其他列不写出。</p>
+<h2 id="large-files">超过 99,999 个原子<a class="headerlink" href="#large-files" title="Permanent link">&para;</a></h2>
+<p>对更大的体系，MDAPY 按 hybrid-36 约定写序号：99999 之后是 36 进制的 <code>A0000</code> 到 <code>ZZZZZ</code>，再往后从 <code>a0000</code> 开始。这样序号始终唯一，<code>CONECT</code> 记录才能使用；从 0 重新开始编号的做法做不到这一点。ChimeraX、Phenix（cctbx）和 gemmi 库的文档说明支持这一约定。</p>
+<p>残基号超过 9999 后从 0 重新开始，因为许多程序（如 ASE）在这里只接受数字。这时会有两个残基共用一个编号。要区分这种文件中的分子，请使用文件中的键。<code>read</code> 也能读取其他程序以 hybrid-36 写出的残基号。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>文件无法读取时，<code>read</code> 会抛出 <a href="../../api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>，并指出是哪一行。具体有下面几种情况：</p>
 <ul>
 <li>文件中没有 <code>ATOM</code> 或 <code>HETATM</code> 记录；</li>
 <li>晶胞参数或坐标不是数字，或者原子记录还没到坐标就结束了；</li>
+<li>占有率、温度因子或 <code>ANISOU</code> 的某个值不是数字；</li>
 <li>无法确定某个原子的元素；</li>
 <li><code>CONECT</code> 记录中有不是序号的内容，或者指向模型中不存在的原子。</li>
 </ul>
+<p>没有元素符号时，<code>write</code> 抛出 <a href="../../api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>。体系没有原子、名称或数值放不进相应的列（坐标范围是 -999.999 到 9999.999 Å），以及各体系的键不同时，抛出 <a href="../../api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../../structures/io/">读写文件</a></li>
 <li>wwPDB 的 <a href="https://www.wwpdb.org/documentation/file-format">PDB 格式</a>。</li>
 </ul>
-<!-- translated from f88861c0a0f8 -->
+<!-- translated from 2f294d40fc4a -->
 
 
 

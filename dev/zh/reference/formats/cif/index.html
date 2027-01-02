@@ -1496,6 +1496,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1612,6 +1616,28 @@
     <span class="md-ellipsis">
       
         读取
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#magnetic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        磁性 CIF
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#writing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        写出
       
     </span>
   </a>
@@ -1852,6 +1878,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../vasprun/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VASP vasprun.xml
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../xdatcar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VASP XDATCAR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../mdapy/" class="md-nav__link">
         
   
@@ -1991,6 +2073,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#magnetic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        磁性 CIF
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#writing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        写出
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2033,7 +2137,7 @@
 
 
 <h1 id="cif">CIF<a class="headerlink" href="#cif" title="Permanent link">&para;</a></h1>
-<p>MDAPY 读取晶体学信息文件（Crystallographic Information File，CIF），但不写出。CIF 只列出不对称单元中的原子位点和对称操作，MDAPY 用这些操作得到晶胞中的所有原子。扩展名为 <code>.cif</code> 时，<code>read</code> 会自动把文件识别为 <code>cif</code> 格式。</p>
+<p>MDAPY 读写晶体学信息文件（Crystallographic Information File，CIF），包括磁性 CIF。CIF 通常只列出不对称单元中的原子位点和对称操作，MDAPY 用这些操作得到晶胞中的所有原子。扩展名为 <code>.cif</code> 或 <code>.mcif</code> 时，<code>read</code> 和 <code>write</code> 会自动把文件识别为 <code>cif</code> 格式。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
@@ -2108,28 +2212,96 @@
 <td><code>_space_group_symop_operation_xyz</code> 或 <code>_symmetry_equiv_pos_as_xyz</code></td>
 <td>对称操作，如 <code>-x+1/2,y,z+1/2</code></td>
 </tr>
+<tr>
+<td><code>_atom_site_label</code></td>
+<td><code>site_label</code> 列</td>
+</tr>
+<tr>
+<td><code>_atom_type_oxidation_number</code>，否则取类型符号的正负号，如 <code>Fe3+</code></td>
+<td><code>charge</code> 列，即形式电荷</td>
+</tr>
+<tr>
+<td><code>_atom_site_occupancy</code>，当有位点部分占据时</td>
+<td><code>occupancy</code> 列</td>
+</tr>
+<tr>
+<td><code>_atom_site_U_iso_or_equiv</code> 或 <code>_atom_site_B_iso_or_equiv</code></td>
+<td><code>u_iso</code> 列，Å²</td>
+</tr>
+<tr>
+<td><code>_atom_site_aniso_U_11</code> ... <code>U_23</code>，或相应的 <code>B</code> 值</td>
+<td><code>u_aniso</code> 列，笛卡尔张量，Å²，每个原子 9 个数；文件没有给出 <code>u_iso</code> 时，取张量迹的三分之一</td>
+</tr>
+<tr>
+<td><code>_atom_site_disorder_group</code></td>
+<td><code>disorder_group</code> 列，文本</td>
+</tr>
+<tr>
+<td><code>_atom_site_moment.crystalaxis_x</code>、<code>_y</code>、<code>_z</code>，或 <code>.Cartn_x</code>、<code>_y</code>、<code>_z</code></td>
+<td><code>magmoms</code> 列，笛卡尔分量，μB</td>
+</tr>
 </tbody>
 </table>
-<p><strong>原子。</strong> MDAPY 对每个位点施加每个对称操作，再把得到的像移入晶胞，使分数坐标落在 [0, 1) 内。原子按位点的顺序排列，同一位点的原子按操作的顺序排列。文件中没有对称操作时，直接采用列出的位点，但前提是文件没有用符号、编号或 Hall 符号指明空间群，或者空间群是 P1。</p>
+<p>文件给出了相应条目时，才会有对应的列。写作 <code>.</code> 或 <code>?</code> 的未知值在 <code>u_iso</code> 和 <code>u_aniso</code> 中是 NaN。像的位移参数张量和磁矩会随对称操作一起旋转。<code>_atom_site_calc_flag</code> 为 <code>dum</code> 的位点是虚拟位点，读取时舍去并发出警告。</p>
+<p><strong>原子。</strong> MDAPY 对每个位点施加每个对称操作，再把得到的像移入晶胞，使分数坐标落在 [0, 1) 内。原子按位点的顺序排列，同一位点的原子按操作的顺序排列。</p>
+<p><strong>用符号指明的空间群。</strong> 有些文件指明了空间群，却没有列出对称操作。这时 MDAPY 从 <a href="https://spglib.readthedocs.io">spglib</a> 的数据库中取对称操作，先按 Hall 符号查找，否则按 Hermann-Mauguin 符号查找。单斜群的简写符号（如 <code>P 21/c</code>）指 b 轴为唯一轴的设置。像 <code>F d -3 m</code> 这样有两种原点选择的符号，需要加上 <code>:1</code> 或 <code>:2</code>，MDAPY 不做猜测。对于 <code>R -3 c</code> 这样的菱方群，由晶胞判断是六方轴还是菱方轴，也可以用 <code>:H</code> 或 <code>:R</code> 指明。只有空间群编号时，无法知道坐标采用哪种设置，MDAPY 会拒绝这样的文件。没有指明空间群，或者空间群是 P1 的文件，按列出的内容读入。</p>
 <p><strong>特殊位置。</strong> 位点处于特殊位置时，几个对称操作会把它移到同一处。MDAPY 把这些像合为一个原子，放在它们的平均位置。距离小于 0.01 Å 的像总是视为同一个原子。如果文件中坐标的位数很少，这些像可能离得更远，例如坐标为 0.333、0.667 的位点绕 1/3、2/3 处的三次轴得到的三个像。因此，相距不超过 0.5 Å 的像，只要差别没有超出坐标末位数字允许的范围，也会合并。如果合并后仍有原子相距小于 0.5 Å，<code>read</code> 会发出警告，并指出是哪些位点。这时可能是坐标的位数太少，也可能是文件除了对称操作，还列出了整个晶胞的原子。</p>
 <p><strong>氘和氚。</strong> 如果文件中有 <code>D</code> 或 <code>T</code>，体系还会有 <code>mass</code> 列，其中这些原子的质量是同位素的质量。</p>
 <p><strong>没有类型符号的标签。</strong> 如果文件没有类型符号，<code>CA1</code> 这样的大写标签可能指钙，也可能指名为 A1 的碳原子。MDAPY 把它读为两个字母的元素，这里是钙，并在警告中列出这类标签。</p>
-<p><strong>占有率。</strong> MDAPY 不保留占有率。如果不同的原子部分占据同一个位点，它们在体系中就会重叠，<code>read</code> 会对此发出警告。</p>
-<p><strong>语法。</strong> 数字可以带有标准不确定度，如 <code>4.5937(2)</code>。标签名不区分大小写，CIF 2 中带点的名称（如 <code>_cell.length_a</code>）与带 <code>_</code> 的名称相同。值可以用 <code>'</code> 或 <code>"</code> 括起来，也可以写成多行，放在两个以 <code>;</code> 开头的行之间。<code>#</code> 之后是注释。上表没有列出的条目，MDAPY 都会忽略。</p>
+<p><strong>占有率和无序。</strong> 如果不同的原子部分占据同一个位点，它们在体系中就会重叠，<code>read</code> 会对此发出警告。可以用 <code>occupancy</code> 和 <code>disorder_group</code> 列从中挑选，例如 <code>system.filter("occupancy &gt; 0.5")</code>。</p>
+<p><strong>语法。</strong> 数字可以带有标准不确定度，如 <code>4.5937(2)</code>。标签名不区分大小写，CIF 2 中带点的名称（如 <code>_cell.length_a</code>）与带 <code>_</code> 的名称相同。值可以用 <code>'</code> 或 <code>"</code> 括起来，也可以写成多行，放在两个以 <code>;</code> 开头的行之间。<code>#</code> 之后是注释。上表没有列出的条目，MDAPY 都会忽略。每个含有原子位点的数据块是一帧，因此 <code>data_global</code> 这类只记录论文信息的数据块会跳过。</p>
+<h2 id="magnetic">磁性 CIF<a class="headerlink" href="#magnetic" title="Permanent link">&para;</a></h2>
+<p>磁性 CIF 在 <code>_space_group_symop_magn_operation.xyz</code> 中列出对称操作，每个操作以表示时间反演的 <code>+1</code> 或 <code>-1</code> 结尾，并在 <code>_space_group_symop_magn_centering.xyz</code> 中给出附加的平移。MDAPY 把这些操作施加到原子位置和磁矩上，磁矩是轴矢量。<code>crystalaxis</code> 分量沿晶格的单位矢量，<code>Cartn</code> 分量是笛卡尔分量。当同一个原子的各个像得到不同的磁矩时，MDAPY 取平均值并发出警告。球坐标形式的磁矩不能读取。只用符号给出磁空间群也不够，文件必须列出对称操作。</p>
+<h2 id="writing">写出<a class="headerlink" href="#writing" title="Permanent link">&para;</a></h2>
+<p><code>write</code> 把每个体系写成一个单独的数据块，数据块名取自 <code>info["name"]</code>。默认情况下，数据块的空间群是 P1，列出所有原子。使用 <code>symmetry=True</code> 时，由 spglib 找出空间群，数据块只列出不能由对称操作互相得到的原子，并写出对称操作。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">write</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">write</span><span class="p">(</span><span class="s2">"rutile_p1.cif"</span><span class="p">,</span> <span class="n">rutile</span><span class="p">)</span>  <span class="c1"># 全部六个原子</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">write</span><span class="p">(</span><span class="s2">"rutile_symmetry.cif"</span><span class="p">,</span> <span class="n">rutile</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># 1 个 Ti 和 1 个 O</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>symmetry</code></td>
+<td>bool</td>
+<td><code>False</code></td>
+<td>写出空间群和不等价原子。</td>
+</tr>
+<tr>
+<td><code>tolerance</code></td>
+<td>float64</td>
+<td><code>1e-5</code></td>
+<td>spglib 判断两个原子互为对称像的距离，Å。</td>
+</tr>
+</tbody>
+</table>
+<p>体系中有 <code>site_label</code>、<code>charge</code>、<code>occupancy</code>、<code>u_iso</code>、<code>u_aniso</code>、<code>disorder_group</code> 和 <code>magmoms</code> 列时，会写出这些列；质量为同位素质量的氢写作 <code>D</code> 或 <code>T</code>。重复的标签加上 <code>_2</code>、<code>_3</code> 等后缀，没有标签的原子按元素编号。磁矩写成沿晶格矢量的分量；数值形式的 <code>magmoms</code> 列按沿 z 方向的磁矩写出。电荷写成氧化数。</p>
+<p>CIF 用晶胞的长度和角度描述周期性晶体，所以 MDAPY 会旋转盒子，使 a 沿 x、b 在 xy 平面内，矢量和张量随之旋转。左手系的晶胞会交换 b 和 c。盒子的原点不保留。</p>
+<p>使用 <code>symmetry=True</code> 时，盒子必须是周期性的，晶胞最多含 2000 个原子，所有磁矩必须为零，并且 <code>u_aniso</code> 要符合对称性。只有当晶胞处于标准设置时才写出空间群符号；对称操作和编号总是写出。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>文件无法读取时，<code>read</code> 会抛出 <a href="../../api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>，并指出是哪一行。具体有下面几种情况：</p>
 <ul>
 <li><strong>语法：</strong> 引号或文本字段没有结束，循环中的值填不满各行，标签没有值，或者某个词出现在不该出现的地方。</li>
 <li><strong>晶胞：</strong> 文件没有数据块，数据块没有晶胞长度，晶胞体积为零，或者数字无法读取。</li>
 <li><strong>位点：</strong> 没有原子位点或元素，两者的数目不同，或者元素未知。</li>
-<li><strong>对称性：</strong> 文件指明了 P1 以外的空间群，却没有列出对称操作，或者某个操作不是由 x、y、z 的三个表达式组成。</li>
+<li><strong>对称性：</strong> 文件指明了 P1 以外的空间群，却没有列出对称操作，而且符号不足以确定这些操作；或者某个操作不是由 x、y、z 的三个表达式组成（磁性 CIF 还要有 <code>+1</code> 或 <code>-1</code>）。</li>
+<li><strong>其他循环：</strong> 位移参数或磁矩指向不存在的位点、缺少某个分量，或者文件有磁矩和对称操作，却没有磁性对称操作。</li>
 </ul>
+<p>没有元素符号时，<code>write</code> 抛出 <a href="../../api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>。体系没有原子、某列有缺失值、标签含空格或引号，以及 <code>symmetry=True</code> 无法写出的情况，抛出 <a href="../../api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../../structures/io/">读写文件</a></li>
 <li>IUCr 的 <a href="https://www.iucr.org/resources/cif">CIF 字典</a>。</li>
 </ul>
-<!-- translated from 620004113319 -->
+<!-- translated from 214ac42b2f5e -->
 
 
 

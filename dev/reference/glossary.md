@@ -188,7 +188,7 @@ the top of the page finds any name.
 | Name | Meaning |
 |---|---|
 | electronic structure | the self-consistent field of a crystal by `DFT`, kept so that the energies of the electrons at any wave vectors follow in its potential: `ElectronicStructure`, from `electronic_structure` |
-| ionic step | One configuration of a VASP relaxation or molecular dynamics, with its energy, forces and virial; one frame of an OUTCAR file. |
+| ionic step | One configuration of a VASP relaxation or molecular dynamics, with its energy, forces and virial; one frame of an OUTCAR or vasprun.xml file. |
 | Pulay stress | of plane waves at a fixed cutoff: the stress the incomplete basis adds to the derivative of energies at a fixed cutoff with respect to strain, beyond that at fixed Miller indices, (2/3V) ∂E/∂ln E_cut on the diagonal; `DFT(basis_correction=...)` |
 | parameters of a computation | Every parameter a computation of DFT took, its defaults and `"auto"` resolved, with the SHA-256 of its pseudopotentials: `DFT.last["parameters"]`, kept with each label in `info["dft"]`. |
 | Fermi level | the chemical potential of the electrons of the self-consistent field (eV), which its occupations fill up to; with fixed occupations, its highest occupied level: `fermi` |

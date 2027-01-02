@@ -2201,6 +2201,16 @@ sets for machine-learned potentials.</p>
 <td><a href="../../../reference/formats/outcar/">VASP OUTCAR</a>, <a href="../../../mlip/vasp/">Training sets from VASP</a></td>
 </tr>
 <tr>
+<td>vasprun.xml: the same for each ionic step</td>
+<td><code>mdapy.io.read</code>, <code>mdapy.io.read_trajectory</code></td>
+<td><a href="../../../reference/formats/vasprun/">VASP vasprun.xml</a></td>
+</tr>
+<tr>
+<td>XDATCAR: the positions of relaxations and molecular dynamics</td>
+<td><code>mdapy.io.read_trajectory</code></td>
+<td><a href="../../../reference/formats/xdatcar/">VASP XDATCAR</a></td>
+</tr>
+<tr>
 <td>CHGCAR, CHG, AECCAR, PARCHG, LOCPOT, ELFCAR: densities, magnetizations, potentials</td>
 <td><code>mdapy.properties.electronic.read_volumetric</code></td>
 <td><a href="../../../dft/fields/#cube-and-vasp-files">Cube and VASP files</a></td>

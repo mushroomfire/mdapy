@@ -1959,11 +1959,11 @@
 </tr>
 </tbody>
 </table>
-<p>细节见 <a href="../../reference/formats/outcar/"><code>outcar</code></a> 格式的说明。</p>
+<p>细节见 <a href="../../reference/formats/outcar/"><code>outcar</code></a> 格式的说明。如果手头是 vasprun.xml 文件，读取方法相同，得到的名称和单位也相同（见 <a href="../../reference/formats/vasprun/">VASP vasprun.xml</a>）。</p>
 <h2 id="writing">写出<a class="headerlink" href="#writing" title="Permanent link">&para;</a></h2>
 <p>在<a href="../../reference/formats/extxyz/">扩展 XYZ</a> 文件中，每个构型的 <code>energy</code> 和 <code>virial</code> 写在注释行里，<code>forces</code> 是一列。mirap、GPUMD 和 torchnep 都能读取这种形式。脚本把 <code>converged</code> 设为 <code>None</code>，所以文件里没有它。</p>
 <p>用这个文件训练之前，请先<a href="../checks/">检查构型</a>。</p>
-<!-- translated from 395dd8c53b11 -->
+<!-- translated from 36e1141b34df -->
 
 
 

@@ -2225,9 +2225,9 @@
 <tbody>
 <tr>
 <td><code>cif</code></td>
-<td><code>.cif</code></td>
+<td><code>.cif</code>、<code>.mcif</code></td>
 <td>是</td>
-<td>否</td>
+<td>是</td>
 <td>多帧</td>
 <td><a href="../../reference/formats/cif/">CIF</a></td>
 </tr>
@@ -2238,6 +2238,14 @@
 <td>是</td>
 <td>多帧</td>
 <td><a href="../../reference/formats/extxyz/">扩展 XYZ</a></td>
+</tr>
+<tr>
+<td><code>lammps-binary</code></td>
+<td><code>.bin</code>、<code>.lammpsbin</code></td>
+<td>是</td>
+<td>否</td>
+<td>多帧</td>
+<td><a href="../../reference/formats/lammps-dump/#binary">LAMMPS dump</a></td>
 </tr>
 <tr>
 <td><code>lammps-data</code></td>
@@ -2267,7 +2275,7 @@
 <td><code>pdb</code></td>
 <td><code>.pdb</code>、<code>.ent</code></td>
 <td>是</td>
-<td>否</td>
+<td>是</td>
 <td>多帧</td>
 <td><a href="../../reference/formats/pdb/">PDB</a></td>
 </tr>
@@ -2296,6 +2304,22 @@
 <td><a href="../../reference/formats/poscar/">VASP POSCAR</a></td>
 </tr>
 <tr>
+<td><code>vasprun</code></td>
+<td>文件名 <code>*vasprun*.xml</code></td>
+<td>是</td>
+<td>否</td>
+<td>多帧</td>
+<td><a href="../../reference/formats/vasprun/">VASP vasprun.xml</a></td>
+</tr>
+<tr>
+<td><code>xdatcar</code></td>
+<td><code>.xdatcar</code>、文件名 <code>XDATCAR*</code></td>
+<td>是</td>
+<td>否</td>
+<td>多帧</td>
+<td><a href="../../reference/formats/xdatcar/">VASP XDATCAR</a></td>
+</tr>
+<tr>
 <td><code>mdapy</code></td>
 <td><code>.mdapy</code></td>
 <td>是</td>
@@ -2318,6 +2342,7 @@
 <ul>
 <li><a href="../../reference/formats/poscar/">POSCAR</a> 默认保存分数坐标，所以原子位置的最后几位可能改变。它也不记录盒子的原点。如果原点不为零，这个原点就会丢失，原子位置随盒子一起平移。</li>
 <li><a href="../../reference/formats/lammps-dump/">LAMMPS dump</a> 保存的是倾斜盒子的外边界，盒子矢量和原点要由它算出，最后几位可能改变。</li>
+<li><a href="../../reference/formats/cif/">CIF</a> 和 <a href="../../reference/formats/pdb/">PDB</a> 文件会把盒子转到各自规定的取向，并丢失原点；PDB 的坐标只保留三位小数。</li>
 <li><a href="../../reference/formats/pos/">POS 和 ePOS</a> 文件保存单精度数，约有 7 位有效数字。</li>
 </ul>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
@@ -2347,7 +2372,7 @@
 </tr>
 </tbody>
 </table>
-<!-- translated from ce4ae2a1c131 -->
+<!-- translated from a31d1ec254da -->
 
 
 

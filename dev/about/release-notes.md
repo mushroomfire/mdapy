@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- New: more file formats. MDAPY writes [CIF](../reference/formats/cif.md) (in P1 or, with
+  `symmetry=True`, with the space group) and [PDB](../reference/formats/pdb.md) files, and reads
+  [vasprun.xml](../reference/formats/vasprun.md), [XDATCAR](../reference/formats/xdatcar.md) and
+  [binary LAMMPS dumps](../reference/formats/lammps-dump.md#binary). Reading a CIF now also returns
+  the site labels, charges, occupancies, displacement parameters, disorder groups and magnetic
+  moments, reads magnetic CIF, and takes the operations of a space group named by its symbol.
+  Reading a PDB returns chains, occupancies, temperature factors, charges and `ANISOU` records.
 - New: [more crystal structures](../structures/build/crystals.md). `build_crystal` also builds
   L1<sub>0</sub>, D0<sub>3</sub>, L2<sub>1</sub>, D0<sub>19</sub>, D0<sub>22</sub>, A15, the Laves
   phases C14, C15 and C36, spinel, body-centered tetragonal, omega and NiAs. The new function

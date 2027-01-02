@@ -2236,9 +2236,9 @@ files</a> lists the times for gzip.</p>
 <tbody>
 <tr>
 <td><code>cif</code></td>
-<td><code>.cif</code></td>
+<td><code>.cif</code>, <code>.mcif</code></td>
 <td>yes</td>
-<td>no</td>
+<td>yes</td>
 <td>several</td>
 <td><a href="../../reference/formats/cif/">CIF</a></td>
 </tr>
@@ -2249,6 +2249,14 @@ files</a> lists the times for gzip.</p>
 <td>yes</td>
 <td>several</td>
 <td><a href="../../reference/formats/extxyz/">Extended XYZ</a></td>
+</tr>
+<tr>
+<td><code>lammps-binary</code></td>
+<td><code>.bin</code>, <code>.lammpsbin</code></td>
+<td>yes</td>
+<td>no</td>
+<td>several</td>
+<td><a href="../../reference/formats/lammps-dump/#binary">LAMMPS dump</a></td>
 </tr>
 <tr>
 <td><code>lammps-data</code></td>
@@ -2278,7 +2286,7 @@ files</a> lists the times for gzip.</p>
 <td><code>pdb</code></td>
 <td><code>.pdb</code>, <code>.ent</code></td>
 <td>yes</td>
-<td>no</td>
+<td>yes</td>
 <td>several</td>
 <td><a href="../../reference/formats/pdb/">PDB</a></td>
 </tr>
@@ -2305,6 +2313,22 @@ files</a> lists the times for gzip.</p>
 <td>yes</td>
 <td>one</td>
 <td><a href="../../reference/formats/poscar/">VASP POSCAR</a></td>
+</tr>
+<tr>
+<td><code>vasprun</code></td>
+<td>names <code>*vasprun*.xml</code></td>
+<td>yes</td>
+<td>no</td>
+<td>several</td>
+<td><a href="../../reference/formats/vasprun/">VASP vasprun.xml</a></td>
+</tr>
+<tr>
+<td><code>xdatcar</code></td>
+<td><code>.xdatcar</code>, names <code>XDATCAR*</code></td>
+<td>yes</td>
+<td>no</td>
+<td>several</td>
+<td><a href="../../reference/formats/xdatcar/">VASP XDATCAR</a></td>
 </tr>
 <tr>
 <td><code>mdapy</code></td>
@@ -2343,6 +2367,8 @@ These formats store some of them in another form:</p>
 <li>A <a href="../../reference/formats/lammps-dump/">LAMMPS dump</a> contains the outer bounds of a tilted
   box. The box vectors and the origin are calculated from them and can change in their last
   digits.</li>
+<li>A <a href="../../reference/formats/cif/">CIF</a> and a <a href="../../reference/formats/pdb/">PDB</a> file turn the box to
+  their own orientation and drop its origin; a PDB keeps three decimals of a coordinate.</li>
 <li><a href="../../reference/formats/pos/">POS and ePOS</a> files contain single-precision numbers, which have about
   7 digits.</li>
 </ul>

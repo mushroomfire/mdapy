@@ -31,7 +31,7 @@ len(particle), len(fixed)
 
 A plane with a high energy may not appear in the shape at all, and then its share is 0.
 Here this happens to {110}. For cubes, octahedra and their truncations in fcc and bcc
-crystals, the ratio of the two energies decides:
+crystals, the ratio of the two energies decides. The numbers of atoms are those of fcc:
 
 | $\gamma_{100}/\gamma_{111}$ | Shape |
 |---|---|

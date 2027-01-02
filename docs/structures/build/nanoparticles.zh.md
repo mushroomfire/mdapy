@@ -21,7 +21,7 @@ fixed = shape.particle(atoms=1000)  # 这个形状能取到的最接近的原子
 len(particle), len(fixed)
 ```
 
-表面能高的晶面可能根本不出现在形状上，它的面积占比就是 0，这里的 {110} 就是如此。对 fcc 和 bcc 晶体的立方体、八面体及其截角形状，两个表面能的比值决定了形状：
+表面能高的晶面可能根本不出现在形状上，它的面积占比就是 0，这里的 {110} 就是如此。对 fcc 和 bcc 晶体的立方体、八面体及其截角形状，两个表面能的比值决定了形状。表中的原子数是 fcc 晶体的：
 
 | $\gamma_{100}/\gamma_{111}$ | 形状 |
 |---|---|
@@ -202,4 +202,4 @@ write_png("images/nanoparticles.png", np.hstack(pictures))
 
 - [表面与滑移系](slip-systems.md)列出构建平整表面时晶体的取向。
 
-<!-- translated from 12f8479ff954 -->
+<!-- translated from 0732e4f637fc -->

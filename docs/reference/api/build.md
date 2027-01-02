@@ -61,6 +61,10 @@ accept these names, and `list(DISLOCATIONS)` lists them.
 
 ::: mdapy.build.add_graphene
 
+## Nanoporous structures
+
+::: mdapy.build.build_porous
+
 ## Grain boundaries
 
 ::: mdapy.build.GrainBoundary

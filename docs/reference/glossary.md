@@ -40,6 +40,8 @@ the top of the page finds any name.
 | file of a frame | `Trajectory.file_of(i)`, the path of the file that holds frame `i` of a trajectory, without reading the frame. |
 | molecular polycrystal | A polycrystal of whole molecules, from a unit with a `molecule` column: `build_polycrystal`. |
 | gradient polycrystal | A polycrystal whose grain size changes along one direction, from the seeds of `gradient_seeds`. |
+| nanoporous structure | A solid and pores that both run through the whole sample (bicontinuous), as after dealloying: `build_porous`. |
+| solid fraction | The fraction of the atoms of the solid that `build_porous` keeps. |
 | bicrystal | Two grains of one crystal in a periodic box, with two like boundaries between them: `build_bicrystal`. See [Grain boundaries](../structures/build/grain-boundaries.md). |
 | coincidence site lattice | The lattice sites that two grains have in common; one in sigma (Σ) sites belongs to it, `GrainBoundary.sigma`. |
 | tilt and twist boundary | A grain boundary with the rotation axis in its plane, or normal to it: `GrainBoundary.kind`; a tilt boundary is symmetric when its plane is of the same family {hkl} in both grains. |

@@ -107,6 +107,8 @@ teach the same step by step.
   cubic and hexagonal crystals and build them. `coincidence_boundaries`, `build_bicrystal`
 - **[Graphene on grain boundaries](build/graphene.md)** Put sheets of graphene along the
   boundaries of a polycrystal. `add_graphene`
+- **[Nanoporous structures](build/porous.md)** Cut pores out of a solid, as in a dealloyed
+  metal. `build_porous`
 
 </div>
 

@@ -101,6 +101,7 @@ large = replicate(unit, (10, 10, 10))
 | bicrystals, coincidence and twin boundaries | `build_bicrystal`, `coincidence_boundaries`, `GrainBoundary`, `TwinBoundary` | `structures/build/grain-boundaries.md` |
 | lamellae of twins | `twin_lamellae` | `structures/build/polycrystals.md` |
 | textured or graded grains; graphene on boundaries | `rotations_about`, `random_rotations`, `gradient_seeds`, `add_graphene` | `structures/build/polycrystals.md`, `structures/build/graphene.md` |
+| nanoporous, bicontinuous solid (random field or TPMS) | `build_porous(system, 0.3, 50.0, seed=1)`, fraction kept and wavelength in Å | `structures/build/porous.md` |
 | single dislocation (cylinder, or edge in a slab) | `Dislocation`, `DISLOCATIONS`, `dislocation_cylinder`, `edge_dislocation` | `structures/build/dislocations.md` |
 | added atoms, vacancies | `add_interstitials`, `add_vacancies`, `substitute` | `structures/build/defects.md` |
 | orthogonal box; affine map | `mdapy.transform.orthogonal_cell`; `mdapy.transform.affine` | `structures/build/orthogonal-cell.md`, `structures/build/affine.md` |

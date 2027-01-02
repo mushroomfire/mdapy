@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- New: [nanoporous structures](../structures/build/porous.md). `build_porous` cuts a bicontinuous
+  structure, such as dealloyed gold, out of any periodic solid with a random field or a gyroid,
+  Schwarz P or Schwarz D surface, with an exact fraction of the atoms kept.
 - New: [quasiparticle energies with GW](../dft/gw.md). `ElectronicStructure.gw` computes the band
   gap and the bands of semiconductors and insulators in the one-shot GW approximation, from all bands
   of the plane waves and at the exact frequencies, without a plasmon pole. It takes the limit of the

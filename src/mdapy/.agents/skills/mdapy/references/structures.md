@@ -30,6 +30,8 @@ with read_trajectory("run.dump.gz") as trajectory:  # frames are read when used
 - Atoms of a dump may change order between frames. Analyses that compare frames match them
   by the `id` column; for your own arithmetic take `frame.sort("id")` first.
 - `info` holds what the file says of the frame, such as `timestep`, `energy`, `virial`.
+- Written: `.cif` (P1, or `symmetry=True` for the space group), `.pdb` (bonds as CONECT). Read
+  only: `OUTCAR`, `vasprun.xml`, `XDATCAR`, binary dumps `.bin` (pass `elements=`).
 - Options of each format: `reference/formats/lammps-dump.md` and its neighbors.
 
 ## Selecting and changing

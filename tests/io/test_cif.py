@@ -230,7 +230,7 @@ def test_syntax_and_several_blocks(tmp_path):
             "differ in number",
         ),
         (
-            "_symmetry_space_group_name_H-M 'F m -3 m'\n_atom_site_label Cu1\n"
+            "_symmetry_space_group_name_H-M 'F q -3 m'\n_atom_site_label Cu1\n"
             "_atom_site_fract_x 0\n_atom_site_fract_y 0\n_atom_site_fract_z 0\n",
             "but not its symmetry operations",
         ),
@@ -390,8 +390,8 @@ def test_a_space_group_named_by_hall_alone(tmp_path):
         "loop_\n_symmetry_equiv_pos_as_xyz\nx,y,z\n-y,x-y,z\n-x+y,-x,z\n", "HALL"
     )
     for tag in ("_space_group_name_Hall", "_symmetry_space_group_name_Hall"):
-        path.write_text(text.replace("HALL", f"{tag} '-F 4 2 3'\n"))
-        with pytest.raises(FileFormatError, match="space group -F 4 2 3 but not"):
+        path.write_text(text.replace("HALL", f"{tag} '-F 9 9'\n"))
+        with pytest.raises(FileFormatError, match="space group -F 9 9 but not"):
             mdapy.io.read(path)
         path.write_text(text.replace("HALL", f"{tag} 'P 1'\n"))
         assert len(mdapy.io.read(path)) == 1

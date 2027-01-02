@@ -30,6 +30,8 @@ steps = read_trajectory("OUTCAR")  # 每个离子步，带能量、力、维里
 |---|---|---|
 | POSCAR、CONTCAR：选择性动力学（selective dynamics）、速度 | `mdapy.io.read`、`mdapy.io.write`；`movable` 和 `velocities` 列 | [VASP POSCAR](../../reference/formats/poscar.md) |
 | OUTCAR：离子步、自由能 TOTEN、力、维里、收敛情况 | `mdapy.io.read`、`mdapy.io.read_trajectory` | [VASP OUTCAR](../../reference/formats/outcar.md)、[由 VASP 得到训练集](../../mlip/vasp.md) |
+| vasprun.xml：每个离子步的同样内容 | `mdapy.io.read`、`mdapy.io.read_trajectory` | [VASP vasprun.xml](../../reference/formats/vasprun.md) |
+| XDATCAR：弛豫和分子动力学中的原子位置 | `mdapy.io.read_trajectory` | [VASP XDATCAR](../../reference/formats/xdatcar.md) |
 | CHGCAR、CHG、AECCAR、PARCHG、LOCPOT、ELFCAR：密度、磁化强度、势 | `mdapy.properties.electronic.read_volumetric` | [Cube 和 VASP 文件](../../dft/fields.md#cube-and-vasp-files) |
 | 像作业脚本那样用命令运行的单点计算 | 计算器 `VASP` | [VASP 计算器](../../simulation/potentials/vasp.md) |
 
@@ -37,4 +39,4 @@ steps = read_trajectory("OUTCAR")  # 每个离子步，带能量、力、维里
 
 - [VASP wiki](https://www.vasp.at/wiki/)。
 
-<!-- translated from f0c0f72d1bb7 -->
+<!-- translated from 4db879c20e76 -->

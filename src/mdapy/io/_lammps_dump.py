@@ -99,8 +99,7 @@ def _check_text(source: Source) -> None:
     head = bytes(source.buffer[:256])
     if b"\0" in head:
         raise UnsupportedFormat(
-            f"{source.name} is a binary dump; MDAPY reads text dumps (convert it with "
-            "the binary2txt tool of LAMMPS)"
+            f"{source.name} is a binary dump: read it with format='lammps-binary'"
         )
     for style, start in _OTHER_STYLES.items():
         if start.match(head):
@@ -142,21 +141,27 @@ def _box(reader: TextReader, words: list[str]) -> Box:
         _numbers(reader, {"general": 4, "triclinic": 3}.get(shape, 2)) for _ in "xyz"
     ]
     try:
-        if shape == "general":
-            return Box([r[:3] for r in rows], origin=[r[3] for r in rows], pbc=pbc)
-        lo = [r[0] for r in rows]
-        hi = [r[1] for r in rows]
-        if shape == "orthogonal":
-            return Box.from_lammps(lo, hi, pbc=pbc)
-        xy, xz, yz = rows[0][2], rows[1][2], rows[2][2]
-        # LAMMPS writes the bounding box of a triclinic box.
-        lo[0] -= min(0.0, xy, xz, xy + xz)
-        hi[0] -= max(0.0, xy, xz, xy + xz)
-        lo[1] -= min(0.0, yz)
-        hi[1] -= max(0.0, yz)
-        return Box.from_lammps(lo, hi, (xy, xz, yz), pbc=pbc)
+        return _shaped_box(shape, rows, pbc)
     except InvalidParameter as e:
         raise reader.error(str(e)) from None
+
+
+def _shaped_box(shape: str, rows: list, pbc) -> Box:
+    """Box of the rows of ITEM: BOX BOUNDS: orthogonal, triclinic with its
+    bounding box and tilts, or general, with the origin as fourth column."""
+    if shape == "general":
+        return Box([r[:3] for r in rows], origin=[r[3] for r in rows], pbc=pbc)
+    lo = [r[0] for r in rows]
+    hi = [r[1] for r in rows]
+    if shape == "orthogonal":
+        return Box.from_lammps(lo, hi, pbc=pbc)
+    xy, xz, yz = rows[0][2], rows[1][2], rows[2][2]
+    # LAMMPS writes the bounding box of a triclinic box.
+    lo[0] -= min(0.0, xy, xz, xy + xz)
+    hi[0] -= max(0.0, xy, xz, xy + xz)
+    lo[1] -= min(0.0, yz)
+    hi[1] -= max(0.0, yz)
+    return Box.from_lammps(lo, hi, (xy, xz, yz), pbc=pbc)
 
 
 def _header(reader: TextReader) -> _Frame:
@@ -450,7 +455,9 @@ def _flags(box: Box, swapped: bool) -> str:
 # Columns of vectors and of tensors that MDAPY knows, besides those with a dump
 # keyword, and others that hold directions and cannot be turned as either.
 _TURNED_VECTORS = frozenset({"displacement", "magmoms", "mforces", "sphere_moment"})
-_TURNED_TENSORS = frozenset({"atomic_virials", "born_charges", "elastic_strain"})
+_TURNED_TENSORS = frozenset(
+    {"atomic_virials", "born_charges", "elastic_strain", "u_aniso"}
+)
 _DIRECTIONS = frozenset({"ptm_orientation"}).union(
     *_POSITIONS, _VECTORS["velocities"], _VECTORS["forces"]
 )

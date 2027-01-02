@@ -484,6 +484,8 @@ plugins:
             POS and ePOS: POS 和 ePOS
             VASP OUTCAR: VASP OUTCAR
             VASP POSCAR: VASP POSCAR
+            VASP vasprun.xml: VASP vasprun.xml
+            VASP XDATCAR: VASP XDATCAR
             MDAPY files: MDAPY 文件
             About: 关于
             Release notes: 发布说明
@@ -1130,6 +1132,8 @@ nav:
           - POS and ePOS: reference/formats/pos.md
           - VASP OUTCAR: reference/formats/outcar.md
           - VASP POSCAR: reference/formats/poscar.md
+          - VASP vasprun.xml: reference/formats/vasprun.md
+          - VASP XDATCAR: reference/formats/xdatcar.md
           - MDAPY files: reference/formats/mdapy.md
   - About:
       - Release notes: about/release-notes.md

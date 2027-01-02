@@ -17,6 +17,11 @@
 - New: [bending and twisting](../structures/build/bending.md). `bend` in `mdapy.transform` wraps a
   sheet or wire onto an arc of a cylinder, up to a full circle, and `twist` turns its cross-sections
   about an axis.
+- New: [interfaces of two crystals and twisted layers](../structures/build/matched-interfaces.md).
+  `match_lattices` in `mdapy.build` lists the cells in which the surfaces of two crystals fit together
+  within a strain and an area, each as a `LatticeMatch`. `commensurate_twists` lists the angles at which
+  two layers of graphene, MoS₂ or another hexagonal or square lattice have a common cell, and the closest
+  ones to a wanted angle. `build_interface` builds the two crystals or any number of layers in such a cell.
 - New: [quasiparticle energies with GW](../dft/gw.md). `ElectronicStructure.gw` computes the band
   gap and the bands of semiconductors and insulators in the one-shot GW approximation, from all bands
   of the plane waves and at the exact frequencies, without a plasmon pole. It takes the limit of the

@@ -107,6 +107,7 @@ large = replicate(unit, (10, 10, 10))
 | single-walled nanotubes (C, BN); multi-walled with `combine` | `build_nanotube(n, m)` | `structures/build/nanotubes.md` |
 | bend or roll a sheet; twist a wire | `mdapy.transform.bend(system, angle)`, `twist(system, angle)` | `structures/build/bending.md` |
 | bicrystals, coincidence and twin boundaries | `build_bicrystal`, `coincidence_boundaries`, `GrainBoundary`, `TwinBoundary` | `structures/build/grain-boundaries.md` |
+| interface of two crystals, twisted bilayers (`angle=`, `max_atoms=`) | `match_lattices` or `commensurate_twists` return `LatticeMatch`es; `build_interface(match, (6, 3), vacuum=15.0)` takes lattice planes of each, and needs `gap=` for a sheet in vacuum | `structures/build/matched-interfaces.md` |
 | lamellae of twins | `twin_lamellae` | `structures/build/polycrystals.md` |
 | textured or graded grains; graphene on boundaries | `rotations_about`, `random_rotations`, `gradient_seeds`, `add_graphene` | `structures/build/polycrystals.md`, `structures/build/graphene.md` |
 | single dislocation (cylinder, or edge in a slab) | `Dislocation`, `DISLOCATIONS`, `dislocation_cylinder`, `edge_dislocation` | `structures/build/dislocations.md` |

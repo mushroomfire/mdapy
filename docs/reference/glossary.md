@@ -47,6 +47,9 @@ the top of the page finds any name.
 | bicrystal | Two grains of one crystal in a periodic box, with two like boundaries between them: `build_bicrystal`. See [Grain boundaries](../structures/build/grain-boundaries.md). |
 | coincidence site lattice | The lattice sites that two grains have in common; one in sigma (Σ) sites belongs to it, `GrainBoundary.sigma`. |
 | tilt and twist boundary | A grain boundary with the rotation axis in its plane, or normal to it: `GrainBoundary.kind`; a tilt boundary is symmetric when its plane is of the same family {hkl} in both grains. |
+| lattice match | A cell that fits the surfaces of two crystals when one of them, the film, is strained a little and turned on the other, the substrate: `LatticeMatch`, from `match_lattices`. See [Interfaces and twisted layers](../structures/build/matched-interfaces.md). |
+| commensurate twist | An angle at which two equal layers, such as graphene, have a common cell without strain: `commensurate_twists`. |
+| termination | The plane of atoms at which a crystal ends at a surface or an interface: `terminations` of `build_interface`. |
 | twin boundary | The boundary between two grains that are mirror images of each other in its plane: `TwinBoundary` in hexagonal crystals, `twin_lamellae` in fcc. |
 
 ## Potentials
@@ -681,6 +684,7 @@ column of fixed-size arrays of length 3 and use the plural name.
 | direction of the highlights, metals, light everywhere, lighting the colors as given | `highlight`, `metalness`, `base_light`, `srgb` | `spec_dir`, `metallic`, `emission`, `gamma` |
 | where the rays of a picture are traced | `device` (`"cpu"`, `"gpu"`, `"auto"`) | `backend`, `use_gpu` |
 | thickness of each grain of a bicrystal (Å), shift of its second grain along the boundary (Å) and atoms removed there | `thickness`, `translation`, `removed` | `size`, `shift`, `rbt`, `delete` |
+| lattice planes of each crystal at an interface, distance between the crystals (Å), empty space (Å), and part of the strain that the film carries | `layers`, `gap`, `vacuum`, `film_share` | `film_thickness`, `separation`, `distance`, `strain_ratio` |
 | whether the positions relax | `relax` (bool) | `relax_atoms`, `minimize` |
 | INCAR tags, mesh of k-points, folder of POTCARs and the POTCAR of each element | `incar`, `kpoints`, `potcars`, `setups` | `params`, `kpts`, `pp_path`, `potcar_map` |
 | command that runs a program, the folder it runs in | `command`, `directory` | `exe`, `workdir`, `label` |

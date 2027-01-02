@@ -112,6 +112,9 @@ teach the same step by step.
   `build_icosahedron`
 - **[Nanotubes](build/nanotubes.md)** Roll graphene or boron nitride into single-walled
   tubes by their chiral indices. `build_nanotube`
+- **[Interfaces and twisted layers](build/matched-interfaces.md)** Find a cell that fits two
+  different crystals, or two layers turned on each other, and build them in it.
+  `match_lattices`, `commensurate_twists`, `build_interface`
 
 </div>
 

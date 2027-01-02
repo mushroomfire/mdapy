@@ -170,7 +170,7 @@ run.density("vacancies", 2)[-1] * 1e24  # 每 cm³ 1.10e17 个
 run.density_error("vacancies", 2)[-1] * 1e24  # 标准误差为 7e15
 ```
 
-这与上面团簇动力学的结果一致。要做到这一点，必须先对级联碰撞做退火：如果两类缺陷都用 `production=[1.0]`，也就是每个缺陷都单独产生、彼此相距很远，`cluster_dynamics` 就只得到每 cm³ 1.6e16 个空位团簇，而且几乎没有位错环。
+这与上面团簇动力学的结果接近。在我们的测试中，对级联碰撞造成的损伤，在 1e-4 dpa 以内，两种方法相差 5 % 到 20 %。要做到这一点，必须先对级联碰撞做退火：如果两类缺陷都用 `production=[1.0]`，也就是每个缺陷都单独产生、彼此相距很远，`cluster_dynamics` 就只得到每 cm³ 1.6e16 个空位团簇，而且几乎没有位错环。
 
 `source=None` 时，函数把 `production` 中的团簇逐个放在随机的位置上，与 `cluster_dynamics` 的做法相同。
 
@@ -251,7 +251,7 @@ with plot.style():
 
 *左：在每个温度停留 5 分钟后留下的缺陷。右：温度每升高 1 K 消失多少缺陷。各个峰的位置就是各种缺陷开始移动的温度。*
 
-第一个峰在 115 K 附近，这时间隙原子回到自己原来的空位。逃脱的间隙原子在 130 K 附近遇到其他缺陷。两个和三个间隙原子组成的团簇在 170 K 附近移动，空位在 270 K 附近移动。[Martin-Bragado 等 (2013)](../reference/references.md#martin-bragado2013) 总结了电子辐照过的铁的实验：这几步分别出现在 107.5 K、123 到 144 K、164 到 185 K 和 220 到 278 K。这些温度由势垒决定。峰的高低取决于缺陷对的间距，而这里的间距是假设的。
+第一个峰在 115 K 附近，这时间隙原子回到自己原来的空位。逃脱的间隙原子在 130 K 附近遇到其他缺陷。两个和三个间隙原子组成的团簇在 170 K 附近移动，空位在 270 K 附近移动。[Martin-Bragado 等 (2013)](../reference/references.md#martin-bragado2013) 总结了电子辐照过的铁的实验：这几步分别出现在 107.5 K、123 到 144 K、164 到 185 K 和 220 到 278 K。实验中在 520 到 550 K 还有一步，超出了这个例子的温度范围。这些温度由势垒决定。峰的高低取决于缺陷对的间距，而这里的间距是假设的。
 
 ## 从分子动力学得到级联碰撞 { #a-cascade-from-molecular-dynamics }
 
@@ -379,4 +379,4 @@ MDAPY 的测试与精确解比较：相遇的缺陷对、大量游走对象中�
 - [Oppelstrup 等 (2006)](../reference/references.md#oppelstrup2006) 和 [Donev 等 (2010)](../reference/references.md#donev2010)，首次通过方法
 - [Martin-Bragado 等 (2013)](../reference/references.md#martin-bragado2013)，另一个同类程序，其中有铁的回复的例子
 
-<!-- translated from 60bc0b8b5219 -->
+<!-- translated from 77131cc43332 -->

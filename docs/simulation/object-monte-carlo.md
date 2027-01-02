@@ -195,7 +195,8 @@ run.density("vacancies", 2)[-1] * 1e24  # 1.10e17 per cm³
 run.density_error("vacancies", 2)[-1] * 1e24  # with a standard error of 7e15
 ```
 
-This agrees with the cluster dynamics above. The anneal of the cascades is needed for that: with
+This is close to the cluster dynamics above. In our tests the two methods differ by 5 to 20 % for the damage of
+cascades up to 1e-4 dpa. The anneal of the cascades is needed for that: with
 `production=[1.0]` for both kinds, which makes every defect alone and far from the others,
 `cluster_dynamics` finds only 1.6e16 clusters of vacancies and almost no loops.
 
@@ -289,6 +290,7 @@ At the first peak, near 115 K, interstitials return to their own vacancy. Those 
 other defects near 130 K. Pairs and triples of interstitials move near 170 K, and vacancies near 270 K. In
 electron-irradiated iron these steps are found at 107.5 K, 123 to 144 K, 164 to 185 K and 220 to 278 K, as
 [Martin-Bragado et al. (2013)](../reference/references.md#martin-bragado2013) summarize. The
+experiments have one more step at 520 to 550 K, above the temperatures of this example. The
 temperatures follow from the barriers. The heights of the peaks depend on how wide the pairs are, which
 we assumed here.
 

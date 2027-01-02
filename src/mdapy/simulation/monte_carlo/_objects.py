@@ -727,7 +727,7 @@ def object_monte_carlo(
     mdapy.errors.InvalidParameter
         For values that do not fit each other, or a box that is too small.
     mdapy.errors.CalculationFailed
-        If a cluster outgrows the largest size, or an eighth of the box.
+        If a cluster outgrows the largest size, or a quarter of the box.
     mdapy.errors.Cancelled
         If cancelled.
 

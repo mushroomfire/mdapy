@@ -1590,6 +1590,8 @@
       
         
       
+        
+      
     
     
     
@@ -2426,6 +2428,7 @@
 <li><strong><a href="grand-canonical-monte-carlo/">巨正则蒙特卡洛</a></strong> 在给定的化学势下（例如气体的化学势），让一种元素的原子出现和消失，基体可以是刚性的，也可以在 MD 中运动。<code>grand_canonical_monte_carlo</code>、<code>ExchangeAtoms</code> · <em>CPU · GPU</em></li>
 <li><strong><a href="force-bias/">力偏置蒙特卡洛</a></strong> 用偏向受力方向的随机移动，让结构在某个温度下弛豫、混合，可以单独做，也可以在 MD 中做。<code>force_bias_monte_carlo</code>、<code>ForceBias</code> · <em>CPU · GPU</em></li>
 <li><strong><a href="kinetic-monte-carlo/">动力学蒙特卡洛</a></strong> 找出从一个状态出发会发生哪些事件，再一个状态接一个状态地走下去，模拟很长的时间。<code>find_events</code>、<code>kinetic_monte_carlo</code> · <em>CPU · 力在 GPU 上</em></li>
+<li><strong><a href="vacancy-monte-carlo/">空位的动力学蒙特卡洛</a></strong> 在晶格上模拟数十亿次跳跃，看合金怎样有序化、析出相怎样长大，势垒由势函数拟合得到。<code>fit_vacancy_jumps</code>、<code>vacancy_monte_carlo</code> · <em>CPU</em></li>
 <li><strong><a href="parallel-tempering/">副本交换（并行回火）</a></strong> 小体系的各个状态之间有势垒时，同时在许多温度下模拟来采样。<code>ParallelTempering</code> · <em>CPU · GPU</em></li>
 </ul>
 </div>
@@ -2480,7 +2483,7 @@ flowchart TB
 </ul>
 <h2 id="what-comes-out">输出结果<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p><code>md.thermo</code> 是一张 polars 表，每次记录占一行。<code>md.frames</code>、<code>md.iterate</code> 和 <code>md.system</code> 返回 <code>System</code> 对象，和从文件读入的结构一样，可以用于所有<a href="../analysis/">分析</a>和<a href="../analysis/visualization/rendering/">画图</a>。有三个例子演示了完整的研究：<a href="../examples/cluster-melting/">铜团簇熔化</a>、<a href="../examples/radiation-cascade/">钨和 MoNbTaVW 的辐照损伤</a>以及<a href="../examples/shock/">铜的冲击与层裂</a>。</p>
-<!-- translated from 72f01c037837 -->
+<!-- translated from 2ef3828a9e63 -->
 
 
 

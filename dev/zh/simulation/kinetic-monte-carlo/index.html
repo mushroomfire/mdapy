@@ -16,7 +16,7 @@
         <link rel="prev" href="../force-bias/">
       
       
-        <link rel="next" href="../parallel-tempering/">
+        <link rel="next" href="../vacancy-monte-carlo/">
       
       
         
@@ -1590,6 +1590,8 @@
       
         
       
+        
+      
     
     
     
@@ -1995,6 +1997,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vacancy-monte-carlo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    空位的动力学蒙特卡洛
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2634,6 +2664,7 @@
 <li><code>kinetic_monte_carlo</code> 完成整个行走。在每个状态下，它先找出事件，再按速率抽取其中一个，然后从这个事件的产物继续。只要原子的排列与以前的状态相同，以前找到的事件就会继续使用，所以很长的行走也只需要很少的新搜索。</li>
 </ul>
 <p>这就是 <a href="../../reference/references/#henkelman2001">Henkelman 和 Jónsson (2001)</a> 的自适应动力学蒙特卡洛。</p>
+<p>如果合金的原子始终在晶格上，只通过空位的跳跃移动，可以用<a href="../vacancy-monte-carlo/">空位的动力学蒙特卡洛</a>。它的势垒来自拟合的模型，能模拟数十亿次跳跃。</p>
 <p>下面的例子寻找铜中一个空位在 600 K 下的事件。缺一个近邻的原子有十二个，搜索就以它们为中心：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoordinationNumber</span>
@@ -3194,7 +3225,7 @@
 <p class="admonition-title">请引用</p>
 <p><a href="../../reference/references/#henkelman2001">Henkelman 和 Jónsson (2001)</a>；二聚体引用 <a href="../../reference/references/#henkelman1999">Henkelman 和 Jónsson (1999)</a>，置信度引用 <a href="../../reference/references/#chill2014">Chill 等 (2014)</a>，重复使用事件引用 <a href="../../reference/references/#xu2008">Xu 和 Henkelman (2008)</a>，使用 <code>basins</code> 时引用 <a href="../../reference/references/#athenes2014">Athènes 和 Bulatov (2014)</a>。</p>
 </div>
-<!-- translated from e745d64f1181 -->
+<!-- translated from fb5e1873f57f -->
 
 
 
@@ -3247,13 +3278,13 @@
         
         
           
-          <a href="../parallel-tempering/" class="md-footer__link md-footer__link--next" aria-label="下一页: 副本交换（并行回火）">
+          <a href="../vacancy-monte-carlo/" class="md-footer__link md-footer__link--next" aria-label="下一页: 空位的动力学蒙特卡洛">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 下一页
               </span>
               <div class="md-ellipsis">
-                副本交换（并行回火）
+                空位的动力学蒙特卡洛
               </div>
             </div>
             <div class="md-footer__button md-icon">

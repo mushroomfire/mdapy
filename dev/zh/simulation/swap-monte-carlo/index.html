@@ -1590,6 +1590,8 @@
       
         
       
+        
+      
     
     
     
@@ -1964,6 +1966,34 @@
     
   
     动力学蒙特卡洛
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vacancy-monte-carlo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    空位的动力学蒙特卡洛
   
 
     
@@ -2675,7 +2705,7 @@
 <ul>
 <li><strong>怎样选 <code>max_distance</code>。</strong> 把它设在第一和第二近邻壳层之间。这两个距离取决于晶体，所以没有默认值。它不能超过势函数的截断半径。</li>
 <li><strong>抽取什么。</strong> 距离小于 <code>max_distance</code> 的每一对位置，不管上面是什么原子，被抽到的机会都相同。所以一对元素被尝试的机会，取决于它们有多少次互为近邻，而不是每对元素机会相等。如果这一对位置没有可交换的，也就是两个原子属于同一种元素，或者这两种元素不在 <code>pairs</code> 里，它就只算抽取，不计入 <code>attempted</code>。在稀合金中，抽取的几乎都是这样的位置对，某种元素占 1 % 时，100 次里有 98 次。如果只需要平衡态，请改为交换任意距离的原子。</li>
-<li><strong>比较不同的模拟。</strong> 请按 <code>sweeps</code> 比较，不要按抽取的交换次数。<code>sweeps</code> 是没有被丢弃的抽取次数，包括没有可交换的那些，再除以位置对的数目。一个 sweep 并不对应若干秒的时间：真实合金主要靠空位扩散，要越过势垒，而这里的交换不考虑这些。</li>
+<li><strong>比较不同的模拟。</strong> 请按 <code>sweeps</code> 比较，不要按抽取的交换次数。<code>sweeps</code> 是没有被丢弃的抽取次数，包括没有可交换的那些，再除以位置对的数目。一个 sweep 并不对应若干秒的时间：真实合金主要靠空位扩散，要越过势垒，而这里的交换不考虑这些。想知道合金怎样随时间变化，请用<a href="../vacancy-monte-carlo/">空位的动力学蒙特卡洛</a>。</li>
 <li><strong>与 LAMMPS 比较。</strong> LAMMPS 的 <code>fix neighbor/swap</code> 先抽一个原子，再按权重抽它的一个近邻。这样选出的原子对不同，所以平均值也不同。</li>
 </ul>
 <h2 id="swaps-in-molecular-dynamics">分子动力学中的交换<a class="headerlink" href="#swaps-in-molecular-dynamics" title="Permanent link">&para;</a></h2>
@@ -3055,7 +3085,7 @@
 <p class="admonition-title">请引用</p>
 <p><a href="../../reference/references/#metropolis1953">Metropolis 等 (1953)</a>；在分子动力学中做交换时，还有 <a href="../../reference/references/#sadigh2012">Sadigh 等 (2012)</a>。</p>
 </div>
-<!-- translated from 64566997cca0 -->
+<!-- translated from 20de34221d71 -->
 
 
 

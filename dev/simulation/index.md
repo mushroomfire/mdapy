@@ -273,6 +273,9 @@ The page of each feature says more, for example whether it runs on many processe
 - **[Kinetic Monte Carlo](kinetic-monte-carlo.md)** Find the events that lead out of a
   state, and follow them from state to state over long times. `find_events`,
   `kinetic_monte_carlo` · *processor · forces on the GPU*
+- **[Kinetic Monte Carlo of a vacancy](vacancy-monte-carlo.md)** Follow how an alloy orders or how
+  precipitates grow on a crystal lattice, over billions of jumps, with barriers fitted to a potential.
+  `fit_vacancy_jumps`, `vacancy_monte_carlo` · *processor*
 - **[Parallel tempering](parallel-tempering.md)** Sample a small system with barriers
   between its states by simulating it at many temperatures at once. `ParallelTempering` ·
   *processor · GPU*

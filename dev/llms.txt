@@ -263,6 +263,7 @@ it first. The links below are the Markdown of the pages.
 - [Grand canonical Monte Carlo](https://mushroomfire.github.io/mdapy/dev/simulation/grand-canonical-monte-carlo.md): How many atoms of a gas stick to a surface at a given pressure, and how much hydrogen dissolves in a metal with defects?
 - [Force-bias Monte Carlo](https://mushroomfire.github.io/mdapy/dev/simulation/force-bias.md): Force-bias Monte Carlo moves all atoms at once, each by a random distance that is more likely to point along the force on it than against it.
 - [Kinetic Monte Carlo](https://mushroomfire.github.io/mdapy/dev/simulation/kinetic-monte-carlo.md): Molecular dynamics reaches nanoseconds.
+- [Kinetic Monte Carlo of a vacancy](https://mushroomfire.github.io/mdapy/dev/simulation/vacancy-monte-carlo.md): In a solid alloy most atoms change their places with vacancies.
 - [Parallel tempering](https://mushroomfire.github.io/mdapy/dev/simulation/parallel-tempering.md): A cluster, a small alloy or a defect may have several states with high barriers between them.
 
 ## Properties

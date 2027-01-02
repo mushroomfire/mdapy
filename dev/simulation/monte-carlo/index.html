@@ -1588,6 +1588,8 @@
       
         
       
+        
+      
     
     
     
@@ -1826,6 +1828,34 @@
     
   
     Kinetic Monte Carlo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vacancy-monte-carlo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kinetic Monte Carlo of a vacancy
   
 
     
@@ -2408,6 +2438,11 @@ ordering of an alloy by diffusion or a jump over a high barrier.</p>
 <td><a href="../kinetic-monte-carlo/">Kinetic Monte Carlo</a></td>
 </tr>
 <tr>
+<td>How does an alloy order, or how do precipitates grow, with time?</td>
+<td><code>fit_vacancy_jumps</code>, <code>vacancy_monte_carlo</code></td>
+<td><a href="../vacancy-monte-carlo/">Kinetic Monte Carlo of a vacancy</a></td>
+</tr>
+<tr>
 <td>What does a small system do when barriers separate its states?</td>
 <td><code>ParallelTempering</code>, <code>temperature_ladder</code></td>
 <td><a href="../parallel-tempering/">Parallel tempering</a></td>
@@ -2415,12 +2450,12 @@ ordering of an alloy by diffusion or a jump over a high barrier.</p>
 </tbody>
 </table>
 <p><code>swap_monte_carlo</code>, <code>semi_grand_monte_carlo</code>, <code>grand_canonical_monte_carlo</code>, <code>spin_monte_carlo</code>,
-<code>force_bias_monte_carlo</code>, <code>find_events</code> and <code>kinetic_monte_carlo</code> are in
-<code>mdapy.simulation.monte_carlo</code>. <code>SwapAtoms</code>, <code>ChangeElements</code>, <code>ExchangeAtoms</code> and <code>ForceBias</code> are
+<code>force_bias_monte_carlo</code>, <code>find_events</code>, <code>kinetic_monte_carlo</code>, <code>fit_vacancy_jumps</code> and
+<code>vacancy_monte_carlo</code> are in <code>mdapy.simulation.monte_carlo</code>. <code>SwapAtoms</code>, <code>ChangeElements</code>, <code>ExchangeAtoms</code> and <code>ForceBias</code> are
 <a href="../controls/">controls</a> of molecular dynamics, in <code>mdapy.simulation.controls</code>, and
 <code>ParallelTempering</code> and <code>temperature_ladder</code> are in <code>mdapy.simulation</code>.</p>
-<p>Of these methods, only kinetic Monte Carlo gives a time, because it draws each event according
-to its rate. Swaps of atoms, also those of neighbors, changes of element, atoms that come and go,
+<p>Of these methods, only the two kinds of kinetic Monte Carlo give a time, because they draw each event
+according to its rate. Swaps of atoms, also those of neighbors, changes of element, atoms that come and go,
 moves of magnetic moments and the moves of force-bias Monte Carlo lead to equilibrium on a way that
 is not a path in time. In parallel tempering the replicas change their temperatures, so their
 trajectories are not the motion of the system at one temperature.</p>

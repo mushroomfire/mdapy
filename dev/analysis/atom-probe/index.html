@@ -2721,10 +2721,10 @@ field at its tip so strong that single atoms leave as ions. A detector records w
 and a reconstruction turns the hits back into the positions of the atoms. This gives the elements in a
 volume of millions of atoms, but the picture is distorted: ions do not fly along straight lines, about
 half of them are lost, and phases that lose their atoms at different fields magnify each other.</p>
-<p><code>mdapy.analysis.atom_probe</code> follows this chain for a structure that you know, for example from a
-simulation. <code>cut_tip</code> cuts a tip out of a crystal or an alloy, <code>evaporate</code> lets its atoms leave one
-after the other and computes where they hit the detector, and <code>reconstruct</code> builds the volume back. You
-can then see how far the reconstruction is from the truth. <code>reconstruct</code> also accepts measured hits, and
+<p><code>mdapy.analysis.atom_probe</code> follows this chain for a structure that you know, for example the
+precipitates from a <a href="../../simulation/vacancy-monte-carlo/">kinetic Monte Carlo of a vacancy</a>. <code>cut_tip</code> cuts a tip
+out of a crystal or an alloy, <code>evaporate</code> lets its atoms leave one after the other and computes where
+they hit the detector, and <code>reconstruct</code> builds the volume back. You can then see how far the reconstruction is from the truth. <code>reconstruct</code> also accepts measured hits, and
 MDAPY reads <a href="#measured-files">the files of atom probes</a>.
 If only the losses and the limited resolution matter, <code>degrade</code> applies them to a structure directly.
 <code>evaporate</code> runs on the processor and on <a href="../../simulation/gpu/">NVIDIA and AMD GPUs</a>, the rest on the

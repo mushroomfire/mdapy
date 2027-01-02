@@ -16,7 +16,7 @@
         <link rel="prev" href="../force-bias/">
       
       
-        <link rel="next" href="../parallel-tempering/">
+        <link rel="next" href="../vacancy-monte-carlo/">
       
       
         
@@ -1588,6 +1588,8 @@
       
         
       
+        
+      
     
     
     
@@ -1993,6 +1995,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vacancy-monte-carlo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kinetic Monte Carlo of a vacancy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2642,6 +2672,9 @@ half an electronvolt at room temperature, one step covers some ten microseconds.
 </ul>
 <p>This is the adaptive kinetic Monte Carlo of <a href="../../reference/references/#henkelman2001">Henkelman and Jónsson
 (2001)</a>.</p>
+<p>If the atoms of an alloy stay on a crystal lattice and move by the jumps of a vacancy, the <a href="../vacancy-monte-carlo/">kinetic
+Monte Carlo of a vacancy</a> makes billions of jumps, with barriers from a
+fitted model.</p>
 <p>The example looks for the events of a vacancy in copper at 600 K. The searches start around
 the twelve atoms that miss a neighbor:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -3383,13 +3416,13 @@ again, and <a href="../../reference/references/#athenes2014">Athènes and Bulato
         
         
           
-          <a href="../parallel-tempering/" class="md-footer__link md-footer__link--next" aria-label="Next: Parallel tempering">
+          <a href="../vacancy-monte-carlo/" class="md-footer__link md-footer__link--next" aria-label="Next: Kinetic Monte Carlo of a vacancy">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Parallel tempering
+                Kinetic Monte Carlo of a vacancy
               </div>
             </div>
             <div class="md-footer__button md-icon">

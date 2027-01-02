@@ -2080,6 +2080,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/simulation/two-temperature/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/simulation/vacancy-monte-carlo/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/simulation/vacancy-monte-carlo/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/simulation/vacancy-monte-carlo/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/simulation/walls/</loc>
         <lastmod>2027-01-02</lastmod>
         <changefreq>daily</changefreq>
@@ -4514,6 +4521,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/simulation/two-temperature/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devsimulation/two-temperature/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/simulation/vacancy-monte-carlo/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/simulation/vacancy-monte-carlo/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devsimulation/vacancy-monte-carlo/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/simulation/walls/</loc>

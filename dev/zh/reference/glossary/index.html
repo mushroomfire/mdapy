@@ -2574,6 +2574,14 @@
 <td>一组状态，它们之间的势垒比通向外面的势垒低得多；设 <code>basins</code> 时，<code>kinetic_monte_carlo</code> 用一步离开整个盆地，离开的事件和经过的时间按精确的分布抽取</td>
 </tr>
 <tr>
+<td>空位跳跃模型（vacancy jump model）</td>
+<td>晶格上原子跳进空位时每次跳跃的势垒，由原子对的能量、原子与空位之间的能量，以及正反两次跳跃相同的一部分算出：<code>VacancyJumpModel</code>，由 <code>fit_vacancy_jumps</code> 拟合，供 <code>vacancy_monte_carlo</code> 使用。见<a href="../../simulation/vacancy-monte-carlo/">空位的动力学蒙特卡洛</a></td>
+</tr>
+<tr>
+<td>空位浓度（vacancy concentration）</td>
+<td><code>vacancy_monte_carlo</code> 的时间所对应的每个格点的空位数，是纯 <code>matrix</code> 的或整个合金的；浓度加倍，一切过程所需的时间减半</td>
+</tr>
+<tr>
 <td>原子交换蒙特卡洛（Monte Carlo of swaps）</td>
 <td>不同元素的原子交换位置，每次交换按 Metropolis 概率 min(1, exp(−ΔE / k<sub>B</sub>T)) 接受：恒定成分下合金的平衡原子排布；<code>swap_monte_carlo</code>，分子动力学过程中用 <code>SwapAtoms</code></td>
 </tr>
@@ -4855,12 +4863,12 @@
 <li><strong>构建结构</strong>用 <code>build_*</code> 函数。</li>
 <li><strong>读写</strong>用 <code>read</code>、<code>write</code> 和 <code>read_trajectory</code>。</li>
 <li>与其他软件包的<strong>转换</strong>位于 <code>mdapy.interop</code>，是 <code>to_*</code> 和 <code>from_*</code> 函数。</li>
-<li><strong>运行模拟</strong>位于 <code>mdapy.simulation</code>：<code>MolecularDynamics</code>、<code>minimize</code>、<code>neb</code>、<code>dimer</code>、<code>ParallelTempering</code>、<code>temperature_ladder</code>、<code>thermal_velocities</code>、<code>set_pka</code>，<code>mdapy.simulation.controls</code> 中一次运行的控制项，以及 <code>mdapy.simulation.monte_carlo</code> 中的蒙特卡洛：<code>swap_monte_carlo</code>、<code>semi_grand_monte_carlo</code>、<code>grand_canonical_monte_carlo</code>、<code>spin_monte_carlo</code>、<code>find_events</code>、<code>kinetic_monte_carlo</code>。辐照损伤的速率理论 <code>cluster_dynamics</code> 位于 <code>mdapy.simulation.rate_theory</code>。</li>
+<li><strong>运行模拟</strong>位于 <code>mdapy.simulation</code>：<code>MolecularDynamics</code>、<code>minimize</code>、<code>neb</code>、<code>dimer</code>、<code>ParallelTempering</code>、<code>temperature_ladder</code>、<code>thermal_velocities</code>、<code>set_pka</code>，<code>mdapy.simulation.controls</code> 中一次运行的控制项，以及 <code>mdapy.simulation.monte_carlo</code> 中的蒙特卡洛：<code>swap_monte_carlo</code>、<code>semi_grand_monte_carlo</code>、<code>grand_canonical_monte_carlo</code>、<code>spin_monte_carlo</code>、<code>find_events</code>、<code>kinetic_monte_carlo</code>、<code>vacancy_monte_carlo</code>。辐照损伤的速率理论 <code>cluster_dynamics</code> 位于 <code>mdapy.simulation.rate_theory</code>。</li>
 <li><strong>材料性质</strong>是 <code>mdapy.properties</code> 中的函数，按给出的结果分组，与方法无关：<code>defects</code>、<code>elastic</code>、<code>phonons</code>、<code>transport</code>、<code>thermodynamics</code>、<code>electronic</code> 和 <code>magnetism</code>，如 <code>mdapy.properties.elastic.elastic_constants</code>。</li>
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 1f8056afd450 -->
+<!-- translated from 6aedeeb82439 -->
 
 
 

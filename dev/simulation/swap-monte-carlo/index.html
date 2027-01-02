@@ -1588,6 +1588,8 @@
       
         
       
+        
+      
     
     
     
@@ -1962,6 +1964,34 @@
     
   
     Kinetic Monte Carlo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vacancy-monte-carlo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kinetic Monte Carlo of a vacancy
   
 
     
@@ -2707,7 +2737,8 @@ spreads from its layer. When atoms at any distance swap, it is everywhere at onc
 <li><strong>Comparing runs.</strong> Compare them by <code>sweeps</code>, not by the number of swaps drawn. <code>sweeps</code>
   counts the draws that were not dropped, including those with nothing to swap, and divides
   them by the number of pairs. A sweep does not correspond to a time in seconds: real alloys
-  mostly diffuse by vacancies, over barriers that the swaps do not know.</li>
+  mostly diffuse by vacancies, over barriers that the swaps do not know. The <a href="../vacancy-monte-carlo/">kinetic Monte Carlo
+  of a vacancy</a> follows an alloy in time.</li>
 <li><strong>Comparing with LAMMPS.</strong> <code>fix neighbor/swap</code> of LAMMPS draws an atom and then one of its
   neighbors, with weights. This is a different choice of the pairs, so its averages differ.</li>
 </ul>

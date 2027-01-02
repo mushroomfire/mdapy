@@ -40,12 +40,17 @@ from mdapy.simulation.monte_carlo._lattice_sites import (
 )
 from mdapy.units import BOLTZMANN
 
-A = 4.0
+A, C = 4.0, 6.8
 RADII = {
     "fcc": np.sqrt([0.5, 1.0, 1.5, 2.0, 2.5]),
     "bcc": np.sqrt([0.75, 1.0, 2.0, 2.75, 3.0]),
+    # at this c / a every kind of neighbor has a distance of its own
+    "hcp": np.sqrt(
+        [1, 1 / 3 + 1.7**2 / 4, 4 / 3 + 1.7**2 / 4, 1.7**2, 3, 7 / 3 + 1.7**2 / 4]
+    ),
 }
-REPEAT = {"fcc": 4, "bcc": 5}
+REPEAT = {"fcc": 4, "bcc": 5, "hcp": (6, 6, 4)}
+JUMPS = {"fcc": 12, "bcc": 8, "hcp": 12}
 
 
 def some_model(lattice="fcc", shells=3, saddles=True, seed=0, size=0.03, step=0.1):
@@ -82,7 +87,13 @@ def flat_model(lattice="fcc", names=("Cu", "Ni"), **options):
 
 def alloy(lattice="fcc", shares=None, repeat=None, seed=1, vacancy=7):
     n = repeat or REPEAT[lattice]
-    crystal = build_crystal(lattice, A, elements="Cu", repeat=(n, n, n))
+    crystal = build_crystal(
+        lattice,
+        A,
+        c=C if lattice == "hcp" else None,
+        elements="Cu",
+        repeat=n if isinstance(n, tuple) else (n, n, n),
+    )
     shares = shares or {"Cu": 0.5, "Ni": 0.3, "Au": 0.2}
     return add_vacancies(random_alloy(crystal, shares, seed=seed), atoms=[vacancy])
 
@@ -90,10 +101,7 @@ def alloy(lattice="fcc", shares=None, repeat=None, seed=1, vacancy=7):
 def site_of_vacancy(system, lattice):
     """Where the vacancy is, from the atoms alone."""
     sites = sites_of(system, lattice)
-    number = sites.vacancy()
-    b = sites.box
-    x = [number // (b[1, 1] * b[2, 2]), number // b[2, 2] % b[1, 1], number % b[2, 2]]
-    return sites.positions(np.array([x]))[0]
+    return sites.positions(sites.place(sites.vacancy())[None])[0]
 
 
 def summed(model, system, lattice):
@@ -154,13 +162,23 @@ def turned(system):
 
 
 @pytest.mark.parametrize(
-    ("lattice", "jumps", "sites"), [("fcc", 12, [18, 60, 84]), ("bcc", 8, [14, 34, 58])]
+    ("lattice", "numbers"),
+    [
+        ("fcc", [12, 6, 24, 12, 24]),
+        ("bcc", [8, 6, 12, 24, 8]),
+        ("hcp", [6, 6, 6, 2, 6, 12]),
+    ],
 )
-def test_sites_near_a_jump(lattice, jumps, sites):
-    for shells in range(1, 6):
+def test_sites_near_a_jump(lattice, numbers):
+    jumps = JUMPS[lattice]
+    for shells in range(1 + (lattice == "hcp"), len(numbers) + 1):
         near = surroundings(lattice, shells)
         assert near.jumps == jumps
         assert len(near.offsets) < 256
+        assert np.bincount(near.shells)[1:].tolist() == numbers[:shells]
+        if lattice == "hcp":  # seen from the other end everything is inverted
+            check_hcp_orbits(near)
+            continue
         # the surroundings are the same seen from the other end of the jump
         for d in range(jumps):
             own = [*map(tuple, near.offsets - near.offsets[d])]
@@ -173,6 +191,24 @@ def test_sites_near_a_jump(lattice, jumps, sites):
                     assert near.shells[s] == near.others[e, t]
                 elif s != d:
                     assert near.orbits[d, s] == -1
+
+
+def check_hcp_orbits(near):
+    assert near.kinds.tolist() == [0] * 6 + [1] * 6
+    for d in range(12):
+        end = near.places(np.zeros(3, int), True)[d]
+        here = [*map(tuple, near.places(np.zeros(3, int), True))]
+        there = [*map(tuple, near.places(end, True))]
+        e = there.index((0, 0, 0))
+        assert near.kinds[e] == near.kinds[d]
+        for s, x in enumerate(here):
+            if s != d and x in there:
+                t = there.index(x)
+                assert near.orbits[d, s] == near.orbits[e, t]
+                assert near.shells[s] == near.others[e, t]
+                assert near.shells[t] == near.others[d, s]
+            elif s != d:
+                assert near.orbits[d, s] == -1
 
 
 def test_triangular_box():
@@ -190,19 +226,20 @@ def test_triangular_box():
         np.testing.assert_allclose(inside, np.rint(inside), atol=1e-9)
 
 
-@pytest.mark.parametrize("lattice", ["fcc", "bcc"])
+@pytest.mark.parametrize("lattice", ["fcc", "bcc", "hcp"])
 @pytest.mark.parametrize("saddles", [True, False])
 @pytest.mark.parametrize("turn", [False, True])
 def test_barriers_against_sums_in_space(lattice, saddles, turn):
-    model = some_model(lattice, saddles=saddles)
+    size = {"shells": 6, "size": 0.02} if lattice == "hcp" else {}
+    model = some_model(lattice, saddles=saddles, **size)
     system = alloy(lattice)
     if turn:
         system = turned(system)
     table = model.barrier(system)
-    assert len(table) == {"fcc": 12, "bcc": 8}[lattice]
+    assert len(table) == JUMPS[lattice]
     before = summed(model, system, lattice)
     top = {"Cu": 0.8, "Ni": 0.9, "Au": 1.0}
-    for row in table.head(4).iter_rows(named=True):
+    for row in table.gather([0, 1, 2, 7]).iter_rows(named=True):
         after = jumped(system, lattice, row["atom"])
         change = summed(model, after, lattice) - before
         assert row["barrier"] - row["reverse"] == pytest.approx(change, abs=1e-12)
@@ -226,58 +263,76 @@ def walk_of(model, system, temperature, **options):
     )
 
 
+def box_of(lattice, n):
+    """Sites of n^3 cells."""
+    if lattice == "hcp":
+        cell = np.array([[A, 0, 0], [-0.5 * A, 0.75**0.5 * A, 0], [0, 0, 0.5 * C]])
+        return Sites(cell, np.diag([n, n, 2 * n]), None, np.zeros(3), True)
+    cell = A * 0.5 * np.array(vacancy_model._CELLS[lattice][0], dtype=float)
+    return Sites(cell, np.diag([n, n, n]), None, np.zeros(3))
+
+
 class Chain:
     """One atom of the second element of a model and the vacancy in the first
     element, in a box of n^3 cells: the Markov chain of their separation, solved."""
 
     def __init__(self, model, temperature, n):
         near = surroundings(model.lattice, model.shells)
-        box = np.diag([n, n, n]).astype(np.int64)
-        cell = A * 0.5 * np.array(vacancy_model._CELLS[model.lattice][0], dtype=float)
-        sites = Sites(cell, box, np.zeros((0, 3), np.int64), np.zeros(3))
-        nu = 1e12 * np.array(list(model.prefactors.values()))
-        size = n**3
-        rates = np.zeros((size, size))
-        drift, square = np.zeros((size, 3)), np.zeros(size)
-        every = np.array(list(itertools.product(range(n), repeat=3)))
-        for i in range(1, size):  # the vacancy at the origin, the atom at i
+        sites = box_of(model.lattice, n)
+        size, two = sites.count, 1 + sites.alternate
+        nu = np.array([np.broadcast_to(v, two) for v in model.prefactors.values()])
+        nu = 1e12 * nu[:, near.kinds]
+        rates = np.zeros((two * size, two * size))
+        drift, square = np.zeros((two * size, 3)), np.zeros((two * size, 3))
+        every = np.array([sites.place(k) for k in range(size)])
+        shell = np.zeros((two, size), dtype=int)
+        real = np.ones(two * size, dtype=bool)
+        for state in range(two * size):  # the vacancy at the origin, or above it
+            layer, i = divmod(state, size)
+            hole = np.array([0, 0, layer])
+            places = near.places(hole, sites.alternate)
+            around = sites.index(places)
+            shell[layer, around] = near.shells
+            if i == layer:
+                real[state] = False
+                continue
             occupants = np.zeros(size, dtype=np.uint8)
             occupants[i] = 1
-            walk = model._walk(sites, occupants, 0, temperature=temperature, host=0)
+            walk = model._walk(sites, occupants, layer, temperature=temperature, host=0)
             forward, _ = walk.barriers()
             for d in range(near.jumps):
-                o = near.offsets[d].astype(np.int64)
-                element = int(sites.index(o[None])[0] == i)
-                k = nu[element] * math.exp(-forward[d] / (BOLTZMANN * temperature))
-                x = -o @ cell
+                element = int(around[d] == i)
+                k = nu[element, d] * math.exp(-forward[d] / (BOLTZMANN * temperature))
+                to = places[d]
+                above = to[2] % 2 if sites.alternate else 0
+                atom = hole if element else every[i]
+                j = above * size + sites.index((atom - to + [0, 0, above])[None])[0]
                 if element:
-                    j = sites.index(-o[None])[0]
-                    drift[i] += k * x
-                    square[i] += k * (x @ x)
-                else:
-                    j = sites.index((every[i] - o)[None])[0]
-                rates[i, j] += k
-        k, v, square = rates[1:, 1:], drift[1:], square[1:]
+                    x = sites.positions(hole[None])[0] - sites.positions(to[None])[0]
+                    drift[state] += k * x
+                    square[state] += k * x**2
+                rates[state, j] += k
+        k, v, square = rates[real][:, real], drift[real], square[real]
         self.total = k.sum(1)
         m = k - np.diag(self.total)
         a = m.T.copy()
         a[0] = 1.0
-        self.share = np.linalg.solve(a, np.eye(size - 1)[0])
+        self.share = np.linalg.solve(a, np.eye(len(a))[0])
         flux = self.share[:, None] * k
         self.violation = np.abs(flux - flux.T).max() / flux.max()
         g = m.copy()
         g[0] = self.share
         r = -v
         r[0] = 0.0
-        correlation = 2 * (self.share[:, None] * v * np.linalg.solve(g, r)).sum()
-        direct = self.share @ square
+        each = 2 * (self.share[:, None] * v * np.linalg.solve(g, r)).sum(0)
+        self.along = 1 - each / (self.share @ square)  # x, y and z
+        self.each = (self.share @ square - each) / 2  # Å²/s, along each
+        correlation, direct = each.sum(), (self.share @ square).sum()
         self.correlation = 1 - correlation / direct
         self.diffusion = (direct - correlation) / 6  # Å²/s, with the vacancy there
         self.solute_jumps = direct / (near_distance(model.lattice) ** 2)  # 1/s
         # the vacancy with the atom in none of its shells
-        shell = np.zeros(size, dtype=int)
-        shell[sites.index(near.offsets.astype(np.int64))] = near.shells
-        self.alone = shell[1:] == 0
+        self.alone = shell.ravel()[real] == 0
         self.matrix_share = self.share[self.alone].sum()
 
 
@@ -323,6 +378,46 @@ def test_correlation_of_an_atom_among_its_own(lattice, factor):
     error = np.std(found, ddof=1) / len(found) ** 0.5
     assert error < 0.02
     assert abs(np.mean(found) - factor) < 4 * error
+
+
+def test_correlation_in_hcp():
+    """Along a and along c, with equal rates against the values of Trinkle (2017),
+    arXiv 1608.01252, which do not depend on c / a, and with rare jumps in the plane
+    against the limits quoted there; then the walk, for rates that differ."""
+    zero = {("Mg", "Mg"): [0, 0], ("Mg", "Al"): [0, 0], ("Al", "Al"): [0, 0]}
+
+    def model(plane):
+        return VacancyJumpModel(
+            "hcp",
+            ["Mg", "Al"],
+            pairs=zero,
+            vacancy_pairs={"Mg": [0, 0], "Al": [0, 0]},
+            barriers={"Mg": (plane, 0.5), "Al": (plane, 0.5)},
+        )
+
+    for plane, expected in ((0.5, (0.781205, 0.781451)), (1.5, (0.644545, 0.653109))):
+        small, large = (Chain(model(plane), 600.0, n).along for n in (5, 7))
+        assert large[0] == pytest.approx(large[1])
+        limit = large + (large - small) * 5**3 / (7**3 - 5**3)
+        np.testing.assert_allclose(limit[[0, 2]], expected, atol=5e-4)
+    barriers = model(0.53)
+    chain = Chain(barriers, 600.0, 6)
+    system = alloy("hcp", {"Cu": 1.0}, repeat=(6, 6, 6))
+    system = system.with_columns(element=["Mg"] * len(system))
+    jumps, found = 40_000, []
+    for seed in range(30):
+        walk = walk_of(barriers, system, 600.0, seed=seed)
+        walk.run(jumps)
+        sites = sites_of(system, "hcp")
+        steps = walk.displacements.reshape(-1, 3)[sites.index(sites.places)]
+        moved = sites.positions(sites.places + steps) - sites.positions(sites.places)
+        found.append((moved**2).mean(0) / walk.time)
+    found = np.array(found) * len(system) / 2  # one atom beside the vacancy
+    found = np.stack([found[:, :2].mean(1), found[:, 2]], 1)
+    expected = np.array([chain.each[:2].mean(), chain.each[2]]) * len(system)
+    error = found.std(0, ddof=1) / len(found) ** 0.5
+    assert (error < 0.03 * expected).all()
+    assert (np.abs(found.mean(0) - expected) < 4 * error).all()
 
 
 def test_five_frequencies():
@@ -372,8 +467,8 @@ def test_walk_against_the_exact_chain():
     temperature, n = 600.0, 6
     model = binding_model()
     chain = Chain(model, temperature, n)
-    cell = A * 0.5 * np.array(vacancy_model._CELLS["fcc"][0], dtype=float)
-    sites = Sites(cell, np.diag([n] * 3).astype(np.int64), None, np.zeros(3))
+    sites = box_of("fcc", n)
+    cell = sites.cell
     occupants = np.zeros(n**3, dtype=np.uint8)
     occupants[40] = 1
     found = []
@@ -430,12 +525,7 @@ def test_averages_against_metropolis():
     system = alloy(shares={"Cu": 0.4, "Ni": 0.35, "Au": 0.25})
     sites, occupants, vacancy = model._placed(system)
     near = surroundings("fcc", 2)
-    b = sites.box
-    number = np.arange(sites.count)
-    x = np.stack(
-        [number // (b[1, 1] * b[2, 2]), number // b[2, 2] % b[1, 1], number % b[2, 2]],
-        1,
-    )
+    x = np.array([sites.place(k) for k in range(sites.count)])
     close = near.shells > 0
     around = np.stack([sites.index(x + o) for o in near.offsets[close]], 1)
     shell = near.shells[close] - 1
@@ -545,9 +635,10 @@ def test_same_jumps_wherever_the_crystal_lies():
     )
 
 
-def test_atoms_go_where_they_moved():
-    model = some_model("bcc")
-    system = turned(alloy("bcc", repeat=6))
+@pytest.mark.parametrize("lattice", ["bcc", "hcp"])
+def test_atoms_go_where_they_moved(lattice):
+    model = some_model(lattice, shells=6 if lattice == "hcp" else 3)
+    system = turned(alloy(lattice, repeat=6))
     rng = np.random.default_rng(0)
     shaken = system.with_columns(
         positions=system["positions"] + rng.uniform(-0.2, 0.2, (len(system), 3)),
@@ -567,13 +658,59 @@ def test_atoms_go_where_they_moved():
     # the sites found among the shaken atoms lie a little beside the first ones
     np.testing.assert_allclose(away, np.tile(away[0], (len(away), 1)), atol=1e-9)
     assert np.abs(away[0]).max() < 0.05
-    sites = sites_of(out, "bcc")
+    sites = sites_of(out, lattice)
     assert sites.vacancy() >= 0
     assert np.abs(out["displacements"]).max() > 5.0
     row = result.records.row(-1, named=True)
     assert row["jumps_Cu"] + row["jumps_Ni"] + row["jumps_Au"] == 30_000
-    energy = summed(model, out, "bcc") - summed(model, system, "bcc")
+    energy = summed(model, out, lattice) - summed(model, system, lattice)
     assert row["energy"] == pytest.approx(energy, abs=1e-8)
+
+
+@pytest.mark.parametrize("ratio", [1.5, 1.55, 1.8, 1.856, 1.886, 1.94])
+def test_hcp_far_from_ideal(ratio):
+    """As zinc and cadmium: turned, in an oblique box and shaken."""
+    crystal = build_crystal("hcp", 3.0, c=3.0 * ratio, elements="Zn", repeat=(6, 6, 4))
+    system = turned(add_vacancies(crystal, atoms=[11]))
+    rng = np.random.default_rng(1)
+    shaken = system.with_columns(
+        positions=system["positions"] + rng.uniform(-0.2, 0.2, (len(system), 3))
+    )
+    sites = sites_of(shaken, "hcp")
+    away = sites.positions(sites.places) - system["positions"]
+    assert np.linalg.norm(away, axis=1).max() < 0.1
+    near = surroundings("hcp", 2).places(sites.place(sites.vacancy()), True)[:12]
+    hole = sites.positions(sites.place(sites.vacancy())[None])
+    lengths = np.linalg.norm(sites.positions(near) - hole, axis=1)
+    beside = 3.0 * (1 / 3 + ratio**2 / 4) ** 0.5
+    np.testing.assert_allclose(lengths, [3.0] * 6 + [beside] * 6, atol=0.05)
+
+
+def test_what_is_no_hcp():
+    def refused(match, system):
+        with pytest.raises(InvalidParameter, match=match):
+            sites_of(system, "hcp")
+
+    for lattice in ("fcc", "bcc"):
+        refused("no atom has the neighbors", alloy(lattice))
+        with pytest.raises(InvalidParameter, match=f"whole {lattice} crystal"):
+            sites_of(alloy("hcp"), lattice)
+    for ratio in (1.4, 2.0):
+        crystal = build_crystal(
+            "hcp", 3.0, c=3 * ratio, elements="Zn", repeat=(6, 6, 4)
+        )
+        refused(f"c / a is {ratio:.3f}, beyond 1.5 to 1.95", crystal)
+    system = alloy("hcp")
+    strain = np.diag([1.2, 1.0, 1.0])
+    refused(
+        "strained",
+        system.with_columns(positions=system["positions"] @ strain).with_box(
+            np.asarray(system.box.matrix) @ strain
+        ),
+    )
+    box = np.asarray(system.box.matrix).copy()
+    box[2] *= 1.125
+    refused("whole number of cells", system.with_box(box))
 
 
 def test_run_goes_on(tmp_path):
@@ -805,7 +942,9 @@ def test_refused_models():
         with pytest.raises(InvalidParameter, match=match):
             VacancyJumpModel(lattice, elements, **(good | changes))
 
-    refused("fcc or bcc", lattice="hcp")
+    refused("fcc, bcc or hcp", lattice="sc")
+    refused("2 to 6 shells", lattice="hcp")
+    refused("a number for each element$", barriers={"Cu": (0.6, 0.5), "Ni": 0.5})
     refused("different symbols", elements=("Cu", "Cu"))
     refused("different symbols", elements=5)
     refused("pairs must give", elements="Cu")
@@ -821,13 +960,45 @@ def test_refused_models():
     refused("positive, in THz", prefactors={"Cu": 1.0, "Ni": -1.0})
 
 
-@pytest.mark.parametrize("lattice", ["fcc", "bcc"])
+def test_two_kinds_of_jumps_in_hcp(tmp_path):
+    zero = {("Ti", "Ti"): [0, 0], ("Ti", "Al"): [0, 0], ("Al", "Al"): [0, 0]}
+    options = dict(pairs=zero, vacancy_pairs={"Ti": [0, 0], "Al": [0.1, 0.2]})
+    model = VacancyJumpModel(
+        "hcp",
+        ["Ti", "Al"],
+        barriers={"Ti": (0.7, 0.8), "Al": 0.5},
+        prefactors={"Ti": 10.0, "Al": (5.0, 6.0)},
+        **options,
+    )
+    np.testing.assert_array_equal(model.barriers["Ti"], [0.7, 0.8])
+    np.testing.assert_array_equal(model.barriers["Al"], [0.5, 0.5])
+    np.testing.assert_array_equal(model.prefactors["Al"], [5.0, 6.0])
+    system = alloy("hcp", {"Cu": 1.0})
+    system = system.with_columns(element=["Ti"] * len(system))
+    table = model.barrier(system)
+    away = system.box.minimum_image(
+        system["positions"][table["atom"].to_numpy()] - site_of_vacancy(system, "hcp")
+    )
+    flat = np.abs(away[:, 2]) < 0.1
+    assert flat.sum() == 6
+    np.testing.assert_allclose(table["barrier"], np.where(flat, 0.7, 0.8))
+    path = tmp_path / "model.json"
+    model.write(path)
+    assert VacancyJumpModel.read(path).barrier(system).equals(table)
+    with pytest.raises(InvalidParameter, match="or two, in the plane"):
+        VacancyJumpModel(
+            "hcp", ["Ti", "Al"], barriers={"Ti": (1, 2, 3), "Al": 0.5}, **options
+        )
+
+
+@pytest.mark.parametrize("lattice", ["fcc", "bcc", "hcp"])
 def test_fit_finds_the_model_its_jumps_came_from(lattice):
     """Broken bonds, a case of what is fitted: barriers of a ternary and not of the
     energies, which the jumps leave open in part."""
     model = some_model(lattice, size=0.01)
     counts = vacancy_model._Counts(lattice, 3, 3)
     near, rng = counts.near, np.random.default_rng(0)
+    kinds = 2 if lattice == "hcp" else 1
     system, jumps = alloy(lattice), []
     sites, occupants, vacancy = model._placed(system)
     for _ in range(800):
@@ -836,17 +1007,12 @@ def test_fit_finds_the_model_its_jumps_came_from(lattice):
         )
         walk = model._walk(sites, mixed, vacancy, temperature=300.0, host=0)
         d = int(rng.integers(near.jumps))
-        b = sites.box
-        x = [
-            vacancy // (b[1, 1] * b[2, 2]),
-            vacancy // b[2, 2] % b[1, 1],
-            vacancy % b[2, 2],
-        ]
-        around = mixed[sites.index(np.array(x) + near.offsets)]
+        places = near.places(sites.place(vacancy), sites.alternate)
+        around = mixed[sites.index(places)]
         forward, back = walk.barriers()
         jumps.append((int(around[d]), d, around, forward[d], back[d]))
     found = vacancy_model._fitted(
-        lattice, model.elements, 3, jumps, np.full(3, 10.0), 2, 1
+        lattice, model.elements, 3, jumps, np.full((3, kinds), 10.0), 2, 1
     )
     assert found.fit.error < 2e-3
     assert found.fit.spread > 0.1
@@ -857,16 +1023,17 @@ def test_fit_finds_the_model_its_jumps_came_from(lattice):
         np.testing.assert_allclose(table[name], expected[name], atol=4e-3)
 
 
-@pytest.mark.parametrize("lattice", ["fcc", "bcc"])
+@pytest.mark.parametrize("lattice", ["fcc", "bcc", "hcp"])
 def test_fit_to_a_potential(lattice, tmp_path):
-    names = {"fcc": ("Cu", "Ni"), "bcc": ("Fe", "Cr")}[lattice]
-    length = {"fcc": 3.6, "bcc": 2.87}[lattice]
-    crystal = build_crystal(lattice, length, elements=names[0], repeat=(5, 5, 5))
+    names = {"fcc": ("Cu", "Ni"), "bcc": ("Fe", "Cr"), "hcp": ("Ti", "Al")}[lattice]
+    length = {"fcc": 3.6, "bcc": 2.87, "hcp": 2.93}[lattice]
+    shells = 2 if lattice == "hcp" else 1
+    crystal = build_crystal(lattice, length, elements=names[0], repeat=(6, 6, 6))
     system = random_alloy(crystal, {names[0]: 0.8, names[1]: 0.2}, seed=1)
     potential = EAM.zhou(list(names))
     log = tmp_path / "fit.log"
     model = fit_vacancy_jumps(
-        system, potential, temperature=800.0, shells=1, jumps=12, seed=1, log=log
+        system, potential, temperature=800.0, shells=shells, jumps=12, seed=1, log=log
     )
     assert model.elements == names and model.lattice == lattice
     bands = model.fit.bands
@@ -879,7 +1046,13 @@ def test_fit_to_a_potential(lattice, tmp_path):
     assert rows.shape == (12, 6)
     assert "4 %" not in log.read_text()
     again = fit_vacancy_jumps(
-        system, potential, temperature=800.0, shells=1, jumps=12, seed=1, parallel=2
+        system,
+        potential,
+        temperature=800.0,
+        shells=shells,
+        jumps=12,
+        seed=1,
+        parallel=2,
     )
     np.testing.assert_allclose(again.fit.bands["barrier"], bands["barrier"], atol=1e-6)
     path = tmp_path / "model.json"
@@ -897,7 +1070,14 @@ def test_one_band_gives_the_barrier_of_the_fit():
     crystal = build_crystal("fcc", 3.615, elements="Cu", repeat=(4, 4, 4))
     potential = EAM.zhou(["Cu", "Ni"])
     bands = vacancy_model._Bands(
-        potential, "fcc", 3.615, ("Cu", "Ni"), np.array([0.999, 0.001]), 1, 500.0, 3
+        potential,
+        "fcc",
+        {"a": 3.615},
+        ("Cu", "Ni"),
+        np.array([0.999, 0.001]),
+        1,
+        500.0,
+        3,
     )
     found = bands(0)
     assert found[0] in (0, 1)
@@ -961,15 +1141,16 @@ def test_refused_fits():
             fit_vacancy_jumps(given, potential, **({"temperature": 500.0} | changes))
 
     refused("temperature", temperature=0)
-    refused("shells must be at most 5", shells=6)
+    refused("shells must be from 1 to 5", shells=6)
+    refused("shells must be", shells=0)
     refused("jumps must be", jumps=3)
     refused("seed", seed=-1)
     refused("parallel", parallel=0)
     refused("two elements", given=crystal)
     refused("no element", given=crystal.drop("element"), error=MissingProperty)
-    hcp = build_crystal("hcp", 2.5, elements="Cu", repeat=(6, 6, 4))
-    hcp = random_alloy(hcp, {"Cu": 0.9, "Ni": 0.1}, seed=1)
-    refused("fcc or bcc crystal", given=hcp)
+    other = build_crystal("diamond", 3.6, elements="Cu", repeat=(4, 4, 4))
+    other = random_alloy(other, {"Cu": 0.9, "Ni": 0.1}, seed=1)
+    refused("fcc, bcc or hcp crystal", given=other)
 
 
 def test_kernel_refuses_numbers_that_do_not_fit():
@@ -981,8 +1162,9 @@ def test_kernel_refuses_numbers_that_do_not_fit():
         shells=np.array([1, 1], np.int32),
         saddle=np.zeros(4),
         half=np.zeros(4),
-        barriers=np.ones(1),
-        prefactors=np.ones(1),
+        barriers=np.ones(2),
+        prefactors=np.ones(2),
+        alternate=False,
         beta=1.0,
         occupants=np.zeros(216, np.uint8),
         vacancy=0,
@@ -1000,6 +1182,14 @@ def test_kernel_refuses_numbers_that_do_not_fit():
         ({"box": np.zeros(9, np.int64)}, "triangle"),
         ({"occupants": np.ones(216, np.uint8)}, "fit together"),
         ({"offsets": np.array([1, 0, 0, 1, 0, 0], np.int32)}, "own image"),
+        ({"barriers": np.ones(3)}, "fit together"),
+        (
+            {
+                "alternate": True,
+                "box": np.diag([6, 12, 3]).ravel(),
+            },
+            "whole cells of two",
+        ),
     ):
         with pytest.raises(ValueError, match=match):
             native.VacancyWalk(**(good | change))
@@ -1011,6 +1201,8 @@ def test_kernel_refuses_numbers_that_do_not_fit():
                 | {
                     "offsets": line,
                     "shells": np.ones(14, np.int32),
+                    "barriers": np.ones(14),
+                    "prefactors": np.ones(14),
                     "saddle": np.zeros(14 * 14),
                     "half": np.zeros(14 * 14),
                 }

@@ -4,6 +4,8 @@
 
 ::: mdapy.build.build_crystal
 
+::: mdapy.build.build_from_space_group
+
 ::: mdapy.build.STRUCTURES
     options:
       show_attribute_values: false

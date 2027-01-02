@@ -9,6 +9,11 @@
   the site labels, charges, occupancies, displacement parameters, disorder groups and magnetic
   moments, reads magnetic CIF, and takes the operations of a space group named by its symbol.
   Reading a PDB returns chains, occupancies, temperature factors, charges and `ANISOU` records.
+- New: [more crystal structures](../structures/build/crystals.md). `build_crystal` also builds
+  L1<sub>0</sub>, D0<sub>3</sub>, L2<sub>1</sub>, D0<sub>19</sub>, D0<sub>22</sub>, A15, the Laves
+  phases C14, C15 and C36, spinel, body-centered tetragonal, omega and NiAs. The new function
+  `build_from_space_group` builds any crystal from its space group, lattice parameters and
+  inequivalent atoms.
 - New: [quasiparticle energies with GW](../dft/gw.md). `ElectronicStructure.gw` computes the band
   gap and the bands of semiconductors and insulators in the one-shot GW approximation, from all bands
   of the plane waves and at the exact frequencies, without a plasmon pole. It takes the limit of the

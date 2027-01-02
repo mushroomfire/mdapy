@@ -12,12 +12,13 @@ from collections.abc import Iterator
 import numpy as np
 import polars as pl
 
+from mdapy._orbit import cell_matrix
 from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.core.topology import Topology
 from mdapy.elements import ELEMENT_DTYPE, SYMBOLS
 from mdapy.errors import FileFormatError
-from mdapy.io._cif import _ISOTOPES, _cell, _hydrogen
+from mdapy.io._cif import _ISOTOPES, _hydrogen
 from mdapy.io._files import Source
 from mdapy.io._hybrid36 import decode
 from mdapy.io._pdb_write import write_pdb
@@ -69,7 +70,7 @@ def _crystal(text: str, name: str, line: int) -> np.ndarray | None:
         _number(text[a:b], "a cell parameter", name, line)
         for a, b in ((6, 15), (15, 24), (24, 33), (33, 40), (40, 47), (47, 54))
     ]
-    return None if parameters[:3] == [1.0, 1.0, 1.0] else _cell(*parameters)
+    return None if parameters[:3] == [1.0, 1.0, 1.0] else cell_matrix(*parameters)
 
 
 def _header(source: Source) -> np.ndarray | None:

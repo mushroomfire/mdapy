@@ -12,6 +12,7 @@ from collections.abc import Iterator
 import numpy as np
 import polars as pl
 
+from mdapy._orbit import cell_matrix, site_images
 from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.elements import ATOMIC_MASSES, ELEMENT_DTYPE, SYMBOLS
@@ -186,24 +187,6 @@ def _digits(words: list[str]) -> np.ndarray:
     return np.array(units)
 
 
-def _cell(a, b, c, alpha, beta, gamma) -> np.ndarray:
-    """Lattice vectors of cell parameters: a along x, b in the xy plane."""
-    cosines = []
-    for angle in (alpha, beta, gamma):
-        # right angles exactly, so that orthogonal cells stay so
-        cosines.append(0.0 if abs(angle - 90.0) < 1e-10 else np.cos(np.radians(angle)))
-    ca, cb, cg = cosines
-    sg = np.sin(np.radians(gamma))
-    cy = (ca - cb * cg) / sg
-    return np.array(
-        [
-            [a, 0.0, 0.0],
-            [b * cg, b * sg, 0.0],
-            [c * cb, c * cy, c * np.sqrt(1.0 - cb * cb - cy * cy)],
-        ]
-    )
-
-
 def _operation(text: str) -> tuple[np.ndarray, np.ndarray]:
     """Rotation and translation of a symmetry operation such as -x+1/2,y,z."""
     rows = text.replace(" ", "").lower().split(",")
@@ -251,37 +234,6 @@ def _hydrogen(symbols: list[str]) -> tuple[list[str], list[pl.Series]]:
     if min(masses) <= 0:  # of the unknown element X
         return elements, []
     return elements, [pl.Series("mass", masses, dtype=pl.Float64)]
-
-
-def _images(
-    fraction: np.ndarray, error: np.ndarray, operations: list, matrix: np.ndarray
-) -> list[np.ndarray]:
-    """The atoms of a site in the cell: its images by the operations, those that
-    the errors of its coordinates may have parted as one atom at their mean."""
-    first: list[np.ndarray] = []  # of each atom, the first image and its rotation,
-    rotations: list[np.ndarray] = []
-    offsets: list[list[np.ndarray]] = []  # and all its images relative to it
-    for rotation, translation in operations:
-        image = rotation @ fraction + translation
-        image -= np.floor(image)
-        if first:
-            offset = image - np.array(first)
-            offset -= np.round(offset)
-            distance = np.linalg.norm(offset @ matrix, axis=1)
-            allowed = np.abs(rotation - np.array(rotations)) @ error + 1e-9
-            one = (distance < TOLERANCE) | (
-                (distance < CLOSE) & (np.abs(offset) <= allowed).all(axis=1)
-            )
-            if one.any():
-                k = int(np.flatnonzero(one)[distance[one].argmin()])
-                offsets[k].append(offset[k])
-                continue
-        first.append(image)
-        rotations.append(rotation)
-        offsets.append([np.zeros(3)])
-    sites = [a + np.mean(o, axis=0) for a, o in zip(first, offsets)]
-    sites = [s - np.floor(s) for s in sites]
-    return [np.where(s < 1.0, s, 0.0) for s in sites]  # a rounding error below 0
 
 
 def _warn_of_close_atoms(
@@ -555,7 +507,7 @@ def _read(source: Source, position: FramePosition) -> System:
         else 90.0
         for k in ("alpha", "beta", "gamma")
     ]
-    matrix = _cell(*lengths, *angles)
+    matrix = cell_matrix(*lengths, *angles)
     if not np.isfinite(matrix).all() or abs(np.linalg.det(matrix)) < 1e-12:
         raise FileFormatError(
             f"data_{block} has no cell of volume", name, position[1] + 1
@@ -638,7 +590,10 @@ def _read(source: Source, position: FramePosition) -> System:
             lines["_atom_site_moment_label"],
         )
 
-    found = [_images(f, e, operations, matrix) for f, e in zip(fractions, errors)]
+    found = [
+        site_images(f, e, operations, matrix, TOLERANCE, CLOSE)
+        for f, e in zip(fractions, errors)
+    ]
     site = np.repeat(
         np.arange(len(found)), np.array([len(f) for f in found], dtype=int)
     )

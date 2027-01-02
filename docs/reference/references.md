@@ -180,6 +180,12 @@ Stafström, Negative Poisson's ratios as a common feature of cubic metals, *Natu
 [doi:10.1038/32842](https://doi.org/10.1038/32842)
 { #baughman1998 }
 
+**Beardmore and Grønbech-Jensen (1999).** K. M. Beardmore and N. Grønbech-Jensen, An efficient
+molecular dynamics scheme for predicting dopant implant profiles in semiconductors, *Nucl. Instrum.
+Methods Phys. Res. B* **153**, 391 (1999).
+[doi:10.1016/S0168-583X(99)00203-7](https://doi.org/10.1016/S0168-583X(99)00203-7)
+{ #beardmore1999 }
+
 **Becke and Edgecombe (1990).** A. D. Becke and K. E. Edgecombe, A simple measure of
 electron localization in atomic and molecular systems, *J. Chem. Phys.* **92**, 5397
 (1990).
@@ -1751,6 +1757,11 @@ cascades in elemental semiconductors and fcc metals, *Phys. Rev. B* **57**,
 [doi:10.1103/PhysRevB.57.7556](https://doi.org/10.1103/PhysRevB.57.7556)
 { #nordlund1998 }
 
+**Nordlund et al. (2016).** K. Nordlund, F. Djurabekova and G. Hobler, Large fraction of crystal
+directions leads to ion channeling, *Phys. Rev. B* **94**, 214109 (2016).
+[doi:10.1103/PhysRevB.94.214109](https://doi.org/10.1103/PhysRevB.94.214109)
+{ #nordlund2016 }
+
 **Nordlund et al. (2018).** K. Nordlund, S. J. Zinkle, A. E. Sand, F. Granberg,
 R. S. Averback, R. Stoller, T. Suzudo, L. Malerba, F. Banhart, W. J. Weber, F.
 Willaime, S. L. Dudarev and D. Simeone, Improving atomic displacement and replacement
@@ -1758,6 +1769,11 @@ calculations with physically realistic damage models, *Nat. Commun.* **9**, 1084
 (2018).
 [doi:10.1038/s41467-018-03415-5](https://doi.org/10.1038/s41467-018-03415-5)
 { #nordlund2018 }
+
+**Nordlund et al. (2025).** K. Nordlund, S. Lehtola and G. Hobler, Repulsive interatomic potentials
+calculated at three levels of theory, *Phys. Rev. A* **111**, 032818 (2025).
+[doi:10.1103/PhysRevA.111.032818](https://doi.org/10.1103/PhysRevA.111.032818)
+{ #nordlund2025 }
 
 **Norman and Filinov (1969).** G. E. Norman and V. S. Filinov, Investigations of phase
 transitions by a Monte Carlo method, *High Temp.* **7**, 216 (1969).
@@ -2049,6 +2065,11 @@ Projection of plane-wave calculations into atomic orbitals,
 *Solid State Commun.* **95**, 685 (1995).
 [doi:10.1016/0038-1098(95)00341-X](https://doi.org/10.1016/0038-1098(95)00341-X)
 { #sanchezportal1995 }
+
+**Sand et al. (2019).** A. E. Sand, R. Ullah and A. A. Correa, Heavy ion ranges from
+first-principles electron dynamics, *npj Comput. Mater.* **5**, 43 (2019).
+[doi:10.1038/s41524-019-0180-5](https://doi.org/10.1038/s41524-019-0180-5)
+{ #sand2019 }
 
 **Sandratskii (1991).** L. M. Sandratskii, Symmetry analysis of electronic states for
 crystals with spiral magnetic order. I. General properties, *J. Phys.: Condens. Matter*

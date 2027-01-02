@@ -5,10 +5,10 @@
 
 """Simulations: energy minimization, minimum energy paths, saddle points, parallel tempering
 and molecular dynamics, in MDAPY or in LAMMPS, with the controls of a run in
-``mdapy.simulation.controls``, Monte Carlo in ``mdapy.simulation.monte_carlo`` and the
-rate theory of radiation damage in ``mdapy.simulation.rate_theory``. The
-properties that these give, such as elastic constants or free energies, are in
-``mdapy.properties``."""
+``mdapy.simulation.controls``, Monte Carlo in ``mdapy.simulation.monte_carlo``, the
+rate theory of radiation damage in ``mdapy.simulation.rate_theory`` and the ranges of
+ions in ``mdapy.simulation.ion_ranges``. The properties that these give, such as elastic
+constants or free energies, are in ``mdapy.properties``."""
 
 from mdapy.simulation._dimer import DimerResult, dimer
 from mdapy.simulation._dynamics import MolecularDynamics

@@ -24,6 +24,7 @@ import mdapy as mp
 - [Simulation](simulation.md): `mdapy.simulation`, energy minimization, minimum energy
   paths and molecular dynamics, and `mdapy.simulation.controls`
 - [Monte Carlo](monte-carlo.md): `mdapy.simulation.monte_carlo`
+- [Ranges of ions](ion-ranges.md): `mdapy.simulation.ion_ranges`, how deep fast ions go
 - [Rate theory](rate-theory.md): `mdapy.simulation.rate_theory`, cluster dynamics of radiation
   defects
 

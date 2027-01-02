@@ -67,6 +67,7 @@
 #include "identify/planar_faults.h"
 #include "identify/ptm.h"
 #include "identify/structure.h"
+#include "ions/ranges.h"
 #include "io/text.h"
 #include "monte_carlo/exchange.h"
 #include "monte_carlo/nep_swaps.h"
@@ -2749,6 +2750,78 @@ void clusters_in_time() {
 
 }  // namespace
 
+void ranges_of_ions() {
+    using namespace mdapy::ions;
+    // V = 2744 (1 - r / c)^3 / r with the cutoff c = 3, for silicon
+    const auto made = [&](double power) {
+        Layer layer{.cell = {4, 0, 0, 0, 4, 0, 0, 0, 4},
+                    .frames = {{.places = {0, 0, 0, 0.5, 0.5, 0.5}, .kinds = {0, 0}}},
+                    .roots = {0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1},
+                    .thickness = 4000.0,
+                    .repeated = true,
+                    .shifted = true,
+                    .energies = {1e4},
+                    .stopping = {10.0},
+                    .norm = 1.0};
+        return Target({layer},
+                      {.coefficients = {1.0, -3.0, 3.0, -1.0},
+                       .count = 1,
+                       .charges = {2744.0},
+                       .shifts = {0.0},
+                       .slopes = {0.0},
+                       .cutoffs = {3.0},
+                       .inverse_masses = {1.0 / 3e-3}},
+                      {.on = true,
+                       .power = power,
+                       .densities = {},
+                       .factors = {},
+                       .electrons = {1.0, 0.5, 0.0},
+                       .points = 2},
+                      3e-3);
+    };
+    const Target target = made(0.5);
+    const std::size_t count = 200;
+    std::vector<double> positions, directions, energies(count, 2e3);
+    for (std::size_t i = 0; i < count; ++i) {
+        positions.insert(positions.end(), {0.02 * static_cast<double>(i), 1.0, -3.0});
+        directions.insert(directions.end(), {0.0, 0.0, 1.0});
+    }
+    const auto run = [&](int threads, mdapy::CancelToken* token = nullptr) {
+        mdapy::set_num_threads(threads);
+        return target.run(7, 0, positions, directions, energies, 10.0,
+                          {.cancel = token, .monitor = {}});
+    };
+    const Flights one = run(1);
+    check(one.ions.size() == count && !one.recoils.empty(), "every ion has an end");
+    for (const Ion& ion : one.ions) check(ion.violation < 1e-3, "the energy of an ion is kept");
+    for (int threads : {2, 3, 8}) {
+        const Flights many = run(threads);
+        bool same = many.recoils.size() == one.recoils.size() &&
+                    many.losses.sums == one.losses.sums;
+        for (std::size_t i = 0; i < count && same; ++i) {
+            same = many.ions[i].position[2] == one.ions[i].position[2] &&
+                   many.ions[i].electronic == one.ions[i].electronic;
+        }
+        for (std::size_t i = 0; i < one.recoils.size() && same; ++i) {
+            same = many.recoils[i].ion == one.recoils[i].ion &&
+                   many.recoils[i].energy == one.recoils[i].energy;
+        }
+        check(same, "the ranges do not depend on the threads");
+    }
+    const auto first = target.mean_factor(0, 20000, 3, {});  // on 8 threads
+    mdapy::set_num_threads(1);
+    check(first == target.mean_factor(0, 20000, 3, {}),
+          "the mean of the local stopping does not depend on the threads");
+
+    mdapy::CancelToken token;
+    std::thread stopper([&] { token.cancel(); });
+    try {
+        run(4, &token);
+    } catch (const mdapy::Cancelled&) {
+    }
+    stopper.join();
+}
+
 int main() {
     loops_and_reductions();
     density_of_electrons();
@@ -2760,6 +2833,7 @@ int main() {
     spins_of_a_box();
     paths_of_an_electron();
     clusters_in_time();
+    ranges_of_ions();
     idle_and_partial_pools();
     progress_cancellation_and_errors();
     nested_and_concurrent_regions();

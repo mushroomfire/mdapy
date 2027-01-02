@@ -213,6 +213,7 @@ plugins:
             Deposition: 沉积
             Electronic stopping: 电子阻止
             Two-temperature model: 双温模型
+            Ranges of ions: 离子射程与沟道效应
             Cluster dynamics: 团簇动力学
             Rate theory: 速率理论
             Spins and quantum nuclei: 自旋与量子原子核
@@ -897,6 +898,7 @@ nav:
           - Deposition: simulation/deposition.md
           - Electronic stopping: simulation/electronic-stopping.md
           - Two-temperature model: simulation/two-temperature.md
+          - Ranges of ions: simulation/ion-ranges.md
           - Cluster dynamics: simulation/cluster-dynamics.md
       - Spins and quantum nuclei:
           - Spin-lattice MD: simulation/spin-lattice.md
@@ -1094,6 +1096,7 @@ nav:
           - Potentials: reference/api/calculators.md
           - Simulation: reference/api/simulation.md
           - Monte Carlo: reference/api/monte-carlo.md
+          - Ranges of ions: reference/api/ion-ranges.md
           - Rate theory: reference/api/rate-theory.md
           - Properties:
               - Defects: reference/api/properties/defects.md

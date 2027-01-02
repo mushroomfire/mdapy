@@ -68,6 +68,9 @@ NB_MODULE(_core, m) {
     nb::module_ orbital_free = m.def_submodule("orbital_free", "Orbital-free DFT on the processor.");
     mdapy::bindings::bind_orbital_free_host(orbital_free);
 
+    nb::module_ ions = m.def_submodule("ions", "Ranges of ions.");
+    mdapy::bindings::bind_ions(ions);
+
     nb::module_ rate_theory = m.def_submodule("rate_theory", "Cluster dynamics.");
     mdapy::bindings::bind_rate_theory(rate_theory);
 

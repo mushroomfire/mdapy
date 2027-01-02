@@ -2788,10 +2788,22 @@ E = -\sum_{i \ne j} \mathbf e_i \cdot J_{ij}\, \mathbf e_j
 <p class="admonition-title">从其他程序换算</p>
 <p>求和时每对原子计两次。如果某个程序每对只计一次，它的 J 是 MDAPY 的两倍。如果它把能量写成 <span class="arithmatex">\(+\mathbf D_{ij} \cdot (\mathbf e_i \times \mathbf e_j)\)</span>，它的 <strong>D</strong> 符号相反。两者都成立时，<span class="arithmatex">\(\mathbf D_\mathrm{MDAPY} = -\mathbf D / 2\)</span>。</p>
 </div>
-<div class="admonition warning">
-<p class="admonition-title">分子动力学暂不支持</p>
-<p>键的列表、<code>dmi</code> 和按类型给的值可用于 <code>compute</code> 和 <a href="../spin-monte-carlo/"><code>spin_monte_carlo</code></a>，不能用于 <code>MolecularDynamics</code>，后者会拒绝它们。</p>
-</div>
+<p>在分子动力学中，请用 <a href="../controls/"><code>Hold</code></a> 固定所有原子，使原子对的矢量始终与键相符。这时只有磁矩运动，下面是一个有 Dzyaloshinskii–Moriya 相互作用的磁体：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation.controls</span><span class="w"> </span><span class="kn">import</span> <span class="n">Hold</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">a</span> <span class="o">=</span> <span class="mf">3.0</span>  <span class="c1"># Å</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">magnet</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"sc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Fe"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">magnet</span> <span class="o">=</span> <span class="n">magnet</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">magmoms</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">([</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.1</span><span class="p">],</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">magnet</span><span class="p">),</span> <span class="mi">1</span><span class="p">)))</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">bonds</span> <span class="o">=</span> <span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>  <span class="c1"># along x, y and z</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">chiral</span> <span class="o">=</span> <span class="n">SpinHamiltonian</span><span class="p">(</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    <span class="p">(</span><span class="n">bonds</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.010</span><span class="p">,</span> <span class="mf">0.010</span><span class="p">,</span> <span class="mf">0.010</span><span class="p">]),</span> <span class="mf">3.1</span><span class="p">,</span> <span class="n">dmi</span><span class="o">=</span><span class="p">(</span><span class="n">bonds</span><span class="p">,</span> <span class="mf">0.002</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)),</span> <span class="n">anisotropy</span><span class="o">=</span><span class="mf">5e-4</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="p">)</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="n">still</span> <span class="o">=</span> <span class="n">Hold</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">magnet</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">))</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">magnet</span><span class="p">,</span> <span class="n">chiral</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.001</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="n">thermo</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="p">[</span><span class="n">still</span><span class="p">,</span> <span class="n">SpinLangevin</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)])</span>
+</code></pre></div>
+<p>交换作用是曲线时，按类型给的 <code>anisotropy</code> 和 <code>axis</code> 也可以用于移动的原子。使用键的列表或 <code>dmi</code> 时，盒子必须足够厚，不能让原子通过张量成为自己的近邻。</p>
 <h3 id="the-bath-of-the-moments">磁矩的热浴<a class="headerlink" href="#the-bath-of-the-moments" title="Permanent link">&para;</a></h3>
 <p><code>mdapy.simulation.controls</code> 中的 <code>SpinLangevin(temperature, damping, *, longitudinal=None, precession=True, seed=None)</code> 通过 <code>controls</code> 传给 <code>run</code> 或 <code>iterate</code>，一段模拟只能有一个。</p>
 <table>
@@ -2892,7 +2904,7 @@ E = -\sum_{i \ne j} J(r_{ij})\,(\mathbf e_i \cdot \mathbf e_j - 1)
 \]</div>
 <ul>
 <li>求和时每个原子对算两次，由自旋螺旋得到的各壳层交换作用通常就是这样定义的。<code>offset=False</code> 时去掉 −1。最后一个求和是 <code>landau</code> 的能量。磁矩为零的原子不参与。</li>
-<li>按壳层给的交换作用不对原子产生力。这时每个原子都必须用 <a href="../controls/"><code>Hold</code></a> 固定，只有磁矩运动。</li>
+<li>按壳层给的交换作用和逐键给出的各项都不对原子产生力。这时每个原子都必须用 <a href="../controls/"><code>Hold</code></a> 固定，只有磁矩运动。</li>
 <li>盒子的第一个矢量必须沿 x，第二个必须在 xy 平面内，这样易轴和磁场才沿你给的方向。</li>
 <li>磁矩是经典的。低温时，它们失去有序的速度比真实磁体快，因为真实磁体的自旋波遵循 Bose–Einstein 统计。</li>
 </ul>
@@ -2948,7 +2960,7 @@ E = -\sum_{i \ne j} J(r_{ij})\,(\mathbf e_i \cdot \mathbf e_j - 1)
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td><code>Overlay</code> 中有两个 <code>SpinHamiltonian</code>，使用按壳层给的交换作用时原子在移动，用键的列表、<code>dmi</code> 或按类型给的各向异性时磁矩在运动，或者盒子的第一个矢量不沿 x 或第二个不在 xy 平面内</td>
+<td><code>Overlay</code> 中有两个 <code>SpinHamiltonian</code>，使用按壳层给的交换作用、键的列表或 <code>dmi</code> 时原子或盒子在变动，盒子太薄使原子通过张量成为自己的近邻，或者盒子的第一个矢量不沿 x 或第二个不在 xy 平面内</td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
@@ -2970,7 +2982,7 @@ E = -\sum_{i \ne j} J(r_{ij})\,(\mathbf e_i \cdot \mathbf e_j - 1)
 <li><a href="../../reference/references/#leimkuhler2013">Leimkuhler 和 Matthews (2013)</a> 把一步的随机运动分到相邻两步。</li>
 <li><a href="../../reference/references/#nurdin2000">Nurdin 和 Schotte (2000)</a> 推导了怎样由磁矩的构型计算温度。</li>
 </ul>
-<!-- translated from 3add33ebffd0 -->
+<!-- translated from 4da0e393420d -->
 
 
 

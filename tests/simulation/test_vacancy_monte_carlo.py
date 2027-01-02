@@ -701,7 +701,9 @@ def test_atoms_go_where_they_moved(lattice):
     assert row["energy"] == pytest.approx(energy, abs=1e-8)
 
 
-@pytest.mark.parametrize("ratio", [1.5, 1.55, 1.8, 1.856, 1.886, 1.94])
+@pytest.mark.parametrize(
+    "ratio", [1.5 - 1e-9, 1.5, 1.55, 1.8, 1.856, 1.886, 1.95 + 1e-9]
+)
 def test_hcp_far_from_ideal(ratio):
     """As zinc and cadmium: turned, in an oblique box and shaken."""
     crystal = build_crystal("hcp", 3.0, c=3.0 * ratio, elements="Zn", repeat=(6, 6, 4))

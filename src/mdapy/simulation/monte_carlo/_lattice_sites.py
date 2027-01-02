@@ -320,7 +320,7 @@ def _hexagonal_sites(system: System) -> tuple[np.ndarray, np.ndarray, np.ndarray
     if np.abs(gram - ideal).max() > 0.15 * a2:
         raise _not_a("hcp", "it is strained by several per cent")
     ratio = 2 * (gram[2, 2] / a2) ** 0.5
-    if not _RATIOS[0] <= ratio <= _RATIOS[1]:
+    if not _RATIOS[0] <= round(ratio, 6) <= _RATIOS[1]:  # 1.5 itself may round below
         raise _not_a(
             "hcp", f"c / a is {ratio:.3f}, beyond {_RATIOS[0]} to {_RATIOS[1]}"
         )

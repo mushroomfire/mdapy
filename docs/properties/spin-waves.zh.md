@@ -129,8 +129,16 @@ helix.energies([[0, 0, 0], [turn, 0, 0], [0.5, 0, 0]])  # 在 Γ 和螺旋的 q 
 
 [`exchange`](../dft/exchange.md) 计算晶胞中只有一个磁性原子的铁磁体的交换相互作用。把它的结果传给 `SpinHamiltonian(result, cutoff)`，得到的能量就是 `Exchange.magnons` 的能量，还可以加上各向异性、磁场和 Dzyaloshinskii–Moriya 相互作用。
 
-!!! note "晶胞中有多个磁性原子"
-    MDAPY 的 DFT 还不能计算不同亚晶格之间的交换相互作用。对于反铁磁体或亚铁磁体，需要从文献或其他程序取得这些相互作用。
+反铁磁体、亚铁磁体和晶胞中有几个磁性原子的其他磁体，用 [`pair_exchange`](../dft/pair-exchange.md)。它的 `system` 包含磁性原子和它们的磁矩：
+
+<!-- skip-test -->
+```python
+from mdapy.properties.magnetism import pair_exchange
+
+# antiferromagnet: 磁性晶胞；dft: 给出 magmoms 的 DFT
+result = pair_exchange(antiferromagnet, dft, mesh=3)
+waves = spin_waves(result.system, SpinHamiltonian(result, 7.0))
+```
 
 [`spiralization`](../dft/dmi.md) 返回的是描述缓变磁矩的一个张量，不是每个键的 **D** 矢量。如果把它放到一个近邻壳层上，长波的结果是正确的，短波的结果则取决于所选的壳层：
 

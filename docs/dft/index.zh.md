@@ -77,6 +77,7 @@ hide:
 - **[非共线磁性与自旋轨道耦合](noncollinear.md)** 磁矩可以指向任意方向，自旋可以与电子的轨道运动耦合。`magmoms` 用矢量给出，`spin_orbit`
 - **[自旋螺旋](spin-spirals.md)** 不用超胞，计算任意波矢的自旋螺旋的能量。`spin_spiral`
 - **[交换相互作用](exchange.md)** 铁磁体的磁矩之间耦合有多强，以及自旋波和居里温度。`exchange`
+- **[所有磁性原子之间的交换作用](pair-exchange.md)** 用于晶胞中有几个磁性原子的反铁磁体、亚铁磁体和合金，只需一次自洽计算。`pair_exchange`
 - **[Dzyaloshinskii–Moriya 相互作用](dmi.md)** 在没有反演对称性的铁磁体中，是这种相互作用让相邻磁矩彼此偏转。`spiralization`
 - **[磁各向异性](magnetic-anisotropy.md)** 能量怎样随磁化方向变化。`magnetic_anisotropy`
 

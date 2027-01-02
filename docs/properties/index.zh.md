@@ -141,6 +141,7 @@ hide:
 
 - **[自旋波](spin-waves.md)** 铁磁体、反铁磁体、倾斜结构或螺旋的磁振子，以及中子散射的强度。`spin_waves`
 - **[交换相互作用](../dft/exchange.md)** 在 DFT 部分：铁磁体的磁矩之间耦合有多强，以及它的居里温度。`exchange`
+- **[所有磁性原子之间的交换作用](../dft/pair-exchange.md)** 在 DFT 部分：同样的计算，用于反铁磁体和晶胞中有几个磁性原子的其他磁体。`pair_exchange`
 - **[自旋蒙特卡洛](../simulation/spin-monte-carlo.md)** 在模拟部分：某一温度下的平均磁矩和各向异性。`spin_monte_carlo`
 
 </div>

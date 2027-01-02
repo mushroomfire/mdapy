@@ -24,6 +24,7 @@ functional, where what remains is the error of the pseudopotentials.
 | electronic stopping in real time | the exponential of a dense Hamiltonian; energy, time reversal, Galilei's boost and slow motion; the published stopping of hydrogen in aluminum | energy gained and work of the projectile 0.01 % apart with steps of 0.0125 Å; 1 % from the published values below 1 atomic unit, 3 to 5 % above, of which the pseudopotentials explain about half | [Electronic stopping](#electronic-stopping) |
 | electrons in a laser pulse; the spectrum after a kick | work and energy; the sum over the bands; ABACUS with the same pulse | 1e-5 hartree of the energy and 5e-5 of the current of ABACUS, falling with the step | [Laser pulses](#laser-pulses) |
 | exchange interactions, stiffness and Curie temperatures from flat spirals | classical Heisenberg models of known J, in the tests; bcc iron against the k-points and published values | J of the models 1e-12 meV; iron: J and T<sub>C</sub> converged to 2 % with 16³ k-points, the stiffness from 24³ on, where it agrees with a published plane-wave value and lies a fifth to a third below those of the atomic sphere approximation | [Exchange interactions](#exchange-interactions) |
+| exchange between all magnetic atoms, from the response | MDAPY's own noncollinear calculations with moments held at small angles; NumPy; other magnetic orders | 1 to 4 % of the energies of held moments in Fe, FeCo, MnO and NiO; response 1e-9 relative | [Exchange between all magnetic atoms](#exchange-between-all-magnetic-atoms) |
 | the density of the states between two energies, and STM images | `pp.x` on the same input; the energies of the bands; plane waves of a much higher cutoff | 1e-7 to 1e-5 of the largest value of `pp.x`; from 3 to 6 Å above flat surfaces the average within 4 % of the high cutoff | [STM images](#stm-images) |
 | exact exchange and RPA correlation | formulas in NumPy, the electron gas, ABINIT with the same pseudopotential | response and energies 1e-12 of NumPy, its long waves 1e-8; silicon: exchange 1e-6 hartree from ABINIT, correlation without the long waves at **q** = 0 8e-6 | [Exact exchange and RPA energies](#exact-exchange-and-rpa-energies) |
 | quasiparticle energies with GW | sums over all poles of the response in NumPy, ABINIT with the same pseudopotential, published PAW values | sums 1e-6 hartree; correction of the gap 0.01 eV from ABINIT for silicon and 0.02 eV for MgO; gaps of C, Si, SiC and MgO 0.02 to 0.22 eV from the published ones | [Quasiparticle energies with GW](#quasiparticle-energies-with-gw) |
@@ -2691,6 +2692,74 @@ an H100 (4³, 24³) and 5.5 hours on a V100 (8³, 16³). With 32³ k-points a fi
 stiffness two to a job on six GH200, each job with its own ferromagnet, whose energies
 agree to 1e-5 meV. The smearings and the LDA of the
 last table were run apart, with the same settings but for the one named.
+
+## Exchange between all magnetic atoms
+
+[`pair_exchange`](pair-exchange.md) computes the energy of small turns of the moments from the response of the bands. MDAPY can
+compute the same energy in another way: as a noncollinear calculation in which
+[`constrain_moments`](constraints.md) holds the moments at an angle. That calculation uses spinors and a
+new density and potential for each angle, so the two ways share little code.
+
+The tests also check these points:
+
+| Quantity | Compared with | Difference |
+|---|---|---|
+| the response for any operators and random potentials, also with the projections of +U | sums over all pairs of bands in NumPy | 1e-9 relative |
+| the energy of a turn of all moments together, with all bands | zero, in model potentials | 1e-7 of J |
+| the change of the field of a functional with gradients | a functional whose change is known | 1e-7 relative |
+| crystals with and without their symmetry | each other | 5e-4 relative |
+| a crystal with one atom in the cell and the same crystal with two | each other | 1 % of the largest J in iron |
+| J of bonds that symmetry makes equivalent, before they are averaged | each other | 1e-4 relative |
+| bonds and spin waves of known J(**q**) | each other | 1e-12 and 1e-3 relative |
+
+### Against moments held at an angle
+
+Two energies of each crystal were computed, with all moments along the axis and with some of them turned by a small angle. Both methods used the same
+cell, k-points and spheres, and `pair_exchange` its default settings. The k-points are few, so these are not converged values of J.
+
+| Crystal | What is turned | Angle of each moment | Held moments | `pair_exchange` |
+|---|---|---:|---:|---:|
+| Fe, LDA | every second plane (002) to and fro | 6° | 117.3 | 116.1 |
+| | | 12° | 119.3 | |
+| Fe, PBE | the same | 6° | 112.8 | 110.4 |
+| | | 12° | 114.0 | |
+| Fe, PBE | the corner against the center | 5° | 77.9 | 77.1 |
+| | | 10° | 83.3 | |
+| MnO, PBE with U = 4 eV | the two sublattices against each other, oxygen held at zero | 5° | −67.5 | −69.8 |
+| | | 10° | −68.0 | |
+| NiO, PBE with U = 5 eV | the same | 5° | −98.8 | −99.3 |
+| | | 10° | −99.6 | |
+| | | 20° | −102.7 | |
+
+The values are in meV: for the first two rows Σ<sub>b</sub> J<sub>1b</sub>(0) − J<sub>11</sub>(**q**) at **q** = (0 0 ½) of the cubic cell, for the others J<sub>12</sub>(0), the sum
+of J between an atom and the other sublattice. The energies of the held moments change with the angle, and `pair_exchange` is their limit for small angles. For this table
+the moment of oxygen was held too, as `constrain_moments` does. `pair_exchange` itself lets oxygen follow, and then finds −40.9 meV for MnO and −62.0 meV for NiO.
+
+`J_bare` for the same quantities is 126.2, 153.5 and 125.3 meV for iron. The force theorem differs by 8 % with LDA and by 36 to 60 % with PBE.
+
+### Against other magnetic orders
+
+The energies of the ferromagnet and of two antiferromagnets of MnO with U = 4 eV, on 4 × 4 × 4 k-points, give J₁ = −3.41 and J₂ = −3.18 meV, and −39.5 meV for J<sub>12</sub>(0) = 6 (J₁ + J₂).
+`pair_exchange` of the antiferromagnetic ground state gives −40.9 meV. In NiO with U = 5 eV the orders give −69.5 meV and `pair_exchange` −62.0 meV. The moments are turned over completely in such a comparison, so the two need not agree.
+The table above shows how the energy of NiO departs from that of small angles.
+
+### How the defaults were chosen
+
+J of the nearest neighbors in meV, with bands from few to many. The default is 160 bands for iron and 210 for MnO:
+
+| Bands | Fe, PBE: J₁ | J₂ | Bands | MnO + U: J₁, same sublattice | J₁, other sublattice | J₂ |
+|---:|---:|---:|---:|---:|---:|---:|
+| 60 | 10.04 | 15.35 | 60 | −3.94 | −4.13 | −2.64 |
+| 160 | 10.19 | 15.32 | 210 | −3.74 | −4.01 | −2.80 |
+| 400 | 10.27 | 15.30 | 400 | −3.74 | −4.01 | −2.81 |
+| 800 | 10.32 | 15.30 | 800 | −3.75 | −4.02 | −2.82 |
+
+The angle by which the electrons of an atom turn may vary inside the atom, and is described with spherical harmonics up to l = 4. Up to l = 6, J₁ and J₂ of iron become 10.07 and 15.42 meV, those of MnO
+−3.77, −3.96 and −2.79 meV, and those of FeCo change by 0.01 meV. Without the odd l, J<sub>11</sub> of a wave of moments is wrong: 123.3 meV instead of 117.3 in the first row of the table above.
+
+### Against published values and experiment
+
+@@PUBLISHED@@
 
 ## Dzyaloshinskii–Moriya interaction
 

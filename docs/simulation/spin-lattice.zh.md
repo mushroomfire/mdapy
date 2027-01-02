@@ -142,7 +142,7 @@ with MolecularDynamics(iron, potential, timestep=0.001) as md:
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `exchange` | (3,) float64、两个 (S,) float64、键的列表或 `Exchange` | | eV, Å | 距离为 r 的原子对的交换作用 J。`(a, b, d)` 表示曲线 J(r) = 4a (r/d)² (1 − b (r/d)²) exp(−(r/d)²)，a 的单位是 eV，d 的单位是 Å。`(distances, couplings)` 逐个列出近邻壳层的距离（Å）和 J（eV），用于不移动的原子。[键的列表](#bond-by-bond)为每个矢量给出 J；DFT 算出的 [`Exchange`](../dft/exchange.md) 可以直接传入 |
+| `exchange` | (3,) float64、两个 (S,) float64、键的列表或 `Exchange` | | eV, Å | 距离为 r 的原子对的交换作用 J。`(a, b, d)` 表示曲线 J(r) = 4a (r/d)² (1 − b (r/d)²) exp(−(r/d)²)，a 的单位是 eV，d 的单位是 Å。`(distances, couplings)` 逐个列出近邻壳层的距离（Å）和 J（eV），用于不移动的原子。[键的列表](#bond-by-bond)为每个矢量给出 J；DFT 算出的 [`Exchange`](../dft/exchange.md) 或 [`PairExchange`](../dft/pair-exchange.md) 可以直接传入 |
 | `cutoff` | float64 | | Å | 有相互作用的原子对的最大距离 |
 | `offset` | bool | `True` | | 原子对的交换能是否以磁矩同向时为零点，即 −J (e<sub>i</sub>·e<sub>j</sub> − 1) |
 | `dmi` | 键的列表 | `None` | eV, Å | Dzyaloshinskii–Moriya 相互作用的矢量 **D**，[逐键给出](#bond-by-bond) |

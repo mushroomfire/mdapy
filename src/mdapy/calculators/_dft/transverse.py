@@ -21,7 +21,8 @@ X(a, b) = 1/N sum_k,n,m (f_n - f_m) / (e_n - e_m) <n|a|m> <n|b|m>^* over the ban
 spin up at k and m of spin down at k + q. Of DFT+U the 2l + 1 orbitals of an atom have
 changes of their own, the symmetric matrices N_i: u = N_i, b = -U/2 N_i.
 
-Bare, each atom turns as one, by m g_a. Held, the moments M_a = int w_a m of
+Bare, each atom turns as one, its moment m g_a and its field B g_a, which for a GGA is
+not K m g_a. Held, the moments M_a = int w_a m of
 the spheres turn by t_a and everything else follows: with the fields of the spheres
 beside the functions,
   E = -1/4 t^H M A M t,  A the part of the spheres of [[H, X(b, w)], [X(w, b), X(w, w)]]^-1.
@@ -42,8 +43,8 @@ from mdapy.core.threads import get_num_threads
 from . import angular, constraint, energy_loss, loader, radial, rpa, scf
 from . import symmetry as symmetries
 
-# the l of the harmonics
-DEGREES = (0, 2, 4)
+# the l of the harmonics: at a general wave vector the odd ones too
+DEGREES = (0, 1, 2, 3, 4)
 # bands for each that holds electrons, and the fewest
 BANDS, FEWEST = 10, 100
 # the components of the operators go to this much of the largest kinetic energy
@@ -181,6 +182,7 @@ class Kernel:
         """field (n1, n2, n3) is B."""
         density, core, _ = rpa.densities(ground)
         n, self.m = density[0] + density[1], density[0] - density[1]
+        self.field = field
         # B / m, which LDA has at every point and m = 0 in the limit
         some = np.abs(self.m) > 1e-9 * np.abs(n)
         self.__ratio = np.where(some, field / np.where(some, self.m, 1.0), 0.0)
@@ -393,7 +395,7 @@ class Pairs:
 class _Operators:
     """The operators of the response at a wave vector and what the operations of
     the crystal make of them: the functions of each owner, those of the orbitals,
-    and the spheres of the sites."""
+    the spheres of the sites and the whole field of each owner."""
 
     def __init__(self, turns: Turns, orbitals: Orbitals | None, kernel: Kernel,
                  positions: np.ndarray, operations: symmetries.Symmetry):  # fmt: skip
@@ -402,13 +404,14 @@ class _Operators:
         self.more = [] if orbitals is None else orbitals.counts
         self.each, self.owners = 2 * len(turns.harmonics), len(turns.owners)
         self.functions = self.each * self.owners + sum(self.more)
-        self.count = self.functions + len(turns.sites)
+        self.held = self.functions + len(turns.sites)
+        self.count = self.held + self.owners
         self.harmonics = symmetries.harmonics(operations.cartesian, max(
             [*turns.degrees, *([] if orbitals is None else orbitals.degrees)]
         ))  # fmt: skip
 
-    def rigid(self) -> np.ndarray:
-        """(owners, functions) the turn of each owner as one."""
+    def whole(self) -> np.ndarray:
+        """(owners, functions) the turn of each owner as one in the functions."""
         out = np.zeros((self.owners, self.functions))
         zero = self.turns.degrees.index(0)
         for a in range(self.owners):
@@ -423,19 +426,25 @@ class _Operators:
 
     def at(self, q: np.ndarray, miller: np.ndarray):
         """The components (n, operators) and the pairs of projections (E,
-        operators) of the operators at q, and S of the functions."""
+        operators) of the operators at q, S of the functions, and the S of the
+        owners turned as one but for the part of the orbitals."""
         rows = np.zeros((len(miller), self.count), dtype=complex, order="C")
         grid = np.asarray(self.turns.grid)
         place = tuple(np.mod(-miller, grid).T)
         overlap = np.zeros((self.functions, self.functions), dtype=complex)
-        changes, fields = [], []
+        zero = self.turns.degrees.index(0)
+        changes, fields, rigid = [], [], []
         for a in range(self.owners):
             g = self.turns.functions(a, q)
             u, b = self.kernel.fields(np.concatenate([self.kernel.m * g, g]), q)
             rows[:, a * self.each : (a + 1) * self.each] = b[(slice(None), *place)].T
             changes.append(u.reshape(len(u), -1))
             fields.append(b.reshape(len(b), -1))
+            whole = np.fft.fftn(self.kernel.field * g[zero]) / np.prod(grid)
+            rows[:, self.held + a] = whole[place]
+            rigid.append(whole.reshape(-1))
         smooth = self.each * self.owners
+        bare = np.array([[u[zero] @ b.conj() for b in rigid] for u in changes])
         for a, u in enumerate(changes):
             for c, b in enumerate(fields):
                 overlap[
@@ -461,7 +470,8 @@ class _Operators:
                 pairs[here, smooth + here] = -0.5 * u * size * phase
                 overlap[smooth + here, smooth + here] = -0.5 * u
                 at += n
-        return rows, pairs, 0.5 * (overlap + overlap.conj().T)
+        bare *= self.kernel.volume
+        return rows, pairs, *(0.5 * (s + s.conj().T) for s in (overlap, bare))
 
     def turned(self, index: int, q: np.ndarray, sign: float):
         """Of an operation and sign that keep q modulo the reciprocal lattice
@@ -504,6 +514,9 @@ class _Operators:
             b = sites.index(int(operations.atoms[index][a]))
             out[self.functions + b, self.functions + s] = 1.0
             phases[self.functions + b] = angles[owners.index(sites[b])]
+        for a, b in enumerate(image):
+            out[self.held + b, self.held + a] = 1.0
+            phases[self.held + b] = angles[b]
         return out, phases
 
     def symmetrized(self, x: np.ndarray, q: np.ndarray, kept: list) -> np.ndarray:
@@ -581,7 +594,7 @@ def pairs(
             f"GB, and the GPU has {free / 1e9:.1f} GB: a smaller cell, encut or mesh, "
             "fewer bands, or a GPU with more memory"
         )
-    energies = response.solve(keep)
+    energies = response.solve(keep)[:, :, :keep]
     f, _, level = rpa._occupied(
         energies,
         response.mesh.weights,
@@ -608,7 +621,13 @@ def pairs(
     signs = np.sign(moments)
     at = [list(owners).index(a) for a in sites]
     rest = [list(owners).index(a) for a in followers]
-    rigid = operators.rigid()
+    whole_turn = operators.whole()
+    # the field of an owner as one, and its orbitals
+    rigid = np.zeros((len(owners), operators.count))
+    rigid[:, operators.each * len(owners) : operators.functions] = whole_turn[
+        :, operators.each * len(owners) :
+    ]
+    rigid[:, operators.held :] = np.eye(len(owners))
     found_held, found_bare, error = [], [], 0.0
     # the bands hold products of up to twice their largest wave vector
     largest = min(reach * 4 * cutoff, ground["density_cutoff"])
@@ -623,7 +642,7 @@ def pairs(
         mine = np.arange(rank, len(first), size)
         first, star = first[mine].astype(np.int32), star[mine].astype(float)
         miller = kernel.sphere(wave, largest)
-        rows, of_pairs, overlap = operators.at(wave, miller)
+        rows, of_pairs, overlap, alone = operators.at(wave, miller)
         response.calls.begin_transverse(
             miller, np.ascontiguousarray(rows), np.ascontiguousarray(of_pairs)
         )
@@ -632,12 +651,14 @@ def pairs(
         x = operators.symmetrized(x, wave, kept)
         n = operators.functions
         h = x[:n, :n] - 0.5 * overlap
-        inverse = _solved(h, x, n)
+        inverse = _solved(h, x[: operators.held, : operators.held], n)
         sign = np.outer(signs, signs)
         found_held.append(0.25 * sign * np.outer(moments, moments) * inverse)
-        turn = rigid @ h @ rigid.T
         if not whole.any():
+            turn = whole_turn @ h @ whole_turn.T
             error = float(np.abs(2 * turn.sum(axis=1)).max())
+        of_orbitals = rigid[:, :n] @ overlap @ rigid[:, :n].T
+        turn = rigid @ x @ rigid.T - 0.5 * (alone + of_orbitals)
         if rest:
             across = turn[np.ix_(at, rest)]
             turn = turn[np.ix_(at, at)] - across @ np.linalg.solve(

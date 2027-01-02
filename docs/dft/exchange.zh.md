@@ -2,7 +2,7 @@
 
 <p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#exchange-interactions)</p>
 
-`exchange` 计算铁磁体的交换相互作用 J，可以用作[自旋-晶格模型](../simulation/spin-lattice.md)或[自旋蒙特卡洛](../simulation/spin-monte-carlo.md)模拟的输入：`SpinHamiltonian(result, cutoff)`。它还返回自旋波的刚度，以及用平均场和无规相近似两种方法得到的居里温度。
+`exchange` 计算铁磁体的交换相互作用 J，晶胞中只能有一个磁性原子。结果可以用作[自旋-晶格模型](../simulation/spin-lattice.md)或[自旋蒙特卡洛](../simulation/spin-monte-carlo.md)模拟的输入：`SpinHamiltonian(result, cutoff)`。`exchange` 还返回自旋波的刚度，以及用平均场和无规相近似两种方法得到的居里温度。反铁磁体和晶胞中有几个磁性原子的其他磁体，请用 [`pair_exchange`](pair-exchange.md)。
 
 为得到 J，`exchange` 把磁矩转成平面[自旋螺旋](spin-spirals.md)，在经过 Γ 点的波矢网格上计算它们的能量。如果一个经典 Heisenberg 模型具有相同的能量，它的相互作用就是 J。对称性等价的一组近邻称为一个近邻星（star），每个近邻星有一个 J。每个自旋螺旋需要对原胞做一次自洽计算：
 
@@ -113,7 +113,7 @@ J 由网格上的能量经傅里叶求和得到。沿某个矢量有 N 个波矢
 
 ### 磁矩大小的变化 { #moments-that-change-size }
 
-自旋螺旋中磁矩的大小没有固定，会发生变化。以 PBE 计算的铁为例，球内的磁矩在铁磁体中为 2.3 Bohr 磁子，在 N 点降到 1.8，在 H 点降到 1.3。`exchange` 得到的 J 描述的是磁矩大小可以弛豫的平面自旋螺旋的能量。[Rosengaard 和 Johansson (1997)](../reference/references.md#rosengaard1997) 的 J 也由 DFT 计算的自旋螺旋得到。如果让铁磁体的磁矩只转动很小的角度，得到的是另一种 J，[Pajda 等 (2001)](../reference/references.md#pajda2001) 的格林函数方法计算的就是那一种，与 `exchange` 的 J 不同。`moment_change` 表示变化有多大，超过 10% 时 `exchange` 会发出警告。
+自旋螺旋中磁矩的大小没有固定，会发生变化。以 PBE 计算的铁为例，球内的磁矩在铁磁体中为 2.3 Bohr 磁子，在 N 点降到 1.8，在 H 点降到 1.3。`exchange` 得到的 J 描述的是磁矩大小可以弛豫的平面自旋螺旋的能量。[Rosengaard 和 Johansson (1997)](../reference/references.md#rosengaard1997) 的 J 也由 DFT 计算的自旋螺旋得到。如果让铁磁体的磁矩只转动很小的角度，得到的是另一种 J，与 `exchange` 的不同。[`pair_exchange`](pair-exchange.md#why-exchange-gives-other-numbers) 和 [Pajda 等 (2001)](../reference/references.md#pajda2001) 的格林函数方法计算的是那一种。`moment_change` 表示变化有多大，超过 10% 时 `exchange` 会发出警告。
 
 ## 单个自旋螺旋的能量 { #energies-of-single-spirals }
 

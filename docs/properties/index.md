@@ -197,6 +197,8 @@ layer. `green_kubo` can also use LAMMPS.
   structure or a spiral, with the intensity of neutrons. `spin_waves`
 - **[Exchange interactions](../dft/exchange.md)** In DFT: how strongly the moments of a
   ferromagnet couple, and its Curie temperature. `exchange`
+- **[Exchange between all magnetic atoms](../dft/pair-exchange.md)** In DFT: the same for antiferromagnets and
+  other magnets with several magnetic atoms in the cell. `pair_exchange`
 - **[Monte Carlo of magnetic moments](../simulation/spin-monte-carlo.md)** In Simulation: the
   mean moment and the anisotropy at a temperature. `spin_monte_carlo`
 

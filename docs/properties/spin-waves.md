@@ -164,9 +164,17 @@ error. Make a supercell with
 cell. Pass its result as `SpinHamiltonian(result, cutoff)`. The energies are those of
 `Exchange.magnons`, and you can add an anisotropy, a field and a Dzyaloshinskii–Moriya interaction.
 
-!!! note "Several magnetic atoms in the cell"
-    The DFT of MDAPY does not compute the exchange between different sublattices yet. For an
-    antiferromagnet or a ferrimagnet, take the interactions from the literature or from another program.
+For an antiferromagnet, a ferrimagnet or another cell with several magnetic atoms use
+[`pair_exchange`](../dft/pair-exchange.md). Its `system` contains the magnetic atoms with their moments:
+
+<!-- skip-test -->
+```python
+from mdapy.properties.magnetism import pair_exchange
+
+# antiferromagnet: the magnetic cell; dft: a DFT with its magmoms
+result = pair_exchange(antiferromagnet, dft, mesh=3)
+waves = spin_waves(result.system, SpinHamiltonian(result, 7.0))
+```
 
 [`spiralization`](../dft/dmi.md) returns one tensor for slowly varying moments and not the **D** vector
 of each bond. If you place it on one shell of neighbors, the result is right for long waves, while that

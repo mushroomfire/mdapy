@@ -86,4 +86,9 @@ form_factors={"Mn": "Mn2+"})` (`MagnonScattering`) with `.spectrum(energies, res
   vectors and is positive for a ferromagnet: pass -J S^2 / 2.
 - Moments not at rest are refused: `relax=True`, also for rounded directions or a field across
   the moments. "not a minimum" means that the structure is wrong, not the numerics.
-- `exchange` of the DFT needs one magnetic atom per cell; take J between sublattices elsewhere.
+- `exchange` needs one magnetic atom per cell. Antiferromagnets, ferrimagnets and alloys:
+  `pair_exchange(system, dft, mesh=3)` (`PairExchange`, `dft/pair-exchange.md`), LDA, PBE or
+  PBEsol with or without +U, norm-conserving, collinear; `magmoms` only on magnetic atoms,
+  induced moments (Pt) also in `follow`. Then `spin_waves(result.system,
+  SpinHamiltonian(result, cutoff))`. `J` holds the moments, `J_bare` is the force theorem of
+  most papers. J belongs to the magnetic order it was computed in.

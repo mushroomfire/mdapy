@@ -235,6 +235,7 @@ plugins:
             Noncollinear magnetism and spin-orbit coupling: 非共线磁性与自旋轨道耦合
             Spin spirals: 自旋螺旋
             Exchange interactions: 交换相互作用
+            Exchange between all magnetic atoms: 所有磁性原子之间的交换作用
             Dzyaloshinskii–Moriya interaction: Dzyaloshinskii–Moriya 相互作用
             Magnetic anisotropy: 磁各向异性
             Electronic structure: 电子结构
@@ -783,6 +784,7 @@ nav:
           - Noncollinear magnetism and spin-orbit coupling: dft/noncollinear.md
           - Spin spirals: dft/spin-spirals.md
           - Exchange interactions: dft/exchange.md
+          - Exchange between all magnetic atoms: dft/pair-exchange.md
           - Dzyaloshinskii–Moriya interaction: dft/dmi.md
           - Magnetic anisotropy: dft/magnetic-anisotropy.md
       - Electronic structure:

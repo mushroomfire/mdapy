@@ -6,6 +6,10 @@
 
 ::: mdapy.properties.magnetism.Exchange
 
+::: mdapy.properties.magnetism.pair_exchange
+
+::: mdapy.properties.magnetism.PairExchange
+
 ::: mdapy.properties.magnetism.spiral_energies
 
 ::: mdapy.properties.magnetism.SpiralEnergies

@@ -132,8 +132,8 @@ def pair_exchange(
         others: they turn as the others make them, and have no J. Default
         none.
     bands : int32, optional
-        The bands of each spin in the response. Default four for each that
-        holds electrons, at least 40.
+        The bands of each spin in the response. Default ten for each that
+        holds electrons, at least 100.
     log : str, os.PathLike or stream, optional
         One flushed line per wave vector. Default none.
 

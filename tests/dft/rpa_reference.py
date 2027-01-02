@@ -222,7 +222,8 @@ class Calls:
                 at, first = at + w, first + w * w
             return out
 
-        self.overlaps, self.strengths = whole(overlaps), [whole(d) for d in strengths]
+        self.overlaps = whole(overlaps if len(overlaps) else 0 * strengths[0])
+        self.strengths = [whole(d) for d in strengths]
         self.left, self.right = left, right
 
     def projectors(self, k, m):
@@ -402,6 +403,40 @@ class Calls:
         spin, i, _, first, count = states
         boxes = self._bands(spin, i, np.zeros(3, dtype=int), self.grid)[1]
         return (np.abs(boxes[first : first + count]) ** 2 * v.reshape(self.grid)).mean((1, 2, 3))  # fmt: skip
+
+    def set_slopes(self, slot, slopes):
+        self.slots[slot]["s"] = np.array(slopes)
+
+    def begin_transverse(self, components, functions, pairs):
+        self.g, self.a, self.p = components, functions, pairs
+        self.x = np.zeros((functions.shape[1],) * 2, dtype=complex)
+
+    def add_transverse(self, first, second, shifts, scales):
+        """Every pair of a band of spin 0 and one of spin 1, no order of theirs."""
+        shape = self.exchange_grid
+        for i, j, shift, scale in zip(first, second, shifts, scales):
+            a, left, _ = self._bands(0, i, np.zeros(3, dtype=int), shape)
+            b, right, _ = self._bands(1, j, shift, shape)
+            rho = np.fft.fftn(left.conj()[:, None] * right[None], axes=(2, 3, 4))
+            rho = rho[(..., *np.mod(self.g, shape).T)] / np.prod(shape)
+            rows = rho @ self.a
+            if len(self.p):
+                both = np.einsum("an,bm->abnm", a["b"].conj(), b["b"])
+                both = both + both.transpose(1, 0, 2, 3)
+                both = both[self.left, self.right]
+                both[self.left == self.right] *= 0.5
+                rows = rows + np.einsum("enm,ei->nmi", both, self.p)
+            d = a["e"][:, None] - b["e"]
+            near = np.abs(d) < 1e-5
+            weight = np.where(
+                near, 0.5 * (a["s"][:, None] + b["s"]),
+                (a["f"][:, None] - b["f"]) / np.where(near, 1, d),
+            )  # fmt: skip
+            # by columns
+            self.x += scale * np.einsum("nm,nmi,nmj->ji", weight, rows, rows.conj())
+
+    def transverse(self):
+        return self.x
 
     def begin_spectrum(self, components, nodes, pairs=None):
         assert (pairs is None) == (self.overlaps is None)

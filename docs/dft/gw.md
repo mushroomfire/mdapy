@@ -10,7 +10,7 @@ state by a self-energy: the exact exchange, and the response of all other electr
 that was added or removed, screened by the crystal itself.
 
 Use it for the gap and the bands of a crystal with a gap. Cells of up to about 16 light atoms are practical with a mesh, and of
-64 with Γ alone. It does not work for metals, and it is not meant for
+64 atoms of silicon with Γ alone. It does not work for metals, and it is not meant for
 [molecules and slabs](#what-it-works-with). If you need energies, forces or structures, stay with the
 functional.
 
@@ -85,7 +85,9 @@ core with the functional. Two rules help you to choose the files:
 - **Complete shells.** If a pseudopotential has d or f electrons, it must also have the s and p
   electrons of the same shell, for example 3s, 3p and 3d of gallium. Otherwise the large exchange
   between them is lost and the d states move in the wrong direction. With the *standard* files of PseudoDojo, the 3d states
-  of GaAs move up by 2.7 eV, and with complete shells they move down by 1.9 eV. MDAPY refuses a file
+  of GaAs move up by 2.7 eV, and with complete shells they move down by 1.9 eV.
+  [Rohlfing, Krüger and Pollmann (1995)](../reference/references.md#rohlfing1995) found the same for the 4d states of cadmium in CdS: up by 2.2 eV
+  with 4d alone, and down by 0.7 eV with 4s and 4p as well. MDAPY refuses a file
   with an incomplete shell. This concerns the *standard* files of Ga, Ge, As, Se, In, Sn, Sb, Te, Tl, Pb, Bi and Po. Take those of the *stringent* table of
   [PseudoDojo](http://www.pseudo-dojo.org) instead. They need an `encut` of about 1600 eV for Ga and As. For Br, I, Hf and Ta both tables
   have incomplete shells.
@@ -108,10 +110,12 @@ core with the functional. Two rules help you to choose the files:
 
 There is no number of bands for the sums and no frequency mesh to choose. `gw` always uses all bands that the plane
 waves have, as the two must grow together. With too few bands, the energies seem to converge with the cutoff although
-they are still wrong.
+they are still wrong. [Shih et al. (2010)](../reference/references.md#shih2010) showed this for zinc oxide, where earlier calculations had used
+about 200 bands and about 3000 were needed.
 
 **The mesh.** A mesh of 4 × 4 × 4 is a good start for a cell with two atoms. With one of 6 the direct gap of silicon changes by 0.004 eV and
-that of diamond by 0.06 eV. Larger cells need proportionally fewer wave vectors. Some crystals need more: in zinc oxide, the
+that of diamond by 0.06 eV. Away from Γ silicon needs more: at a general wave vector the correction of the gap changes
+by 0.05 eV from a mesh of 4 to one of 6, and by 0.01 eV from there to 8. Larger cells need proportionally fewer wave vectors. Some crystals need more: in zinc oxide, the
 correction of the gap at Γ is 0.58 eV with a mesh of 4 and 0.88 eV with one of 6. A small `renormalization` is a sign of this, see
 [below](#doubtful-energies). [Rangel et al. (2020)](../reference/references.md#rangel2020) describe how the self-energy of this crystal behaves on a coarse mesh.
 
@@ -191,7 +195,9 @@ Most values agree within 0.1 eV, and the largest difference is 0.22 eV, for MgO 
 pseudopotentials and another way to the limit of the cutoff. Which of them causes the differences is not known.
 
 GW gaps depend on the functional of the bands. Starting from PBE, they are mostly within a few tenths of an eV of the measured ones
-for crystals bound by s and p electrons, and too small by more than that for zinc oxide and others with flat d bands. They do not contain three
+for crystals bound by s and p electrons, and too small by more than that for zinc oxide and others with flat d bands. For 75 crystals of many kinds,
+[van Setten et al. (2017)](../reference/references.md#vansetten2017) found gaps that are on average 0.18 eV below those measured at room temperature, with a
+standard deviation of 0.63 eV. They also started from PBE, but used a plasmon-pole model for the frequencies. GW gaps do not contain three
 effects: the motion of the atoms, which makes the measured gap of diamond about 0.4 eV smaller
 ([Klimeš, Kaltak and Kresse 2014](../reference/references.md#klimes2014)), excitons, which let the absorption of light begin below the gap, and
 spin-orbit coupling. [Golze, Dvorak and Rinke (2019)](../reference/references.md#golze2019) explain the method and its

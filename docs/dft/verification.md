@@ -2256,6 +2256,20 @@ self-energy in eV, with ABINIT's broadening of the real frequencies, 0.1 eV, in 
 So `errors` shows the size of the uncertainty, but the true change can be larger: up to three times for the gaps, and four times for the
 highest occupied state of MgO, 0.066 eV against 0.016 eV.
 
+**Wave vectors off the mesh** converge smoothly with the mesh, whether it contains them or not. The corrections of the gap in silicon in eV, from
+the highest occupied to the lowest empty band at each wave vector, with `encut` 200 eV, are:
+
+| `mesh` | Γ | X = (0.5, 0, 0) | (0.42, 0, 0) | (0.1, 0.05, 0.2) | (0.15, 0.4, −0.3) |
+|---:|---:|---:|---:|---:|---:|
+| 3 | 0.724 | 0.641 | 0.623 | 0.584 | 0.527 |
+| 4 | 0.722 | 0.644 | 0.624 | 0.607 | 0.582 |
+| 5 | 0.722 | 0.653 | 0.644 | 0.625 | 0.615 |
+| 6 | 0.722 | 0.657 | 0.646 | 0.637 | 0.634 |
+| 7 | 0.723 | 0.659 | 0.650 | 0.644 | 0.641 |
+| 8 | 0.723 | 0.661 | 0.650 | 0.648 | 0.644 |
+
+X belongs to the meshes of 4, 6 and 8 and not to the others. No step between the two is seen.
+
 **Published values.** [Klimeš, Kaltak and Kresse (2014)](../reference/references.md#klimes2014) computed the same approximation with PAW
 potentials made for GW, the limit of the cutoff and a mesh of 6. The [page of `gw`](gw.md#how-good-the-energies-are) lists the gaps. The
 highest occupied state moves as follows, in eV:

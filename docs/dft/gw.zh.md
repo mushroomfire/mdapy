@@ -4,7 +4,7 @@
 
 LDA 和 GGA 泛函算出的半导体和绝缘体带隙太小：对硅，PBE 得到 0.6 eV，实验值是 1.2 eV。这是因为泛函的能带本来就不等于晶体失去或得到一个电子的能量。`gw` 计算的正是这种能量，叫做准粒子能量。它把每个态的交换关联势换成自能：一部分是精确交换，另一部分来自其他所有电子对加入或移走的这个电子的响应，晶体本身会屏蔽这种作用。
 
-这种方法适合计算有带隙的晶体的带隙和能带。采用网格时，晶胞中最多约 16 个轻原子；只用 Γ 时，最多约 64 个。它不能用于金属，也不适合[分子和平板模型](#what-it-works-with)。需要能量、力或结构时，仍然用泛函计算。
+这种方法适合计算有带隙的晶体的带隙和能带。采用网格时，晶胞中最多约 16 个轻原子；只用 Γ 时，可以计算 64 个硅原子。它不能用于金属，也不适合[分子和平板模型](#what-it-works-with)。需要能量、力或结构时，仍然用泛函计算。
 
 下面的例子计算硅的带隙，以及沿一条路径的能带：
 
@@ -62,7 +62,7 @@ structure.gw([[0, 0, 0], edge], bands=[3, 4]).gap  # 1.234 eV；PBE 得到 0.568
 
 GW 仍然用泛函处理芯电子，所以赝势对结果的影响比对其他性质更大。选择赝势文件有两条规则：
 
-- **壳层要完整。** 如果赝势包含 d 或 f 电子，就必须同时包含同一壳层的 s 和 p 电子，例如镓的 3s、3p 和 3d。否则会丢掉它们之间很强的交换作用，d 态朝错误的方向移动。用 PseudoDojo 的 *standard* 文件，GaAs 的 3d 态上移 2.7 eV；壳层完整时则下移 1.9 eV。MDAPY 拒绝壳层不完整的文件。Ga、Ge、As、Se、In、Sn、Sb、Te、Tl、Pb、Bi 和 Po 的 *standard* 文件都有这个问题，请改用 [PseudoDojo](http://www.pseudo-dojo.org) 的 *stringent* 赝势表。对 Ga 和 As，这些文件需要约 1600 eV 的 `encut`。Br、I、Hf 和 Ta 在两个表中的壳层都不完整。
+- **壳层要完整。** 如果赝势包含 d 或 f 电子，就必须同时包含同一壳层的 s 和 p 电子，例如镓的 3s、3p 和 3d。否则会丢掉它们之间很强的交换作用，d 态朝错误的方向移动。用 PseudoDojo 的 *standard* 文件，GaAs 的 3d 态上移 2.7 eV；壳层完整时则下移 1.9 eV。[Rohlfing、Krüger 和 Pollmann (1995)](../reference/references.md#rohlfing1995) 在 CdS 中镉的 4d 态上也发现了这一点：只含 4d 时上移 2.2 eV，同时包含 4s 和 4p 时下移 0.7 eV。MDAPY 拒绝壳层不完整的文件。Ga、Ge、As、Se、In、Sn、Sb、Te、Tl、Pb、Bi 和 Po 的 *standard* 文件都有这个问题，请改用 [PseudoDojo](http://www.pseudo-dojo.org) 的 *stringent* 赝势表。对 Ga 和 As，这些文件需要约 1600 eV 的 `encut`。Br、I、Hf 和 Ta 在两个表中的壳层都不完整。
 - **泛函要相同。** 和其他计算一样，赝势文件应当与 `DFT` 的泛函一致。
 
 ## 参数 { #parameters }
@@ -80,9 +80,9 @@ GW 仍然用泛函处理芯电子，所以赝势对结果的影响比对其他�
 | `mesh` | 自洽计算的网格 | 沿各倒格矢的波矢数，一个数或三个数。网格总是包含 Γ |
 | `cutoff` | `encut` 的一半 | 响应函数的平面波的最大动能，单位 eV，最多为 `encut` 的三分之二 |
 
-求和用多少条能带、频率怎样取，都不需要选择。`gw` 总是使用平面波能给出的全部能带，因为能带数和截断必须一起增加。如果能带太少，能量看起来已经随截断收敛，实际上仍是错的。
+求和用多少条能带、频率怎样取，都不需要选择。`gw` 总是使用平面波能给出的全部能带，因为能带数和截断必须一起增加。如果能带太少，能量看起来已经随截断收敛，实际上仍是错的。[Shih 等 (2010)](../reference/references.md#shih2010) 用氧化锌说明了这一点：以前的计算用约 200 条能带，实际需要约 3000 条。
 
-**网格。** 晶胞含两个原子时，可以先用 4 × 4 × 4。改用 6 以后，硅的直接带隙变化 0.004 eV，金刚石变化 0.06 eV。晶胞越大，需要的波矢按比例越少。有些晶体需要更密的网格：氧化锌在 Γ 的带隙修正，网格为 4 时是 0.58 eV，为 6 时是 0.88 eV。`renormalization` 偏小就是网格不够的迹象，见[下文](#doubtful-energies)。这种晶体的自能在稀网格上的行为，见 [Rangel 等 (2020)](../reference/references.md#rangel2020)。
+**网格。** 晶胞含两个原子时，可以先用 4 × 4 × 4。改用 6 以后，硅的直接带隙变化 0.004 eV，金刚石变化 0.06 eV。离开 Γ 时，硅需要更密的网格：在一般的波矢上，带隙的修正从 4 到 6 变化 0.05 eV，再到 8 变化 0.01 eV。晶胞越大，需要的波矢按比例越少。有些晶体需要更密的网格：氧化锌在 Γ 的带隙修正，网格为 4 时是 0.58 eV，为 6 时是 0.88 eV。`renormalization` 偏小就是网格不够的迹象，见[下文](#doubtful-energies)。这种晶体的自能在稀网格上的行为，见 [Rangel 等 (2020)](../reference/references.md#rangel2020)。
 
 **截断。** 能量随 `cutoff` 收敛得很慢。因此 `gw` 用 `cutoff` 的 65 % 到 100 % 之间的八个截断分别计算，再取极限。`errors` 是只用其中较高的一半截断时极限值的变化量。要检验计算，请提高 `encut`，`cutoff` 的默认值也会随之提高。Γ 处的带隙，硅从 300 到 600 eV 变化 0.017 eV，金刚石从 800 到 1600 eV 变化 0.008 eV，MgO 在同一范围变化 0.025 eV，含 3d 电子的 GaAs 从 1200 到 2000 eV 变化 0.05 eV。这些[变化](verification.md#quasiparticle-energies-with-gw)最多是 `errors` 的三倍。单个态的变化可能更大，在 MgO 中达到 0.07 eV，是其 `errors` 的四倍。
 
@@ -137,7 +137,7 @@ GW 仍然用泛函处理芯电子，所以赝势对结果的影响比对其他�
 
 多数值的差别在 0.1 eV 以内，最大的是 MgO 在 Γ 处的 0.22 eV。赝势和设置都相同时，带隙附近的态 MDAPY 与 [ABINIT](verification.md#quasiparticle-energies-with-gw) 相差 0.01 到 0.02 eV。文献的计算采用不同的赝势，外推截断极限的方法也不同，还不清楚差别来自哪一个。
 
-GW 的带隙依赖于出发点的泛函。从 PBE 出发时，对由 s 和 p 电子成键的晶体，带隙与实验值大多相差零点几 eV；氧化锌等含有平坦 d 带的晶体，带隙偏小得更多。结果不包含三种效应：原子的运动，它使金刚石的实验带隙减小约 0.4 eV（[Klimeš、Kaltak 和 Kresse 2014](../reference/references.md#klimes2014)）；激子，它使光吸收从低于带隙的能量开始；以及自旋轨道耦合。[Golze、Dvorak 和 Rinke (2019)](../reference/references.md#golze2019) 介绍了这种方法和它的各种变体。
+GW 的带隙依赖于出发点的泛函。从 PBE 出发时，对由 s 和 p 电子成键的晶体，带隙与实验值大多相差零点几 eV；氧化锌等含有平坦 d 带的晶体，带隙偏小得更多。[van Setten 等 (2017)](../reference/references.md#vansetten2017) 计算了 75 种不同类型的晶体，带隙比室温下的实验值平均低 0.18 eV，标准差为 0.63 eV。他们同样从 PBE 出发，但用等离激元极点模型处理频率。GW 的带隙不包含三种效应：原子的运动，它使金刚石的实验带隙减小约 0.4 eV（[Klimeš、Kaltak 和 Kresse 2014](../reference/references.md#klimes2014)）；激子，它使光吸收从低于带隙的能量开始；以及自旋轨道耦合。[Golze、Dvorak 和 Rinke (2019)](../reference/references.md#golze2019) 介绍了这种方法和它的各种变体。
 
 ## 花费 { #cost }
 
@@ -219,4 +219,4 @@ $\epsilon = 1 + X$ 是 [RPA](rpa.md#definition) 的介电矩阵。对能量低�
 
 **截断的极限。** 只要包含全部能带，能量与极限的差就与响应的平面波数成反比（[Klimeš、Kaltak 和 Kresse 2014](../reference/references.md#klimes2014)）。MDAPY 采用与 [`rpa`](rpa.md#definition) 相同的拟合，它的极限相同。
 
-<!-- translated from f9b7b6e9da09 -->
+<!-- translated from 20c5b99c2603 -->

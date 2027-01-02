@@ -205,6 +205,8 @@ plugins:
             Deposition: 沉积
             Electronic stopping: 电子阻止
             Two-temperature model: 双温模型
+            Cluster dynamics: 团簇动力学
+            Rate theory: 速率理论
             Spins and quantum nuclei: 自旋与量子原子核
             Spin-lattice MD: 自旋-晶格 MD
             Path integrals: 路径积分
@@ -241,6 +243,7 @@ plugins:
             Unfolded bands: 能带反折叠
             Densities and potentials on the grid: 网格上的密度与势
             Charges and moments of the atoms: 原子的电荷与磁矩
+            Exact exchange and RPA energies: 精确交换与 RPA 能量
             Phonons and response: 声子与响应
             Phonons by perturbation theory: 微扰理论计算声子
             Hessian labels: Hessian 标签
@@ -784,6 +787,7 @@ nav:
           - Unfolded bands: dft/unfolding.md
           - Densities and potentials on the grid: dft/fields.md
           - Charges and moments of the atoms: dft/charges.md
+          - Exact exchange and RPA energies: dft/rpa.md
       - Phonons and response:
           - Phonons by perturbation theory: dft/dfpt.md
           - Hessian labels: dft/hessian-labels.md
@@ -870,6 +874,7 @@ nav:
           - Deposition: simulation/deposition.md
           - Electronic stopping: simulation/electronic-stopping.md
           - Two-temperature model: simulation/two-temperature.md
+          - Cluster dynamics: simulation/cluster-dynamics.md
       - Spins and quantum nuclei:
           - Spin-lattice MD: simulation/spin-lattice.md
           - Path integrals: simulation/pimd.md
@@ -1064,6 +1069,7 @@ nav:
           - Potentials: reference/api/calculators.md
           - Simulation: reference/api/simulation.md
           - Monte Carlo: reference/api/monte-carlo.md
+          - Rate theory: reference/api/rate-theory.md
           - Properties:
               - Defects: reference/api/properties/defects.md
               - Elastic constants: reference/api/properties/elastic.md

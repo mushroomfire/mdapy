@@ -32,8 +32,8 @@ import mdapy as mp
 - [Electronic structure](properties/electronic.md): `electronic_structure`, with the bands, the
   densities of states and other results
 - [Magnetism](properties/magnetism.md): `exchange` and `spiral_energies` for the exchange
-  interactions of a ferromagnet from spin spirals, and `spiralization` for its
-  Dzyaloshinskii–Moriya interaction
+  interactions of a ferromagnet from spin spirals, `spiralization` for its
+  Dzyaloshinskii–Moriya interaction, and `spin_waves` for the magnons of any magnetic structure
 
 ## Properties
 

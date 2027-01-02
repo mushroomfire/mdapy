@@ -110,10 +110,13 @@ Velocities, forces and other columns are not written.
 ## More than 99,999 atoms { #large-files }
 
 For larger systems MDAPY writes serials in the hybrid-36 convention: after 99999 come `A0000` to
-`ZZZZZ` in base 36, then `a0000` onwards. Residue numbers above 9999 do the same in four columns.
-Serials stay unique, so `CONECT` records work, which is not so when a program starts again from 0.
-ChimeraX, Phenix (cctbx) and the library gemmi document this convention. A program that expects
-digits only in the residue number, such as ASE, cannot read a file with more than 9999 residues.
+`ZZZZZ` in base 36, then `a0000` onwards. Serials stay unique, so `CONECT` records work, which is
+not so when a program starts again from 0. ChimeraX, Phenix (cctbx) and the library gemmi document
+this convention.
+
+Residue numbers start again from 0 after 9999, because many programs, such as ASE, accept only
+digits there. Two residues then share a number. To find the molecules of such a file, use its bonds.
+`read` also understands residue numbers in hybrid-36, which other programs write.
 
 ## Errors
 

@@ -117,7 +117,11 @@ def _frame(system: System) -> tuple[str | None, str]:
         numbers = np.ones(n)
     if not (np.isfinite(numbers).all() and (numbers == np.round(numbers)).all()):
         raise InvalidParameter("residue numbers must be whole numbers")
-    numbers = numbers.astype(np.int64).tolist()
+    numbers = numbers.astype(np.int64)
+    if numbers.min() < -999:
+        raise InvalidParameter(f"{numbers.min()} does not fit 4 columns of a PDB")
+    # most programs read digits only here, and start again from 0 after 9999
+    numbers = np.where(numbers > 9999, numbers % 10000, numbers).tolist()
     charges = _column(table, "charge")
     charge_words = [""] * n
     if charges is not None:
@@ -141,7 +145,7 @@ def _frame(system: System) -> tuple[str | None, str]:
             name = " " + name
         head = (
             f"{_serial(k + 1):>5} {name:<4} {residues[k]:>3} {chains[k]:1}"
-            f"{_serial(numbers[k], 4):>4} "
+            f"{numbers[k]:>4} "
         )
         x, y, z = positions[k]
         record = "ATOM  " if residues[k] in _STANDARD else "HETATM"

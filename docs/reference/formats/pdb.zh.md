@@ -91,7 +91,9 @@ write("ethanol_out.pdb", ethanol)
 
 ## 超过 99,999 个原子 { #large-files }
 
-对更大的体系，MDAPY 按 hybrid-36 约定写序号：99999 之后是 36 进制的 `A0000` 到 `ZZZZZ`，再往后从 `a0000` 开始。超过 9999 的残基号在四列中同样处理。这样序号始终唯一，`CONECT` 记录才能使用；从 0 重新开始编号的做法做不到这一点。ChimeraX、Phenix（cctbx）和 gemmi 库的文档说明支持这一约定。残基号只接受数字的程序（如 ASE）无法读取超过 9999 个残基的文件。
+对更大的体系，MDAPY 按 hybrid-36 约定写序号：99999 之后是 36 进制的 `A0000` 到 `ZZZZZ`，再往后从 `a0000` 开始。这样序号始终唯一，`CONECT` 记录才能使用；从 0 重新开始编号的做法做不到这一点。ChimeraX、Phenix（cctbx）和 gemmi 库的文档说明支持这一约定。
+
+残基号超过 9999 后从 0 重新开始，因为许多程序（如 ASE）在这里只接受数字。这时会有两个残基共用一个编号。要区分这种文件中的分子，请使用文件中的键。`read` 也能读取其他程序以 hybrid-36 写出的残基号。
 
 ## 错误 { #errors }
 
@@ -110,4 +112,4 @@ write("ethanol_out.pdb", ethanol)
 - [读写文件](../../structures/io.md)
 - wwPDB 的 [PDB 格式](https://www.wwpdb.org/documentation/file-format)。
 
-<!-- translated from 3cfe7c5b656f -->
+<!-- translated from 2f294d40fc4a -->

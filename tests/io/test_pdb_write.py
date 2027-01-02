@@ -59,7 +59,7 @@ def molecule():
     ).with_columns(
         atom_name=pl.Series(["N", "CA", "C", "OW"]),
         residue=pl.Series(["GLY", "GLY", "GLY", "HOH"]),
-        residue_number=np.array([1, 1, 1, 10000]),
+        residue_number=np.array([1, 1, 1, 9999]),
         chain=pl.Series(["A", "A", "A", "W"]),
         occupancy=np.array([1.0, 0.5, 1.0, 1.0]),
         b_factor=np.array([10.5, 0.0, 3.25, 99.0]),
@@ -81,7 +81,7 @@ def test_records_column_by_column(tmp_path):
     assert atoms[1][12:16] == " CA "  # the element right-justified in 13-14
     assert atoms[1][54:66] == "  0.50  0.00"
     assert atoms[0][76:80] == " N1+"
-    assert atoms[3][:6] == "HETATM" and atoms[3][22:26] == "A000"
+    assert atoms[3][:6] == "HETATM" and atoms[3][22:26] == "9999"
     assert atoms[3][76:80] == " O2-"
     # a along x: the atom at (1, 2, 3) is a quarter turn away
     assert atoms[0][30:54] == "   2.000  -1.000   3.000"
@@ -110,6 +110,16 @@ def test_round_trip(tmp_path):
     )
     assert np.isnan(back["u_aniso"][3]).all()
     assert back.topology.bonds["atoms"].to_list() == [[0, 1], [1, 2]]
+
+
+def test_residue_numbers_start_again_after_9999(tmp_path):
+    path = tmp_path / "a.pdb"
+    numbers = np.array([-999, 9999, 10000, 23456])
+    mdapy.io.write(path, molecule().with_columns(residue_number=numbers))
+    assert mdapy.io.read(path)["residue_number"].tolist() == [-999, 9999, 0, 3456]
+    # hybrid-36 numbers of other programs
+    path.write_text(path.read_text().replace("W3456", "WA00Z"))
+    assert mdapy.io.read(path)["residue_number"].tolist() == [-999, 9999, 0, 10035]
 
 
 def test_models_cells_and_molecules(tmp_path):
@@ -230,7 +240,7 @@ def test_refusals(tmp_path):
         (cu.with_columns(positions=cu["positions"] + 1e5), "coordinates must lie"),
         (cu.with_columns(occupancy=np.full(n, 1000.0)), "occupancies"),
         (cu.with_columns(b_factor=np.full(n, -100.0)), "temperature factors"),
-        (cu.with_columns(residue_number=np.full(n, 10**8)), "does not fit 4"),
+        (cu.with_columns(residue_number=np.full(n, -1000)), "does not fit 4"),
         (cu.with_columns(residue_number=np.full(n, 1.5)), "whole numbers"),
         (cu.with_columns(u_aniso=np.full((n, 9), 1e3)), "ANISOU"),
         (cu.with_box(mdapy.Box(1e6)), "cell lengths"),

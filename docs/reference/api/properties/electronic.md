@@ -42,6 +42,8 @@
 
 ::: mdapy.properties.electronic.RPAEnergy
 
+::: mdapy.properties.electronic.QuasiparticleEnergies
+
 ::: mdapy.properties.electronic.BaderResult
 
 ::: mdapy.properties.electronic.UnfoldedBandStructure

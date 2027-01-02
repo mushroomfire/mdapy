@@ -273,6 +273,11 @@ class Response:
             )
         fewest = min(len(e) for e in energies)
         self.highest = max(float(e[-1]) for e in energies)
+        # of each spin and irreducible wave vector, all of them
+        self.energies = [
+            energies[s * len(mesh.first) : (s + 1) * len(mesh.first)]
+            for s in range(self.spins)
+        ]
         return np.array([e[:fewest] for e in energies]).reshape(
             self.spins, len(mesh.first), fewest
         )

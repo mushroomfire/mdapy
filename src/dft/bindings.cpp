@@ -191,6 +191,11 @@ std::vector<Int3> triples_of(Integers3 a) {
     return rows;
 }
 
+// of a pair of points of a mesh: (spin, first, second, from, count)
+mdapy::dft::Rpa::States states_of(std::array<int, 5> s, std::array<int, 3> shift) {
+    return {.spin = s[0], .first = s[1], .second = s[2], .shift = grid_of(shift), .from = s[3], .count = s[4]};
+}
+
 mdapy::dft::SpeciesAugmentation augmentation_of(nb::handle item) {
     mdapy::dft::SpeciesAugmentation sp;
     if (item.is_none()) return sp;
@@ -2609,10 +2614,16 @@ NB_MODULE(_dft, m) {
             return array_of(s, {static_cast<std::size_t>(g[0]), static_cast<std::size_t>(g[1]),
                                 static_cast<std::size_t>(g[2])});
         })
-        .def("begin", [](mdapy::dft::Rpa& r, Integers3 components, Doubles1 roots, Doubles1 frequencies, bool zero) {
-            r.begin(triples_of(components), {roots.data(), roots.data() + roots.size()},
-                    {frequencies.data(), frequencies.data() + frequencies.size()}, zero);
-        })
+        .def(
+            "begin",
+            [](mdapy::dft::Rpa& r, Integers3 components, Doubles1 roots, Doubles1 frequencies, bool zero,
+               std::vector<std::complex<double>> others) {
+                const auto z = std::span(as_device(others.data()), others.size());
+                r.begin(triples_of(components), {roots.data(), roots.data() + roots.size()},
+                        {frequencies.data(), frequencies.data() + frequencies.size()}, zero, {z.begin(), z.end()});
+            },
+            nb::arg("components"), nb::arg("roots"), nb::arg("frequencies"), nb::arg("zero"),
+            nb::arg("others") = std::vector<std::complex<double>>{})
         .def("add", [](mdapy::dft::Rpa& r, int spin, Kinds first, Kinds second, Integers3 shifts, double scale) {
             const auto moved = triples_of(shifts);
             nb::gil_scoped_release released;
@@ -2646,6 +2657,40 @@ NB_MODULE(_dft, m) {
             const std::size_t c = counts.size(), f = chosen.size(), h = d.head.empty() ? 0 : 3;
             return nb::make_tuple(array_of(d.logarithm, {c, f}), array_of(d.trace, {c, f}),
                                   array_of(d.head, {c, f, h, h}), array_of(d.bare, {c, f, h, h}));
+        })
+        // the tensors of q = 0, (cutoffs, frequencies, 3, 3) by columns
+        .def("screen", [](mdapy::dft::Rpa& r, Kinds counts, Rows windows, Rows combinations, Rows directions) {
+            std::vector<Complex> x;
+            {
+                nb::gil_scoped_release released;
+                x = r.screen(std::span(counts.data(), counts.size()), std::span(windows.data(), windows.size()),
+                             std::span(combinations.data(), combinations.size()),
+                             std::span(directions.data(), directions.size()));
+            }
+            std::complex<double>* out = nullptr;
+            auto result = new_array<std::complex<double>>(
+                {counts.size(), x.size() / (9 * counts.size()), std::size_t{3}, std::size_t{3}}, out);
+            std::copy_n(reinterpret_cast<const std::complex<double>*>(x.data()), x.size(), out);
+            return result;
+        })
+        // states: (spin, first, second, from, count); flat, in the order of Elements
+        .def("elements", [](mdapy::dft::Rpa& r, std::array<int, 5> states, std::array<int, 3> shift,
+                            Integers3 components, Coefficients1 phases, bool conjugate, int low, int high) {
+            mdapy::dft::Rpa::Elements e;
+            {
+                nb::gil_scoped_release released;
+                e = r.elements(states_of(states, shift), triples_of(components),
+                               std::span(as_device(phases.data()), phases.size()), conjugate, low, high);
+            }
+            return nb::make_tuple(array_of(e.imaginary, {e.imaginary.size()}), array_of(e.others, {e.others.size()}));
+        })
+        .def("exchange_of", [](mdapy::dft::Rpa& r, std::array<int, 5> states, std::array<int, 3> shift, Doubles1 v) {
+            const auto x = r.exchange_of(states_of(states, shift), std::span(v.data(), v.size()));
+            return array_of(x, {x.size()});
+        })
+        .def("expectations", [](mdapy::dft::Rpa& r, std::array<int, 5> states, Doubles1 v) {
+            const auto x = r.expectations(states_of(states, {0, 0, 0}), std::span(v.data(), v.size()));
+            return array_of(x, {x.size()});
         })
         // pairs: (pairs, rows), the rows of an augmentation by columns
         .def(

@@ -8,6 +8,10 @@
 - New: [bending and twisting](../structures/build/bending.md). `bend` in `mdapy.transform` wraps a
   sheet or wire onto an arc of a cylinder, up to a full circle, and `twist` turns its cross-sections
   about an axis.
+- New: [quasiparticle energies with GW](../dft/gw.md). `ElectronicStructure.gw` computes the band
+  gap and the bands of semiconductors and insulators in the one-shot GW approximation, from all bands
+  of the plane waves and at the exact frequencies, without a plasmon pole. It takes the limit of the
+  cutoff itself and returns a `QuasiparticleEnergies` with the error of this limit.
 - New: [electric field gradients](../dft/field-gradients.md). The method `field_gradients` of
   `ElectronicStructure` computes the gradient at every nucleus with PAW datasets, as a
   `FieldGradients` with the principal values and axes, the asymmetry, the quadrupole coupling

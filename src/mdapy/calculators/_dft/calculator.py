@@ -3226,13 +3226,14 @@ class DFT(Calculator):
             The state of ``_fixed_density``.
         response : str
             ``"dielectric"``, ``"phonons"``, ``"electron_phonon"``,
-            ``"hessian"``, ``"dielectric_function"``, ``"rpa"`` or
+            ``"hessian"``, ``"dielectric_function"``, ``"rpa"``, ``"gw"`` or
             ``"energy_loss"``.
 
         Raises
         ------
         InvalidParameter
-            With the names of the settings that it does not take.
+            With the names of the settings that it does not take, and of
+            ``"gw"`` for a pseudopotential that splits a shell.
         """
         from mdapy.calculators._dft import scf
 
@@ -3258,8 +3259,8 @@ class DFT(Calculator):
             settings["hubbard with ultrasoft pseudopotentials or PAW datasets"] = (
                 bool(ground["hubbard"]) and ultrasoft
             )
-        if response in ("rpa", "energy_loss"):
-            if response == "rpa":
+        if response in ("rpa", "gw", "energy_loss"):
+            if response != "energy_loss":
                 settings["ultrasoft pseudopotentials or PAW datasets"] = ultrasoft
                 settings["electron_temperature"] = self.electron_temperature is not None
             # occupations that do not fall with the energy of the band
@@ -3276,6 +3277,38 @@ class DFT(Calculator):
                 f"{response} does not take {', '.join(refused)} yet"
                 + (instead if response == "phonons" else "")
             )
+        if response == "gw":
+            self.__check_shells(ground["pseudos"])
+
+    def __check_shells(self, pseudos: list) -> None:
+        """Refuses pseudopotentials with d or f electrons whose shell is partly
+        in the core: the exchange between the two would be that of the
+        functional, and the levels move the wrong way.
+
+        Parameters
+        ----------
+        pseudos : list
+            Those of the field.
+
+        Raises
+        ------
+        InvalidParameter
+            With the element and the shells.
+        """
+        from mdapy.calculators._dft import gw
+        from mdapy.elements import atomic_numbers
+
+        for pp in pseudos:
+            number = int(atomic_numbers([pp.element])[0])
+            split = gw.split_shell(number, pp.valence)
+            if split is not None:
+                raise InvalidParameter(
+                    f"gw: the pseudopotential of {pp.element} holds {split[0]} "
+                    f"electrons and leaves {split[1]} in its core, where their "
+                    "exchange with each other is lost. Take one that holds both: the "
+                    "stringent table of PseudoDojo has them for Ga, Ge, As, Se, In, "
+                    "Sn, Sb, Te, Tl, Pb, Bi and Po"
+                )
 
     def __check_bands(
         self, ground: dict[str, Any], what: str, bands: bool = False
@@ -4111,6 +4144,76 @@ class DFT(Calculator):
         ):  # fmt: skip
             found[name] = found[name] * HARTREE
         found["plasma"] = found["plasma"] * HARTREE**2
+        return found
+
+    def _gw(
+        self, ground: dict[str, Any], mesh: np.ndarray, kpoints: np.ndarray | None,
+        bands: tuple[int, int] | None, cutoff: float | None,
+    ) -> dict[str, Any]:  # fmt: skip
+        """The quasiparticle energies of the one-shot GW approximation of a
+        self-consistent field.
+
+        Parameters
+        ----------
+        ground : dict
+            The state of ``_fixed_density``, which ``_check_response`` let pass.
+        mesh : numpy.ndarray
+            (3,) int32 wave vectors along each reciprocal lattice vector.
+        kpoints : numpy.ndarray, optional
+            (K, 3) float64 those of the energies, points of the mesh; None for
+            the ones that no operation relates.
+        bands : tuple of int32, optional
+            The first and the last band; None for four on each side of the gap.
+        cutoff : float64, optional
+            The largest cutoff of the response in eV; None for half of
+            ``encut``.
+
+        Returns
+        -------
+        dict
+            ``energies``, ``errors``, ``kohn_sham``, ``exchange``,
+            ``correlation``, ``semilocal`` (eV) and ``renormalization``
+            (S, K, B) float64, ``kpoints`` (K, 3) float64, ``bands`` (2,),
+            ``mesh`` (3,) and ``held`` (S,) int32, ``cutoffs`` (C,) float64 in
+            eV, ``dielectric`` (3, 3) float64, ``tables``, of each spin, wave
+            vector and band the energies and the self-energy (E,) float64 in
+            eV, ``doubtful`` (S, K, B) bool, the states with a small
+            ``renormalization`` or several solutions, and ``told``, a list of
+            (spin, wave vector, band) of those that deserve a warning.
+
+        Raises
+        ------
+        InvalidParameter
+            For a cutoff that is not positive or above two thirds of
+            ``encut``, or what the energies do not take.
+        """
+        from mdapy.calculators._dft import gw, scf
+
+        if cutoff is not None and not 0 < cutoff <= 2 / 3 * self.encut * (1 + 1e-9):
+            raise InvalidParameter(
+                "cutoff must be positive and at most two thirds of encut, "
+                f"{2 / 3 * self.encut:g} eV, not {cutoff!r}"
+            )
+        self.__select_device()
+        with together(self.comm):
+            try:
+                found = gw.quasiparticles(
+                    ground, self.functional or scf.functional_of(ground["pseudos"]),
+                    self.encut / HARTREE, mesh, kpoints, bands,
+                    None if cutoff is None else cutoff / HARTREE, self.comm,
+                    self.kernels,
+                )  # fmt: skip
+            except ValueError as error:
+                raise InvalidParameter(f"gw: {error}") from None
+        for name in (
+            "energies", "errors", "kohn_sham", "exchange", "correlation", "semilocal",
+            "cutoffs",
+        ):  # fmt: skip
+            found[name] = found[name] * HARTREE
+        found["tables"] = tuple(
+            tuple(tuple((e * HARTREE, x * HARTREE) for e, x in k) for k in of_spin)
+            for of_spin in found["tables"]
+        )
         return found
 
     def _energy_loss(

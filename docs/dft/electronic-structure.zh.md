@@ -163,6 +163,6 @@ with plot.style():
 某些设置只能用于一部分方法，用在其他方法上时会抛出 `InvalidParameter`。每个方法的页面都列出了这些设置。下面两类计算的限制尤其多：
 
 - **[约束磁矩](constraints.md)。** 目前还不能计算能带，因为在固定密度下求解能带时，会漏掉约束磁矩的那个场。因此 `energies`、`band_structure`、`dos` 和其他需要能带的方法都不能用。网格上的标量场、`bader`、`hyperfine`、`field_gradients` 和 `work_function` 仍然可用。
-- **[HSE06](functionals.md#hse06-bands)。** `mesh_error`、`magnetic_anisotropy`、`dielectric`、`dielectric_function`、`phonons`、`hessian`、`electron_phonon`、`stm` 和 `rpa` 都不能用。如果自洽计算的进程数超过 k 点数乘以自旋数，以致几个进程分担了同一个 k 点的能带，那么所有需要计算能带的方法也都不能用。
+- **[HSE06](functionals.md#hse06-bands)。** `mesh_error`、`magnetic_anisotropy`、`dielectric`、`dielectric_function`、`phonons`、`hessian`、`electron_phonon`、`stm`、`rpa` 和 `gw` 都不能用。如果自洽计算的进程数超过 k 点数乘以自旋数，以致几个进程分担了同一个 k 点的能带，那么所有需要计算能带的方法也都不能用。
 
 <!-- translated from 6883872448f6 -->

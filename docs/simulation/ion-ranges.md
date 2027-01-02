@@ -112,8 +112,9 @@ formula.mean_depth, stronger.mean_depth
 
 The measured mean depth is 2579 Å ([Nordlund et al.
 2025](../reference/references.md#nordlund2025)). With the formula, boron goes 30 % too deep. So
-bring a table whenever you can. If you have a measured profile, one factor on the stopping is often
-enough to match it, and the other energies and directions then follow.
+bring a table whenever you can. If you have a measured profile, you can also look for the factor that
+matches it. Here the same factor of 1.6 fits a second energy: boron of 15 keV stops at 632 Å, and the
+measured depth is 638 Å.
 
 Below the first energy of a table, the stopping falls in proportion to the speed of the ion. The
 table must reach up to the energy of the ions. The formula is refused for ions that are faster than
@@ -358,7 +359,8 @@ the ion and the place of the atom. So an ion never meets the same surroundings t
 the cell is.
 
 An ion loses energy to electrons only between the first and the last atoms of the target, and only
-if an atom is within 4 Å. A pore or a gap between atoms therefore costs nothing. For
+if an atom is within 4 Å. Most of the way through a wide pore therefore costs nothing, but the first
+4 Å behind each wall still count as solid. This matters only where the walls are thin, a few tens of Å. For
 `"lindhard-scharff"` and `local`, the density of the atoms and the mean of the stopping are taken
 over this part of the structure.
 

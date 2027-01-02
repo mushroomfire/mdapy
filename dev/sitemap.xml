@@ -232,6 +232,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/analysis/entropy/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/analysis/exafs/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/analysis/exafs/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/analysis/exafs/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/analysis/frame-difference/</loc>
         <lastmod>2027-01-02</lastmod>
         <changefreq>daily</changefreq>
@@ -2652,6 +2659,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/analysis/entropy/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devanalysis/entropy/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/analysis/exafs/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/analysis/exafs/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devanalysis/exafs/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/analysis/frame-difference/</loc>

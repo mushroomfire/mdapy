@@ -3633,6 +3633,11 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>New: <a href="../../analysis/exafs/">EXAFS</a>. <code>EXAFS</code> in <code>mdapy.analysis.xray</code> computes the fine structure
+  above an X-ray absorption edge from a structure or the frames of a simulation, with single scattering
+  by all atoms and multiple scattering over two and three atoms. Its <code>EXAFSResult</code> has the parts of each
+  element, <code>transform</code> returns the Fourier transform as an <code>EXAFSTransform</code>, and
+  <code>plot.fine_structure</code> draws both.</li>
 <li>New: <a href="../../properties/spin-waves/">spin waves</a>. <code>spin_waves</code> in <code>mdapy.properties.magnetism</code>
   computes the magnons of a <code>SpinHamiltonian</code> in linear spin-wave theory, for ferromagnets,
   antiferromagnets, canted structures and spirals, with the Dzyaloshinskii–Moriya interaction,

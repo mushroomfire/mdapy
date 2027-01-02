@@ -108,6 +108,7 @@ axes. Functions with `options` pass them to `ax.plot`, for example a `label`.
 | `structure_factor(result, *, ax=None)` | S(q) |
 | `warren_cowley(result, *, ax=None, shell=None, vmin=-2.0, vmax=1.0, cmap="GnBu")` | the [Warren–Cowley parameters](../warren-cowley.md) as a colored matrix with the values written in it, with the central element along x and its neighbor along y. `shell` selects one of several shells. A value that cannot be determined appears as – |
 | `bond_angles(result, *, ax=None)` | the density of bond angles |
+| `fine_structure(result, *, ax=None, weight=2)` | the [fine structure of an absorption edge](../exafs.md) times k to the power `weight`, or the modulus of its transform |
 | `structure_counts(result, *, ax=None)` | the number of atoms of each structure type, in its color |
 | `differential_displacement(result, *, component="screw", scale=1/3, ax=None, color=None)` | the [differential displacements](../dislocation-cores.md) of a dislocation core, seen along its line. The columns of atoms are lighter the higher they are along the line. An arrow between two neighbors joins them when their displacement is `scale` times the Burgers vector. `component="edge"` draws the edge component |
 | `disregistry(result, *, ax=None, **options)` | the disregistry of a [dislocation core](../dislocation-cores.md) along the Burgers vector, divided by its length, against the position across the line |

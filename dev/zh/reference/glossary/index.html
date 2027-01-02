@@ -3763,6 +3763,18 @@
 <td>单晶在宽能带 X 射线束中产生的斑点图，每个反射各自取用满足条件的能量；带 <code>spectrum</code> 的 <code>XrayBeam</code>。见<a href="../../analysis/xray-detector/">X 射线探测器图像</a></td>
 </tr>
 <tr>
+<td>扩展 X 射线吸收精细结构（EXAFS）</td>
+<td>吸收边以上吸收系数的振荡，来自近邻把电子波散射回吸收原子；<code>EXAFS</code>。见 <a href="../../analysis/exafs/">EXAFS</a></td>
+</tr>
+<tr>
+<td>多重散射（multiple scattering，EXAFS）</td>
+<td>电子先后经两个或更多原子散射再返回的路径；<code>EXAFS</code> 的 <code>multiple_scattering</code></td>
+</tr>
+<tr>
+<td>S0²</td>
+<td>其他电子对空穴的响应使 EXAFS 减弱的常数因子，通常为 0.7 到 1；<code>EXAFS</code> 的 <code>amplitude</code></td>
+</tr>
+<tr>
 <td>渐变权重（taper）</td>
 <td>原子的平滑权重，在盒子的周期性端面上为零，用来去掉这些端面在图像中造成的条纹；<code>DetectorDiffraction</code> 的 <code>taper</code></td>
 </tr>
@@ -4840,7 +4852,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 08fcc07711d4 -->
+<!-- translated from 0fdb4358271e -->
 
 
 

@@ -63,7 +63,8 @@ program and bring the trajectories to the [analysis](../analysis/index.md).
 
     **[Films and radiation](#films-and-radiation)**
 
-    Let atoms land on a surface, or follow fast atoms and the electrons they heat.
+    Let atoms land on a surface, follow fast atoms and the electrons they heat, or compute how
+    radiation damage grows over years.
 
 -   [![The lattice parameter of lithium hydride of five isotopic compositions, from path integrals](../examples/images/lih-isotopes.png)](#spins-and-quantum-nuclei)
 
@@ -232,6 +233,8 @@ The page of each feature says more, for example whether it runs on many processe
 - **[Two-temperature model](two-temperature.md)** Give the electrons a temperature of their
   own, for a metal heated by a laser or a cascade. `TwoTemperature` · *processor · GPU ·
   LAMMPS*
+- **[Cluster dynamics](cluster-dynamics.md)** Follow the voids and loops that radiation makes
+  over hours and years, without atoms. `cluster_dynamics` · *processor*
 
 </div>
 

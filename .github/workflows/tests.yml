@@ -526,6 +526,7 @@ jobs:
           src/cpp/neighbor/*.cpp src/cpp/calculators/*.cpp
           src/cpp/identify/*.cpp src/cpp/analysis/*.cpp
           src/cpp/build/*.cpp src/cpp/monte_carlo/*.cpp src/cpp/orbital_free/*.cpp
+          src/cpp/rate_theory/*.cpp
           src/cpp/visualization/*.cpp tests/cpp/thread_checks.cpp
       - name: Run them
         run: |

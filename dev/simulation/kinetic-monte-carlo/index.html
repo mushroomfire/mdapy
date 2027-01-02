@@ -1866,6 +1866,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#basins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Low barriers between a few states
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1954,6 +1965,17 @@
     <span class="md-ellipsis">
       
         The prefactor
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-a-basin-is-left" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How a basin is left
       
     </span>
   </a>
@@ -2456,6 +2478,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#basins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Low barriers between a few states
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2544,6 +2577,17 @@
     <span class="md-ellipsis">
       
         The prefactor
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-a-basin-is-left" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How a basin is left
       
     </span>
   </a>
@@ -2674,6 +2718,97 @@ time and is about 14 % for the last point.</p>
 <p>Only the first state was searched. Every later one is the first state again, with the vacancy
 at another site, so its events follow without a search. The walk of 1000 events took 22 s
 on an Apple M5.</p>
+<h2 id="basins">Low barriers between a few states<a class="headerlink" href="#basins" title="Permanent link">&para;</a></h2>
+<p>Some states are joined by barriers much lower than all others. The walk then jumps back and
+forth between them, and almost every step is spent there. Such a group of states is called a
+basin. With <code>basins=5</code>, MDAPY joins two states to a basin as soon as the walk has crossed between
+them five times. From then on, a single step leaves the whole basin.</p>
+<p>A magnesium atom beside a vacancy in copper is an example. It changes places with the vacancy over
+0.23 eV, while the vacancy needs at least 0.52 eV to get away from it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">elements</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="s2">"Mg"</span><span class="p">,</span> <span class="o">*</span><span class="p">[</span><span class="s2">"Cu"</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)])</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">beside</span> <span class="o">=</span> <span class="n">add_vacancies</span><span class="p">(</span><span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">element</span><span class="o">=</span><span class="n">elements</span><span class="p">),</span> <span class="n">atoms</span><span class="o">=</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">walk</span> <span class="o">=</span> <span class="n">kinetic_monte_carlo</span><span class="p">(</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">beside</span><span class="p">,</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Mg"</span><span class="p">]),</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">temperature</span><span class="o">=</span><span class="mf">600.0</span><span class="p">,</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">steps</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">centers</span><span class="o">=</span><span class="n">around_the_vacancy</span><span class="p">,</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">basins</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">)</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">walk</span><span class="o">.</span><span class="n">jumps</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">walk</span><span class="o">.</span><span class="n">jumps</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>  <span class="c1"># 2426 events in 100 steps, up to 216 in one</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">walk</span><span class="o">.</span><span class="n">times</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="mf">1000.0</span>  <span class="c1"># 23 ns</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># the longest step: the event that left the basin, in the state that it left</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">k</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">walk</span><span class="o">.</span><span class="n">jumps</span><span class="o">.</span><span class="n">argmax</span><span class="p">())</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">walk</span><span class="o">.</span><span class="n">catalogs</span><span class="p">[</span><span class="n">walk</span><span class="o">.</span><span class="n">left</span><span class="p">[</span><span class="n">k</span><span class="p">]]</span><span class="o">.</span><span class="n">events</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">walk</span><span class="o">.</span><span class="n">events</span><span class="p">[</span><span class="n">k</span><span class="p">])]</span>  <span class="c1"># 0.57 eV</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="c1"># the share of the time that the walk spent in each of its 41 states</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="n">share</span> <span class="o">=</span> <span class="n">walk</span><span class="o">.</span><span class="n">occupation</span> <span class="o">/</span> <span class="n">walk</span><span class="o">.</span><span class="n">times</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+</code></pre></div>
+<p>To see what this saves, we let this alloy walk for about 30 000 events twice. Both walks covered about
+300 ns:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Steps</th>
+<th>Events</th>
+<th>Time</th>
+<th>Computations of the forces</th>
+<th>Duration on an Apple M5</th>
+<th>Mean stay at the magnesium atom</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>basins=None</code></td>
+<td>30 000</td>
+<td>30 000</td>
+<td>292 ns</td>
+<td>1.42 million</td>
+<td>409 s</td>
+<td>807 ± 43 ps</td>
+</tr>
+<tr>
+<td><code>basins=5</code></td>
+<td>1500</td>
+<td>32 780</td>
+<td>318 ns</td>
+<td>0.47 million</td>
+<td>151 s</td>
+<td>773 ± 41 ps</td>
+</tr>
+</tbody>
+</table>
+<p>The rates in the catalogs give a mean stay of 807 ps. The lower the temperature and the barrier, the
+greater the gain. A lead atom changes places with the vacancy over 0.05 eV. At 250 K, 200 single events
+of this walk cover 0.2 ns, and 200 steps with <code>basins=5</code> cover 3 s, which are 3.7 × 10¹² events.</p>
+<p>Joining states takes some searches. A step out of a basin can only be drawn correctly when all the ways out are
+known, so MDAPY searches each of the states again when it joins them. It does so once for all basins
+that look the same. For the first state beside magnesium, this raised the number of searches from 55 to 64.
+Beside lead it rose from 80 to 96 at 600 K, and from 18 to 96 at 250 K, where the single state needs
+only the lowest event.</p>
+<p>This is no approximation. MDAPY draws the last state in the basin, the event that leaves it and the
+time together, from the same distribution that single jumps would lead to. When the states
+are joined is decided by the past of the walk alone, so it does not change the statistics either.</p>
+<p>With basins, a few results mean something more:</p>
+<ul>
+<li><code>states</code> lists only the states in which the steps end. Between two of them the walk may have
+  visited any state of the basin. To find the event of step <code>i</code>, look in the catalog of the state
+  that it left, <code>walk.catalogs[walk.left[i]].events[int(walk.events[i])]</code>, and not in that of
+  <code>walk.states[i]</code>.</li>
+<li><code>jumps</code> counts the events that each step stands for.</li>
+<li><code>occupation</code> is the time that the walk spent in each state, also inside the basins. The
+  average of a property over time is
+  <code>(walk.occupation * values).sum() / walk.times[-1]</code>, with one value for each state.</li>
+<li>The positions and the times after each step are exact, so you can compute a diffusion
+  coefficient from them as above. Where the atoms were in the middle of a long step is not
+  recorded.</li>
+</ul>
+<p>Five is a good value to start with. Each pair of states costs up to that many steps before it is
+joined, so a smaller number saves steps, for example when a defect carries its basin along through
+the crystal. With a larger number, you see more of the single jumps. The statistics are the
+same with any number.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>mdapy.simulation.monte_carlo.find_events(system, calculator, *, temperature, confidence=0.99, centers=None, radius=4.0, magnitude=0.1, window=20.0, max_barrier=20.0, max_searches=1000, prefactor=10.0, prefactor_radius=None, distance=0.1, barrier_difference=0.01, max_force=0.01, max_steps=1000, max_step=0.2, seed=0, parallel=1, log=None)</code></p>
 <table>
@@ -2830,7 +2965,7 @@ on an Apple M5.</p>
 </tbody>
 </table>
 <p><code>mdapy.simulation.monte_carlo.kinetic_monte_carlo(system, calculator, *, temperature, steps, ...)</code> has
-the same parameters and two more:</p>
+the same parameters and three more:</p>
 <table>
 <thead>
 <tr>
@@ -2847,7 +2982,7 @@ the same parameters and two more:</p>
 <td>int32</td>
 <td></td>
 <td></td>
-<td>the number of events in the walk</td>
+<td>the number of events in the walk. With <code>basins</code>, a step that leaves a basin counts as one</td>
 </tr>
 <tr>
 <td><code>reuse_radius</code></td>
@@ -2855,6 +2990,13 @@ the same parameters and two more:</p>
 <td>8.0</td>
 <td>Å</td>
 <td>the searches around an atom count again in a later state when all atoms within this distance of it are arranged as before, see <a href="#events-used-again">Events used again</a>. It must be larger than <code>radius</code>. <code>None</code> searches every new state from the start</td>
+</tr>
+<tr>
+<td><code>basins</code></td>
+<td>int32 or <code>None</code></td>
+<td><code>None</code></td>
+<td></td>
+<td>after how many crossings between two states they are joined to a basin, which the walk then leaves in one step, see <a href="#basins">Low barriers between a few states</a>. <code>None</code> makes one event a step</td>
 </tr>
 </tbody>
 </table>
@@ -2881,7 +3023,8 @@ EAM, both ways took about the same time.</p>
 </ul>
 <p>The last lines count the searches of each outcome. A row of <code>kinetic_monte_carlo</code> describes
 one step, with <code>step</code>, <code>time</code> (ps), <code>energy</code> (eV), <code>barrier</code> (eV), <code>state</code>, <code>states</code> (the
-number of known states), <code>computations</code> and <code>wall</code> (s).</p>
+number of known states), <code>computations</code> and <code>wall</code> (s). With <code>basins</code>, the columns <code>basin</code> (how many
+states the step left together) and <code>jumps</code> come before <code>wall</code>.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p><code>find_events</code> returns an <code>EventCatalog</code>:</p>
 <table>
@@ -2911,7 +3054,7 @@ number of known states), <code>computations</code> and <code>wall</code> (s).</p
 <tr>
 <td><code>events</code></td>
 <td><code>polars.DataFrame</code></td>
-<td>one row for each event, the lowest barrier first: <code>barrier</code> and <code>reverse_barrier</code> (float64, eV, from the state and from the product up to the saddle point), <code>prefactor</code> (float64, THz), <code>rate</code> (float64, 1/ps), <code>count</code> (int32, the number of searches that found it, also in earlier states) and <code>relevant</code> (bool, whether it is within the window). With <code>prefactor="vineyard"</code>, the prefactor and the rate of an event outside the window are NaN</td>
+<td>one row for each event, the lowest barrier first, and after them those that a walk with <code>basins</code> found later: <code>barrier</code> and <code>reverse_barrier</code> (float64, eV, from the state and from the product up to the saddle point), <code>prefactor</code> (float64, THz), <code>rate</code> (float64, 1/ps), <code>count</code> (int32, the number of searches that found it, also in earlier states) and <code>relevant</code> (bool, whether it is within the window). With <code>prefactor="vineyard"</code>, the prefactor and the rate of an event outside the window are NaN</td>
 </tr>
 <tr>
 <td><code>saddles</code></td>
@@ -2978,12 +3121,12 @@ number of known states), <code>computations</code> and <code>wall</code> (s).</p
 <tr>
 <td><code>barriers</code></td>
 <td>(steps,) float64</td>
-<td>the barrier crossed in each step in eV</td>
+<td>the barrier crossed in each step in eV, with <code>basins</code> the last one</td>
 </tr>
 <tr>
 <td><code>events</code></td>
 <td>(steps,) int32</td>
-<td>the event of each step, as a row of <code>events</code> in the catalog of the state it left</td>
+<td>the event of each step, as a row of <code>events</code> in the catalog of the state it left, <code>catalogs[left[i]]</code></td>
 </tr>
 <tr>
 <td><code>states</code></td>
@@ -3000,11 +3143,26 @@ number of known states), <code>computations</code> and <code>wall</code> (s).</p
 <td>int64</td>
 <td>how many times the energy and the forces were computed</td>
 </tr>
+<tr>
+<td><code>left</code></td>
+<td>(steps,) int32</td>
+<td>the state that the event of each step left, as an index in <code>catalogs</code>. Without <code>basins</code> it is <code>states[:-1]</code></td>
+</tr>
+<tr>
+<td><code>jumps</code></td>
+<td>(steps,) float64</td>
+<td>how many events each step stands for. Without <code>basins</code> it is 1</td>
+</tr>
+<tr>
+<td><code>occupation</code></td>
+<td>(states,) float64</td>
+<td>the time spent in each state in ps. Together they are the last of <code>times</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>Both functions raise <code>InvalidParameter</code> when a parameter is out of range, <code>reuse_radius</code> is
-not larger than <code>radius</code>, <code>centers</code> is not
+<p>Both functions raise <code>InvalidParameter</code> when a parameter is out of range, <code>basins</code> is
+not a whole number of at least 1, <code>reuse_radius</code> is not larger than <code>radius</code>, <code>centers</code> is not
 an (N,) bool mask or contains no atom that is free to move, or the calculator does not
 compute energies and forces. They raise <code>MissingProperty</code> when the system has neither masses
 nor elements.</p>
@@ -3024,7 +3182,11 @@ starts along this push and climbs to a saddle point. From there, MDAPY moves 0.2
 side along the unstable direction and minimizes the energy. One of the two minima must be
 the state you started from. The other one, the product, must be different. Otherwise the
 search counts as "not connected". If the saddle point agrees with a known one within
-<code>distance</code> and <code>barrier_difference</code>, it is the same event, and its <code>count</code> increases.</p>
+<code>distance</code> and <code>barrier_difference</code>, it is the same event, and its <code>count</code> increases. Where
+the energy is flat, two searches can end farther apart on the way to one saddle point. When
+two events have the same product and nearly the same barrier, MDAPY therefore converges both
+saddle points further. If they meet, they are one event. If they stay apart, they are two
+ways to the same product, and the rates of both count.</p>
 <p><strong>The window.</strong> Only events within <code>window</code> kT of the lowest barrier are relevant. An event
 20 kT higher would be drawn once in 500 million steps.</p>
 <p><strong>The confidence</strong> tells how complete the list of events is. Let <span class="arithmatex">\(N_f\)</span> be the number of
@@ -3124,16 +3286,46 @@ atoms far away, and with them a part of this effect.</p>
 <p>For the same reason, give the box the lattice constant at the temperature of the walk rather than
 that at 0 K. The barrier is then the one of the expanded crystal, which makes up for the
 difference between the two prefactors.</p>
-<p><strong>Limits.</strong> Events with a low barrier can slow a walk down. When an atom jumps back and forth
-between two sites, most steps are spent on these jumps, because MDAPY does not group such
-states.</p>
+<h3 id="how-a-basin-is-left">How a basin is left<a class="headerlink" href="#how-a-basin-is-left" title="Permanent link">&para;</a></h3>
+<p>The draw follows the path factorization of <a href="../../reference/references/#athenes2014">Athènes and Bulatov
+(2014)</a>, in continuous time. MDAPY eliminates the states of
+the basin one after another from the table of rates. It then goes backwards, and for each state draws
+how often the walk came by and how long it stayed. Only sums, products and quotients of positive
+numbers occur, so the result stays accurate when the rates differ by thirty orders of magnitude.
+Before, <a href="../../reference/references/#novotny1995">Novotny (1995)</a> had used absorbing Markov chains to
+follow the escape from a metastable state, and <a href="../../reference/references/#puchala2010">Puchala et al.
+(2010)</a> had presented an algorithm that finds the states of
+a basin.</p>
+<p><strong>The window in a basin.</strong> In a single state, the <code>window</code> starts at the lowest barrier. In a
+basin this is a jump that stays inside, and the events that lead out may lie beyond the window. For
+a state of a basin, the window therefore starts at its lowest event that leaves the basin. When states
+are joined, MDAPY goes on searching in each of them until the events that leave reach the <code>confidence</code> by
+themselves. The step may then take an event that is not <code>relevant</code> in the catalog, because this column
+always refers to the single state.</p>
+<p><strong>States without a way out.</strong> Some states of a basin lead only to others of the same basin. The
+confidence cannot tell when to stop looking for a way out there. MDAPY makes as many further searches as the
+events inside need to reach the confidence, which is 4.65 for each of them at a <code>confidence</code> of 0.99. If
+they find no way out, the state is taken to have none.</p>
+<p><strong>When states are not joined.</strong> The walk goes on with single events between two states, however
+often it crosses, when</p>
+<ul>
+<li>the searches of one of them ended at <code>max_searches</code>, below the <code>confidence</code>;</li>
+<li>there is no known way out of the basin they would form, as when all states of a small system are
+  known;</li>
+<li>an atom would move by half the box or more within the basin and the steps out of it. The
+  shortest vector between two states of the walk is then always how the atom really moved;</li>
+<li>the basin would have more than 200 states.</li>
+</ul>
+<p><strong>Limits.</strong> Each new basin needs its own crossings first. In a small box, low barriers all the way
+through the crystal still slow the walk down, because the basin may not reach across half the box.</p>
 <div class="admonition quote">
 <p class="admonition-title">Please cite</p>
 <p><a href="../../reference/references/#henkelman2001">Henkelman and Jónsson (2001)</a>,
 <a href="../../reference/references/#henkelman1999">Henkelman and Jónsson (1999)</a> for the
 dimer, <a href="../../reference/references/#chill2014">Chill et al. (2014)</a> for the confidence,
-and <a href="../../reference/references/#xu2008">Xu and Henkelman (2008)</a> for the events used
-again.</p>
+<a href="../../reference/references/#xu2008">Xu and Henkelman (2008)</a> for the events used
+again, and <a href="../../reference/references/#athenes2014">Athènes and Bulatov (2014)</a> when you use
+<code>basins</code>.</p>
 </div>
 
 

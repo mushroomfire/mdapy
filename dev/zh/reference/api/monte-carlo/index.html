@@ -4090,7 +4090,8 @@ with <code>energy</code> in <code>info</code>.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>One row per event found, by rising barrier: <code>barrier</code> and
+                <p>One row per event found, by rising barrier, after them those that a
+walk with <code>basins</code> found later: <code>barrier</code> and
 <code>reverse_barrier</code> (float64, eV, from the state and from the product
 to the saddle point), <code>prefactor</code> (float64, THz), <code>rate</code>
 (float64, 1/ps), <code>count</code> (int32, searches that found it, those of
@@ -4230,7 +4231,7 @@ for <code>find_events</code>.</p>
 
 
 <a href="#mdapy.simulation.monte_carlo.kinetic_monte_carlo" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">kinetic_monte_carlo</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">steps</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mf">0.99</span><span class="p">,</span> <span class="n">centers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span> <span class="n">magnitude</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">max_barrier</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">max_searches</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">prefactor</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">prefactor_radius</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">distance</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">barrier_difference</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">max_step</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">reuse_radius</span><span class="o">=</span><span class="mf">8.0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">parallel</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">kinetic_monte_carlo</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">steps</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mf">0.99</span><span class="p">,</span> <span class="n">centers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span> <span class="n">magnitude</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">max_barrier</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">max_searches</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">prefactor</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">prefactor_radius</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">distance</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">barrier_difference</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">max_step</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">reuse_radius</span><span class="o">=</span><span class="mf">8.0</span><span class="p">,</span> <span class="n">basins</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">parallel</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -4312,7 +4313,8 @@ each atom still along the directions where it is False.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Number of events to make.</p>
+                <p>Number of events to make, or with <code>basins</code> of basins and single
+states to leave.</p>
               </div>
             </td>
             <td>
@@ -4569,6 +4571,26 @@ state afresh. Default 8.0.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
+                <code>basins</code>
+            </td>
+            <td>
+                  <code>int32 or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Two states are joined to a basin once the walk has crossed between
+them this many times. A step from a state of a basin leaves the whole
+basin, by an event and after a time drawn from their exact
+distribution. On joining, the states are searched further for the
+events that leave the basin. Default None, one event a step.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
                 <code>seed</code>
             </td>
             <td>
@@ -4612,7 +4634,8 @@ walk does not depend on it. Default 1.</p>
               <div class="doc-md-description">
                 <p>Writes a row for each step to this file, which it overwrites, or to
 this stream: the time, the energy, the barrier crossed, the state and
-the states known. Default None, writing none.</p>
+the states known, with <code>basins</code> also the states left together and
+the events of the step. Default None, writing none.</p>
               </div>
             </td>
             <td>
@@ -4667,9 +4690,9 @@ the catalog of events of each distinct state.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>For invalid options, a <code>reuse_radius</code> not above <code>radius</code>, a mask
-of another shape, centers with no atom free to move, or a calculator
-that does not compute energies and forces.</p>
+                <p>For invalid options, <code>basins</code> below 1, a <code>reuse_radius</code> not above
+<code>radius</code>, a mask of another shape, centers with no atom free to
+move, or a calculator that does not compute energies and forces.</p>
               </div>
             </td>
           </tr>
@@ -4716,7 +4739,7 @@ not finite.</p>
   </span>
 
 <a href="#mdapy.simulation.monte_carlo.KineticMonteCarloResult" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">KineticMonteCarloResult</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">times</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="n">barriers</span><span class="p">,</span> <span class="n">events</span><span class="p">,</span> <span class="n">states</span><span class="p">,</span> <span class="n">catalogs</span><span class="p">,</span> <span class="n">computations</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">KineticMonteCarloResult</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">times</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="n">barriers</span><span class="p">,</span> <span class="n">events</span><span class="p">,</span> <span class="n">states</span><span class="p">,</span> <span class="n">catalogs</span><span class="p">,</span> <span class="n">computations</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">jumps</span><span class="p">,</span> <span class="n">occupation</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -4761,7 +4784,7 @@ not finite.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>(steps + 1,) float64 time of each state from the first, in ps.</p>
+                <p>(steps + 1,) float64 time at which each state was reached, in ps.</p>
               </div>
             </td>
           </tr>
@@ -4783,7 +4806,8 @@ not finite.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>(steps,) float64 barrier of the event of each step in eV.</p>
+                <p>(steps,) float64 barrier of the event of each step in eV, with
+<code>basins</code> of the last one.</p>
               </div>
             </td>
           </tr>
@@ -4794,8 +4818,8 @@ not finite.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>(steps,) int32 row of the event of each step in the <code>events</code> of the
-catalog of the state it left.</p>
+                <p>(steps,) int32 row of this event in the <code>events</code> of the catalog of
+the state it left, <code>catalogs[left[i]]</code>.</p>
               </div>
             </td>
           </tr>
@@ -4831,6 +4855,42 @@ visits; <code>catalogs[i].system</code> is state i.</p>
             <td>
               <div class="doc-md-description">
                 <p>Number of energies and forces computed.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.KineticMonteCarloResult.left">left</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(steps,) int32 index of the state that the event of each step left:
+<code>states[:-1]</code>, but with <code>basins</code> the last state of the basin.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.KineticMonteCarloResult.jumps">jumps</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(steps,) float64 number of events that each step stands for: 1, but
+with <code>basins</code> all those until the basin was left.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.monte_carlo.KineticMonteCarloResult.occupation">occupation</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(states,) float64 time spent in each of <code>catalogs</code> in ps, together
+the last of <code>times</code>.</p>
               </div>
             </td>
           </tr>

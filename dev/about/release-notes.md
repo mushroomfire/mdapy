@@ -52,6 +52,14 @@
   `ForceBiasResult`. The control `ForceBias` makes the moves between the steps of molecular dynamics,
   for example between the atoms that arrive on a film, on the processor, on many processes and on
   GPUs. Both record the temperature that the moves sample, which tells whether they are too long.
+- New: [`kinetic_monte_carlo`](../simulation/kinetic-monte-carlo.md#basins) leaves groups of states
+  joined by low barriers in one step with `basins`, where it jumped back and forth before. The time
+  and the event that leads out are drawn from their exact distribution. The result has `left`, the
+  state that the event of each step left, `jumps`, the events a step stands for, and `occupation`, the
+  time spent in each state.
+- Fixed: `find_events` and `kinetic_monte_carlo` could list an event twice, and so double its rate, when
+  its saddle point is flat: two searches ended more than `distance` apart on the way to it. Two saddle points
+  that lead to the same state are still two events.
 - New: the images of electron microscopes can include the [bonds of the
   crystal](../analysis/electron-microscopy.md#bonds). `bonding_potential` of an `ElectronicStructure`
   returns what the bonds change in the electrostatic potential, from the density of a DFT calculation,

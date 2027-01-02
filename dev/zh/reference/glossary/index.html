@@ -2546,6 +2546,10 @@
 <td><code>kinetic_monte_carlo</code> 的行走中，早先某个状态的事件，如果搜索中心周围 <code>reuse_radius</code> 以内的所有原子排列与当时相同（转动或镜像之后相同也算），就在新状态中继续使用；<code>EventCatalog.reused</code> 是相应的搜索次数</td>
 </tr>
 <tr>
+<td>盆地（动力学蒙特卡洛）</td>
+<td>一组状态，它们之间的势垒比通向外面的势垒低得多；设 <code>basins</code> 时，<code>kinetic_monte_carlo</code> 用一步离开整个盆地，离开的事件和经过的时间按精确的分布抽取</td>
+</tr>
+<tr>
 <td>原子交换蒙特卡洛（Monte Carlo of swaps）</td>
 <td>不同元素的原子交换位置，每次交换按 Metropolis 概率 min(1, exp(−ΔE / k<sub>B</sub>T)) 接受：恒定成分下合金的平衡原子排布；<code>swap_monte_carlo</code>，分子动力学过程中用 <code>SwapAtoms</code></td>
 </tr>
@@ -4800,7 +4804,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 4ed3e811ecf0 -->
+<!-- translated from 9efd6fedb0ee -->
 
 
 

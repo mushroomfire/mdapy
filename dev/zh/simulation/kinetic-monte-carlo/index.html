@@ -1868,6 +1868,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#basins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        几个状态之间势垒很低
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1956,6 +1967,17 @@
     <span class="md-ellipsis">
       
         指前因子
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-a-basin-is-left" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        怎样离开盆地
       
     </span>
   </a>
@@ -2458,6 +2480,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#basins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        几个状态之间势垒很低
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2546,6 +2579,17 @@
     <span class="md-ellipsis">
       
         指前因子
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-a-basin-is-left" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        怎样离开盆地
       
     </span>
   </a>
@@ -2655,6 +2699,74 @@
 <p><em>600 K 下空位的均方位移，对一次 1000 个事件的行走的所有片段取平均。直线由扩散系数得到，扩散系数由单个跳跃的速率算出。每次跳跃的长度都是 a / √2。</em></p>
 <p>各点与直线在单次行走的统计误差范围内一致。这个误差随时间增大，最后一个点约为 14 %。</p>
 <p>只有第一个状态做了搜索。后面的每个状态都与第一个状态相同，只是空位换了位置，所以不用搜索就能得到它的事件。在一台 Apple M5 上，这 1000 个事件的行走用了 22 s。</p>
+<h2 id="basins">几个状态之间势垒很低<a class="headerlink" href="#basins" title="Permanent link">&para;</a></h2>
+<p>有些状态之间的势垒比其他势垒低得多。这时行走会在它们之间来回跳，几乎每一步都花在这里。这样一组状态称为一个盆地（basin）。设 <code>basins=5</code> 时，行走在两个状态之间来回穿过五次以后，MDAPY 就把它们合并成一个盆地。此后，一步就能离开整个盆地。</p>
+<p>铜中空位旁边有一个镁原子，就是这种情况。镁原子与空位交换位置的势垒是 0.23 eV，而空位要离开它，至少需要越过 0.52 eV：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">elements</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="s2">"Mg"</span><span class="p">,</span> <span class="o">*</span><span class="p">[</span><span class="s2">"Cu"</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)])</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">beside</span> <span class="o">=</span> <span class="n">add_vacancies</span><span class="p">(</span><span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">element</span><span class="o">=</span><span class="n">elements</span><span class="p">),</span> <span class="n">atoms</span><span class="o">=</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">walk</span> <span class="o">=</span> <span class="n">kinetic_monte_carlo</span><span class="p">(</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">beside</span><span class="p">,</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Mg"</span><span class="p">]),</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">temperature</span><span class="o">=</span><span class="mf">600.0</span><span class="p">,</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">steps</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">centers</span><span class="o">=</span><span class="n">around_the_vacancy</span><span class="p">,</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">basins</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">)</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">walk</span><span class="o">.</span><span class="n">jumps</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">walk</span><span class="o">.</span><span class="n">jumps</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>  <span class="c1"># 100 步共 2426 个事件，一步最多 216 个</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">walk</span><span class="o">.</span><span class="n">times</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="mf">1000.0</span>  <span class="c1"># 23 ns</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># 事件最多的一步：离开盆地的事件，在它所离开的状态中</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">k</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">walk</span><span class="o">.</span><span class="n">jumps</span><span class="o">.</span><span class="n">argmax</span><span class="p">())</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">walk</span><span class="o">.</span><span class="n">catalogs</span><span class="p">[</span><span class="n">walk</span><span class="o">.</span><span class="n">left</span><span class="p">[</span><span class="n">k</span><span class="p">]]</span><span class="o">.</span><span class="n">events</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">walk</span><span class="o">.</span><span class="n">events</span><span class="p">[</span><span class="n">k</span><span class="p">])]</span>  <span class="c1"># 0.57 eV</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="c1"># 行走在 41 个状态中各停留了多大比例的时间</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="n">share</span> <span class="o">=</span> <span class="n">walk</span><span class="o">.</span><span class="n">occupation</span> <span class="o">/</span> <span class="n">walk</span><span class="o">.</span><span class="n">times</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+</code></pre></div>
+<p>为了看清节省了多少，我们让这个合金做了两次行走，各约 30 000 个事件，时间都在 300 ns 左右：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>步数</th>
+<th>事件数</th>
+<th>时间</th>
+<th>力的计算次数</th>
+<th>在 Apple M5 上用时</th>
+<th>在镁原子旁的平均停留时间</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>basins=None</code></td>
+<td>30 000</td>
+<td>30 000</td>
+<td>292 ns</td>
+<td>142 万</td>
+<td>409 s</td>
+<td>807 ± 43 ps</td>
+</tr>
+<tr>
+<td><code>basins=5</code></td>
+<td>1500</td>
+<td>32 780</td>
+<td>318 ns</td>
+<td>47 万</td>
+<td>151 s</td>
+<td>773 ± 41 ps</td>
+</tr>
+</tbody>
+</table>
+<p>由事件列表中的速率算出的平均停留时间是 807 ps。温度和势垒越低，节省得越多。铅原子与空位交换位置的势垒是 0.05 eV。在 250 K 下，200 个单次事件只有 0.2 ns，而设 <code>basins=5</code> 时，200 步达到 3 s，相当于 3.7 × 10¹² 个事件。</p>
+<p>合并状态需要一些搜索。只有知道所有出路，才能正确地抽取离开盆地的一步，所以 MDAPY 在合并时会对每个状态再做搜索。看起来相同的盆地只需做一次。镁原子旁的第一个状态，搜索次数因此从 55 增加到 64。铅原子旁的第一个状态，在 600 K 下从 80 增加到 96，在 250 K 下从 18 增加到 96，因为在这个温度下，单个状态只需要找到最低的事件。</p>
+<p>这不是近似。MDAPY 同时抽取三样东西：盆地中最后到达的状态、离开盆地的事件和经过的时间。它们的分布与一次一次地跳跃时完全相同。什么时候合并状态只由行走的过去决定，所以也不影响统计结果。</p>
+<p>使用盆地时，有几项结果的含义要留意：</p>
+<ul>
+<li><code>states</code> 只列出每一步结束时所在的状态。在两个这样的状态之间，行走可能到过盆地中的任何状态。要找第 <code>i</code> 步的事件，应该查它所离开的状态的事件列表，即 <code>walk.catalogs[walk.left[i]].events[int(walk.events[i])]</code>，而不是 <code>walk.states[i]</code> 的事件列表。</li>
+<li><code>jumps</code> 是每一步代表的事件数。</li>
+<li><code>occupation</code> 是行走在每个状态停留的总时间，盆地内部的状态也包括在内。一个性质对时间的平均是 <code>(walk.occupation * values).sum() / walk.times[-1]</code>，其中每个状态取一个值。</li>
+<li>每一步之后的位置和时间都是精确的，所以可以像上面那样用它们计算扩散系数。一个很长的步中途，原子在什么位置，没有记录。</li>
+</ul>
+<p>一开始可以取 5。每一对状态在合并之前，最多要花费这么多步。所以数值取小一些可以节省步数，例如缺陷带着它的盆地在晶体中移动时。数值取大一些，则能看到更多的单次跳跃。不论取多少，统计结果都一样。</p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>mdapy.simulation.monte_carlo.find_events(system, calculator, *, temperature, confidence=0.99, centers=None, radius=4.0, magnitude=0.1, window=20.0, max_barrier=20.0, max_searches=1000, prefactor=10.0, prefactor_radius=None, distance=0.1, barrier_difference=0.01, max_force=0.01, max_steps=1000, max_step=0.2, seed=0, parallel=1, log=None)</code></p>
 <table>
@@ -2810,7 +2922,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>mdapy.simulation.monte_carlo.kinetic_monte_carlo(system, calculator, *, temperature, steps, ...)</code> 的参数与上面相同，另外还有两个：</p>
+<p><code>mdapy.simulation.monte_carlo.kinetic_monte_carlo(system, calculator, *, temperature, steps, ...)</code> 的参数与上面相同，另外还有三个：</p>
 <table>
 <thead>
 <tr>
@@ -2827,7 +2939,7 @@
 <td>int32</td>
 <td></td>
 <td></td>
-<td>行走中的事件数</td>
+<td>行走中的事件数。使用 <code>basins</code> 时，离开一个盆地的一步算一个</td>
 </tr>
 <tr>
 <td><code>reuse_radius</code></td>
@@ -2835,6 +2947,13 @@
 <td>8.0</td>
 <td>Å</td>
 <td>在后面的状态中，如果某个原子周围这个距离以内的所有原子排列与以前相同，以前围绕它的搜索就继续有效，见<a href="#events-used-again">重复使用事件</a>。它必须大于 <code>radius</code>。<code>None</code> 表示每个新状态都从头搜索</td>
+</tr>
+<tr>
+<td><code>basins</code></td>
+<td>int32 或 <code>None</code></td>
+<td><code>None</code></td>
+<td></td>
+<td>在两个状态之间穿过多少次以后，把它们合并成一个盆地，以后行走用一步离开整个盆地，见<a href="#basins">几个状态之间势垒很低</a>。<code>None</code> 表示每步一个事件</td>
 </tr>
 </tbody>
 </table>
@@ -2851,7 +2970,7 @@
 <li><code>events</code> 是相关事件的个数，<code>hits</code> 是找到它们的搜索次数；</li>
 <li>后面是 <code>confidence</code>、<code>computations</code> 和 <code>wall</code>（s）。</li>
 </ul>
-<p>最后几行统计每种结局各有多少次搜索。<code>kinetic_monte_carlo</code> 的日志中，一行对应一步，内容是 <code>step</code>、<code>time</code>（ps）、<code>energy</code>（eV）、<code>barrier</code>（eV）、<code>state</code>、<code>states</code>（已知状态的个数）、<code>computations</code> 和 <code>wall</code>（s）。</p>
+<p>最后几行统计每种结局各有多少次搜索。<code>kinetic_monte_carlo</code> 的日志中，一行对应一步，内容是 <code>step</code>、<code>time</code>（ps）、<code>energy</code>（eV）、<code>barrier</code>（eV）、<code>state</code>、<code>states</code>（已知状态的个数）、<code>computations</code> 和 <code>wall</code>（s）。使用 <code>basins</code> 时，<code>wall</code> 之前还有两列：<code>basin</code>（这一步同时离开多少个状态）和 <code>jumps</code>。</p>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p><code>find_events</code> 返回一个 <code>EventCatalog</code>：</p>
 <table>
@@ -2881,7 +3000,7 @@
 <tr>
 <td><code>events</code></td>
 <td><code>polars.DataFrame</code></td>
-<td>每个事件一行，势垒最低的在最前：<code>barrier</code> 和 <code>reverse_barrier</code>（float64，eV，分别从原来的状态和从产物到鞍点的势垒）、<code>prefactor</code>（float64，THz）、<code>rate</code>（float64，1/ps）、<code>count</code>（int32，有多少次搜索找到了它，包括以前状态中的搜索）和 <code>relevant</code>（bool，是否在窗口之内）。设 <code>prefactor="vineyard"</code> 时，窗口之外的事件的指前因子和速率是 NaN</td>
+<td>每个事件一行，势垒最低的在最前，使用 <code>basins</code> 的行走后来找到的事件接在它们后面：<code>barrier</code> 和 <code>reverse_barrier</code>（float64，eV，分别从原来的状态和从产物到鞍点的势垒）、<code>prefactor</code>（float64，THz）、<code>rate</code>（float64，1/ps）、<code>count</code>（int32，有多少次搜索找到了它，包括以前状态中的搜索）和 <code>relevant</code>（bool，是否在窗口之内）。设 <code>prefactor="vineyard"</code> 时，窗口之外的事件的指前因子和速率是 NaN</td>
 </tr>
 <tr>
 <td><code>saddles</code></td>
@@ -2948,12 +3067,12 @@
 <tr>
 <td><code>barriers</code></td>
 <td>(steps,) float64</td>
-<td>每一步越过的势垒，单位 eV</td>
+<td>每一步越过的势垒，单位 eV；使用 <code>basins</code> 时是最后越过的势垒</td>
 </tr>
 <tr>
 <td><code>events</code></td>
 <td>(steps,) int32</td>
-<td>每一步发生的事件，用行号表示，即它在所离开状态的 <code>events</code> 中排第几行</td>
+<td>每一步发生的事件，用行号表示，即它在所离开状态 <code>catalogs[left[i]]</code> 的 <code>events</code> 中排第几行</td>
 </tr>
 <tr>
 <td><code>states</code></td>
@@ -2970,10 +3089,25 @@
 <td>int64</td>
 <td>能量和力一共计算了多少次</td>
 </tr>
+<tr>
+<td><code>left</code></td>
+<td>(steps,) int32</td>
+<td>每一步的事件离开的是哪个状态，用它在 <code>catalogs</code> 中的索引表示。不使用 <code>basins</code> 时就是 <code>states[:-1]</code></td>
+</tr>
+<tr>
+<td><code>jumps</code></td>
+<td>(steps,) float64</td>
+<td>每一步代表多少个事件。不使用 <code>basins</code> 时是 1</td>
+</tr>
+<tr>
+<td><code>occupation</code></td>
+<td>(states,) float64</td>
+<td>在每个状态停留的总时间，单位 ps。它们的和等于 <code>times</code> 的最后一个值</td>
+</tr>
 </tbody>
 </table>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>如果参数超出范围，<code>reuse_radius</code> 不大于 <code>radius</code>，<code>centers</code> 不是 (N,) bool 掩码，或者其中没有能自由移动的原子，或者计算器不能计算能量和力，这两个函数都会抛出 <code>InvalidParameter</code>。体系既没有质量也没有元素时，抛出 <code>MissingProperty</code>。</p>
+<p>如果参数超出范围，<code>basins</code> 不是大于等于 1 的整数，<code>reuse_radius</code> 不大于 <code>radius</code>，<code>centers</code> 不是 (N,) bool 掩码，或者其中没有能自由移动的原子，或者计算器不能计算能量和力，这两个函数都会抛出 <code>InvalidParameter</code>。体系既没有质量也没有元素时，抛出 <code>MissingProperty</code>。</p>
 <p>它们在下面几种情况会抛出 <code>CalculationFailed</code>：</p>
 <ul>
 <li>第一个状态或某个事件的产物在 <code>max_steps</code> 步之内没有弛豫好；</li>
@@ -2982,7 +3116,7 @@
 </ul>
 <p>设 <code>prefactor="vineyard"</code> 时，如果某个事件的振动不能确定指前因子，例如鞍点有两个不稳定方向，它们会给出 <code>RuntimeWarning</code>。这个事件的指前因子取 10 THz。</p>
 <h2 id="the-method">方法<a class="headerlink" href="#the-method" title="Permanent link">&para;</a></h2>
-<p><strong>搜索。</strong> 每次搜索随机选一个中心，把 <code>radius</code> 以内的每个原子都推动一下，位移服从高斯分布，大小由 <code>magnitude</code> 决定。<a href="../dimer/">二聚体</a>沿这个推动的方向出发，爬到一个鞍点。从鞍点开始，MDAPY 沿不稳定方向向两侧各移动 0.2 Å，再做能量最小化。得到的两个极小点中，必须有一个是出发的状态，另一个必须与它不同，也就是产物。否则，这次搜索记为“not connected”。如果鞍点与某个已知的鞍点在 <code>distance</code> 和 <code>barrier_difference</code> 的范围内一致，它们就是同一个事件，这个事件的 <code>count</code> 加一。</p>
+<p><strong>搜索。</strong> 每次搜索随机选一个中心，把 <code>radius</code> 以内的每个原子都推动一下，位移服从高斯分布，大小由 <code>magnitude</code> 决定。<a href="../dimer/">二聚体</a>沿这个推动的方向出发，爬到一个鞍点。从鞍点开始，MDAPY 沿不稳定方向向两侧各移动 0.2 Å，再做能量最小化。得到的两个极小点中，必须有一个是出发的状态，另一个必须与它不同，也就是产物。否则，这次搜索记为“not connected”。如果鞍点与某个已知的鞍点在 <code>distance</code> 和 <code>barrier_difference</code> 的范围内一致，它们就是同一个事件，这个事件的 <code>count</code> 加一。能量很平坦时，两次搜索通向同一个鞍点，停下来的位置却可能相距较远。因此，如果两个事件的产物相同、势垒也几乎相同，MDAPY 会让两个鞍点继续收敛。两者重合，就是同一个事件；两者始终分开，就是通向同一产物的两条路径，两者的速率都计入。</p>
 <p><strong>窗口。</strong> 只有势垒比最低势垒高出不超过 <code>window</code> kT 的事件才算相关。高出 20 kT 的事件，平均五亿步才会抽到一次。</p>
 <p><strong>置信度</strong>表示事件找得有多全。设已找到的相关事件有 <span class="arithmatex">\(N_f\)</span> 个，找到其中任意一个的搜索有 <span class="arithmatex">\(N_s\)</span> 次。置信度是方程 <span class="arithmatex">\(C = 1 - \exp(-C N_s / N_f)\)</span> 的最大的根 <span class="arithmatex">\(C\)</span>，与 EON 相同（<a href="../../reference/references/#chill2014">Chill 等 2014</a>）。因此，当 <span class="arithmatex">\(N_s \ge N_f\,(-\ln(1 - c)) / c\)</span> 时，搜索停止；<code>confidence</code> 为 <span class="arithmatex">\(c = 0.99\)</span> 时，这个数是 4.65 <span class="arithmatex">\(N_f\)</span>。</p>
 <div class="admonition warning">
@@ -3040,12 +3174,23 @@
 </table>
 <p>对钨来说，半径越大，结果越接近所有原子都参与的值。对铜来说，结果稳定在比它高 30 % 的地方，在 600 K 下，这对速率的影响相当于势垒降低 14 meV。原因是盒子的体积固定不变。到达鞍点时，晶体需要更大的空间，铜需要多出 0.11 个原子体积。体积固定时，所有原子就会被稍微压紧。盒子越大，每个原子受到的影响越小，但加起来并不减小。如果两个状态都让盒子处于零压，铜的指前因子就是 7.6 THz，而不是 4.3 THz，盒子中有 107、255 或 499 个原子时都是如此。半径较小时，远处的原子不参与，这种影响也就少算了一部分。</p>
 <p>出于同样的原因，盒子应该取行走温度下的晶格常数，而不是 0 K 的晶格常数。这样得到的是膨胀后晶体的势垒，正好弥补两个指前因子之间的差别。</p>
-<p><strong>局限。</strong> 势垒很低的事件会拖慢行走。如果一个原子在两个位置之间来回跳，大部分步数都会花在这些跳跃上，因为 MDAPY 不会把这样的状态归为一组。</p>
+<h3 id="how-a-basin-is-left">怎样离开盆地<a class="headerlink" href="#how-a-basin-is-left" title="Permanent link">&para;</a></h3>
+<p>抽取的方法来自 <a href="../../reference/references/#athenes2014">Athènes 和 Bulatov (2014)</a> 的路径分解，这里用连续时间写出。MDAPY 先从速率表中逐个消去盆地的状态，再倒着进行，为每个状态抽取行走经过了多少次、停留了多久。整个过程只有正数的加、乘、除，所以速率相差三十个数量级时，结果仍然准确。在此之前，<a href="../../reference/references/#novotny1995">Novotny (1995)</a> 曾用吸收马尔可夫链研究体系怎样离开亚稳态，<a href="../../reference/references/#puchala2010">Puchala 等 (2010)</a> 提出过寻找盆地中各个状态的算法。</p>
+<p><strong>盆地中的窗口。</strong> 对单个状态，<code>window</code> 从最低的势垒算起。在盆地中，最低的势垒属于留在盆地内部的跳跃，通向外面的事件可能在窗口之外。因此，对盆地中的状态，窗口从离开盆地的最低事件算起。合并状态时，MDAPY 会在每个状态中继续搜索，直到离开盆地的事件单独达到 <code>confidence</code>。这样，一步所用的事件在事件列表中可能不是 <code>relevant</code>，因为这一列始终是对单个状态而言的。</p>
+<p><strong>没有出路的状态。</strong> 盆地中有些状态只通向同一盆地的其他状态。在这样的状态中寻找出路时，置信度不能告诉我们何时停止。MDAPY 再做一定次数的搜索，次数等于内部事件达到置信度所需的次数：<code>confidence</code> 为 0.99 时，每个内部事件 4.65 次。如果仍然没有找到出路，就认为这个状态没有出路。</p>
+<p><strong>不合并的情况。</strong> 在下面几种情况下，不论行走在两个状态之间穿过多少次，都仍然一步一个事件：</p>
+<ul>
+<li>其中一个状态的搜索达到 <code>max_searches</code> 时停止，没有达到 <code>confidence</code>；</li>
+<li>合并后的盆地没有已知的出路，例如小体系的所有状态都已知道时；</li>
+<li>在盆地内部和离开盆地的一步中，某个原子的移动范围会达到盒子的一半或更多。有了这个限制，行走中两个状态之间的最短矢量总是原子真实的位移；</li>
+<li>合并后的盆地会超过 200 个状态。</li>
+</ul>
+<p><strong>局限。</strong> 每个新的盆地都要先穿过若干次才能合并。在小盒子中，如果低势垒贯穿整个晶体，行走仍然会变慢，因为盆地不能伸展到盒子的一半。</p>
 <div class="admonition quote">
 <p class="admonition-title">请引用</p>
-<p><a href="../../reference/references/#henkelman2001">Henkelman 和 Jónsson (2001)</a>；二聚体引用 <a href="../../reference/references/#henkelman1999">Henkelman 和 Jónsson (1999)</a>，置信度引用 <a href="../../reference/references/#chill2014">Chill 等 (2014)</a>，重复使用事件引用 <a href="../../reference/references/#xu2008">Xu 和 Henkelman (2008)</a>。</p>
+<p><a href="../../reference/references/#henkelman2001">Henkelman 和 Jónsson (2001)</a>；二聚体引用 <a href="../../reference/references/#henkelman1999">Henkelman 和 Jónsson (1999)</a>，置信度引用 <a href="../../reference/references/#chill2014">Chill 等 (2014)</a>，重复使用事件引用 <a href="../../reference/references/#xu2008">Xu 和 Henkelman (2008)</a>，使用 <code>basins</code> 时引用 <a href="../../reference/references/#athenes2014">Athènes 和 Bulatov (2014)</a>。</p>
 </div>
-<!-- translated from e71bf1bc8c74 -->
+<!-- translated from e745d64f1181 -->
 
 
 

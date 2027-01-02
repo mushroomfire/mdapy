@@ -2546,6 +2546,10 @@ the top of the page finds any name.</p>
 <td>in a walk of <code>kinetic_monte_carlo</code>: the events of an earlier state that count in a new one because all atoms within <code>reuse_radius</code> of the center of their search are arranged as before, also turned or mirrored; <code>EventCatalog.reused</code> counts their searches</td>
 </tr>
 <tr>
+<td>basin (of a kinetic Monte Carlo)</td>
+<td>a group of states joined by barriers much lower than those that lead out of it; with <code>basins</code>, <code>kinetic_monte_carlo</code> leaves one in a single step, by an event and after a time drawn from their exact distribution</td>
+</tr>
+<tr>
 <td>Monte Carlo of swaps</td>
 <td>atoms of different elements trade places, each trade accepted with the probability min(1, exp(−ΔE / k<sub>B</sub>T)) of Metropolis: the arrangements of an alloy in equilibrium at constant composition; <code>swap_monte_carlo</code>, and <code>SwapAtoms</code> during molecular dynamics</td>
 </tr>

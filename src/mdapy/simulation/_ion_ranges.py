@@ -19,6 +19,7 @@ import numpy as np
 import polars as pl
 
 from mdapy import _core, units
+from mdapy.calculators import _gpu
 from mdapy.calculators._pair import (
     _E2,
     _ZBL_EXPONENTS,
@@ -30,10 +31,10 @@ from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.core.threads import CancelToken, _native_token
 from mdapy.elements import atomic_masses, atomic_numbers
-from mdapy.errors import InvalidParameter, MissingProperty
+from mdapy.errors import Cancelled, InvalidParameter, MissingProperty
 from mdapy.properties._deformation import BOHR
 from mdapy.simulation._controls import ElectronicStopping
-from mdapy.simulation._log import _Log, _machine
+from mdapy.simulation._log import _Log, _machine, _on_gpu
 
 _HBAR = units.PLANCK / (2 * math.pi)  # eV ps
 _BOHR_VELOCITY = _E2 / _HBAR  # Å/ps
@@ -45,6 +46,7 @@ _INTERVALS = 2048  # of the repulsion
 _DENSITIES = 1600  # of the density of an atom
 _SAMPLES = 2**16  # points for means over a layer
 _BATCH = 1000  # ions between two lines of the log
+_BATCH_GPU = 2**20  # which needs many at once
 _FATES = ("stopped", "reflected", "transmitted", "unfinished")
 _COLUMNS = (
     ("ions", "{:d}", 10),
@@ -662,6 +664,7 @@ class _Target:
         repulsion: Any,
         seed: int,
         token: Any,
+        device: str = "cpu",
     ):
         names = [np.unique(f["element"]) for layer in layers for f in layer.atoms]
         self.elements = [str(name) for name in np.unique(np.concatenate(names))]
@@ -732,7 +735,9 @@ class _Target:
             part["energies"], part["stopping"] = _stopping(
                 table, ion, mass, most, densities
             )
-        self.kernel = _core.ions.Target(layers=parts, **options)
+        self.device = device
+        make = _core.ions.Target if device == "cpu" else _gpu.cuda().IonTarget
+        self.kernel = make(layers=parts, **options)
 
 
 def _starts(
@@ -740,25 +745,33 @@ def _starts(
 ) -> tuple[np.ndarray, np.ndarray]:
     """(C, 3) the places and the directions of the ions at the start."""
     try:
-        tilt, twist = (float(angle) for angle in direction)
+        angles = np.array(direction, dtype=float)
     except (TypeError, ValueError):
-        tilt = twist = math.nan
-    if not (0 <= tilt < 90 and math.isfinite(twist)):
+        angles = np.zeros(0)
+    if angles.shape == (2,):
+        angles = np.tile(angles, (count, 1))
+    if angles.shape != (count, 2) or not (
+        np.isfinite(angles).all() and ((angles[:, 0] >= 0) & (angles[:, 0] < 90)).all()
+    ):
         raise InvalidParameter(
             "direction must be the tilt, from 0 to below 90, and the twist in degrees, "
-            f"not {direction!r}"
+            f"one pair or one of each ion, not {direction!r}"
         )
     draw = np.random.Generator(np.random.Philox(key=[seed, 0]))
     positions = draw.random((count, 2)) @ target.cell[:2]
     # far enough to feel nothing
     positions[:, 2] = -target.cutoff
-    tilt, twist = math.radians(tilt), math.radians(twist)
-    out = np.array([math.cos(twist), math.sin(twist), 0.0])
-    beam = math.sin(tilt) * out + np.array([0.0, 0.0, math.cos(tilt)])
-    across = np.array([math.cos(tilt), 0.0, -math.sin(tilt)])
-    across = across[0] * out + np.array([0.0, 0.0, across[2]])
-    angles = math.radians(divergence) * draw.normal(size=(count, 2))
-    directions = beam + np.tan(angles) @ np.array([across, np.cross(beam, across)])
+    tilt, twist = np.radians(angles).T
+    none = np.zeros(count)
+    beam = np.column_stack(
+        [np.sin(tilt) * np.cos(twist), np.sin(tilt) * np.sin(twist), np.cos(tilt)]
+    )
+    across = np.column_stack(
+        [np.cos(tilt) * np.cos(twist), np.cos(tilt) * np.sin(twist), -np.sin(tilt)]
+    )
+    sideways = np.column_stack([-np.sin(twist), np.cos(twist), none])
+    apart = np.tan(math.radians(divergence) * draw.normal(size=(count, 2)))
+    directions = beam + apart[:, :1] * across + apart[:, 1:] * sideways
     directions /= np.linalg.norm(directions, axis=1)[:, None]
     if (directions[:, 2] <= 0).any():
         raise InvalidParameter(
@@ -782,6 +795,7 @@ def ion_ranges(
     mass: float | None = None,
     recoil_threshold: float = 10.0,
     seed: int = 0,
+    device: str = "cpu",
     log: Any = None,
     progress: Any = None,
     cancel: CancelToken | None = None,
@@ -815,9 +829,10 @@ def ion_ranges(
         displacement along one axis in Å, or the (3, 3) mean products of the
         displacements along the axes of the box in Å². None for atoms that
         are where they are, such as those of thermal frames.
-    direction : tuple of float64, optional
+    direction : tuple of float64 or array_like, optional
         The angle of the beam from the normal of the surface and its turn
-        about it from the first box vector, in degrees. Default (0, 0).
+        about it from the first box vector, in degrees, or (C, 2) those of
+        each ion. Default (0, 0).
     divergence : float64, optional
         Standard deviation in degrees of the angle of an ion from the beam
         along each of two directions. Default 0.
@@ -837,9 +852,13 @@ def ion_ranges(
         The least energy in eV of an atom listed in ``recoils``. Default 10.
     seed : int64, optional
         Seed of the random numbers, not negative. Default 0.
+    device : {"cpu", "cuda"}, optional
+        Where the ions fly: on the processor, or on the GPU, NVIDIA's or
+        AMD's, which is for many thousands of them. Default "cpu".
     log : str, os.PathLike or stream, optional
-        Writes a line for each batch of ions, of at least 1000, to this file,
-        which it overwrites, or to this stream. Default None, writing none.
+        Writes a line for each batch of ions, of at least 1000 and on the GPU
+        of a million, to this file, which it overwrites, or to this stream.
+        Default None, writing none.
     progress : callable, optional
         Called as ``progress(done, total)`` with the ions.
     cancel : CancelToken, optional
@@ -854,7 +873,8 @@ def ion_ranges(
     ------
     InvalidParameter
         For invalid options, a target that is not periodic along the surface,
-        an energy beyond the stopping table or the limit of the formula.
+        an energy beyond the stopping table or the limit of the formula, or
+        ``device="cuda"`` without a GPU.
     MissingProperty
         If atoms have no element.
     Cancelled
@@ -883,17 +903,21 @@ def ion_ranges(
     divergence = _number("divergence", divergence, zero=True)
     threshold = _number("recoil_threshold", recoil_threshold, zero=True)
     seed = _whole("seed", seed, 0)
+    _gpu.resolve(device, "double")
+    if device == "cuda":
+        _gpu.cuda()  # refuses before any work where there is no GPU
     token = _native_token(cancel)
     made = _Target(
         layers, ion, mass, float(energies.max()), stopping, displacements, local,
-        repulsion, seed, token,
+        repulsion, seed, token, device,
     )  # fmt: skip
     positions, directions = _starts(made, count, direction, divergence, seed)
     writer = _Log(log)
     try:
         writer.title(f"ranges of {count} ions of {ion}")
         writer.comment(
-            _machine(), f"energy {energies.min():g} to {energies.max():g} eV"
+            _on_gpu(made) or _machine(),
+            f"energy {energies.min():g} to {energies.max():g} eV",
         )
         writer.columns(_COLUMNS)
         return _fly(
@@ -923,17 +947,18 @@ def _fly(
     token: Any,
 ) -> IonRanges:
     count = len(energies)
-    batch = max(_BATCH, -(-count // 100))
+    batch = max(_BATCH if target.device == "cpu" else _BATCH_GPU, -(-count // 100))
     numbers, fates, recoils, origins = [], [], [], []
     losses, width = None, 0.0
     sums = np.zeros(3)  # of stopped ions, their depths and the squares
     for first in range(0, count, batch):
         here = slice(first, first + batch)
-        shown = None
-        if progress is not None:
 
-            def shown(done, _, first=first):
+        def shown(done, _, first=first):
+            if progress is not None:
                 progress(first + done, count)
+            if token is not None and token.cancelled:
+                raise Cancelled("the flights were cancelled")
 
         ends, fate, hit, origin, wide, new = target.kernel.run(
             seed=seed, first=first, positions=positions[here],

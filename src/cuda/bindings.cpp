@@ -30,6 +30,7 @@
 #include "bindings/detector.h"
 #include "bindings/diffraction_contrast.h"
 #include "bindings/field_evaporation.h"
+#include "bindings/ions.h"
 #include "bindings/multislice.h"
 #include "bindings/positron.h"
 #include "bindings/spins.h"
@@ -37,6 +38,7 @@
 #include "cuda/detector.h"
 #include "cuda/diffraction_contrast.h"
 #include "cuda/field_evaporation.h"
+#include "cuda/ion_ranges.h"
 #include "cuda/multislice.h"
 #include "cuda/positron.h"
 #include "cuda/phonons.h"
@@ -1854,6 +1856,7 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                 progress, nullptr);
             return r;
         });
+    mdapy::bindings::flights::bind_target<mdapy::cuda::IonTarget>(m, "IonTarget", mdapy::cuda::ion_flights);
     m.def(
         "lens_image",
         [](int nx, int ny, mdapy::bindings::Spectrum spectrum, double lx, double ly,

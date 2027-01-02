@@ -10,6 +10,7 @@ described in several ways, voids and films in vacuum, layers, threads, and the e
 
 import io
 import math
+from types import SimpleNamespace
 
 import numpy as np
 import polars as pl
@@ -17,6 +18,7 @@ import pytest
 
 import mdapy
 from mdapy.build import build_crystal
+from mdapy.calculators import _gpu
 from mdapy.errors import Cancelled, InvalidParameter, MissingProperty
 from mdapy.simulation import _ion_ranges as inside
 from mdapy.simulation.controls import ElectronicStopping
@@ -100,6 +102,40 @@ def test_light_ion_turns_back():
     assert fate[0] == 1 and ends[0, 5] == pytest.approx(-1.0)
     assert recoils[0, 6] == pytest.approx(zbl.transfer(5e3, ratio, 0.0), rel=1e-3)
     assert ends[0, 6] + recoils[0, 6] == pytest.approx(5e3, rel=1e-5)
+
+
+def test_an_atom_runs_into_an_ion_at_rest():
+    # the ion H grazes an atom, turns at a heavy one, and stops at a third, which takes
+    # its energy, in the way of the first, which then hits it; the displacements
+    # of Au far away only make the list of the atoms wider
+    def fly(hydrogen, heavy=()):
+        places = np.array([*hydrogen, *heavy, [0.0, 0.0, 0.0], [0.0, 0.0, 39.0]])
+        kinds = ["H"] * len(hydrogen) + ["W"] * len(heavy) + ["Au"] * 2
+        box = mdapy.Box(np.diag([60.0, 60.0, 40.0]), pbc=(True, True, False))
+        made = kernel(
+            mdapy.System(places, box).with_columns(element=kinds), ion="H",
+            stopping={name: NONE["Si"] for name in ("H", "W", "Au")},
+            displacements={"H": 0.0, "W": 0.0, "Au": 1.0},
+        )  # fmt: skip
+        ends, _, recoils, _ = shoot(made, [29.995, 30.0, -3.0], [0.0, 0.0, 1.0], 1e4)
+        return ends[0], recoils
+
+    first = [30.0, 30.0, 20.0]
+    after, recoils = fly([first])
+    way = recoils[0, 3:6]
+    heavy = (
+        after[:3]
+        + after[3:6] * (23.5 - after[2]) / after[5]
+        + [-0.0230938608, 0.0, 0.0]
+    )
+    turned, _ = fly([first], [heavy])
+    lines = np.array([turned[[3, 5]], -way[[0, 2]]]).T
+    along = np.linalg.solve(lines, (np.array(first) - turned[:3])[[0, 2]])[0]
+    side = np.array([-turned[5], 0.0, turned[3]])
+    third = turned[:3] + along * turned[3:6] - 1e-5 * side
+    ion, _ = fly([first, third], [heavy])
+    assert ion[10] < 1e-4
+    assert ion[6] > 50.0  # from 0.4 before
 
 
 def test_recoil_spectrum_of_a_thin_film():
@@ -418,6 +454,41 @@ def test_profile_errors_and_few_ions():
     assert everywhere["nuclear_error"][0] == pytest.approx(expected, rel=0.5)
 
 
+def test_a_direction_of_each_ion():
+    angles = np.array([[0.0, 0.0], [20.0, 30.0], [40.0, 90.0]])
+    options = dict(stopping=NONE, displacements=None, repulsion=NO_FORCE)
+    film = Layer(silicon(), thickness=20.0)
+    each = ion_ranges(film, "Si", 1e4, 3, direction=angles, **options).ions
+    for k, angle in enumerate(angles):
+        alone = ion_ranges(film, "Si", 1e4, 3, direction=angle, **options).ions
+        assert each["direction"][k].to_list() == alone["direction"][k].to_list()
+        tilt, twist = np.radians(angle)
+        across = [math.sin(tilt) * math.cos(twist), math.sin(tilt) * math.sin(twist)]
+        assert each["direction"][k].to_list() == pytest.approx(
+            [*across, math.cos(tilt)], abs=1e-12
+        )
+
+
+def test_device(monkeypatch, tmp_path):
+    options = dict(stopping=LS, displacements=None, seed=3)
+    if _gpu.module() is None:
+        with pytest.raises(InvalidParameter, match="no GPU part"):
+            ion_ranges(silicon(), "Si", 2e3, 10, device="cuda", **options)
+    here = ion_ranges(silicon(), "Si", 2e3, 30, **options)
+    # the kernel of the processor stands in for that of the GPU
+    about = {
+        "name": "a GPU", "memory": 2**34, "compute_capability": (7, 0),
+        "multiprocessors": 80,
+    }  # fmt: skip
+    part = SimpleNamespace(
+        IonTarget=mdapy._core.ions.Target, device_properties=lambda: about
+    )
+    monkeypatch.setattr(_gpu, "cuda", lambda: part)
+    log = tmp_path / "log"
+    there = ion_ranges(silicon(), "Si", 2e3, 30, device="cuda", log=log, **options)
+    assert there.ions.equals(here.ions) and "a GPU, 16.0 GB" in log.read_text()
+
+
 def test_repulsion_as_coefficients_and_as_a_table():
     zbl = Zbl(5, 14)
     r = np.linspace(0.005, 4.0, 3000)
@@ -470,7 +541,8 @@ def test_isotope_and_low_energy():
     with pytest.warns(UserWarning):
         heavy = ion_ranges(silicon(), "H", 500.0, 300, stopping=LS, displacements=None,
                            mass=3.016)  # fmt: skip
-    assert heavy.reflected < light.reflected
+    # slower at the same energy, it loses less to the electrons on its way
+    assert heavy.mean_depth > light.mean_depth + 4 * heavy.mean_depth_error
 
 
 def test_progress_and_cancel(tmp_path):

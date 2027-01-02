@@ -29,6 +29,7 @@ from mdapy.build._grain_boundary import (
 )
 from mdapy.build._graphene import add_graphene
 from mdapy.build._nanoparticle import WulffShape, build_icosahedron, build_nanowire
+from mdapy.build._nanotube import build_nanotube
 from mdapy.build._polycrystal import (
     build_polycrystal,
     gradient_seeds,
@@ -54,6 +55,7 @@ __all__ = [
     "build_crystal",
     "build_from_space_group",
     "build_icosahedron",
+    "build_nanotube",
     "build_nanowire",
     "build_polycrystal",
     "coincidence_boundaries",

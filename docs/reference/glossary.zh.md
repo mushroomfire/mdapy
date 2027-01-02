@@ -26,6 +26,8 @@
 | 格式（format） | 文件格式的名称，通过 `format=` 传入，例如 `extxyz`。见[读写文件](../structures/io.md)。 |
 | `interop` | 与其他软件包的对象相互转换的模块：`to_ase`、`from_ase`、`to_ase_calculator`、`from_ase_calculator`、`to_ovito`、`from_ovito`、`to_pymatgen`、`from_pymatgen`、`to_freud`、`from_freud`。 |
 | 仿射变换（affine transformation） | 把位置 x 映射为 M x + t 的变换，M 为 (3, 3) 矩阵，t 为平移：旋转、剪切、缩放、平移或它们的组合；速度等矢量只受 M 作用。 |
+| 手性指数（chiral indices） | 纳米管的两个整数 (n, m)：圆周矢量是平直单层晶格矢量的组合 n a1 + m a2；n = m 为扶手椅型，m = 0 为锯齿型。见 `build_nanotube`。 |
+| 中性面（neutral plane） | 弯曲的薄片或平板中，沿弧方向的距离不变的面；`bend` 默认取厚度的正中间。 |
 | 选区（selection） | 体系中的一部分原子，以每原子一个值的布尔掩码或原子索引给出。 |
 | 掩码（mask） | (N,) bool，选区中的原子为 true；`System.where` 给出条件的掩码，分析接受它作为 `atoms`。 |
 | 重叠原子（overlapping atoms） | 与另一原子的距离小于给定值的原子，例如原子的重复副本，或结构拼接处发生冲突的原子；`find_overlapping` 把它们选出来。 |
@@ -697,4 +699,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 8edc4ec0c42b -->
+<!-- translated from 9eb04d6f0a0f -->

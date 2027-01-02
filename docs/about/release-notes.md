@@ -11,6 +11,12 @@
   `mdapy.build` computes the equilibrium shape of a crystal from its surface energies and cuts particles
   of a diameter or a number of atoms out of it. `build_nanowire` builds periodic wires with round,
   polygonal or faceted cross-sections, and `build_icosahedron` Mackay icosahedra.
+- New: [nanotubes](../structures/build/nanotubes.md). `build_nanotube` in `mdapy.build` rolls
+  graphene, boron nitride or another honeycomb layer into a single-walled tube of chiral indices
+  (n, m), periodic along its axis.
+- New: [bending and twisting](../structures/build/bending.md). `bend` in `mdapy.transform` wraps a
+  sheet or wire onto an arc of a cylinder, up to a full circle, and `twist` turns its cross-sections
+  about an axis.
 - New: [quasiparticle energies with GW](../dft/gw.md). `ElectronicStructure.gw` computes the band
   gap and the bands of semiconductors and insulators in the one-shot GW approximation, from all bands
   of the plane waves and at the exact frequencies, without a plasmon pole. It takes the limit of the

@@ -440,6 +440,9 @@ the top of the page finds any name.
 | powder profile | the intensity of a cube of reciprocal space around the origin averaged over the directions: its mean on spherical shells between the Bragg peaks and its sum over each family of Bragg peaks of the same h² + k² + l²; `PowderProfile`, from `DiffuseScatteringResult.powder` |
 | non-uniform fast Fourier transform, NUFFT | the sums over atoms anywhere at the integer modes of a box, by spreading them onto a fine grid with a kernel and a fast Fourier transform of the grid, within a tolerance; `method="nufft"` |
 | Laue picture | the spots that a single crystal makes in a beam with a wide band of energies, each reflection taking the energy it needs; `XrayBeam` with a `spectrum`. See [X-ray detector images](../analysis/xray-detector.md) |
+| EXAFS | extended X-ray absorption fine structure: the oscillations of the absorption above an edge, by the waves of the electron that the neighbors scatter back to its atom; `EXAFS`. See [EXAFS](../analysis/exafs.md) |
+| multiple scattering (EXAFS) | paths of the electron over two or more atoms before it returns; `multiple_scattering` of `EXAFS` |
+| S0² | the constant factor, usually 0.7 to 1, by which the reaction of the other electrons to the hole weakens EXAFS; `amplitude` of `EXAFS` |
 | taper | the smooth weight of the atoms, zero at the periodic faces of the box, that removes the streaks of these faces from a picture; `taper` of `DetectorDiffraction` |
 | electron diffraction, SAED | selected area electron diffraction: the spots or rings that the electrons of a transmission electron microscope make on its screen, the reciprocal lattice vectors on the Ewald sphere; `ElectronDiffraction` |
 | Ewald sphere | the sphere of radius 1/λ through the origin of reciprocal space, centered 1/λ along the zone axis, on which the vectors lie that scatter a beam of wavelength λ |

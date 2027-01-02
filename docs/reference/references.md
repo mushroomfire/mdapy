@@ -1854,6 +1854,11 @@ A method for tractable dynamical studies of single and double shock compression,
 [doi:10.1103/PhysRevLett.90.235503](https://doi.org/10.1103/PhysRevLett.90.235503)
 { #reed2003 }
 
+**Rehr and Albers (2000).** J. J. Rehr and R. C. Albers, Theoretical approaches to x-ray
+absorption fine structure, *Rev. Mod. Phys.* **72**, 621 (2000).
+[doi:10.1103/RevModPhys.72.621](https://doi.org/10.1103/RevModPhys.72.621)
+{ #rehr2000 }
+
 **Richard et al. (2020).** D. Richard et al., Predicting plasticity in disordered
 solids from structural indicators, *Phys. Rev. Mater.* **4**, 113609 (2020).
 [doi:10.1103/PhysRevMaterials.4.113609](https://doi.org/10.1103/PhysRevMaterials.4.113609)

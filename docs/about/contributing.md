@@ -379,6 +379,7 @@ The remaining tests need other programs or a particular machine:
 | `dxc` of the Windows SDK named in `render_d3d12.hlsl` | the compiled shader of Windows |
 | the test data of [torchnep](https://github.com/mushroomfire/torchnep), beside this repository or at `MDAPY_TORCHNEP_DATA` | NEP against its reference values |
 | a LAMMPS built with MPI and the `REPLICA` package, started by `MDAPY_LAMMPS_NEB` with `{n}` for the number of processes, such as `mpirun -np {n} /path/to/lmp` | the nudged elastic band against LAMMPS's `neb`, which runs each image in a partition of its own |
+| FEFF8L, built from [feff85exafs](https://github.com/xraypy/feff85exafs), with its script `feff8l.sh` named by `MDAPY_FEFF8L` | EXAFS, against FEFF8L |
 | Python 3.14 | files compressed with zstd |
 | a German or French locale | numbers under a locale with a decimal comma |
 | the GPU part with its DFT, `mdapy_cuda12._dft` built from `cuda12/`, NVIDIA's cuBLAS, cuFFT and cuSOLVER installed (the tests compare MDAPY's kernels with them), and an NVIDIA GPU; or `mdapy_rocm6._dft` built from `rocm6/` with ROCm, and an AMD GPU ([below](#the-gpu-part)) | the plane-wave DFT |

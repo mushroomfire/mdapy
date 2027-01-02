@@ -86,6 +86,27 @@ angle, intensity = image.profile()  # against 2θ in degrees
   `taper=0` is the plain sum, with streaks from the faces.
 - No absorption, multiple scattering or Compton background.
 
+## EXAFS
+
+`EXAFS(element, edge="K")` of `mdapy.analysis.xray` computes the fine structure of an X-ray absorption
+edge from a structure or from frames of molecular dynamics, on the processor. `analysis/exafs.md`.
+
+```python
+from mdapy.analysis.xray import EXAFS
+
+result = EXAFS("Cu", absorbers=100).compute(copper)  # an EXAFSResult: k, chi, partial
+spectrum = result.transform(weight=2, window=(3, 14))  # an EXAFSTransform: r, chi_r
+```
+
+- Pass thermal frames: a perfect crystal oscillates far too strongly. No Debye-Waller factors. Well
+  below the Debye temperature take `Phonons.thermal_supercells` or path integrals.
+- Compare transforms with the same `weight` and `window`; peaks lie a few tenths of an Å below the
+  distances. `amplitude` (S0², 0.7 to 1) and `energy_shift` come from a standard, not from MDAPY.
+- Set `cutoff` when the nearest neighbor is much closer than the shells of interest, as oxygen in a
+  complex: the farthest shell plus 1 Å, as paths fade out over the last Å.
+- Not for XANES (k below 3 1/Å). Bonds below 1.5 Å are only qualitative.
+- `plot.fine_structure` draws both.
+
 ## Positrons
 
 `positron_lifetime(system)` of `mdapy.properties.defects` gives the lifetime in a crystal, a

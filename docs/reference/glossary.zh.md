@@ -438,6 +438,9 @@
 | 粉末剖面（powder profile） | 原点周围倒易空间立方体内的强度对方向平均：Bragg 峰之间的球壳上平均值，以及 h² + k² + l² 相同的每族 Bragg 峰之和；`PowderProfile`，来自 `DiffuseScatteringResult.powder` |
 | 非均匀快速 Fourier 变换、NUFFT（non-uniform fast Fourier transform） | 任意位置原子在盒子整数模式上的求和：用核函数把它们铺到细网格上再对网格做快速 Fourier 变换，在给定容差内；`method="nufft"` |
 | Laue 图像（Laue picture） | 单晶在宽能带 X 射线束中产生的斑点图，每个反射各自取用满足条件的能量；带 `spectrum` 的 `XrayBeam`。见[X 射线探测器图像](../analysis/xray-detector.md) |
+| 扩展 X 射线吸收精细结构（EXAFS） | 吸收边以上吸收系数的振荡，来自近邻把电子波散射回吸收原子；`EXAFS`。见 [EXAFS](../analysis/exafs.md) |
+| 多重散射（multiple scattering，EXAFS） | 电子先后经两个或更多原子散射再返回的路径；`EXAFS` 的 `multiple_scattering` |
+| S0² | 其他电子对空穴的响应使 EXAFS 减弱的常数因子，通常为 0.7 到 1；`EXAFS` 的 `amplitude` |
 | 渐变权重（taper） | 原子的平滑权重，在盒子的周期性端面上为零，用来去掉这些端面在图像中造成的条纹；`DetectorDiffraction` 的 `taper` |
 | 电子衍射、SAED（electron diffraction, SAED） | 选区电子衍射：透射电子显微镜的电子在屏上形成的斑点或环，即 Ewald 球上的倒格矢；`ElectronDiffraction` |
 | Ewald 球（Ewald sphere） | 过倒易空间原点、半径 1/λ、球心沿晶带轴在 1/λ 处的球面，位于其上的矢量散射波长为 λ 的束流 |
@@ -683,4 +686,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 08fcc07711d4 -->
+<!-- translated from 0fdb4358271e -->

@@ -1856,6 +1856,7 @@ nb::object atomic_temperature_search(Positions3 positions, Matrix3 matrix, Origi
 }
 
 void bind_analysis(nb::module_& m) {
+    bind_fine_structure(m);
     m.def("steinhardt_nearest", &steinhardt_nearest, nb::arg("positions"), nb::arg("matrix"),
           nb::arg("origin"), nb::arg("pbc"), nb::arg("k"), nb::arg("degrees"),
           nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);

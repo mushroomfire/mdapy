@@ -190,6 +190,11 @@ Monte Carlo data, *J. Comput. Phys.* **22**, 245 (1976).
 [doi:10.1016/0021-9991(76)90078-4](https://doi.org/10.1016/0021-9991%2876%2990078-4)
 { #bennett1976 }
 
+**Berendsen et al. (1987).** H. J. C. Berendsen, J. R. Grigera and T. P. Straatsma, The missing
+term in effective pair potentials, *J. Phys. Chem.* **91**, 6269 (1987).
+[doi:10.1021/j100308a038](https://doi.org/10.1021/j100308a038)
+{ #berendsen1987 }
+
 **Berger et al. (2025).** E. Berger, E. Fransson, F. Eriksson, E. Lindgren, G. Wahnström, T. H.
 Rod and P. Erhart, Dynasor 2: From simulation to experiment through correlation functions,
 *Comput. Phys. Commun.* **316**, 109759 (2025).
@@ -473,6 +478,11 @@ J. Echeverría, E. Cremades, F. Barragán and S. Alvarez, Covalent radii
 revisited, *Dalton Trans.*, 2832 (2008).
 [doi:10.1039/B801115J](https://doi.org/10.1039/B801115J)
 { #cordero2008 }
+
+**Coussan et al. (1998).** S. Coussan, Y. Bouteiller, J. P. Perchard and W. Q. Zheng, Rotational
+isomerism of ethanol and matrix isolation infrared spectroscopy, *J. Phys. Chem. A* **102**, 5789
+(1998). [doi:10.1021/jp9805961](https://doi.org/10.1021/jp9805961)
+{ #coussan1998 }
 
 **Cowley (1950).** J. M. Cowley, An approximate theory of order in alloys,
 *Phys. Rev.* **77**, 669 (1950).
@@ -992,6 +1002,10 @@ preconditioning for self-consistent field iterations in density functional theor
 [doi:10.1088/1361-648X/abcbdb](https://doi.org/10.1088/1361-648X/abcbdb)
 { #herbst2021 }
 
+**Herzberg (1966).** G. Herzberg, *Electronic Spectra and Electronic Structure of Polyatomic
+Molecules* (Van Nostrand, New York, 1966).
+{ #herzberg1966 }
+
 **Heyden et al. (2005).** A. Heyden, A. T. Bell and F. J. Keil, Efficient
 methods for finding transition states in chemical reactions: comparison of
 improved dimer method and partitioned rational function optimization method,
@@ -1017,6 +1031,11 @@ Debye-Scherrer diffraction patterns in arbitrarily strained samples, *J. Appl. P
 **115**, 174906 (2014).
 [doi:10.1063/1.4874656](https://doi.org/10.1063/1.4874656)
 { #higginbotham2014 }
+
+**Hirota (1979).** E. Hirota, Anharmonic potential function and equilibrium structure of methane,
+*J. Mol. Spectrosc.* **77**, 213 (1979).
+[doi:10.1016/0022-2852(79)90103-6](https://doi.org/10.1016/0022-2852%2879%2990103-6)
+{ #hirota1979 }
 
 **Hirshfeld (1977).** F. L. Hirshfeld, Bonded-atom fragments for describing molecular
 charge densities, *Theor. Chim. Acta* **44**, 129–138 (1977).
@@ -1050,6 +1069,12 @@ microscope images of crystal lattice defects. II. The development of a dynamical
 *Proc. R. Soc. Lond. A* **263**, 217 (1961).
 [doi:10.1098/rspa.1961.0157](https://doi.org/10.1098/rspa.1961.0157)
 { #howie1961 }
+
+**Hoy and Bunker (1979).** A. R. Hoy and P. R. Bunker, A precise solution of the rotation bending
+Schrödinger equation for a triatomic molecule with application to the water molecule, *J. Mol.
+Spectrosc.* **74**, 1 (1979).
+[doi:10.1016/0022-2852(79)90019-5](https://doi.org/10.1016/0022-2852%2879%2990019-5)
+{ #hoy1979 }
 
 **Huang and Rhys (1950).** K. Huang and A. Rhys, Theory of light absorption and
 non-radiative transitions in F-centres, *Proc. R. Soc. Lond. A* **204**, 406 (1950).
@@ -1116,6 +1141,11 @@ Berne, G. Ciccotti and D. F. Coker (World Scientific, Singapore, 1998), p. 385.
 dislocations: an analytic formula, *Phys. Rev. Lett.* **78**, 266–269 (1997).
 [doi:10.1103/PhysRevLett.78.266](https://doi.org/10.1103/PhysRevLett.78.266)
 { #joos1997 }
+
+**Jorgensen et al. (1983).** W. L. Jorgensen, J. Chandrasekhar, J. D. Madura, R. W. Impey and M. L.
+Klein, Comparison of simple potential functions for simulating liquid water, *J. Chem. Phys.*
+**79**, 926 (1983). [doi:10.1063/1.445869](https://doi.org/10.1063/1.445869)
+{ #jorgensen1983 }
 
 **Jost and van Wüllen (2013).** P. Jost and C. van Wüllen, Why spin contamination is a
 major problem in the calculation of spin–spin coupling in triplet biradicals, *Phys. Chem.
@@ -1502,6 +1532,16 @@ on Si(001), *Comput. Phys. Commun.* **205**, 13 (2016).
 **Marsh (1980).** S. P. Marsh (editor), *LASL Shock Hugoniot Data* (University of
 California Press, Berkeley, 1980).
 { #marsh1980 }
+
+**Martínez and Martínez (2003).** J. M. Martínez and L. Martínez, Packing optimization for
+automated generation of complex system's initial configurations for molecular dynamics and docking,
+*J. Comput. Chem.* **24**, 819 (2003). [doi:10.1002/jcc.10216](https://doi.org/10.1002/jcc.10216)
+{ #martinez2003 }
+
+**Martínez et al. (2009).** L. Martínez, R. Andrade, E. G. Birgin and J. M. Martínez, PACKMOL: A
+package for building initial configurations for molecular dynamics simulations, *J. Comput. Chem.*
+**30**, 2157 (2009). [doi:10.1002/jcc.21224](https://doi.org/10.1002/jcc.21224)
+{ #martinez2009 }
 
 **Martyna et al. (1994).** G. J. Martyna, D. J. Tobias and M. L. Klein,
 Constant pressure molecular dynamics algorithms, *J. Chem. Phys.* **101**, 4177
@@ -2400,6 +2440,11 @@ W. A. Curtin, Average-atom interatomic potential for random alloys,
 *Phys. Rev. B* **93**, 104201 (2016).
 [doi:10.1103/PhysRevB.93.104201](https://doi.org/10.1103/PhysRevB.93.104201)
 { #varvenne2016 }
+
+**Venkateswarlu and Gordy (1955).** P. Venkateswarlu and W. Gordy, Methyl alcohol. II. Molecular
+structure, *J. Chem. Phys.* **23**, 1200 (1955).
+[doi:10.1063/1.1742240](https://doi.org/10.1063/1.1742240)
+{ #venkateswarlu1955 }
 
 **Vinet et al. (1987).** P. Vinet, J. R. Smith, J. Ferrante and J. H. Rose,
 Temperature effects on the universal equation of state of solids, *Phys. Rev. B*

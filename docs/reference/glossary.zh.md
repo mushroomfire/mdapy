@@ -38,6 +38,8 @@
 | 帧所在文件（file of a frame） | `Trajectory.file_of(i)`，保存轨迹第 `i` 帧的文件路径，无需读取该帧。 |
 | 分子多晶（molecular polycrystal） | 由带 `molecule` 列的结构单元构成、保持分子完整的多晶：`build_polycrystal`。 |
 | 梯度多晶（gradient polycrystal） | 晶粒尺寸沿一个方向变化的多晶，由 `gradient_seeds` 的种子点生成。 |
+| 分子填充（packing） | 分子放在随机位置、取随机取向，不同分子的任意两个原子之间的距离都不小于 `tolerance`：`pack_molecules`。见[填充分子](../structures/build/molecules.md)。 |
+| 自由体积（free volume） | 区域中与已有的每个原子都相距至少 `tolerance` 的部分，`pack_molecules` 的 `density` 就是按它计算的。 |
 | 双晶（bicrystal） | 周期盒子中同一晶体的两个晶粒，之间有两个相同的晶界：`build_bicrystal`。见[晶界](../structures/build/grain-boundaries.md)。 |
 | 重合位置点阵（coincidence site lattice） | 两个晶粒共有的格点位置；每 sigma（Σ）个格点中有一个属于它，即 `GrainBoundary.sigma`。 |
 | 倾转晶界与扭转晶界（tilt and twist boundary） | 旋转轴位于晶界面内或垂直于晶界面的晶界：`GrainBoundary.kind`；当晶界面在两个晶粒中属于同一 {hkl} 族时，倾转晶界是对称的。 |
@@ -693,4 +695,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 575a5f7e1370 -->
+<!-- translated from 2615b2953334 -->

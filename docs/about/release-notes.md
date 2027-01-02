@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- New: [packing molecules](../structures/build/molecules.md). `pack_molecules` in `mdapy.build` fills a
+  box, or a `Sphere`, `Cylinder` or `Block` in it, with water, mixtures or your own molecules without
+  overlaps, by number or by density, also around a surface or a solute. `build_molecule` makes eleven
+  small molecules (`MOLECULES`), among them SPC/E and TIP3P water with charges.
 - New: [electric field gradients](../dft/field-gradients.md). The method `field_gradients` of
   `ElectronicStructure` computes the gradient at every nucleus with PAW datasets, as a
   `FieldGradients` with the principal values and axes, the asymmetry, the quadrupole coupling

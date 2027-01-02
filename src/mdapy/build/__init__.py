@@ -28,6 +28,8 @@ from mdapy.build._grain_boundary import (
     coincidence_boundaries,
 )
 from mdapy.build._graphene import add_graphene
+from mdapy.build._molecules import MOLECULES, build_molecule
+from mdapy.build._packing import Block, Cylinder, Sphere, pack_molecules
 from mdapy.build._polycrystal import (
     build_polycrystal,
     gradient_seeds,
@@ -38,10 +40,14 @@ from mdapy.build._polycrystal import (
 from mdapy.build._sqs import sqs_alloy
 
 __all__ = [
+    "Block",
+    "Cylinder",
     "DISLOCATIONS",
     "Dislocation",
     "GrainBoundary",
+    "MOLECULES",
     "STRUCTURES",
+    "Sphere",
     "TwinBoundary",
     "add_graphene",
     "add_interstitials",
@@ -49,12 +55,14 @@ __all__ = [
     "add_vacuum",
     "build_bicrystal",
     "build_crystal",
+    "build_molecule",
     "build_polycrystal",
     "coincidence_boundaries",
     "dislocation_cylinder",
     "dislocation_quadrupole",
     "edge_dislocation",
     "insert_dislocation",
+    "pack_molecules",
     "random_alloy",
     "gradient_seeds",
     "random_rotations",

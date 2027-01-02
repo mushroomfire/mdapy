@@ -137,6 +137,7 @@ plugins:
             Polycrystals and twins: 多晶与孪晶
             Grain boundaries: 晶界
             Graphene on grain boundaries: 晶界上的石墨烯
+            Packing molecules: 填充分子
             Transforming: 变换
             Periodic copies and images: 周期复制与镜像
             Orthogonal cells: 正交胞
@@ -744,6 +745,7 @@ nav:
           - Polycrystals and twins: structures/build/polycrystals.md
           - Grain boundaries: structures/build/grain-boundaries.md
           - Graphene on grain boundaries: structures/build/graphene.md
+          - Packing molecules: structures/build/molecules.md
       - Transforming:
           - Periodic copies and images: structures/build/transform.md
           - Orthogonal cells: structures/build/orthogonal-cell.md

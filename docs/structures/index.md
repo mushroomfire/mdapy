@@ -119,6 +119,8 @@ teach the same step by step.
   `match_lattices`, `commensurate_twists`, `build_interface`
 - **[Packing molecules](build/molecules.md)** Fill a box or a part of it with water or other
   molecules, also around a surface or a solute. `pack_molecules`
+- **[Nanoporous structures](build/porous.md)** Cut pores out of a solid, as in a dealloyed
+  metal. `build_porous`
 
 </div>
 

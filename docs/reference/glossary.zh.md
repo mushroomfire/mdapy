@@ -44,6 +44,8 @@
 | 梯度多晶（gradient polycrystal） | 晶粒尺寸沿一个方向变化的多晶，由 `gradient_seeds` 的种子点生成。 |
 | 分子填充（packing） | 分子放在随机位置、取随机取向，不同分子的任意两个原子之间的距离都不小于 `tolerance`：`pack_molecules`。见[填充分子](../structures/build/molecules.md)。 |
 | 自由体积（free volume） | 区域中与已有的每个原子都相距至少 `tolerance` 的部分，`pack_molecules` 的 `density` 就是按它计算的。 |
+| 纳米多孔结构（nanoporous structure） | 固体与孔隙都贯穿整个样品的结构（双连续），例如脱合金之后的金属：`build_porous`。 |
+| 固体分数（solid fraction） | `build_porous` 保留的原子占原固体原子的比例。 |
 | 双晶（bicrystal） | 周期盒子中同一晶体的两个晶粒，之间有两个相同的晶界：`build_bicrystal`。见[晶界](../structures/build/grain-boundaries.md)。 |
 | 重合位置点阵（coincidence site lattice） | 两个晶粒共有的格点位置；每 sigma（Σ）个格点中有一个属于它，即 `GrainBoundary.sigma`。 |
 | 倾转晶界与扭转晶界（tilt and twist boundary） | 旋转轴位于晶界面内或垂直于晶界面的晶界：`GrainBoundary.kind`；当晶界面在两个晶粒中属于同一 {hkl} 族时，倾转晶界是对称的。 |
@@ -707,4 +709,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from cc6c946eb3a8 -->
+<!-- translated from d58674254327 -->

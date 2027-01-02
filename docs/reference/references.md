@@ -394,6 +394,11 @@ rescaling, *J. Chem. Phys.* **130**, 074101 (2009).
 [doi:10.1063/1.3073889](https://doi.org/10.1063/1.3073889)
 { #bussi2009 }
 
+**Cahn (1965).** J. W. Cahn, Phase separation by spinodal decomposition in isotropic
+systems, *J. Chem. Phys.* **42**, 93 (1965).
+[doi:10.1063/1.1695731](https://doi.org/10.1063/1.1695731)
+{ #cahn1965 }
+
 **Calandrini et al. (2011).** V. Calandrini, E. Pellegrini, P. Calligari,
 K. Hinsen and G. R. Kneller, nMoldyn - Interfacing spectroscopic
 experiments, molecular dynamics simulations and models for time correlation
@@ -2032,6 +2037,12 @@ growing static length scale in Cu-Zr binary metallic glasses, *Phys. Rev. B*
 **87**, 184203 (2013).
 [doi:10.1103/PhysRevB.87.184203](https://doi.org/10.1103/PhysRevB.87.184203)
 { #soklaski2013 }
+
+**Soyarslan et al. (2018).** C. Soyarslan, S. Bargmann, M. Pradas and J. Weissmüller, 3D
+stochastic bicontinuous microstructures: generation, topology and elasticity, *Acta Mater.*
+**149**, 326 (2018).
+[doi:10.1016/j.actamat.2018.01.005](https://doi.org/10.1016/j.actamat.2018.01.005)
+{ #soyarslan2018 }
 
 **Sánchez-Portal et al. (1995).** D. Sánchez-Portal, E. Artacho and J. M. Soler,
 Projection of plane-wave calculations into atomic orbitals,

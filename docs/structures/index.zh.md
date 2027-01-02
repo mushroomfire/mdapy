@@ -88,6 +88,7 @@ hide:
 - **[纳米管](build/nanotubes.md)** 按手性指数把石墨烯或氮化硼卷成单壁纳米管。`build_nanotube`
 - **[界面与扭转层](build/matched-interfaces.md)** 找出两种晶体，或者相互转过一个角度的两层材料都能放进去的公共晶胞，并搭建出来。`match_lattices`、`commensurate_twists`、`build_interface`
 - **[填充分子](build/molecules.md)** 用水或其他分子填满盒子或盒子的一部分，也可以填在表面或溶质周围。`pack_molecules`
+- **[纳米多孔结构](build/porous.md)** 在固体中挖出孔隙，得到脱合金金属那样的结构。`build_porous`
 
 </div>
 
@@ -151,4 +152,4 @@ flowchart LR
 
 把体系交给[计算器](../simulation/potentials/calculators.md)或 [DFT](../dft/index.md)，可以计算它的能量和力；从它出发，可以做[能量最小化](../simulation/minimize.md)或[分子动力学](../simulation/index.md)模拟。还可以[分析](../analysis/index.md)它，画出它的[图片](../analysis/visualization/rendering.md)，或者写成其他程序能读的文件。
 
-<!-- translated from 8bbb0b4e8f0d -->
+<!-- translated from bf5bb3616a79 -->

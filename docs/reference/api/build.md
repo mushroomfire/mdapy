@@ -101,6 +101,10 @@ accept these names, and `list(DISLOCATIONS)` lists them.
 
 The names of the molecules that `build_molecule` and `pack_molecules` accept.
 
+## Nanoporous structures
+
+::: mdapy.build.build_porous
+
 ## Grain boundaries
 
 ::: mdapy.build.GrainBoundary

@@ -67,6 +67,7 @@ hide:
 - **[激活体积](activation-volume.md)** 应力怎样改变一个事件的势垒。`activation_volume`
 - **[有限温度下的层错](stacking-fault-temperature.md)** 层错的自由能。`stacking_fault_free_energy` · *MD*
 - **[由过渡态理论计算速率](../simulation/transition-rates.md)** 在“模拟”部分：一个事件（例如空位的跳跃）多久发生一次。`vineyard_rate`
+- **[自由能势垒](../simulation/free-energy-barriers.md)** 在“模拟”部分：高温下同样的问题，包含全部非简谐效应。`free_energy_barrier` · *MD*
 
 </div>
 
@@ -169,4 +170,4 @@ hide:
 
 下面的示例把几项性质放在一起计算：[弹性各向异性](../examples/elastic-anisotropy.md)、[缺陷能量](../examples/defect-energies.md)和[从 DFT 得到势函数](../examples/dft-potential.md)。
 
-<!-- translated from b362239f9171 -->
+<!-- translated from 1708a13af524 -->

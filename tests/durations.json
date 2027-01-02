@@ -232,6 +232,7 @@
 "tests/properties/test_fourth_order_files.py": 6.7,
 "tests/properties/test_free_atoms.py": 2683.3,
 "tests/properties/test_free_energy.py": 211.0,
+"tests/properties/test_free_energy_barrier.py": 60.0,
 "tests/properties/test_free_energy_native.py": 180.1,
 "tests/properties/test_grain_boundary.py": 92.6,
 "tests/properties/test_grain_boundary_lammps.py": 21.7,

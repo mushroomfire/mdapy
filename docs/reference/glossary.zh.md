@@ -270,6 +270,8 @@
 | 三阶弹性常数（elastic constants of third order） | (6, 6, 6)（GPa），单位体积能量对 Lagrange 应变的三阶导数：`ThirdOrderElasticResult.third`，来自 `third_order_elastic_constants` |
 | 力学稳定性（mechanical stability） | 晶体的任何微小均匀应变都使焓升高：`ElasticResult.is_stable()`；随压强的变化见 `PressureElasticResult.stability`，即应力-应变系数的最小特征值（GPa），以及 `stability_limits()` |
 | 尝试频率（attempt frequency） | 简谐过渡态理论中热激活事件的尝试频率，即初态频率之积除以鞍点稳定模式频率之积（THz）：`VineyardResult.prefactor`，来自 `vineyard_rate`，其 `rate(temperature)` 将它乘以 exp(−势垒 / k_B T)；也可由 `find_events` 和 `kinetic_monte_carlo` 的 `prefactor="vineyard"` 得到 |
+| 自由能势垒（free energy barrier） | 某个温度下一个事件沿路径的自由能势垒，即最高点处横切路径的平面的自由能减去经过初态的平面的自由能（eV）：`FreeEnergyBarrier.barrier`，来自 `free_energy_barrier`。它已经包含振动熵，不需要尝试频率：速率是 `FreeEnergyBarrier.rate`。见[自由能势垒](../simulation/free-energy-barriers.md) |
+| 透射系数（transmission） | 越过势垒最高点的轨迹中，从一个状态到达另一个状态的比例，其余的会折返：`FreeEnergyBarrier.transmission`，在 0 和 1 之间 |
 | 弹性偶极子（elastic dipole） | 点缺陷的弹性偶极子，(3, 3)（eV）：负的体积乘以它在完美晶体盒子中留下的应力，推开晶体的缺陷为正：`ElasticDipoleResult.dipole`，来自 `elastic_dipole` |
 | 晶界能（grain boundary energy） | 晶界给晶体增加的单位面积能量（J/m²），对晶粒平移和晶界处原子取最小：`GrainBoundaryResult.energy`，来自 `grain_boundary_energy`。见[晶界能](../properties/grain-boundary-energy.md) |
 | 过剩体积（excess volume） | 晶界给晶体增加的单位面积体积（Å）：`GrainBoundaryResult.excess_volume` |
@@ -705,4 +707,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 37be33b0a6e9 -->
+<!-- translated from 7e393a2ad630 -->

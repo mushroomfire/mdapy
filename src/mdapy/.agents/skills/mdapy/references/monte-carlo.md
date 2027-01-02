@@ -22,6 +22,7 @@ molecular dynamics does not cross, and for radiation damage over years. Overview
 | saddle point from one state | `mdapy.simulation.dimer` | processor, GPU potential; any calculator | `simulation/dimer.md` |
 | path between two states | `mdapy.simulation.neb` | any calculator | `simulation/neb.md` |
 | rate of an event (harmonic) | `mdapy.properties.transport.vineyard_rate` | any calculator | `simulation/transition-rates.md` |
+| rate and free energy barrier of an event at high temperature (anharmonic) | `mdapy.properties.transport.free_energy_barrier`, of the path of `neb`, with `box=` the box at that temperature; report `rate`, of one event, and never put `barrier` into nu0 exp(-F/kT) with an attempt frequency, which counts the entropy twice | steps on the processor, GPU potential, many processes; any calculator without moments | `simulation/free-energy-barriers.md` |
 | voids and loops under irradiation or annealing, hours to years, without atoms | `mdapy.simulation.rate_theory.cluster_dynamics` | processor, no calculator | `simulation/cluster-dynamics.md` |
 
 - Only kinetic Monte Carlo gives a time. Swaps, also between neighbors (`max_distance`), reach

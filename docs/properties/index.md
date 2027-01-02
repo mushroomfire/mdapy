@@ -96,6 +96,8 @@ magnetic anisotropy, are in [DFT](../dft/index.md).
   of a stacking fault. `stacking_fault_free_energy` · *MD*
 - **[Rates from transition state theory](../simulation/transition-rates.md)** In Simulation:
   how often an event happens, such as the jump of a vacancy. `vineyard_rate`
+- **[Free energy barriers](../simulation/free-energy-barriers.md)** In Simulation: the same at
+  high temperature, with everything anharmonic. `free_energy_barrier` · *MD*
 
 </div>
 

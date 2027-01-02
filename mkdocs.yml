@@ -186,6 +186,7 @@ plugins:
             Minimum energy paths: 最小能量路径
             Saddle points from one state: 从单个状态寻找鞍点
             Rates from transition state theory: 由过渡态理论计算速率
+            Free energy barriers: 自由能势垒
             Kinetic Monte Carlo: 动力学蒙特卡洛
             Kinetic Monte Carlo of a vacancy: 空位的动力学蒙特卡洛
             Running molecular dynamics: 运行分子动力学
@@ -869,6 +870,7 @@ nav:
           - Minimum energy paths: simulation/neb.md
           - Saddle points from one state: simulation/dimer.md
           - Rates from transition state theory: simulation/transition-rates.md
+          - Free energy barriers: simulation/free-energy-barriers.md
       - Running molecular dynamics:
           - Running molecular dynamics: simulation/running.md
           - Ensembles: simulation/ensembles.md

@@ -190,6 +190,11 @@ Monte Carlo data, *J. Comput. Phys.* **22**, 245 (1976).
 [doi:10.1016/0021-9991(76)90078-4](https://doi.org/10.1016/0021-9991%2876%2990078-4)
 { #bennett1976 }
 
+**Bennett (1977).** C. H. Bennett, Molecular dynamics and transition state theory: the simulation of
+infrequent events, in *Algorithms for Chemical Computations*, ACS Symp. Ser. **46**, 63 (1977).
+[doi:10.1021/bk-1977-0046.ch004](https://doi.org/10.1021/bk-1977-0046.ch004)
+{ #bennett1977 }
+
 **Berendsen et al. (1987).** H. J. C. Berendsen, J. R. Grigera and T. P. Straatsma, The missing
 term in effective pair potentials, *J. Phys. Chem.* **91**, 6269 (1987).
 [doi:10.1021/j100308a038](https://doi.org/10.1021/j100308a038)
@@ -2256,6 +2261,11 @@ defects in semiconductors by hybrid density functional calculations: The role of
 polarization, *Phys. Rev. B* **88**, 075202 (2013).
 [doi:10.1103/PhysRevB.88.075202](https://doi.org/10.1103/PhysRevB.88.075202)
 { #szasz2013 }
+
+**Swinburne and Marinica (2018).** T. D. Swinburne and M.-C. Marinica, Unsupervised calculation of
+free energy barriers in large crystalline systems, *Phys. Rev. Lett.* **120**, 135503 (2018).
+[doi:10.1103/PhysRevLett.120.135503](https://doi.org/10.1103/PhysRevLett.120.135503)
+{ #swinburne2018 }
 
 **Syed et al. (2022).** S. Syed, A. Bouchard-Côté, G. Deligiannidis and A. Doucet,
 Non-reversible parallel tempering: A scalable highly parallel MCMC scheme, *J. R. Stat.

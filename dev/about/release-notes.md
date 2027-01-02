@@ -7,6 +7,10 @@
   phases C14, C15 and C36, spinel, body-centered tetragonal, omega and NiAs. The new function
   `build_from_space_group` builds any crystal from its space group, lattice parameters and
   inequivalent atoms.
+- New: [nanoparticles and nanowires](../structures/build/nanoparticles.md). `WulffShape` in
+  `mdapy.build` computes the equilibrium shape of a crystal from its surface energies and cuts particles
+  of a diameter or a number of atoms out of it. `build_nanowire` builds periodic wires with round,
+  polygonal or faceted cross-sections, and `build_icosahedron` Mackay icosahedra.
 - New: [quasiparticle energies with GW](../dft/gw.md). `ElectronicStructure.gw` computes the band
   gap and the bands of semiconductors and insulators in the one-shot GW approximation, from all bands
   of the plane waves and at the exact frequencies, without a plasmon pole. It takes the limit of the

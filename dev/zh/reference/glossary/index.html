@@ -2176,6 +2176,14 @@
 <td>同一晶体的一个盒子，其晶格矢量分别沿 x、y、z 方向：每个方向取沿该方向的、原盒子晶格矢量的最短组合；由 <code>orthogonal_cell</code> 生成。</td>
 </tr>
 <tr>
+<td>Wulff 形状（Wulff shape）</td>
+<td>体积一定时表面能最低的形状：每个面到中心的距离与它的表面能成正比；<code>WulffShape</code>。详见<a href="../../structures/build/nanoparticles/">纳米颗粒与纳米线</a>。</td>
+</tr>
+<tr>
+<td>Mackay 二十面体（Mackay icosahedron）</td>
+<td>一个原子外面套上若干完整的二十面体壳层，原子数 13、55、147、…；<code>build_icosahedron</code>。</td>
+</tr>
+<tr>
 <td>原胞（primitive cell）</td>
 <td>晶体最小的周期性晶胞，由 <code>primitive_cell</code> 得到</td>
 </tr>
@@ -4888,7 +4896,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from f57b69f984b0 -->
+<!-- translated from 8edc4ec0c42b -->
 
 
 

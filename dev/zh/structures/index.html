@@ -925,6 +925,8 @@
       
         
       
+        
+      
     
     
     
@@ -2010,6 +2012,7 @@
 <li><strong><a href="build/polycrystals/">多晶与孪晶</a></strong> 用晶粒填满周期盒子，或者搭建孪晶片层。<code>build_polycrystal</code>、<code>twin_lamellae</code></li>
 <li><strong><a href="build/grain-boundaries/">晶界</a></strong> 列出立方和六方晶体的重合位置晶界，并把它们搭建出来。<code>coincidence_boundaries</code>、<code>build_bicrystal</code></li>
 <li><strong><a href="build/graphene/">晶界上的石墨烯</a></strong> 沿多晶的晶界铺上石墨烯片。<code>add_graphene</code></li>
+<li><strong><a href="build/nanoparticles/">纳米颗粒与纳米线</a></strong> 从晶体中切出 Wulff 形状的颗粒和纳米线，或构建二十面体。<code>WulffShape</code>、<code>build_nanowire</code>、<code>build_icosahedron</code></li>
 </ul>
 </div>
 <h2 id="transforming">变换<a class="headerlink" href="#transforming" title="Permanent link">&para;</a></h2>
@@ -2058,7 +2061,7 @@ flowchart LR
 <p>原子体系本身不会改变，每次操作都返回一个新的体系。它的表是一个 <a href="https://pola.rs">polars</a> DataFrame，各列是 NumPy 数组，所以 NumPy 和 polars 的代码都可以直接用。</p>
 <h2 id="what-comes-out">有了原子体系之后<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p>把体系交给<a href="../simulation/potentials/calculators/">计算器</a>或 <a href="../dft/">DFT</a>，可以计算它的能量和力；从它出发，可以做<a href="../simulation/minimize/">能量最小化</a>或<a href="../simulation/">分子动力学</a>模拟。还可以<a href="../analysis/">分析</a>它，画出它的<a href="../analysis/visualization/rendering/">图片</a>，或者写成其他程序能读的文件。</p>
-<!-- translated from 95d46982f394 -->
+<!-- translated from 37ce15cd14aa -->
 
 
 

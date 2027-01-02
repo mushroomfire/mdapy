@@ -2367,6 +2367,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/structures/build/graphene/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/structures/build/nanoparticles/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/structures/build/nanoparticles/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/structures/build/nanoparticles/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/structures/build/orthogonal-cell/</loc>
         <lastmod>2027-01-02</lastmod>
         <changefreq>daily</changefreq>
@@ -4822,6 +4829,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/structures/build/graphene/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devstructures/build/graphene/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/structures/build/nanoparticles/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/structures/build/nanoparticles/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devstructures/build/nanoparticles/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/structures/build/orthogonal-cell/</loc>

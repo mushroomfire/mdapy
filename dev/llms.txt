@@ -57,6 +57,7 @@ it first. The links below are the Markdown of the pages.
 - [Polycrystals and twins](https://mushroomfire.github.io/mdapy/dev/structures/build/polycrystals.md): `build_polycrystal` fills a periodic box with grains.
 - [Grain boundaries](https://mushroomfire.github.io/mdapy/dev/structures/build/grain-boundaries.md): `build_bicrystal` builds a periodic box with two grains of a cubic or hexagonal crystal and a chosen boundary between them.
 - [Graphene on grain boundaries](https://mushroomfire.github.io/mdapy/dev/structures/build/graphene.md): `add_graphene` puts graphene on the grain boundaries of a polycrystal made by `build_polycrystal`.
+- [Nanoparticles and nanowires](https://mushroomfire.github.io/mdapy/dev/structures/build/nanoparticles.md): To simulate a nanoparticle or a nanowire you need a starting structure with the right shape.
 
 ## Structures: Transforming
 

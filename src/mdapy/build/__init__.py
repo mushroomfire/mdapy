@@ -35,6 +35,7 @@ from mdapy.build._polycrystal import (
     rotations_about,
     twin_lamellae,
 )
+from mdapy.build._space_group import build_from_space_group
 from mdapy.build._sqs import sqs_alloy
 
 __all__ = [
@@ -49,6 +50,7 @@ __all__ = [
     "add_vacuum",
     "build_bicrystal",
     "build_crystal",
+    "build_from_space_group",
     "build_polycrystal",
     "coincidence_boundaries",
     "dislocation_cylinder",

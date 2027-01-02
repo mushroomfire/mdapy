@@ -446,7 +446,7 @@ def test_as_atomsk(tmp_path, structure, a, elements, c, orientation):
 @pytest.mark.parametrize(
     "arguments, message",
     [
-        ({"structure": "bct"}, "structure must be one of"),
+        ({"structure": "fct"}, "structure must be one of"),
         ({"a": 0.0}, "a must be a positive number"),
         ({"a": "3.6"}, "a must be a positive number, not '3.6'"),
         ({"repeat": (1, 0, 1)}, "repeat must be a positive integer or three"),
@@ -465,7 +465,7 @@ def test_as_atomsk(tmp_path, structure, a, elements, c, orientation):
         ({"orientation": [(1, 0, 0), (0, 0, 0), (0, 0, 1)]}, "must not be zero"),
         ({"orientation": [(1, 1, 0), (1, 0, 0), (0, 0, 1)]}, "must be orthogonal"),
         ({"orientation": [(1, 0, 0, 0), (0, 1, 0), (0, 0, 1)]}, "three indices"),
-        ({"c": 4.0}, "c is for hexagonal structures only"),
+        ({"c": 4.0}, "c is for tetragonal and hexagonal structures only"),
         ({"elements": ("Cu", "Au", "Ag")}, "fcc takes 1 or 2 elements, not 3"),
         ({"elements": "Cuu"}, "unknown element"),
         ({"structure": "hcp", "c": -1.0}, "c must be a positive number"),

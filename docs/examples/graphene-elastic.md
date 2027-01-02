@@ -142,12 +142,13 @@ gives wrong constants, because a compressed sheet wrinkles. It bends out of its 
 instead of becoming shorter, and so it resists less than when it is stretched.
 
 The same 512 atoms at 100 K show this. A stretch of 1 % along x raises the tension by 3.4
-N/m, but a compression of 1 % lowers it by only 2.4 N/m. The heights of the atoms spread
-by 0.10 Å under the stretch, by 0.13 Å without strain, and by 0.48 Å under the
-compression. The method averages the two responses. At 100 K, it gives a C11 of 298 N/m
-along x and 247 N/m along y, although the two are equal by the symmetry of graphene. The
-fluctuations give 349 N/m for both. This is why `md_elastic_constants` uses the
-fluctuations for a sheet, unless you set `method="strain"`.
+N/m, but a compression of 1 % lowers it by only 2.5 N/m. The heights of the atoms spread
+by 0.1 Å without strain and under the stretch, and by 0.5 Å under the compression. The
+method averages the two responses. At 100 K, it gives a C11 of about 300 N/m along x and
+250 N/m along y, although the two are equal by the symmetry of graphene. With strains
+of only ±0.2 % the same runs give 349 N/m along x and 348 N/m along y, and the
+fluctuations give 349 N/m for both. This is why `md_elastic_constants` uses the fluctuations
+for a sheet, unless you set `method="strain"`.
 
 ## Molecular dynamics and the quasi-harmonic approximation
 

@@ -101,12 +101,26 @@ teach the same step by step.
   for the common surfaces and slip systems.
 - **[Dislocations](build/dislocations.md)** Insert one dislocation in a crystal or a
   cylinder, or build a periodic quadrupole. `insert_dislocation`, `dislocation_quadrupole`
+- **[Dislocation loops, voids and precipitates](build/loops-and-precipitates.md)** Build the
+  defects of irradiated and aged metals. `insert_dislocation_loop`, `insert_particle`
 - **[Polycrystals and twins](build/polycrystals.md)** Fill a periodic box with grains, or
   build twin lamellae. `build_polycrystal`, `twin_lamellae`
 - **[Grain boundaries](build/grain-boundaries.md)** List the coincidence boundaries of
   cubic and hexagonal crystals and build them. `coincidence_boundaries`, `build_bicrystal`
 - **[Graphene on grain boundaries](build/graphene.md)** Put sheets of graphene along the
   boundaries of a polycrystal. `add_graphene`
+- **[Nanoparticles and nanowires](build/nanoparticles.md)** Cut particles of the Wulff shape
+  and wires out of a crystal, or build icosahedra. `WulffShape`, `build_nanowire`,
+  `build_icosahedron`
+- **[Nanotubes](build/nanotubes.md)** Roll graphene or boron nitride into single-walled
+  tubes by their chiral indices. `build_nanotube`
+- **[Interfaces and twisted layers](build/matched-interfaces.md)** Find a cell that fits two
+  different crystals, or two layers turned on each other, and build them in it.
+  `match_lattices`, `commensurate_twists`, `build_interface`
+- **[Packing molecules](build/molecules.md)** Fill a box or a part of it with water or other
+  molecules, also around a surface or a solute. `pack_molecules`
+- **[Nanoporous structures](build/porous.md)** Cut pores out of a solid, as in a dealloyed
+  metal. `build_porous`
 
 </div>
 
@@ -120,6 +134,8 @@ teach the same step by step.
   right angles. `orthogonal_cell`
 - **[Affine transformation](build/affine.md)** Move, rotate, shear or scale a system.
   `affine`
+- **[Bending and twisting](build/bending.md)** Wrap a sheet onto a cylinder, or twist a
+  tube or wire. `bend`, `twist`
 - **[Slices](build/slice.md)** Keep the atoms on one side of a plane, or those in a slab
   around it. `slice`
 - **[Combining systems](build/combine.md)** Add the atoms of one system to another.

@@ -52,8 +52,8 @@ class VacancyMonteCarloResult(Result):
         ``time_s`` (float64, in seconds), ``energy`` (float64, eV, of the pairs of the
         model, against the start), with ``matrix`` also ``matrix_share`` (float64,
         the part of the time since the row before in which the vacancy had only atoms
-        of the matrix around it), and for every element ``jumps_Cu`` and so on (int64,
-        the jumps of its atoms).
+        of the matrix around it), and for every element ``jumps_Cu`` and so on
+        (float64), the number of jumps of its atoms.
     jumps : int64
         Number of jumps, those of the runs it went on from included.
     time : float64
@@ -191,7 +191,7 @@ class _Run:
         return raised / made
 
     def row(self) -> tuple:
-        jumps = self.walk.jumps.copy()
+        jumps = self.walk.jumps.astype(float)
         energy = self.walk.energy(*self.model._energies()) - self.__energy
         if self.__before is not None:
             last = self.__before.records.row(-1, named=True)
@@ -214,7 +214,9 @@ class _Run:
         positions = self.sites.positions(self.sites.places + steps)
         return self.__system.with_columns(
             positions=self.__system.box.wrap(positions)[0],
-            displacements=self.__moved + steps @ self.sites.cell,
+            displacements=self.__moved
+            + positions
+            - self.sites.positions(self.sites.places),
         )
 
 
@@ -240,7 +242,7 @@ def vacancy_monte_carlo(
     Parameters
     ----------
     system : System or VacancyMonteCarloResult
-        The crystal, fcc or bcc, in any orientation, periodic in all directions, with
+        The crystal, fcc, bcc or hcp, in any orientation, periodic in all directions, with
         an ``element`` column and exactly one vacant site, relaxed or not; or the
         result of a run, which goes on.
     model : VacancyJumpModel

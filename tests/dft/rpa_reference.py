@@ -13,7 +13,7 @@ import math
 
 import numpy as np
 
-from mdapy.calculators._dft import rpa
+from mdapy.calculators._dft import projections, rpa
 
 
 class Crystal:
@@ -200,21 +200,59 @@ def empty_lattice(rs, kt, mesh, cutoff, w, weights, electrons=3):
 
 class Calls:
     """The class Rpa of the GPU part on the processor, for Hamiltonians without
-    a nonlocal part: what the host does around it is then tested anywhere."""
+    a nonlocal part but that of set_augmentation: what the host does around it is
+    then tested anywhere."""
 
     def __init__(self, cell, grid, cutoff, *nonlocal_, kernels="mdapy"):
         self.cell, self.cutoff, self.grid = cell, cutoff, grid
         self.b = 2 * math.pi * np.linalg.inv(cell).T
-        potential = nonlocal_[6]
+        self.tables, self.angular = nonlocal_[:2]
+        self.positions, self.kinds, potential = nonlocal_[4:7]
         self.v = [np.fft.fftn(v) / v.size for v in potential]
-        self.slots = {}
+        self.slots, self.overlaps, self.pairs = {}, None, None
+
+    def set_augmentation(self, overlaps, strengths, left, right):
+        widths = [sum(2 * x + 1 for x in self.angular[s]) for s in self.kinds]
+
+        def whole(blocks):
+            out = np.zeros((sum(widths),) * 2)
+            at = first = 0
+            for w in widths:
+                out[at : at + w, at : at + w] = blocks[first : first + w * w].reshape(w, w)  # fmt: skip
+                at, first = at + w, first + w * w
+            return out
+
+        self.overlaps, self.strengths = whole(overlaps), [whole(d) for d in strengths]
+        self.left, self.right = left, right
+
+    def projectors(self, k, m):
+        """<beta|k + G> (projectors, plane waves)."""
+        waves = (m + k) @ self.b
+        return np.concatenate([
+            projections._functions(
+                self.tables[s], self.angular[s], waves,
+                np.exp(-2j * math.pi * ((m + k) @ self.positions[i])),
+            )
+            for i, s in enumerate(self.kinds)
+        ]).conj()  # fmt: skip
 
     def solve(self, slot, spin, k, keep=-1):
         m = sphere(self.cell, k, self.cutoff)[0]
         between = np.mod(m[:, None] - m[None], self.grid)
         h = self.v[spin][tuple(np.moveaxis(between, -1, 0))]
         kinetic = 0.5 * np.square((m + k) @ self.b).sum(axis=1)
-        e, c = np.linalg.eigh(h + np.diag(kinetic))
+        h = h + np.diag(kinetic)
+        if self.overlaps is None:
+            e, c = np.linalg.eigh(h)
+        else:
+            beta = self.projectors(np.array(k), m)
+            h = h + beta.conj().T @ self.strengths[spin] @ beta
+            root = np.linalg.cholesky(
+                np.eye(len(m)) + beta.conj().T @ self.overlaps @ beta
+            )
+            back = np.linalg.inv(root)
+            e, c = np.linalg.eigh(back @ h @ back.conj().T)
+            c = back.conj().T @ c
         kept = len(e) if keep < 0 else keep
         self.slots[slot] = {"e": e[:kept], "c": c[:, :kept], "m": m, "k": np.array(k)}
         return e
@@ -238,6 +276,8 @@ class Calls:
         c = c.conj() if conjugate else c
         box = np.zeros((c.shape[1], *shape), dtype=complex)
         box[(slice(None), *np.mod(m - shift, shape).T)] = c.T
+        if self.overlaps is not None:
+            slot = {**slot, "b": self.projectors(np.array(k), m) @ c}
         slopes = np.einsum("gn,gx,gl->xnl", c.conj(), (m + k) @ self.b, c)
         return slot, np.fft.ifftn(box, axes=(1, 2, 3)) * np.prod(shape), slopes
 
@@ -313,22 +353,42 @@ class Calls:
             for i, x in enumerate(out)
         )
 
-    def begin_spectrum(self, components, nodes):
-        self.g, self.nodes = components, nodes
-        self.x = np.zeros((len(nodes), len(components), len(components)), dtype=complex)  # fmt: skip
+    def begin_spectrum(self, components, nodes, pairs=None):
+        assert (pairs is None) == (self.overlaps is None)
+        self.g, self.nodes, self.pairs = components, nodes, pairs
+        size = len(components) if pairs is None else pairs.shape[1]
+        self.x = np.zeros((len(nodes), size, size), dtype=complex)
 
     def add_spectrum(self, spin, first, second, shifts, scales):
         for i, j, shift, scale in zip(first, second, shifts, scales):
             shape = self.exchange_grid
             a, b, rho, _ = self._pairs(spin, i, j, shift, shape)
             rows = rho[(..., *np.mod(self.g, shape).T)]
+            if self.pairs is not None:
+                both = np.einsum("an,bm->abnm", a["b"].conj(), b["b"])
+                both = both + both.transpose(1, 0, 2, 3)
+                both = both[self.left, self.right]
+                both[self.left == self.right] /= 2
+                added = np.einsum("enm,ef->nmf", both, self.pairs)
+                added[:, :, : len(self.g)] += rows
+                rows = added
             d = b["e"][None] - a["e"][:, None]
             weight = scale * a["f"][:, None] * (1 - b["f"][None]) * np.where(d < 0, -1, 1)  # fmt: skip
             # the shares of the nodes: linear in the energy
-            shares = np.array([
-                np.interp(np.abs(d), self.nodes, one) for one in np.eye(len(self.nodes))
-            ])  # fmt: skip
-            self.x += np.einsum("eab,ab,abg,abh->ehg", shares, weight, rows, rows.conj(), optimize=True)  # fmt: skip
+            d, weight, rows = (
+                np.abs(d).ravel(),
+                weight.ravel(),
+                rows.reshape(d.size, -1),
+            )
+            at = np.minimum(
+                np.searchsorted(self.nodes, d, "right"), len(self.nodes) - 1
+            )
+            share = (d - self.nodes[at - 1]) / (self.nodes[at] - self.nodes[at - 1])
+            for node in np.unique(at):
+                here = at == node
+                for x, part in ((node - 1, 1 - share[here]), (node, share[here])):
+                    w = (weight[here] * part)[:, None]
+                    self.x[x] += rows[here].conj().T @ (w * rows[here])
 
     def combine(self, coefficients):
         return np.tensordot(coefficients, self.x, 1)

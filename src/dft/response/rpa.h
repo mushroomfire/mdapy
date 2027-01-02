@@ -57,9 +57,19 @@ public:
     Rpa(const Lattice& lattice, const Int3& grid, double cutoff, std::vector<SpeciesProjectors> species,
         std::vector<Atom> atoms, std::span<const double> potentials, Kernels kernels);
 
+    // Ultrasoft pseudopotentials and PAW datasets, of the spectrum of the
+    // response alone: the overlaps and, of each spin, the strengths of the
+    // projectors (blocks as Hamiltonian::set_overlaps), and the pairs (left[e],
+    // right[e]) of the columns of the projectors whose products
+    //   P_e = conj(b_left) b'_right + conj(b_right) b'_left, once where they are one,
+    // b and b' the projections of the two bands, the rows of begin_spectrum take
+    void set_augmentation(std::vector<double> overlaps, std::vector<std::vector<double>> strengths,
+                          std::span<const int> left, std::span<const int> right);
+
     // All eigenvalues of spin at k (fractions of the reciprocal vectors),
     // ascending. The lowest keep bands (all when negative) stay on the GPU as
-    // those of slot, which is made when it is the next one.
+    // those of slot, which is made when it is the next one. With an overlap S
+    // those of H - e S, orthonormal with it.
     std::vector<double> solve(std::size_t slot, int spin, const Vec3& k, int keep);
     // The occupations (0 to 1) of the bands of a slot, from the lowest; those
     // not given are empty.
@@ -106,8 +116,10 @@ public:
 
     // The same of the spectrum of the response at q: its components G in any
     // order, and the nodes of energy, ascending from zero. matrices() is then A
-    // of every node, without the Coulomb interaction.
-    void begin_spectrum(std::vector<Int3> components, std::vector<double> nodes);
+    // of every node, without the Coulomb interaction. With pairs (rows, pairs of
+    // set_augmentation) by columns, each row f has sum_e pairs_fe P_e more, and
+    // the rows beyond the components are that alone.
+    void begin_spectrum(std::vector<Int3> components, std::vector<double> nodes, std::span<const Complex> pairs = {});
     // A += its sum over the pairs of points of a spin, a scale for each.
     void add_spectrum(int spin, std::span<const int> first, std::span<const int> second, std::span<const Int3> shifts,
                       std::span<const double> scales);
@@ -141,6 +153,8 @@ private:
     // and in the boxes of a transform, its plane waves moved by -shift
     void in_boxes(const Slot& s, const Point& p, const Int3& shift, int first, int count, Fft& fft, Complex* boxes);
     void set_components(std::vector<Int3> components);
+    // <beta|n> (projectors, kept) of the bands of a point up to count
+    void projected(const Slot& s, const Point& p, int count, DeviceArray<Complex>& out);
     // visit(point, second point, slot, second slot, bands from, count, bands
     // of the second from, count, rho) for each block of the pairs of bands of
     // the points i: rho (components, pairs), the bands of the first the faster
@@ -173,6 +187,11 @@ private:
     DeviceArray<double> roots_;
     std::array<double, 9> transitions_{};
     DeviceArray<Complex> coefficients_;
+
+    std::vector<double> overlaps_;                 // empty without an augmentation
+    std::vector<std::vector<double>> strengths_;  // of each spin
+    DeviceArray<int> left_, right_;
+    DeviceArray<Complex> pair_rows_;  // (rows, pairs) of begin_spectrum, or none
 };
 
 // The kernel of exchange and correlation between the components exp(i(q+G).r)

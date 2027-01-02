@@ -3,7 +3,8 @@
 // v. 2.0. If a copy of the MPL was not distributed with this file, You can
 // obtain one at https://mozilla.org/MPL/2.0/.
 //
-// Kinetic Monte Carlo of one vacancy on a lattice of one site a cell (fcc, bcc),
+// Kinetic Monte Carlo of one vacancy on a lattice of one site a cell (fcc, bcc), or
+// of two where what is around the second is what is around the first, inverted (hcp),
 // by residence times: in a state with the rates k_d of the jumps of its neighbors
 // into the vacancy, jump d comes with the probability k_d / K, K the sum of them,
 // after a time drawn from the exponential distribution of mean 1 / K.
@@ -52,6 +53,8 @@ public:
     std::int64_t index(const Site& x) const { return (x[0] * h_[1][1] + x[1]) * h_[2][2] + x[2]; }
     Site at(std::int64_t index) const;
     void wrap(Site& x) const;
+    // Whether all images of a site have a third number that is even, or all an odd one.
+    bool keeps_parity() const { return (h_[0][2] | h_[1][2] | h_[2][2]) % 2 == 0; }
     // Whether all sites within reach of x along each vector are in the box as they are.
     bool inside(const Site& x, std::int64_t reach) const {
         return x[0] >= reach && x[1] >= reach && x[2] >= reach && x[0] + reach < h_[0][0] &&
@@ -69,8 +72,9 @@ struct JumpTable {
     std::span<const std::int32_t> shells;   // S, the shell of each around the vacancy, 0 beyond
     std::span<const double> saddle;         // E Z S E, q in eV
     std::span<const double> half;           // E Z S E, h in eV
-    std::span<const double> barriers;       // E, Q_a in eV
-    std::span<const double> prefactors;     // E, nu_a in 1/s
+    std::span<const double> barriers;       // E Z, Q_a in eV
+    std::span<const double> prefactors;     // E Z, nu_a in 1/s
+    bool alternate = false;  // where the third number of a site is odd, all offsets are inverted
     std::int64_t jumps() const { return static_cast<std::int64_t>(saddle.size()) / (elements * sites() * elements); }
     std::int64_t sites() const { return static_cast<std::int64_t>(shells.size()); }
 };
@@ -114,6 +118,8 @@ public:
     std::span<const std::int32_t> displacements() const { return moved_; }
 
 private:
+    // 1, or -1 where the offsets are inverted.
+    std::int64_t sign(const Site& x) const { return alternate_ && (x[2] & 1) != 0 ? -1 : 1; }
     void around(const Site& x, std::int64_t here, std::span<std::int64_t> out) const;
     void energies(std::span<const std::int64_t> sites, std::span<double> q,
                   std::span<double> h) const;
@@ -132,7 +138,8 @@ private:
     std::vector<std::int32_t> shells_, close_;  // close: the sites with a shell
     std::vector<double> table_;  // E Z S E pairs (q, h), less those of the host there
     std::vector<double> base_;   // E Z pairs, of the host at every site
-    std::vector<double> prefactors_;
+    std::vector<double> prefactors_;  // E Z
+    bool alternate_;
     double beta_;
     std::uint8_t host_;
     std::vector<std::uint8_t> occupants_, near_;  // near: atoms not of the host in the shells

@@ -2647,8 +2647,21 @@ NB_MODULE(_dft, m) {
             return nb::make_tuple(array_of(d.logarithm, {c, f}), array_of(d.trace, {c, f}),
                                   array_of(d.head, {c, f, h, h}), array_of(d.bare, {c, f, h, h}));
         })
-        .def("begin_spectrum", [](mdapy::dft::Rpa& r, Integers3 components, Doubles1 nodes) {
-            r.begin_spectrum(triples_of(components), {nodes.data(), nodes.data() + nodes.size()});
+        // pairs: (pairs, rows), the rows of an augmentation by columns
+        .def(
+            "begin_spectrum",
+            [](mdapy::dft::Rpa& r, Integers3 components, Doubles1 nodes, nb::object pairs) {
+                std::span<const Complex> rows;
+                if (!pairs.is_none()) {
+                    const auto given = nb::cast<Coefficients>(pairs);
+                    rows = {as_device(given.data()), given.size()};
+                }
+                r.begin_spectrum(triples_of(components), {nodes.data(), nodes.data() + nodes.size()}, rows);
+            },
+            nb::arg("components"), nb::arg("nodes"), nb::arg("pairs").none() = nb::none())
+        .def("set_augmentation", [](mdapy::dft::Rpa& r, Doubles1 overlaps, Rows strengths, Kinds left, Kinds right) {
+            r.set_augmentation({overlaps.data(), overlaps.data() + overlaps.size()}, spins_of(strengths),
+                               std::span(left.data(), left.size()), std::span(right.data(), right.size()));
         })
         .def("add_spectrum", [](mdapy::dft::Rpa& r, int spin, Kinds first, Kinds second, Integers3 shifts,
                                 Doubles1 scales) {

@@ -3,7 +3,7 @@
 ## Unreleased
 
 - New: [kinetic Monte Carlo of a vacancy](../simulation/vacancy-monte-carlo.md). `vacancy_monte_carlo`
-  in `mdapy.simulation.monte_carlo` follows in seconds how an fcc or bcc alloy orders or precipitates,
+  in `mdapy.simulation.monte_carlo` follows in seconds how an fcc, bcc or hcp alloy orders or precipitates,
   over billions of jumps, as a `VacancyMonteCarloResult`. `fit_vacancy_jumps` fits the barriers to a
   potential as a `VacancyJumpModel`, with its error in a `VacancyJumpFit`. Energies from a paper can be
   given instead.
@@ -72,8 +72,8 @@
 - New: [energy loss at finite momentum](../dft/energy-loss.md). `ElectronicStructure.energy_loss`
   computes what electron energy-loss spectroscopy and inelastic X-ray scattering measure of the
   valence electrons: the loss function with its plasmon and the dynamic structure factor, in the
-  random-phase approximation or with an adiabatic LDA or GGA kernel, for cold and hot electrons. The result
-  is an `EnergyLoss`, which `plot.energy_loss` draws.
+  random-phase approximation or with an adiabatic LDA or GGA kernel, for cold and hot electrons, with norm-conserving and
+  ultrasoft pseudopotentials and PAW datasets. The result is an `EnergyLoss`, which `plot.energy_loss` draws.
 - New: [STM images](../dft/stm.md). `ElectronicStructure.stm` computes what a scanning tunneling
   microscope sees of a surface at a voltage, in the approximation of Tersoff and Hamann. Its
   `TunnelingScan` gives images at constant height and at constant current as a `TunnelingImage`,

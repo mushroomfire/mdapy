@@ -33,7 +33,9 @@ from mdapy.simulation._neb import neb
 from mdapy.simulation.monte_carlo._kmc import _count, _positive
 from mdapy.simulation.monte_carlo._lattice_sites import (
     _CELLS,
-    _SHELLS,
+    DEFAULT_SHELLS,
+    LATTICES,
+    SHELLS,
     Sites,
     sites_of,
     surroundings,
@@ -98,60 +100,90 @@ def _elements_of(elements: Any) -> tuple[str, ...]:
     return names
 
 
-def _shells_of(name: str, values: Any) -> np.ndarray:
+def _shells_of(name: str, values: Any, lattice: str) -> np.ndarray:
     out = np.atleast_1d(np.asarray(values, dtype=float))
-    if out.ndim != 1 or not 1 <= len(out) <= _SHELLS or not np.isfinite(out).all():
+    least, most = SHELLS[lattice]
+    if out.ndim != 1 or not least <= len(out) <= most or not np.isfinite(out).all():
         raise InvalidParameter(
-            f"{name} must be energies in eV, one for each of 1 to {_SHELLS} shells"
+            f"{name} must be energies in eV, one for each of {least} to {most} shells"
         )
     return out
 
 
-def _of_each(name: str, values: Any, elements: tuple[str, ...]) -> np.ndarray:
+def _kinds(lattice: str) -> int:
+    """Of jumps: in hcp one in the plane and one out of it."""
+    return 2 if lattice == "hcp" else 1
+
+
+def _of_each(
+    name: str, values: Any, elements: tuple[str, ...], kinds: int
+) -> np.ndarray:
+    """(M, kinds) float64, a number of each element for each kind of jump."""
     if not isinstance(values, Mapping) or set(values) != set(elements):
         raise InvalidParameter(f"{name} must give a number for each of {elements}")
-    out = np.array([values[e] for e in elements], dtype=float)
+    try:
+        out = np.stack(
+            [np.broadcast_to(np.array(values[e], float), kinds) for e in elements]
+        )
+    except (TypeError, ValueError):
+        raise InvalidParameter(
+            f"{name} must be a number for each element"
+            + (", or two, in the plane and out of it" if kinds > 1 else "")
+        ) from None
     if not np.isfinite(out).all():
         raise InvalidParameter(f"{name} must be finite numbers")
     return out
 
 
-def _prefactors_of(prefactors: Any, elements: tuple[str, ...]) -> np.ndarray:
+def _by_element(elements: tuple[str, ...], values: np.ndarray) -> dict[str, Any]:
+    if values.shape[1] == 1:
+        return dict(zip(elements, values[:, 0].tolist()))
+    return {e: v.copy() for e, v in zip(elements, values)}
+
+
+def _prefactors_of(
+    prefactors: Any, elements: tuple[str, ...], kinds: int
+) -> np.ndarray:
     if not isinstance(prefactors, Mapping):
-        return np.full(len(elements), _positive("prefactors", prefactors))
-    out = _of_each("prefactors", prefactors, elements)
+        return np.full((len(elements), kinds), _positive("prefactors", prefactors))
+    out = _of_each("prefactors", prefactors, elements, kinds)
     if not (out > 0).all():
         raise InvalidParameter("prefactors must be positive, in THz")
     return out
 
 
 class VacancyJumpModel:
-    """The barriers of the jumps of a vacancy on an fcc or bcc lattice, for
+    """The barriers of the jumps of a vacancy on an fcc, bcc or hcp lattice, for
     ``vacancy_monte_carlo``, from given energies. ``fit_vacancy_jumps`` makes one
     from a potential.
 
     Parameters
     ----------
-    lattice : {"fcc", "bcc"}
+    lattice : {"fcc", "bcc", "hcp"}
         The lattice.
     elements : sequence of str
         The elements.
     pairs : mapping of (str, str) to array_like
         For every two elements, and each with itself, the energy in eV of a pair of
-        their atoms in each shell of neighbors, (S,) float64, S from 1 to 5,
-        negative for a bond.
+        their atoms in each shell of neighbors, (S,) float64, negative for a bond. S
+        is from 1 to 5, in hcp from 2 to 6. There the shells are the neighbors that
+        are alike by symmetry, at any c / a: 6 in the basal plane, 6 nearest out of
+        it, 6 at 1.41 a, 2 along c, 6 in the plane at 1.73 a and 12 out of it (the
+        distances are those of the ideal c / a).
     vacancy_pairs : mapping of str to array_like
         For every element the energy in eV of a pair of its atom and the vacancy in
         each shell, (S,) float64.
-    saddles : mapping of str to float64, optional
-        For every element the energy in eV of its atom between two sites. The
+    saddles : mapping of str to float64 or array_like, optional
+        For every element the energy in eV of its atom between two sites. In hcp one
+        number, or two, (2,) float64, for a jump in the plane and one out of it. The
         barrier is this energy less that of all pairs of the atom and of the
         vacancy in the state before the jump, their own pair counted once.
-    barriers : mapping of str to float64, optional
+    barriers : mapping of str to float64 or array_like, optional
         Instead of ``saddles``, for every element the barrier in eV of a jump that
-        does not change the energy of the pairs.
-    prefactors : float64 or mapping of str to float64, optional
-        The attempt frequency in THz, one or one for every element. Default 10.
+        does not change the energy of the pairs, in hcp one or two as well.
+    prefactors : float64 or mapping of str to float64 or array_like, optional
+        The attempt frequency in THz, one or one for every element, in hcp one or two
+        for each. Default 10.
 
     Attributes
     ----------
@@ -166,11 +198,12 @@ class VacancyJumpModel:
         matter: in a fitted model all pairs of its first element are zero.
     vacancy_pairs : dict of str to numpy.ndarray
         Those of the pairs with the vacancy.
-    barriers : dict of str to float64
+    barriers : dict of str to float64 or numpy.ndarray
         For each element the barrier in eV of a jump that does not change the
-        energy, in the first element; with ``saddles`` among no atoms at all.
-    prefactors : dict of str to float64
-        The attempt frequencies in THz.
+        energy, in the first element; with ``saddles`` among no atoms at all. In hcp
+        (2,) float64, for a jump in the plane and one out of it.
+    prefactors : dict of str to float64 or numpy.ndarray
+        The attempt frequencies in THz, in hcp (2,) float64.
     fit : VacancyJumpFit or None
         How it was fitted, None for given energies.
 
@@ -199,13 +232,13 @@ class VacancyJumpModel:
         *,
         pairs: Mapping[tuple[str, str], Any],
         vacancy_pairs: Mapping[str, Any],
-        saddles: Mapping[str, float] | None = None,
-        barriers: Mapping[str, float] | None = None,
-        prefactors: float | Mapping[str, float] = 10.0,
+        saddles: Mapping[str, Any] | None = None,
+        barriers: Mapping[str, Any] | None = None,
+        prefactors: float | Mapping[str, Any] = 10.0,
     ):
         names = _elements_of(elements)
-        if lattice not in _CELLS:
-            raise InvalidParameter(f"lattice must be fcc or bcc, not {lattice!r}")
+        if lattice not in LATTICES:
+            raise InvalidParameter(f"lattice must be fcc, bcc or hcp, not {lattice!r}")
         if (saddles is None) == (barriers is None):
             raise InvalidParameter("give either saddles or barriers")
         m = len(names)
@@ -220,9 +253,11 @@ class VacancyJumpModel:
             raise InvalidParameter(
                 f"vacancy_pairs must give energies for each of {names}"
             )
-        rows = {k: _shells_of(f"the energies of {k}", v) for k, v in pairs.items()}
+        rows = {
+            k: _shells_of(f"the energies of {k}", v, lattice) for k, v in pairs.items()
+        }
         bound = {
-            k: _shells_of(f"the energies of {k} and the vacancy", v)
+            k: _shells_of(f"the energies of {k} and the vacancy", v, lattice)
             for k, v in vacancy_pairs.items()
         }
         count = {len(v) for v in (*rows.values(), *bound.values())}
@@ -234,19 +269,25 @@ class VacancyJumpModel:
             i, j = names.index(a), names.index(b)
             table[:, i, j] = table[:, j, i] = values
         vacancy = np.column_stack([bound[e] for e in names])
-        orbits = surroundings(lattice, shells).pairs
+        orbits, kinds = surroundings(lattice, shells).pairs, _kinds(lattice)
         local = np.zeros((len(orbits), m, m))
         if barriers is not None:
-            q = _of_each("barriers", barriers, names)
+            q = _of_each("barriers", barriers, names, kinds)
         else:  # the mean of the bonds cut before the jump and before that back
-            q = _of_each("saddles", saddles, names) - vacancy[0]
+            q = _of_each("saddles", saddles, names, kinds) - vacancy[:kinds].T
             cut = np.concatenate(
                 [np.zeros((1, m, m)), -0.5 * (table + vacancy[:, None])]
             )
             for k, (a, b) in enumerate(orbits):
                 local[k] = cut[a] + cut[b]
         self._fill(
-            lattice, names, table, vacancy, q, local, _prefactors_of(prefactors, names)
+            lattice,
+            names,
+            table,
+            vacancy,
+            q,
+            local,
+            _prefactors_of(prefactors, names, kinds),
         )
 
     def _fill(
@@ -260,7 +301,8 @@ class VacancyJumpModel:
         prefactors: np.ndarray,
         fit: VacancyJumpFit | None = None,
     ) -> "VacancyJumpModel":
-        """pairs: (S, M, M), vacancy: (S, M), q: (M,), local: (orbits, M, M)."""
+        """pairs: (S, M, M), vacancy: (S, M), q and prefactors: (M, kinds of jumps),
+        local: (orbits, M, M)."""
         values = {
             "lattice": lattice,
             "elements": elements,
@@ -314,12 +356,12 @@ class VacancyJumpModel:
         return {e: self.__vacancy[:, i].copy() for i, e in enumerate(self.elements)}
 
     @property
-    def barriers(self) -> dict[str, float]:
-        return dict(zip(self.elements, self.__q.tolist()))
+    def barriers(self) -> dict[str, Any]:
+        return _by_element(self.elements, self.__q)
 
     @property
-    def prefactors(self) -> dict[str, float]:
-        return dict(zip(self.elements, self.__prefactors.tolist()))
+    def prefactors(self) -> dict[str, Any]:
+        return _by_element(self.elements, self.__prefactors)
 
     def _energies(self) -> tuple[np.ndarray, np.ndarray]:
         """The energies of the pairs as the walk takes them, flat."""
@@ -355,8 +397,9 @@ class VacancyJumpModel:
                 shells=near.shells,
                 saddle=np.ascontiguousarray(saddle).ravel(),
                 half=np.ascontiguousarray(half.transpose(2, 0, 1, 3)).ravel(),
-                barriers=self.__q,
-                prefactors=1e12 * self.__prefactors,
+                barriers=self.__q[:, near.kinds].ravel(),
+                prefactors=1e12 * self.__prefactors[:, near.kinds].ravel(),
+                alternate=sites.alternate,
                 beta=1.0 / (BOLTZMANN * temperature),
                 occupants=occupants,
                 vacancy=vacancy,
@@ -413,18 +456,9 @@ class VacancyJumpModel:
         forward, back = walk.barriers()
         atoms = np.full(sites.count, -1, dtype=np.int64)
         atoms[sites.index(sites.places)] = np.arange(len(system))
-        b = sites.box
-        x = np.array(
-            [
-                vacancy // (b[1, 1] * b[2, 2]),
-                vacancy // b[2, 2] % b[1, 1],
-                vacancy % b[2, 2],
-            ]
-        )
-        z = len(forward)
-        near = atoms[
-            sites.index(x + surroundings(self.lattice, self.shells).offsets[:z])
-        ]
+        near = surroundings(self.lattice, self.shells)
+        places = near.places(sites.place(vacancy), sites.alternate)
+        near = atoms[sites.index(places[: near.jumps])]
         return pl.DataFrame(
             {
                 "atom": near,
@@ -513,6 +547,7 @@ class _Counts:
     def __init__(self, lattice: str, shells: int, elements: int):
         self.near = surroundings(lattice, shells)
         self.elements, self.shells = elements, shells
+        self.__kinds = _kinds(lattice)
         # the pairs that matter: of two elements but the first, and with the vacancy
         m = elements
         self.__free = [(a, b) for a in range(1, m) for b in range(a, m)]
@@ -522,14 +557,15 @@ class _Counts:
         multiplies the numbers of Q, and those of the change of energy."""
         m, shells = self.elements, self.shells
         orbit = self.near.orbits[direction]
-        saddle = np.zeros((m, 1 + len(self.near.pairs) * (m - 1)))
-        saddle[element, 0] = 1.0
+        kinds = self.__kinds
+        saddle = np.zeros((m, kinds + len(self.near.pairs) * (m - 1)))
+        saddle[element, self.near.kinds[direction]] = 1.0
         change = np.zeros((shells, m))
         for s, b in enumerate(around):
             if b == 0 or s == direction:
                 continue
             if orbit[s] >= 0:
-                saddle[element, 1 + orbit[s] * (m - 1) + b - 1] += 1
+                saddle[element, kinds + orbit[s] * (m - 1) + b - 1] += 1
             if self.near.shells[s]:
                 change[self.near.shells[s] - 1, b] += 1
             if self.near.others[direction, s]:
@@ -548,7 +584,7 @@ class _Counts:
     ) -> np.ndarray:
         ridge = np.full(rows.shape[1], _RIDGE)
         if constants:  # the barrier of an element in the host is not held back
-            ridge[:: 1 + len(self.near.pairs) * (self.elements - 1)] = 1e-9
+            ridge.reshape(self.elements, -1)[:, : self.__kinds] = 1e-9
         return np.linalg.solve(rows.T @ rows + np.diag(ridge), rows.T @ values)
 
     def model(
@@ -563,14 +599,22 @@ class _Counts:
         m, shells = self.elements, self.shells
         q = q.reshape(m, -1)
         local = np.zeros((len(self.near.pairs), m, m))
-        local[:, :, 1:] = q[:, 1:].reshape(m, -1, m - 1).transpose(1, 0, 2)
+        kinds = self.__kinds
+        local[:, :, 1:] = q[:, kinds:].reshape(m, -1, m - 1).transpose(1, 0, 2)
         d = d.reshape(shells, -1)
         pairs, vacancy = np.zeros((shells, m, m)), np.zeros((shells, m))
         for k, (a, b) in enumerate(self.__free):
             pairs[:, a, b] = pairs[:, b, a] = d[:, k]
         vacancy[:, 1:] = d[:, len(self.__free) :]
         return object.__new__(VacancyJumpModel)._fill(
-            lattice, elements, pairs, vacancy, q[:, 0].copy(), local, prefactors, fit
+            lattice,
+            elements,
+            pairs,
+            vacancy,
+            q[:, :kinds].copy(),
+            local,
+            prefactors,
+            fit,
         )
 
 
@@ -636,7 +680,7 @@ class _Bands:
         self,
         calculator: Calculator,
         lattice: str,
-        length: float,
+        lengths: dict[str, float],
         elements: tuple[str, ...],
         shares: np.ndarray,
         shells: int,
@@ -647,12 +691,14 @@ class _Bands:
         self.__elements, self.__shares = elements, shares
         self.__temperature, self.__seed = temperature, seed
         self.near = surroundings(lattice, shells)
-        # the smallest cube in which no site near a jump is its own image, and not
+        # the smallest box in which no site near a jump is its own image, and not
         # smaller than what the relaxation around a vacancy needs
-        n = {"fcc": 4, "bcc": 5}[lattice]
+        repeat = np.array(
+            {"fcc": (4, 4, 4), "bcc": (5, 5, 5), "hcp": (6, 6, 4)}[lattice]
+        )
         while True:
             self.__crystal = build_crystal(
-                lattice, length, elements=elements[0], repeat=(n, n, n)
+                lattice, **lengths, elements=elements[0], repeat=tuple(repeat.tolist())
             )
             self.__sites = sites_of(self.__crystal, lattice)
             index = self.__sites.index(
@@ -660,7 +706,7 @@ class _Bands:
             )
             if len(np.unique(index)) == len(index):
                 break
-            n += 1
+            repeat += 1
         self.__number = self.__sites.index(self.__sites.places)
         self.__nearest = np.linalg.norm(self.__sites.cell[0])
         self.swaps = hasattr(calculator, "_swap_chain")
@@ -704,12 +750,16 @@ class _Bands:
         sites = self.__sites
         atom_at = np.empty(sites.count, dtype=np.int64)
         atom_at[self.__number] = np.arange(len(names))
-        place = sites.places[j] - self.near.offsets[d]  # of the vacancy
-        around = atom_at[sites.index(place + self.near.offsets)]
+        step = self.near.offsets[d].astype(np.int64)  # to the atom from the vacancy
+        if sites.alternate and (sites.places[j, 2] - step[2]) % 2:
+            step = -step
+        place = sites.places[j] - step
+        around = atom_at[sites.index(self.near.places(place, sites.alternate))]
         v = int(atom_at[sites.index(place[None])[0]])
         before = add_vacancies(alloy, atoms=[v])
         positions = alloy["positions"].copy()
-        positions[j] -= self.near.offsets[d] @ sites.cell
+        move = sites.positions(np.stack([sites.places[j], place]))
+        positions[j] += move[1] - move[0]
         after = before.with_columns(positions=np.delete(positions, v, axis=0))
         states = []
         for state in (before, after):
@@ -744,20 +794,26 @@ class _Bands:
         return "unconverged"
 
 
-def _lattice_of(alloy: System) -> tuple[str, float]:
-    """The lattice of a crystal and the lattice parameter of its volume."""
-    for lattice, (_, count) in _CELLS.items():
+def _lattice_of(alloy: System) -> tuple[str, dict[str, float]]:
+    """The lattice of a crystal and its lattice parameters at this volume."""
+    reasons = []
+    for lattice in LATTICES:
         try:
             sites = sites_of(alloy, lattice)
         except InvalidParameter as error:
-            if lattice == "bcc":
-                raise InvalidParameter(
-                    f"alloy must be an fcc or bcc crystal, periodic in all directions, "
-                    f"each atom near its site ({error})"
-                ) from None
+            reasons.append(str(error))
             continue
-        return lattice, float((count * alloy.box.volume / sites.count) ** (1 / 3))
-    raise AssertionError  # pragma: no cover
+        if lattice == "hcp":
+            a = np.linalg.norm(sites.cell[:2], axis=1).mean()
+            c = alloy.box.volume / sites.count * 4 / (3**0.5 * a**2)
+            return lattice, {"a": float(a), "c": float(c)}
+        count = _CELLS[lattice][1]
+        a = (count * alloy.box.volume / sites.count) ** (1 / 3)
+        return lattice, {"a": float(a)}
+    raise InvalidParameter(
+        "alloy must be an fcc, bcc or hcp crystal, periodic in all directions, each "
+        "atom near its site: " + "; ".join(dict.fromkeys(reasons))
+    )
 
 
 def fit_vacancy_jumps(
@@ -765,9 +821,9 @@ def fit_vacancy_jumps(
     calculator: Calculator,
     *,
     temperature: float,
-    shells: int = 3,
+    shells: int | None = None,
     jumps: int | None = None,
-    prefactor: float | Mapping[str, float] = 10.0,
+    prefactor: float | Mapping[str, Any] = 10.0,
     seed: int = 0,
     parallel: int = 1,
     log: Any = None,
@@ -778,9 +834,10 @@ def fit_vacancy_jumps(
     Parameters
     ----------
     alloy : System
-        A crystal of the alloy, fcc or bcc, periodic in all directions, with an
-        ``element`` column of two elements or more. Its elements, its composition and
-        its volume count, not the arrangement of its atoms or its size. The jumps are
+        A crystal of the alloy, fcc, bcc or hcp, periodic in all directions, with an
+        ``element`` column of two elements or more. Its elements, its composition, its
+        volume and in hcp its c / a count, not the arrangement of its atoms or its
+        size. The jumps are
         taken in small crystals at the same volume, whose compositions lie between the
         pure most frequent element and twice the part of the others, at least a tenth.
     calculator : Calculator
@@ -791,12 +848,14 @@ def fit_vacancy_jumps(
     temperature : float64
         The temperature in K of that order, near those of the runs to come.
     shells : int32, optional
-        Shells of neighbors whose atoms count, 1 to 5. Default 3.
+        Shells of neighbors whose atoms count, 1 to 5, in hcp 2 to 6 of those that
+        ``VacancyJumpModel`` lists. Default None, 3 in fcc and bcc and 6 in hcp.
     jumps : int64, optional
         Number of jumps. Default 300 for two elements and 300 more for every further
         one.
-    prefactor : float64 or mapping of str to float64, optional
-        The attempt frequency in THz, one or one for every element. Default 10.
+    prefactor : float64 or mapping of str to float64 or array_like, optional
+        The attempt frequency in THz, one or one for every element, in hcp one or two
+        for each, in the plane and out of it. Default 10.
     seed : int64, optional
         Seed of the draws, not negative. Default 0.
     parallel : int32, optional
@@ -822,9 +881,8 @@ def fit_vacancy_jumps(
         If more than half of the jumps had to be left out.
     """
     temperature = _positive("temperature", temperature)
-    shells = _count("shells", shells, 1)
-    if shells > _SHELLS:
-        raise InvalidParameter(f"shells must be at most {_SHELLS}, not {shells}")
+    if shells is not None:
+        shells = _count("shells", shells, 1)
     seed = _count("seed", seed, 0)
     parallel = _count("parallel", parallel, 1)
     if "element" not in alloy.table.columns:
@@ -837,16 +895,22 @@ def fit_vacancy_jumps(
     if len(elements) < 2:
         raise InvalidParameter("a fit needs an alloy of two elements or more")
     shares = count[order] / count.sum()
-    frequencies = _prefactors_of(prefactor, elements)
     jumps = (
         300 * (len(elements) - 1)
         if jumps is None
         else _count("jumps", jumps, 2 * _FOLDS)
     )
     _apart(log, calculator)
-    lattice, length = _lattice_of(alloy)
+    lattice, lengths = _lattice_of(alloy)
+    least, most = SHELLS[lattice]
+    shells = DEFAULT_SHELLS[lattice] if shells is None else shells
+    if not least <= shells <= most:
+        raise InvalidParameter(
+            f"shells must be from {least} to {most} in {lattice}, not {shells}"
+        )
+    frequencies = _prefactors_of(prefactor, elements, _kinds(lattice))
     bands = _Bands(
-        calculator, lattice, length, elements, shares, shells, temperature, seed
+        calculator, lattice, lengths, elements, shares, shells, temperature, seed
     )
     done, unconverged, moved = [], 0, 0
     writer = _Log(log)
@@ -854,7 +918,9 @@ def fit_vacancy_jumps(
         if writer.on:
             writer.title("barriers of the jumps of a vacancy")
             writer.comment(
-                f"{lattice}, lattice parameter {length:.4f} Å, "
+                f"{lattice}, "
+                + ", ".join(f"{k} {v:.4f} Å" for k, v in lengths.items())
+                + ", "
                 + ", ".join(f"{e} {100 * x:.3g} %" for e, x in zip(elements, shares)),
                 f"potential: {calculator!r}",
                 f"machine: {_machine()}",

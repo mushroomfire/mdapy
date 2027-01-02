@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- New: [spin waves](../properties/spin-waves.md). `spin_waves` in `mdapy.properties.magnetism`
+  computes the magnons of a `SpinHamiltonian` in linear spin-wave theory, for ferromagnets,
+  antiferromagnets, canted structures and spirals, with the Dzyaloshinskii–Moriya interaction,
+  anisotropy and a field. Its `SpinWaves` return the bands (`MagnonBandStructure`), the density of
+  states (`MagnonDOS`), the mean moments at low temperature (`MagnonMoments`) and the intensity of
+  neutrons from a crystal or a powder (`MagnonScattering`, `MagnonSpectrum`), with the form factors of
+  95 ions. `plot.magnon_spectrum` draws the intensity, and `plot.band_structure` and
+  `plot.phonon_dos` also take magnons.
 - New: [`OrbitalFreeDFT`](../dft/orbital-free.md#vacuum-and-the-reference-density) takes
   `kinetic="ext-wt"`, the functional of Wang and Teter as Sun and Chen extended it. Its reference
   density follows from the density of the electrons, so surfaces, expanded crystals and atoms need

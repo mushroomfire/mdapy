@@ -1001,6 +1001,8 @@
       
         
       
+        
+      
     
     
     
@@ -3633,6 +3635,14 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>New: <a href="../../properties/spin-waves/">spin waves</a>. <code>spin_waves</code> in <code>mdapy.properties.magnetism</code>
+  computes the magnons of a <code>SpinHamiltonian</code> in linear spin-wave theory, for ferromagnets,
+  antiferromagnets, canted structures and spirals, with the Dzyaloshinskii–Moriya interaction,
+  anisotropy and a field. Its <code>SpinWaves</code> return the bands (<code>MagnonBandStructure</code>), the density of
+  states (<code>MagnonDOS</code>), the mean moments at low temperature (<code>MagnonMoments</code>) and the intensity of
+  neutrons from a crystal or a powder (<code>MagnonScattering</code>, <code>MagnonSpectrum</code>), with the form factors of
+  95 ions. <code>plot.magnon_spectrum</code> draws the intensity, and <code>plot.band_structure</code> and
+  <code>plot.phonon_dos</code> also take magnons.</li>
 <li>New: <a href="../../dft/orbital-free/#vacuum-and-the-reference-density"><code>OrbitalFreeDFT</code></a> takes
   <code>kinetic="ext-wt"</code>, the functional of Wang and Teter as Sun and Chen extended it. Its reference
   density follows from the density of the electrons, so surfaces, expanded crystals and atoms need

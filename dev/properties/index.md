@@ -50,6 +50,12 @@ magnetic anisotropy, are in [DFT](../dft/index.md).
 
     Compute how a material conducts heat, and how a liquid flows.
 
+-   [![The intensity of neutrons scattered by the spin waves of manganese fluoride](images/spin-waves.png)](#magnetism)
+
+    **[Magnetism](#magnetism)**
+
+    Compute the spin waves of a magnet, and what neutrons see of them.
+
 -   [![The phase diagram of copper and nickel, with the lens between solid and liquid](images/phase-diagram.png)](#thermodynamics)
 
     **[Thermodynamics](#thermodynamics)**
@@ -183,6 +189,19 @@ layer. `green_kubo` can also use LAMMPS.
     the Debye temperature the phonons follow quantum statistics, which only
     `thermal_conductivity` includes.
 
+## Magnetism
+
+<div class="features" markdown>
+
+- **[Spin waves](spin-waves.md)** The magnons of a ferromagnet, an antiferromagnet, a canted
+  structure or a spiral, with the intensity of neutrons. `spin_waves`
+- **[Exchange interactions](../dft/exchange.md)** In DFT: how strongly the moments of a
+  ferromagnet couple, and its Curie temperature. `exchange`
+- **[Monte Carlo of magnetic moments](../simulation/spin-monte-carlo.md)** In Simulation: the
+  mean moment and the anisotropy at a temperature. `spin_monte_carlo`
+
+</div>
+
 ## Thermodynamics
 
 <div class="features" markdown>
@@ -216,8 +235,8 @@ free energies, so you can use it to check them.
 
 ## What comes out
 
-The functions are in five modules, `mdapy.properties.defects`, `.elastic`, `.phonons`,
-`.transport` and `.thermodynamics`. Each returns a result object with NumPy arrays and
+The functions are in six modules, `mdapy.properties.defects`, `.elastic`, `.phonons`,
+`.transport`, `.magnetism` and `.thermodynamics`. Each returns a result object with NumPy arrays and
 polars tables, which you can [plot](../analysis/visualization/plots.md) or
 [fit](../analysis/fitting/curve-fitting.md).
 

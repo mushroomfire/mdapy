@@ -1003,6 +1003,8 @@
       
         
       
+        
+      
     
     
     
@@ -2589,6 +2591,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.visualization.plot.magnon_spectrum" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        magnon_spectrum
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.visualization.plot.van_hove" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3806,6 +3819,17 @@
     <span class="md-ellipsis">
       
         dynamic_structure_factor
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.visualization.plot.magnon_spectrum" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        magnon_spectrum
       
     </span>
   </a>
@@ -9037,6 +9061,147 @@ Default "s".</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="mdapy.visualization.plot.magnon_spectrum" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">magnon_spectrum</span>
+
+
+<a href="#mdapy.visualization.plot.magnon_spectrum" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">magnon_spectrum</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s1">'viridis'</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The intensity of neutrons scattered by magnons, a
+<code>mdapy.properties.magnetism.MagnonSpectrum</code>, as a map of colors, the energies
+upward and the wave vectors along x: along their path with the special points
+marked, by their length for a powder, or in their order for others.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>result</code>
+            </td>
+            <td>
+                  <code>MagnonSpectrum</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The spectra, of <code>MagnonScattering.spectrum</code> or <code>SpinWaves.powder</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>ax</code>
+            </td>
+            <td>
+                  <code>Axes</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The axes.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>log</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Colors by the logarithm, over four decades. Default False.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>vmax</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The value of the last color. Default the largest value.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cmap</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The colormap. Default "viridis".</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;viridis&#39;</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>Axes</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The axes.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="mdapy.visualization.plot.van_hove" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">van_hove</span>
 
@@ -9487,7 +9652,8 @@ points given and the curves fitted.</p>
     <div class="doc doc-contents ">
 
         <p>The phonon frequencies of a
-<code>mdapy.properties.phonons.BandStructure</code> along its path, with the
+<code>mdapy.properties.phonons.BandStructure</code>, or the energies of a
+<code>mdapy.properties.magnetism.MagnonBandStructure</code>, along its path, with the
 special points marked and labeled.</p>
 
 
@@ -9507,7 +9673,7 @@ special points marked and labeled.</p>
                 <code>result</code>
             </td>
             <td>
-                  <code>BandStructure</code>
+                  <code>BandStructure or MagnonBandStructure</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -9654,8 +9820,8 @@ cell does not have, or a <code>color</code> as well.</p>
 
     <div class="doc doc-contents ">
 
-        <p>The phonon density of states of a
-<code>mdapy.properties.phonons.PhononDOS</code>, frequencies upward, to put
+        <p>The density of states of a <code>mdapy.properties.phonons.PhononDOS</code>, or of a
+<code>mdapy.properties.magnetism.MagnonDOS</code>, frequencies or energies upward, to put
 beside a band structure.</p>
 
 
@@ -9675,7 +9841,7 @@ beside a band structure.</p>
                 <code>result</code>
             </td>
             <td>
-                  <code>PhononDOS</code>
+                  <code>PhononDOS or MagnonDOS</code>
             </td>
             <td>
               <div class="doc-md-description">

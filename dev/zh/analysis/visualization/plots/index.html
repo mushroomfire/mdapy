@@ -1001,6 +1001,8 @@
       
         
       
+        
+      
     
     
     
@@ -2696,11 +2698,15 @@
 <tbody>
 <tr>
 <td><code>band_structure(result, *, ax=None, color=None, color_by=None, cmap=None)</code></td>
-<td>沿路径的声子频率，标出特殊点；每个声子支一种颜色，或全部用一种颜色。<code>color_by</code> 按<a href="../vibrations-and-moments/#bands-colored-by-what-moves">模式中是什么在动</a>着色，色标从 0 到 1，可以是 <code>"longitudinal"</code>、<code>"participation_ratio"</code> 或一种元素；计算声子谱时必须用过 <code>parts=True</code>。<code>cmap</code> 是 matplotlib 的色图，默认从表示 0 的蓝色到表示 1 的橙红色</td>
+<td>沿路径的声子频率，或<a href="../../../properties/spin-waves/">磁振子</a>的能量，标出特殊点；每个声子支一种颜色，或全部用一种颜色。<code>color_by</code> 按<a href="../vibrations-and-moments/#bands-colored-by-what-moves">模式中是什么在动</a>着色，色标从 0 到 1，可以是 <code>"longitudinal"</code>、<code>"participation_ratio"</code> 或一种元素；计算声子谱时必须用过 <code>parts=True</code>。<code>cmap</code> 是 matplotlib 的色图，默认从表示 0 的蓝色到表示 1 的橙红色</td>
 </tr>
 <tr>
 <td><code>phonon_dos(result, *, ax=None, projected=False)</code></td>
-<td>声子态密度，频率向上，便于放在能带图旁边；用 <code>projected</code> 时还有晶胞中每个原子的</td>
+<td>声子或磁振子的态密度，频率或能量向上，便于放在能带图旁边；用 <code>projected</code> 时还有晶胞中每个原子的</td>
+</tr>
+<tr>
+<td><code>magnon_spectrum(result, *, ax=None, log=False, vmax=None, cmap="viridis")</code></td>
+<td><a href="../../../properties/spin-waves/">磁振子的中子散射强度</a>的色图，沿路径；对于粉末，横轴是波矢的长度。<code>log</code> 使颜色跨越四个数量级，<code>vmax</code> 是最后一种颜色对应的值</td>
 </tr>
 <tr>
 <td><code>unfolded_phonons(result, *, ax=None, frequencies=None, sigma=0.1, element=None, vmax=None, cmap="viridis")</code></td>
@@ -2822,7 +2828,7 @@
 <li><code>elastic_surface</code>：matplotlib 不认识色图，或者坐标轴不是三维的；</li>
 <li><code>elastic_section</code>：<code>normal</code> 不是三个有限数，或者为零。</li>
 </ul>
-<!-- translated from 03006c3b02ef -->
+<!-- translated from 12e06a341c5e -->
 
 
 

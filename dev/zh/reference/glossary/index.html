@@ -1003,6 +1003,8 @@
       
         
       
+        
+      
     
     
     
@@ -3632,7 +3634,15 @@
 </tr>
 <tr>
 <td>磁振子、自旋波（magnon, spin wave）</td>
-<td>绕轴依次转动的磁矩形成的波，能量 hν；线性理论中用 <code>Exchange.magnons</code>，由运行得到用 <code>SpinStructureFactor</code></td>
+<td>绕轴依次转动的磁矩形成的波，能量 hν；线性理论中用 <a href="../../properties/spin-waves/"><code>spin_waves</code></a> 和 <code>Exchange.magnons</code>，由运行得到用 <code>SpinStructureFactor</code></td>
+</tr>
+<tr>
+<td>线性自旋波理论（linear spin-wave theory）</td>
+<td>把磁结构的能量按磁矩的小转动展开到二阶，其量子是彼此没有相互作用的磁振子；对 0 K 下只有交换作用的铁磁体是精确的，对其他磁结构是 1/S 展开的首阶；<code>mdapy.properties.magnetism.spin_waves</code>。见<a href="../../properties/spin-waves/">自旋波</a></td>
+</tr>
+<tr>
+<td>磁形状因子（magnetic form factor）</td>
+<td>磁性离子的磁化强度有一定的空间范围，它的中子散射因此随 <strong>q</strong> 的长度减弱，这就是减弱的倍数；这里指自旋部分。见<a href="../../properties/spin-waves/#form-factors">形状因子</a></td>
 </tr>
 <tr>
 <td>自 Van Hove 函数（self Van Hove function）</td>
@@ -4804,7 +4814,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 43cbc5ecc06f -->
+<!-- translated from 52c932e793e9 -->
 
 
 

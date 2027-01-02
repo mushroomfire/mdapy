@@ -1005,6 +1005,8 @@
       
         
       
+        
+      
     
     
     
@@ -1319,6 +1321,62 @@
     
   
     热导率与粘度
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="spin-waves/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    磁性
   
 
     
@@ -1835,6 +1893,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#magnetism" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        磁性
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#thermodynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1903,6 +1972,11 @@
 <p><a href="#thermal-conductivity"><img alt="铜的热导率随温度的变化，以及其声子的寿命" src="../../properties/images/thermal-conductivity.png" /></a></p>
 <p><strong><a href="#thermal-conductivity">热导率与粘度</a></strong></p>
 <p>计算材料的导热能力，以及液体流动的难易。</p>
+</li>
+<li>
+<p><a href="#magnetism"><img alt="氟化锰的自旋波散射中子的强度" src="../../properties/images/spin-waves.png" /></a></p>
+<p><strong><a href="#magnetism">磁性</a></strong></p>
+<p>计算磁体的自旋波，以及中子能看到的部分。</p>
 </li>
 <li>
 <p><a href="#thermodynamics"><img alt="铜镍相图，固相与液相之间的透镜形区域" src="../../properties/images/phase-diagram.png" /></a></p>
@@ -2060,6 +2134,14 @@
 </table>
 <p>三种分子动力学方法都把原子当作经典粒子。低于德拜温度时，声子服从量子统计，只有 <code>thermal_conductivity</code> 包含这一点。</p>
 </details>
+<h2 id="magnetism">磁性<a class="headerlink" href="#magnetism" title="Permanent link">&para;</a></h2>
+<div class="features">
+<ul>
+<li><strong><a href="spin-waves/">自旋波</a></strong> 铁磁体、反铁磁体、倾斜结构或螺旋的磁振子，以及中子散射的强度。<code>spin_waves</code></li>
+<li><strong><a href="../dft/exchange/">交换相互作用</a></strong> 在 DFT 部分：铁磁体的磁矩之间耦合有多强，以及它的居里温度。<code>exchange</code></li>
+<li><strong><a href="../simulation/spin-monte-carlo/">自旋蒙特卡洛</a></strong> 在模拟部分：某一温度下的平均磁矩和各向异性。<code>spin_monte_carlo</code></li>
+</ul>
+</div>
 <h2 id="thermodynamics">热力学<a class="headerlink" href="#thermodynamics" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
@@ -2076,9 +2158,9 @@
 </div>
 <p>计算相图时，先计算所需温度和压强下的自由能，再把它们传给相图函数。熔点的计算不需要自由能，因此可以用来检验自由能。</p>
 <h2 id="what-comes-out">输出结果<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
-<p>这些函数在五个模块中：<code>mdapy.properties.defects</code>、<code>.elastic</code>、<code>.phonons</code>、<code>.transport</code> 和 <code>.thermodynamics</code>。每个函数返回一个结果对象，其中有 NumPy 数组和 polars 表格，可以<a href="../analysis/visualization/plots/">绘图</a>或<a href="../analysis/fitting/curve-fitting/">拟合</a>。</p>
+<p>这些函数在六个模块中：<code>mdapy.properties.defects</code>、<code>.elastic</code>、<code>.phonons</code>、<code>.transport</code>、<code>.magnetism</code> 和 <code>.thermodynamics</code>。每个函数返回一个结果对象，其中有 NumPy 数组和 polars 表格，可以<a href="../analysis/visualization/plots/">绘图</a>或<a href="../analysis/fitting/curve-fitting/">拟合</a>。</p>
 <p>下面的示例把几项性质放在一起计算：<a href="../examples/elastic-anisotropy/">弹性各向异性</a>、<a href="../examples/defect-energies/">缺陷能量</a>和<a href="../examples/dft-potential/">从 DFT 得到势函数</a>。</p>
-<!-- translated from 1b46cd6e7156 -->
+<!-- translated from b362239f9171 -->
 
 
 

@@ -1003,6 +1003,8 @@
       
         
       
+        
+      
     
     
     
@@ -1317,6 +1319,62 @@
     
   
     Thermal conductivity and viscosity
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="spin-waves/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Magnetism
   
 
     
@@ -1833,6 +1891,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#magnetism" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Magnetism
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#thermodynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1914,6 +1983,11 @@ temperature.</p>
 <p><a href="#thermal-conductivity"><img alt="The thermal conductivity of copper against temperature, and the lifetimes of its phonons" src="images/thermal-conductivity.png" /></a></p>
 <p><strong><a href="#thermal-conductivity">Thermal conductivity and viscosity</a></strong></p>
 <p>Compute how a material conducts heat, and how a liquid flows.</p>
+</li>
+<li>
+<p><a href="#magnetism"><img alt="The intensity of neutrons scattered by the spin waves of manganese fluoride" src="images/spin-waves.png" /></a></p>
+<p><strong><a href="#magnetism">Magnetism</a></strong></p>
+<p>Compute the spin waves of a magnet, and what neutrons see of them.</p>
 </li>
 <li>
 <p><a href="#thermodynamics"><img alt="The phase diagram of copper and nickel, with the lens between solid and liquid" src="images/phase-diagram.png" /></a></p>
@@ -2112,6 +2186,17 @@ layer. <code>green_kubo</code> can also use LAMMPS.</p>
 the Debye temperature the phonons follow quantum statistics, which only
 <code>thermal_conductivity</code> includes.</p>
 </details>
+<h2 id="magnetism">Magnetism<a class="headerlink" href="#magnetism" title="Permanent link">&para;</a></h2>
+<div class="features">
+<ul>
+<li><strong><a href="spin-waves/">Spin waves</a></strong> The magnons of a ferromagnet, an antiferromagnet, a canted
+  structure or a spiral, with the intensity of neutrons. <code>spin_waves</code></li>
+<li><strong><a href="../dft/exchange/">Exchange interactions</a></strong> In DFT: how strongly the moments of a
+  ferromagnet couple, and its Curie temperature. <code>exchange</code></li>
+<li><strong><a href="../simulation/spin-monte-carlo/">Monte Carlo of magnetic moments</a></strong> In Simulation: the
+  mean moment and the anisotropy at a temperature. <code>spin_monte_carlo</code></li>
+</ul>
+</div>
 <h2 id="thermodynamics">Thermodynamics<a class="headerlink" href="#thermodynamics" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
@@ -2141,8 +2226,8 @@ the Debye temperature the phonons follow quantum statistics, which only
 you need, then pass them to the function of the diagram. The melting point does not need
 free energies, so you can use it to check them.</p>
 <h2 id="what-comes-out">What comes out<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
-<p>The functions are in five modules, <code>mdapy.properties.defects</code>, <code>.elastic</code>, <code>.phonons</code>,
-<code>.transport</code> and <code>.thermodynamics</code>. Each returns a result object with NumPy arrays and
+<p>The functions are in six modules, <code>mdapy.properties.defects</code>, <code>.elastic</code>, <code>.phonons</code>,
+<code>.transport</code>, <code>.magnetism</code> and <code>.thermodynamics</code>. Each returns a result object with NumPy arrays and
 polars tables, which you can <a href="../analysis/visualization/plots/">plot</a> or
 <a href="../analysis/fitting/curve-fitting/">fit</a>.</p>
 <p>These examples compute several properties together: <a href="../examples/elastic-anisotropy/">elastic

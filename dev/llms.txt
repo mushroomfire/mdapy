@@ -308,6 +308,10 @@ it first. The links below are the Markdown of the pages.
 - [NEMD](https://mushroomfire.github.io/mdapy/dev/properties/nemd.md): `nemd` computes the thermal conductivity of a crystal in the way one would measure it (nonequilibrium molecular dynamics, NEMD).
 - [Viscosity of liquids](https://mushroomfire.github.io/mdapy/dev/properties/viscosity.md): The stress in a liquid fluctuates even when nothing moves it.
 
+## Properties: Magnetism
+
+- [Spin waves](https://mushroomfire.github.io/mdapy/dev/properties/spin-waves.md): When one magnetic moment of a crystal turns a little, its neighbors follow, and a wave runs through the crystal.
+
 ## Properties: Thermodynamics
 
 - [Quasi-harmonic approximation](https://mushroomfire.github.io/mdapy/dev/properties/quasi-harmonic.md): How much does a crystal expand on heating, and how do its bulk modulus and heat capacity change?

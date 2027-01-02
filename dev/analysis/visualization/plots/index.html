@@ -999,6 +999,8 @@
       
         
       
+        
+      
     
     
     
@@ -2709,11 +2711,15 @@ axes. Functions with <code>options</code> pass them to <code>ax.plot</code>, for
 <tbody>
 <tr>
 <td><code>band_structure(result, *, ax=None, color=None, color_by=None, cmap=None)</code></td>
-<td>phonon frequencies along a path, with the special points marked; one color for each branch, or one for all. <code>color_by</code> colors them by <a href="../vibrations-and-moments/#bands-colored-by-what-moves">what moves</a>, with a color bar from 0 to 1: <code>"longitudinal"</code>, <code>"participation_ratio"</code> or an element. The bands must have been computed with <code>parts=True</code>. <code>cmap</code> is a colormap of matplotlib, by default from blue for 0 to orange-red for 1</td>
+<td>phonon frequencies, or the energies of <a href="../../../properties/spin-waves/">magnons</a>, along a path, with the special points marked; one color for each branch, or one for all. <code>color_by</code> colors them by <a href="../vibrations-and-moments/#bands-colored-by-what-moves">what moves</a>, with a color bar from 0 to 1: <code>"longitudinal"</code>, <code>"participation_ratio"</code> or an element. The bands must have been computed with <code>parts=True</code>. <code>cmap</code> is a colormap of matplotlib, by default from blue for 0 to orange-red for 1</td>
 </tr>
 <tr>
 <td><code>phonon_dos(result, *, ax=None, projected=False)</code></td>
-<td>a phonon density of states with the frequency upward, to stand beside a band structure; with <code>projected</code> also that of each atom of the cell</td>
+<td>a density of states of phonons or magnons with the frequency or energy upward, to stand beside a band structure; with <code>projected</code> also that of each atom of the cell</td>
+</tr>
+<tr>
+<td><code>magnon_spectrum(result, *, ax=None, log=False, vmax=None, cmap="viridis")</code></td>
+<td>a map of the <a href="../../../properties/spin-waves/">neutron intensity of magnons</a> along a path, or against the length of the wave vector for a powder. <code>log</code> spreads the colors over four decades, and <code>vmax</code> is the value of the last color</td>
 </tr>
 <tr>
 <td><code>unfolded_phonons(result, *, ax=None, frequencies=None, sigma=0.1, element=None, vmax=None, cmap="viridis")</code></td>

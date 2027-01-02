@@ -1001,6 +1001,8 @@
       
         
       
+        
+      
     
     
     
@@ -2526,7 +2528,7 @@
 
 
 <h1 id="spin-structure-factor">自旋结构因子<a class="headerlink" href="#spin-structure-factor" title="Permanent link">&para;</a></h1>
-<p>中子也会被晶体的磁矩散射。磁矩的动态结构因子 S(q, ν) 说明它们在波矢 q 和频率 ν 处怎样涨落。它的谱线是模拟温度下的自旋波（即磁振子），并带有线宽。这个分析由带磁矩的轨迹计算它，例如<a href="../../simulation/spin-lattice/">自旋-晶格 MD</a> 的轨迹，或其他把磁矩写成矢量的程序的轨迹。</p>
+<p>中子也会被晶体的磁矩散射。磁矩的动态结构因子 S(q, ν) 说明它们在波矢 q 和频率 ν 处怎样涨落。它的谱线是模拟温度下的自旋波（即磁振子），并带有线宽。这个分析由带磁矩的轨迹计算它，例如<a href="../../simulation/spin-lattice/">自旋-晶格 MD</a> 的轨迹，或其他把磁矩写成矢量的程序的轨迹。如果只要静止磁结构的自旋波，不做模拟，用<a href="../../properties/spin-waves/">线性自旋波理论</a>。</p>
 <p>在 MDAPY 中它是 <code>SpinStructureFactor</code> 类。下面的例子比较 20 K 下的铁磁体和反铁磁体。两者是同样的晶体，只有最近邻之间交换作用的符号不同。这里原子固定不动。对于运动的原子，用法相同：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2737,7 +2739,7 @@ s_b^*(\mathbf q, t_0) \rangle\, w(t) \cos(2\pi\nu t)\, dt ,
 <li><a href="../../dft/exchange/">交换作用</a>用 DFT 计算铁磁体的 J。</li>
 <li><a href="../dynamic-structure-factor/">动态结构因子</a>是对原子密度的同样的分析。</li>
 </ul>
-<!-- translated from 2e776e499b79 -->
+<!-- translated from 989c24dba12d -->
 
 
 

@@ -102,6 +102,7 @@ large = replicate(unit, (10, 10, 10))
 | lamellae of twins | `twin_lamellae` | `structures/build/polycrystals.md` |
 | textured or graded grains; graphene on boundaries | `rotations_about`, `random_rotations`, `gradient_seeds`, `add_graphene` | `structures/build/polycrystals.md`, `structures/build/graphene.md` |
 | single dislocation (cylinder, or edge in a slab) | `Dislocation`, `DISLOCATIONS`, `dislocation_cylinder`, `edge_dislocation` | `structures/build/dislocations.md` |
+| Wulff particles, nanowires, icosahedra (geometry only; core-shell by `substitute`) | `WulffShape`, `build_nanowire`, `build_icosahedron` | `structures/build/nanoparticles.md` |
 | added atoms, vacancies | `add_interstitials`, `add_vacancies`, `substitute` | `structures/build/defects.md` |
 | orthogonal box; affine map | `mdapy.transform.orthogonal_cell`; `mdapy.transform.affine` | `structures/build/orthogonal-cell.md`, `structures/build/affine.md` |
 | atoms a slice keeps; join; bonds | `mdapy.transform.slice_mask`; `mdapy.transform.combine`; `mdapy.transform.create_bonds` | `structures/build/slice.md`, `structures/build/combine.md`, `structures/build/bonds.md` |

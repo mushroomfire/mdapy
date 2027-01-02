@@ -137,13 +137,16 @@ def _directions(orientation: Sequence[Sequence[int]], hexagonal: bool) -> np.nda
 
 
 def _is_translation(
-    shift: np.ndarray, basis: np.ndarray, sublattice: np.ndarray
+    shift: np.ndarray,
+    basis: np.ndarray,
+    sublattice: np.ndarray,
+    tolerance: float = 1e-8,
 ) -> bool:
     """Whether a shift, in fractional coordinates of the cell, maps every
     atom onto an atom of the same sublattice."""
     moved = basis + shift
     difference = moved[:, None, :] - basis[None, :, :]
-    same = (np.abs(difference - np.round(difference)) < 1e-8).all(axis=2)
+    same = (np.abs(difference - np.round(difference)) < tolerance).all(axis=2)
     return bool((same & (sublattice[:, None] == sublattice[None, :])).any(axis=1).all())
 
 

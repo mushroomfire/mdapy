@@ -1481,6 +1481,11 @@ modeling of twinning disconnections in zirconium, *Phys. Rev. B* **95**, 134102 
 [doi:10.1103/PhysRevB.95.134102](https://doi.org/10.1103/PhysRevB.95.134102)
 { #mackain2017 }
 
+**Mackay (1962).** A. L. Mackay, A dense non-crystallographic packing of equal spheres,
+*Acta Cryst.* **15**, 916–918 (1962).
+[doi:10.1107/S0365110X6200239X](https://doi.org/10.1107/S0365110X6200239X)
+{ #mackay1962 }
+
 **Maintz et al. (2013).** S. Maintz, V. L. Deringer, A. L. Tchougréeff and
 R. Dronskowski, Analytic projection from plane-wave and PAW wavefunctions and
 application to chemical-bonding analysis in solids, *J. Comput. Chem.* **34**, 2557
@@ -2593,6 +2598,11 @@ Esfandiarpour, J.-L. Shao, T. Ala-Nissila, Z. Fan and M. Alava, TorchNEP:
 ultra-efficient and accurate training of neuroevolution potentials (2026).
 [arXiv:2606.19557](https://arxiv.org/abs/2606.19557)
 { #wu2026torchnep }
+
+**Wulff (1901).** G. Wulff, XXV. Zur Frage der Geschwindigkeit des Wachsthums und der
+Auflösung der Krystallflächen, *Z. Kristallogr.* **34**, 449–530 (1901).
+[doi:10.1524/zkri.1901.34.1.449](https://doi.org/10.1524/zkri.1901.34.1.449)
+{ #wulff1901 }
 
 **Xu and Henkelman (2008).** L. Xu and G. Henkelman, Adaptive kinetic Monte Carlo for
 first-principles accelerated dynamics, *J. Chem. Phys.* **129**, 114104 (2008).

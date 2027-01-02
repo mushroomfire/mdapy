@@ -94,6 +94,7 @@ hide:
 - **[网格上的密度与势](fields.md)** 以三维数据的形式得到电荷密度、磁化强度、势和 ELF。`density`、`magnetization`、`elf`
 - **[原子的电荷与磁矩](charges.md)** 每个原子分到多少电子，可以按 Hirshfeld 权重、Bader 分割面或轨道投影来划分。`hirshfeld`、`bader`
 - **[精确交换与 RPA 能量](rpa.md)** 由全部能带计算小晶胞的能量，比 PBE 更准确，并包含层与层之间的吸引。`rpa`
+- **[GW 准粒子能量](gw.md)** 计算半导体和绝缘体的带隙和能带，LDA 和 PBE 给出的带隙偏小。`gw`
 
 </div>
 
@@ -172,4 +173,4 @@ flowchart TB
 
 DFT 的结果与势函数的结果形式相同，所以用法也相同，可以用于[能量最小化](../simulation/minimize.md)、[分子动力学](../simulation/running.md)、[性质计算](../properties/index.md)和[训练集](../mlip/index.md)。电子结构的结果有两种：表格和数组可以直接[画图](../analysis/visualization/plots.md)，`VolumetricField` 网格数据可以画成[等值面](../analysis/isosurface.md)，也可以写入文件。[从 DFT 得到势函数](../examples/dft-potential.md)这个例子从准备结构、标注开始，一直做到训练出势函数。
 
-<!-- translated from a80d8aad9d24 -->
+<!-- translated from 3ff76e73b39b -->

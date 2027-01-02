@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- New: [quasiparticle energies with GW](../dft/gw.md). `ElectronicStructure.gw` computes the band
+  gap and the bands of semiconductors and insulators in the one-shot GW approximation, from all bands
+  of the plane waves and at the exact frequencies, without a plasmon pole. It takes the limit of the
+  cutoff itself and returns a `QuasiparticleEnergies` with the error of this limit.
 - New: [kinetic Monte Carlo of a vacancy](../simulation/vacancy-monte-carlo.md). `vacancy_monte_carlo`
   in `mdapy.simulation.monte_carlo` follows in seconds how an fcc, bcc or hcp alloy orders or precipitates,
   over billions of jumps, as a `VacancyMonteCarloResult`. `fit_vacancy_jumps` fits the barriers to a

@@ -828,6 +828,11 @@ of hard spheres, *J. Chem. Phys.* **81**, 3188 (1984).
 [doi:10.1063/1.448024](https://doi.org/10.1063/1.448024)
 { #frenkel1984 }
 
+**Freysoldt et al. (2007).** C. Freysoldt, P. Eggert, P. Rinke, A. Schindlmayr, R. W. Godby and
+M. Scheffler, Dielectric anisotropy in the GW space-time method, *Comput. Phys. Commun.* **176**,
+1 (2007). [doi:10.1016/j.cpc.2006.07.018](https://doi.org/10.1016/j.cpc.2006.07.018)
+{ #freysoldt2007 }
+
 **Freysoldt et al. (2009).** C. Freysoldt, J. Neugebauer and C. G. Van de Walle, Fully
 ab initio finite-size corrections for charged-defect supercell calculations,
 *Phys. Rev. Lett.* **102**, 016402 (2009).
@@ -850,6 +855,11 @@ Grouping method for the approximate solution of a kinetic equation describing th
 of point-defect clusters, *Philos. Mag. A* **81**, 643 (2001).
 [doi:10.1080/01418610108212164](https://doi.org/10.1080/01418610108212164)
 { #golubov2001 }
+
+**Golze et al. (2019).** D. Golze, M. Dvorak and P. Rinke, The GW compendium: a practical guide to
+theoretical photoemission spectroscopy, *Front. Chem.* **7**, 377 (2019).
+[doi:10.3389/fchem.2019.00377](https://doi.org/10.3389/fchem.2019.00377)
+{ #golze2019 }
 
 **Gonze and Lee (1997).** X. Gonze and C. Lee, Dynamical matrices, Born effective
 charges, dielectric permittivity tensors, and interatomic force constants from
@@ -1184,6 +1194,11 @@ Katnagallu, B. Gault and F. Vurpillot, A model to predict image formation in the
 three-dimensional field ion microscope, *Comput. Phys. Commun.* **260**, 107317 (2021).
 [doi:10.1016/j.cpc.2020.107317](https://doi.org/10.1016/j.cpc.2020.107317)
 { #klaes2021 }
+
+**Klimeš et al. (2014).** J. Klimeš, M. Kaltak and G. Kresse, Predictive GW calculations
+using plane waves and pseudopotentials, *Phys. Rev. B* **90**, 075125 (2014).
+[doi:10.1103/PhysRevB.90.075125](https://doi.org/10.1103/PhysRevB.90.075125)
+{ #klimes2014 }
 
 **Koelling and Harmon (1977).** D. D. Koelling and B. N. Harmon, A technique for relativistic
 spin-polarised calculations, *J. Phys. C: Solid State Phys.* **10**, 3107 (1977).
@@ -1836,6 +1851,11 @@ Ostoja-Starzewski, Universal elastic anisotropy index, *Phys. Rev. Lett.* **101*
 055504 (2008).
 [doi:10.1103/PhysRevLett.101.055504](https://doi.org/10.1103/PhysRevLett.101.055504)
 { #ranganathan2008 }
+
+**Rangel et al. (2020).** T. Rangel, M. Del Ben, D. Varsano et al., Reproducibility in
+G<sub>0</sub>W<sub>0</sub> calculations for solids, *Comput. Phys. Commun.* **255**, 107242 (2020).
+[doi:10.1016/j.cpc.2020.107242](https://doi.org/10.1016/j.cpc.2020.107242)
+{ #rangel2020 }
 
 **Rauch and Waschkowski (2003).** H. Rauch and W. Waschkowski, Neutron
 scattering lengths, in *Neutron Data Booklet*, 2nd edition, edited by A.-J.

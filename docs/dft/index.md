@@ -126,6 +126,8 @@ of silicon. [The DFT calculator](dft.md) explains every parameter.
   Hirshfeld's weights, Bader's surfaces or projection on orbitals. `hirshfeld`, `bader`
 - **[Exact exchange and RPA energies](rpa.md)** A better energy of a small cell than PBE,
   from all its bands, with the attraction between layers. `rpa`
+- **[Quasiparticle energies with GW](gw.md)** Band gaps and bands of semiconductors and
+  insulators, which LDA and PBE make too small. `gw`
 
 </div>
 

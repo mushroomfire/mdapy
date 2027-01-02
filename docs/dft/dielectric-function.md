@@ -193,7 +193,8 @@ measurement does not show.
   bands up by a constant and leaves the matrix elements of the position between the bands
   unchanged, as proposed by [Levine and Allan
   (1989)](../reference/references.md#levine1989). The spectrum moves up without changing
-  its shape, and the static limit falls.
+  its shape, and the static limit falls. [`gw`](gw.md) computes the gap from which
+  the constant follows.
 - **Phonons.** Only transitions at the same wave vector are included, so silicon and diamond
   are transparent up to their direct gap.
 

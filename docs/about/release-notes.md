@@ -96,6 +96,13 @@
   `RateTheoryResult` with densities, sizes and the swelling. `DefectClusters` describes the clusters by
   their energies, continued to large sizes by `capillary_law` or `loop_law`, and `Stage` the
   temperature and the dose rate. It runs on the processor.
+- New: [object kinetic Monte Carlo of radiation defects](../simulation/object-monte-carlo.md) in
+  `mdapy.simulation.monte_carlo`. `object_monte_carlo` follows the vacancies and interstitials of
+  cascades, their voids and loops at their places, in a periodic box or a thin film, during
+  irradiation and annealing, over seconds and hours. It takes the clusters of `cluster_dynamics` and
+  the cascades as `DamageEvents`. The `ObjectMonteCarloResult` has the places, the numbers with their
+  errors, and the `production` that a cascade leaves for `cluster_dynamics`. It runs on the
+  processor.
 - New: [phase boundaries of alloys](../properties/alloy-phase-boundaries.md) in
   `mdapy.properties.thermodynamics`. `alloy_free_energy` computes the free energy of a phase of two
   elements against its composition, as an `AlloyFreeEnergy`, and its `crossing` with another phase

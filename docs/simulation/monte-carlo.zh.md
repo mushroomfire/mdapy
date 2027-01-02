@@ -17,10 +17,11 @@
 | 薄膜在前后两个原子到达之间怎样弛豫？ | `ForceBias` | [在分子动力学的步与步之间](force-bias.md#between-the-steps-of-molecular-dynamics) |
 | 会发生哪些很少见的跳跃，要过多久？ | `find_events`、`kinetic_monte_carlo` | [动力学蒙特卡洛](kinetic-monte-carlo.md) |
 | 合金怎样随时间有序化，析出相怎样随时间长大？ | `fit_vacancy_jumps`、`vacancy_monte_carlo` | [空位的动力学蒙特卡洛](vacancy-monte-carlo.md) |
+| 几秒到几小时之后，级联碰撞留下哪些缺陷，分别在哪里？ | `object_monte_carlo` | [对象动力学蒙特卡洛](object-monte-carlo.md) |
 | 小体系的各个状态之间隔着势垒时，它的性质如何？ | `ParallelTempering`、`temperature_ladder` | [副本交换（并行回火）](parallel-tempering.md) |
 
-`swap_monte_carlo`、`semi_grand_monte_carlo`、`grand_canonical_monte_carlo`、`spin_monte_carlo`、`force_bias_monte_carlo`、`find_events`、`kinetic_monte_carlo`、`fit_vacancy_jumps` 和 `vacancy_monte_carlo` 位于 `mdapy.simulation.monte_carlo`。`SwapAtoms`、`ChangeElements`、`ExchangeAtoms` 和 `ForceBias` 是分子动力学的[控制项](controls.md)，位于 `mdapy.simulation.controls`，`ParallelTempering` 和 `temperature_ladder` 位于 `mdapy.simulation`。
+`swap_monte_carlo`、`semi_grand_monte_carlo`、`grand_canonical_monte_carlo`、`spin_monte_carlo`、`force_bias_monte_carlo`、`find_events`、`kinetic_monte_carlo`、`fit_vacancy_jumps`、`vacancy_monte_carlo` 和 `object_monte_carlo` 位于 `mdapy.simulation.monte_carlo`。`SwapAtoms`、`ChangeElements`、`ExchangeAtoms` 和 `ForceBias` 是分子动力学的[控制项](controls.md)，位于 `mdapy.simulation.controls`，`ParallelTempering` 和 `temperature_ladder` 位于 `mdapy.simulation`。
 
-这些方法中只有两种动力学蒙特卡洛能算出时间，因为它们按速率抽取每个事件。交换原子（包括只交换近邻）、改变元素、原子的出现和消失、转动磁矩，以及力偏置蒙特卡洛的移动都能达到平衡，但达到平衡的过程并不代表真实的时间演化。副本交换中各个副本的温度不断改变，所以它们的轨迹也不是体系在某一温度下的运动。
+这些方法中只有三种动力学蒙特卡洛能算出时间，因为它们按速率抽取每个事件。交换原子（包括只交换近邻）、改变元素、原子的出现和消失、转动磁矩，以及力偏置蒙特卡洛的移动都能达到平衡，但达到平衡的过程并不代表真实的时间演化。副本交换中各个副本的温度不断改变，所以它们的轨迹也不是体系在某一温度下的运动。
 
-<!-- translated from 05b321104112 -->
+<!-- translated from facb53bb915c -->

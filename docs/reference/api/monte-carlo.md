@@ -39,6 +39,16 @@ Parallel tempering and the controls `SwapAtoms`, `ChangeElements`, `ExchangeAtom
 
 ::: mdapy.simulation.monte_carlo.VacancyJumpFit
 
+## Object kinetic Monte Carlo
+
+The clusters and the stages are `DefectClusters` and `Stage` of [rate theory](rate-theory.md).
+
+::: mdapy.simulation.monte_carlo.object_monte_carlo
+
+::: mdapy.simulation.monte_carlo.DamageEvents
+
+::: mdapy.simulation.monte_carlo.ObjectMonteCarloResult
+
 ## Monte Carlo of swaps
 
 ::: mdapy.simulation.monte_carlo.swap_monte_carlo

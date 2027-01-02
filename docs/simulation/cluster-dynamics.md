@@ -133,7 +133,7 @@ kind of defect, pass `None` for it.
 | barriers | the [nudged elastic band](neb.md) or the [dimer method](dimer.md) |
 | diffusion prefactors | the [mean squared displacement](../analysis/msd.md), or the jump rate from [`vineyard_rate`](transition-rates.md) times the squared jump length times the number of neighbors over 6 |
 | density of dislocations | the [dislocation analysis](../analysis/dislocations.md), the length of the lines over the volume |
-| clusters per displaced atom | the [Wigner–Seitz analysis](../analysis/wigner-seitz.md) of a [cascade](../examples/radiation-cascade.md) |
+| clusters per displaced atom | the [Wigner–Seitz analysis](../analysis/wigner-seitz.md) of a [cascade](../examples/radiation-cascade.md), then an [anneal](object-monte-carlo.md#from-a-cascade-to-cluster-dynamics) |
 
 If you know binding energies instead, the energy of a cluster is that of its single defects minus
 all binding energies up to its size: `F = n * F1 - np.cumsum([0, E2, E3, ...])`, with `n` from 1.
@@ -243,10 +243,10 @@ A warning appears when more than 0.5 % of the clusters have a negative number. T
 
 - **Places.** Every cluster meets the mean concentration of the others. The close pairs that an
   electron makes, and the crowded center of a cascade, recombine more than that. Anneal the cascade
-  with molecular dynamics or [kinetic Monte Carlo](kinetic-monte-carlo.md) first, and use the
-  clusters that are left. Concentrations do not depend on the depth below a surface either.
+  first with [object kinetic Monte Carlo](object-monte-carlo.md#from-a-cascade-to-cluster-dynamics),
+  and use the clusters that are left. Concentrations do not depend on the depth below a surface either.
 - **Small volumes.** The numbers are averages. If the volume you think of contains less than about
-  one cluster, chance decides, and you need kinetic Monte Carlo.
+  one cluster, chance decides, and you need [object kinetic Monte Carlo](object-monte-carlo.md).
 - **Gliding loops.** All mobile clusters diffuse in three dimensions. Loops that glide along a line
   react at other rates.
 - **Large clusters that meet.** Two immobile voids or loops never join, and the dislocation density

@@ -72,6 +72,7 @@
 #include "monte_carlo/exchange.h"
 #include "monte_carlo/nep_swaps.h"
 #include "monte_carlo/nothing.h"
+#include "monte_carlo/objects.h"
 #include "monte_carlo/semi_grand.h"
 #include "monte_carlo/spins.h"
 #include "monte_carlo/swap.h"
@@ -2783,9 +2784,56 @@ void clusters_in_time() {
     stopper.join();
 }
 
+// Boxes of vacancies and interstitials under irradiation, several at the same time;
+// another thread cancels the last ones.
+void objects_of_damage() {
+    using namespace mdapy::monte_carlo;
+    ObjectModel model{.sides = {200, 200, 200}, .film = true, .volume = 12, .contact = 3, .recombination = 6};
+    for (ObjectKind& kind : model.kinds) {
+        kind = {.energies = std::vector<double>(50, 2.0),
+                .prefactors = {1e14, 1e13},
+                .barriers = {0.6, 0.6},
+                .burgers = 2.5,
+                .lines = 1e-6};
+    }
+    model.starts = {0, 2};
+    model.places = {{-5, 0, 0}, {5, 0, 0}};
+    model.sizes = {-2, 2};
+    model.prepare();
+    const auto shared = std::make_shared<const ObjectModel>(std::move(model));
+    const double beta = 1 / (8.617e-5 * 600);
+    const ObjectStage stage{
+        .duration = 1e-5, .beta = {beta, beta, beta}, .weight = {0.25, 0.5, 0.25}, .damage = 2e7};
+    std::vector<Vector> first;
+    for (const int threads : kThreads) {
+        mdapy::set_num_threads(threads);
+        std::vector<ObjectBox> boxes;
+        for (std::uint64_t run = 0; run < 6; ++run) boxes.emplace_back(shared, 1, run);
+        std::vector<ObjectBox*> all;
+        for (ObjectBox& box : boxes) all.push_back(&box);
+        const auto good = run_boxes(all, std::vector<ObjectStage>{stage, stage}, {});
+        check(std::ranges::count(good, 1) == 6, "no cluster outgrows the largest size");
+        std::vector<Vector> places;
+        for (const ObjectBox& box : boxes) {
+            for (const auto& one : box.objects()) places.push_back(one.place);
+        }
+        if (first.empty()) first = places;
+        check(!places.empty() && places == first, "the objects are the same for any thread count");
+
+        mdapy::CancelToken token;
+        std::thread stopper([&] { token.cancel(); });
+        try {
+            run_boxes(all, std::vector<ObjectStage>(100, stage), {.cancel = &token, .monitor = {}});
+        } catch (const mdapy::Cancelled&) {
+        }
+        stopper.join();
+    }
+}
+
 }  // namespace
 
 int main() {
+    objects_of_damage();
     loops_and_reductions();
     density_of_electrons();
     surfaces_of_a_band();

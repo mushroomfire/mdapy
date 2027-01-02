@@ -766,6 +766,33 @@ def _saved_times(stages: Sequence[Stage], times: ArrayLike | None) -> list[np.nd
     return out
 
 
+def _history(vacancies: Any, interstitials: Any, stages: Any) -> list[Stage]:
+    """The stages as a list, once they and the clusters are of the right kind."""
+    for name, value in zip(_KINDS, (vacancies, interstitials)):
+        if value is not None and not isinstance(value, DefectClusters):
+            raise InvalidParameter(f"{name} must be a DefectClusters or None")
+    stages = [stages] if isinstance(stages, Stage) else list(stages)
+    if not stages or not all(isinstance(stage, Stage) for stage in stages):
+        raise InvalidParameter("stages must be a Stage or a sequence of them")
+    return stages
+
+
+def _check_production(
+    vacancies: DefectClusters | None, interstitials: DefectClusters | None
+) -> None:
+    made = [
+        0.0
+        if clusters is None
+        else float(clusters.production @ np.arange(1, clusters.production.size + 1))
+        for clusters in (vacancies, interstitials)
+    ]
+    if max(made) == 0 or abs(made[0] - made[1]) > 1e-3 * max(made):
+        raise InvalidParameter(
+            "production must leave as many vacancies as interstitials for each "
+            f"displaced atom, and some, not {made[0]:g} and {made[1]:g}"
+        )
+
+
 def cluster_dynamics(
     vacancies: DefectClusters | None,
     interstitials: DefectClusters | None,
@@ -849,24 +876,9 @@ def cluster_dynamics(
     UserWarning
         If the classes are so wide that numbers of clusters become negative.
     """
-    for name, value in zip(_KINDS, (vacancies, interstitials)):
-        if value is not None and not isinstance(value, DefectClusters):
-            raise InvalidParameter(f"{name} must be a DefectClusters or None")
-    stages = [stages] if isinstance(stages, Stage) else list(stages)
-    if not stages or not all(isinstance(stage, Stage) for stage in stages):
-        raise InvalidParameter("stages must be a Stage or a sequence of them")
+    stages = _history(vacancies, interstitials, stages)
     if any(stage.dose_rate for stage in stages):
-        made = [
-            0.0
-            if clusters is None
-            else float(clusters.production @ np.arange(1, clusters.production.size + 1))
-            for clusters in (vacancies, interstitials)
-        ]
-        if max(made) == 0 or abs(made[0] - made[1]) > 1e-3 * max(made):
-            raise InvalidParameter(
-                "production must leave as many vacancies as interstitials for each "
-                f"displaced atom, and some, not {made[0]:g} and {made[1]:g}"
-            )
+        _check_production(vacancies, interstitials)
     for name, value in (("grain_size", grain_size), ("thickness", thickness)):
         if value is not None:
             _number(name, value)

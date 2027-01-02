@@ -11,6 +11,29 @@
   `mdapy.build` computes the equilibrium shape of a crystal from its surface energies and cuts particles
   of a diameter or a number of atoms out of it. `build_nanowire` builds periodic wires with round,
   polygonal or faceted cross-sections, and `build_icosahedron` Mackay icosahedra.
+- New: [nanotubes](../structures/build/nanotubes.md). `build_nanotube` in `mdapy.build` rolls
+  graphene, boron nitride or another honeycomb layer into a single-walled tube of chiral indices
+  (n, m), periodic along its axis.
+- New: [bending and twisting](../structures/build/bending.md). `bend` in `mdapy.transform` wraps a
+  sheet or wire onto an arc of a cylinder, up to a full circle, and `twist` turns its cross-sections
+  about an axis.
+- New: [interfaces of two crystals and twisted layers](../structures/build/matched-interfaces.md).
+  `match_lattices` in `mdapy.build` lists the cells in which the surfaces of two crystals fit together
+  within a strain and an area, each as a `LatticeMatch`. `commensurate_twists` lists the angles at which
+  two layers of graphene, MoS₂ or another hexagonal or square lattice have a common cell, and the closest
+  ones to a wanted angle. `build_interface` builds the two crystals or any number of layers in such a cell.
+- New: [packing molecules](../structures/build/molecules.md). `pack_molecules` in `mdapy.build` fills a
+  box, or a `Sphere`, `Cylinder` or `Block` in it, with water, mixtures or your own molecules without
+  overlaps, by number or by density, also around a surface or a solute. `build_molecule` makes eleven
+  small molecules (`MOLECULES`), among them SPC/E and TIP3P water with charges.
+- New: [dislocation loops, voids and precipitates](../structures/build/loops-and-precipitates.md).
+  `insert_dislocation_loop` in `mdapy.build` puts a flat loop of any Burgers vector and shape into a
+  crystal, with interstitials or vacancies and the elastic displacements of the loop.
+  `insert_stacking_fault_tetrahedron` makes a tetrahedron in an fcc crystal, and `insert_particle`
+  puts a particle of another crystal in place of the atoms that were there.
+- New: [nanoporous structures](../structures/build/porous.md). `build_porous` cuts a bicontinuous
+  structure, such as dealloyed gold, out of any periodic solid with a random field or a gyroid,
+  Schwarz P or Schwarz D surface, with an exact fraction of the atoms kept.
 - New: [quasiparticle energies with GW](../dft/gw.md). `ElectronicStructure.gw` computes the band
   gap and the bands of semiconductors and insulators in the one-shot GW approximation, from all bands
   of the plane waves and at the exact frequencies, without a plasmon pole. It takes the limit of the

@@ -11,6 +11,8 @@ MDAPY 用两个函数来做这件事：
 
 这就是 [Henkelman 和 Jónsson (2001)](../reference/references.md#henkelman2001) 的自适应动力学蒙特卡洛。
 
+如果合金的原子始终在晶格上，只通过空位的跳跃移动，可以用[空位的动力学蒙特卡洛](vacancy-monte-carlo.md)。它的势垒来自拟合的模型，能模拟数十亿次跳跃。
+
 下面的例子寻找铜中一个空位在 600 K 下的事件。缺一个近邻的原子有十二个，搜索就以它们为中心：
 
 ```python
@@ -305,4 +307,4 @@ share = walk.occupation / walk.times[-1]
 !!! quote "请引用"
     [Henkelman 和 Jónsson (2001)](../reference/references.md#henkelman2001)；二聚体引用 [Henkelman 和 Jónsson (1999)](../reference/references.md#henkelman1999)，置信度引用 [Chill 等 (2014)](../reference/references.md#chill2014)，重复使用事件引用 [Xu 和 Henkelman (2008)](../reference/references.md#xu2008)，使用 `basins` 时引用 [Athènes 和 Bulatov (2014)](../reference/references.md#athenes2014)。
 
-<!-- translated from e745d64f1181 -->
+<!-- translated from fb5e1873f57f -->

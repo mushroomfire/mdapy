@@ -147,7 +147,8 @@ spreads from its layer. When atoms at any distance swap, it is everywhere at onc
 - **Comparing runs.** Compare them by `sweeps`, not by the number of swaps drawn. `sweeps`
   counts the draws that were not dropped, including those with nothing to swap, and divides
   them by the number of pairs. A sweep does not correspond to a time in seconds: real alloys
-  mostly diffuse by vacancies, over barriers that the swaps do not know.
+  mostly diffuse by vacancies, over barriers that the swaps do not know. The [kinetic Monte Carlo
+  of a vacancy](vacancy-monte-carlo.md) follows an alloy in time.
 - **Comparing with LAMMPS.** `fix neighbor/swap` of LAMMPS draws an atom and then one of its
   neighbors, with weights. This is a different choice of the pairs, so its averages differ.
 

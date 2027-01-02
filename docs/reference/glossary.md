@@ -136,6 +136,8 @@ the top of the page finds any name.
 | window (of events) | of `find_events`: the barriers within `window` kT of the lowest, those of the relevant events |
 | events used again | in a walk of `kinetic_monte_carlo`: the events of an earlier state that count in a new one because all atoms within `reuse_radius` of the center of their search are arranged as before, also turned or mirrored; `EventCatalog.reused` counts their searches |
 | basin (of a kinetic Monte Carlo) | a group of states joined by barriers much lower than those that lead out of it; with `basins`, `kinetic_monte_carlo` leaves one in a single step, by an event and after a time drawn from their exact distribution |
+| vacancy jump model | the barrier of each jump of an atom into a vacancy on a lattice, from energies of pairs of atoms and of atoms with the vacancy, and from a part that is the same for the jump back: `VacancyJumpModel`, fitted by `fit_vacancy_jumps`, for `vacancy_monte_carlo`. See [Kinetic Monte Carlo of a vacancy](../simulation/vacancy-monte-carlo.md) |
+| vacancy concentration | of `vacancy_monte_carlo`: the vacancies per site, of the pure `matrix` or of the whole alloy, to which the time belongs; twice as many make everything happen in half the time |
 | Monte Carlo of swaps | atoms of different elements trade places, each trade accepted with the probability min(1, exp(−ΔE / k<sub>B</sub>T)) of Metropolis: the arrangements of an alloy in equilibrium at constant composition; `swap_monte_carlo`, and `SwapAtoms` during molecular dynamics |
 | semi-grand canonical ensemble | the number of atoms is constant and the chemical potentials of the elements are given, so that atoms change their element and the composition fluctuates; `semi_grand_monte_carlo`, and `ChangeElements` during molecular dynamics |
 | variance-constrained ensemble | the semi-grand canonical ensemble with the energy N κ (x − x<sub>0</sub>)² added, which holds the fraction x of an element near the target x<sub>0</sub>, also inside a miscibility gap; `fractions` and `stiffness` of `semi_grand_monte_carlo` and `ChangeElements` |
@@ -697,8 +699,8 @@ Boolean options are named positively, for example `include_self=True`.
   `mdapy.simulation.controls`, and Monte Carlo in `mdapy.simulation.monte_carlo`:
   `swap_monte_carlo`, `semi_grand_monte_carlo`,
   `grand_canonical_monte_carlo`, `spin_monte_carlo`, `find_events`,
-  `kinetic_monte_carlo`. The rate theory of radiation damage, `cluster_dynamics`, is in
-  `mdapy.simulation.rate_theory`.
+  `kinetic_monte_carlo`, `vacancy_monte_carlo`. The rate theory of radiation damage,
+  `cluster_dynamics`, is in `mdapy.simulation.rate_theory`.
 - **Properties of materials** are functions in `mdapy.properties`, grouped by what
   they give, whatever the method: `defects`, `elastic`, `phonons`, `transport`,
   `thermodynamics`, `electronic` and `magnetism`, such as

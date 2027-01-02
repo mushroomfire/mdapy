@@ -2,7 +2,7 @@
 
 原子探针把针尖形状的样品逐个原子地拆开。给针尖加上高电压，尖端的电场就强到能让单个原子以离子形式离开表面。探测器记录每个离子落在哪里，再由重构把这些击中点还原成原子的位置。这样能得到数百万个原子的体积内的元素分布，但图像有畸变：离子并不沿直线飞行，大约一半离子会丢失，而且蒸发场不同的相会互相放大或缩小。
 
-`mdapy.analysis.atom_probe` 对一个已知的结构（例如模拟得到的结构）走完这一整套流程。`cut_tip` 从晶体或合金中切出针尖，`evaporate` 让原子一个接一个离开，并计算它们落在探测器的什么位置，`reconstruct` 再把体积重构出来。这样就能看出重构结果与真实结构差多少。`reconstruct` 也接受实测的击中点，MDAPY 还能读取[原子探针的文件](#measured-files)。如果只关心离子丢失和有限的分辨率，可以用 `degrade` 把这两种影响直接加到结构上。`evaporate` 可以在 CPU 上运行，也可以在 [NVIDIA 和 AMD 的 GPU](../simulation/gpu.md) 上运行，其余的计算都在 CPU 上运行。
+`mdapy.analysis.atom_probe` 对一个已知的结构（例如用[空位的动力学蒙特卡洛](../simulation/vacancy-monte-carlo.md)得到的析出相）走完这一整套流程。`cut_tip` 从晶体或合金中切出针尖，`evaporate` 让原子一个接一个离开，并计算它们落在探测器的什么位置，`reconstruct` 再把体积重构出来。这样就能看出重构结果与真实结构差多少。`reconstruct` 也接受实测的击中点，MDAPY 还能读取[原子探针的文件](#measured-files)。如果只关心离子丢失和有限的分辨率，可以用 `degrade` 把这两种影响直接加到结构上。`evaporate` 可以在 CPU 上运行，也可以在 [NVIDIA 和 AMD 的 GPU](../simulation/gpu.md) 上运行，其余的计算都在 CPU 上运行。
 
 第一个例子从沿 [012] 方向的铝针尖上蒸发 12,000 个原子：
 
@@ -415,4 +415,4 @@ $$
 - [空间分箱](spatial-binning.md)计算成分分布。
 - [扫描透射电子显微术](scanning-microscopy.md)显示同一结构中的原子列。
 
-<!-- translated from d283ad0da41d -->
+<!-- translated from 4d5dac2df6cf -->

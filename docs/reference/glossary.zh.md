@@ -175,7 +175,7 @@
 | 名称 | 含义 |
 |---|---|
 | 电子结构（electronic structure） | `DFT` 得到的晶体自洽场，保留下来使任意波矢处的电子能量可在其势场中求得：`ElectronicStructure`，来自 `electronic_structure` |
-| 离子步（ionic step） | VASP 弛豫或分子动力学中的一个构型，带其能量、力和维里；OUTCAR 文件中的一帧。 |
+| 离子步（ionic step） | VASP 弛豫或分子动力学中的一个构型，带其能量、力和维里；OUTCAR 或 vasprun.xml 文件中的一帧。 |
 | Pulay 应力（Pulay stress） | 固定截断能下平面波的量：不完备基组给固定截断能下能量对应变的导数所附加的应力（超出固定 Miller 指数时的部分），对角元为 (2/3V) ∂E/∂ln E_cut；`DFT(basis_correction=...)` |
 | 计算参数（parameters of a computation） | 一次 DFT 计算所用的全部参数，默认值和 `"auto"` 已确定，并含其赝势的 SHA-256：`DFT.last["parameters"]`，随每个标签保存在 `info["dft"]` 中。 |
 | 费米能级（Fermi level） | 自洽场电子的化学势（eV），其占据数填充到此；固定占据时为最高占据能级：`fermi` |
@@ -695,4 +695,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from f57b69f984b0 -->
+<!-- translated from 3140e4af192b -->

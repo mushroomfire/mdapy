@@ -72,15 +72,18 @@ files](../performance/files.md) lists the times for gzip.
 
 | Name | Extensions | Read | Write | Frames | Page |
 |---|---|---|---|---|---|
-| `cif` | `.cif` | yes | no | several | [CIF](../reference/formats/cif.md) |
+| `cif` | `.cif`, `.mcif` | yes | yes | several | [CIF](../reference/formats/cif.md) |
 | `extxyz` | `.xyz`, `.extxyz` | yes | yes | several | [Extended XYZ](../reference/formats/extxyz.md) |
+| `lammps-binary` | `.bin`, `.lammpsbin` | yes | no | several | [LAMMPS dump](../reference/formats/lammps-dump.md#binary) |
 | `lammps-data` | `.data`, `.lmp`, names `data.*` | yes | yes | one | [LAMMPS data](../reference/formats/lammps-data.md) |
 | `lammps-dump` | `.dump`, `.lammpstrj`, names `dump.*` | yes | yes | several | [LAMMPS dump](../reference/formats/lammps-dump.md) |
 | `outcar` | `.outcar`, names `OUTCAR*` | yes | no | several | [VASP OUTCAR](../reference/formats/outcar.md) |
-| `pdb` | `.pdb`, `.ent` | yes | no | several | [PDB](../reference/formats/pdb.md) |
+| `pdb` | `.pdb`, `.ent` | yes | yes | several | [PDB](../reference/formats/pdb.md) |
 | `pos` | `.pos` | yes | yes | one | [POS and ePOS](../reference/formats/pos.md) |
 | `epos` | `.epos` | yes | yes | one | [POS and ePOS](../reference/formats/pos.md) |
 | `poscar` | `.vasp`, `.poscar`, names `POSCAR*`, `CONTCAR*` | yes | yes | one | [VASP POSCAR](../reference/formats/poscar.md) |
+| `vasprun` | names `*vasprun*.xml` | yes | no | several | [VASP vasprun.xml](../reference/formats/vasprun.md) |
+| `xdatcar` | `.xdatcar`, names `XDATCAR*` | yes | no | several | [VASP XDATCAR](../reference/formats/xdatcar.md) |
 | `mdapy` | `.mdapy` | yes | yes | several | [MDAPY files](../reference/formats/mdapy.md) |
 
 `mdapy.io.detect_format(path)` returns the format that belongs to a file name. It ignores
@@ -113,6 +116,8 @@ These formats store some of them in another form:
 - A [LAMMPS dump](../reference/formats/lammps-dump.md) contains the outer bounds of a tilted
   box. The box vectors and the origin are calculated from them and can change in their last
   digits.
+- A [CIF](../reference/formats/cif.md) and a [PDB](../reference/formats/pdb.md) file turn the box to
+  their own orientation and drop its origin; a PDB keeps three decimals of a coordinate.
 - [POS and ePOS](../reference/formats/pos.md) files contain single-precision numbers, which have about
   7 digits.
 

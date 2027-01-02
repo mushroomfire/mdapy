@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- New: more file formats. MDAPY writes [CIF](../reference/formats/cif.md) (in P1 or, with
+  `symmetry=True`, with the space group) and [PDB](../reference/formats/pdb.md) files, and reads
+  [vasprun.xml](../reference/formats/vasprun.md), [XDATCAR](../reference/formats/xdatcar.md) and
+  [binary LAMMPS dumps](../reference/formats/lammps-dump.md#binary). Reading a CIF now also returns
+  the site labels, charges, occupancies, displacement parameters, disorder groups and magnetic
+  moments, reads magnetic CIF, and takes the operations of a space group named by its symbol.
+  Reading a PDB returns chains, occupancies, temperature factors, charges and `ANISOU` records.
 - New: [quasiparticle energies with GW](../dft/gw.md). `ElectronicStructure.gw` computes the band
   gap and the bands of semiconductors and insulators in the one-shot GW approximation, from all bands
   of the plane waves and at the exact frequencies, without a plasmon pole. It takes the limit of the

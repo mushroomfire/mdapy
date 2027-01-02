@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New: [more crystal structures](../structures/build/crystals.md). `build_crystal` also builds
+  L1<sub>0</sub>, D0<sub>3</sub>, L2<sub>1</sub>, D0<sub>19</sub>, D0<sub>22</sub>, A15, the Laves
+  phases C14, C15 and C36, spinel, body-centered tetragonal, omega and NiAs. The new function
+  `build_from_space_group` builds any crystal from its space group, lattice parameters and
+  inequivalent atoms.
 - New: [electric field gradients](../dft/field-gradients.md). The method `field_gradients` of
   `ElectronicStructure` computes the gradient at every nucleus with PAW datasets, as a
   `FieldGradients` with the principal values and axes, the asymmetry, the quadrupole coupling

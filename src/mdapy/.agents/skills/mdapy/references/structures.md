@@ -84,7 +84,13 @@ large = replicate(unit, (10, 10, 10))
 
 - `build_crystal(structure, a)`: the structure comes first, the element is a keyword. Names
   are in `mdapy.build.STRUCTURES`; hcp takes `c=` too. A compound takes one element per
-  sublattice: `build_crystal("rocksalt", 5.64, elements=["Na", "Cl"])`.
+  sublattice: `build_crystal("rocksalt", 5.64, elements=["Na", "Cl"])`. Besides the simple
+  ones there are L1_0, D0_3, L2_1, D0_19, D0_22, A15, C14, C15, C36, spinel, bct, omega and
+  NiAs, with ideal internal positions.
+- Any other crystal: `mdapy.build.build_from_space_group(227, "Si", (1/8,)*3, a=5.43)`
+  takes the number or symbol, the elements and fractional positions of the inequivalent
+  atoms and `a=`, `c=`, ... The standard setting has origin choice 2 (pymatgen takes 1 for
+  Fd-3m); `setting="1"` or `"R"` chooses another.
 - `orientation` holds three right-handed, mutually perpendicular directions of the crystal.
   Orientations of common slip systems and surfaces: `structures/build/slip-systems.md`.
 - Atoms of a polycrystal at the boundaries are where the geometry put them. `minimize` before

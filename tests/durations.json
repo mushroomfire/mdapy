@@ -118,7 +118,7 @@
 "tests/dft/test_fields.py": 0.3,
 "tests/dft/test_free_gas.py": 1.7,
 "tests/dft/test_ground.py": 0.1,
-"tests/dft/test_gw.py": 30.0,
+"tests/dft/test_gw.py": 41.3,
 "tests/dft/test_hirshfeld.py": 0.1,
 "tests/dft/test_hse_symmetry.py": 10.6,
 "tests/dft/test_loader.py": 0.0,

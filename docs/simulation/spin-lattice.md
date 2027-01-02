@@ -190,7 +190,7 @@ is a calculator of `mdapy.calculators`. Alone it computes the energy of moments 
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `exchange` | (3,) float64, two (S,) float64, bonds or an `Exchange` | | eV, Å | the exchange J of a pair at the distance r. `(a, b, d)` is the curve J(r) = 4a (r/d)² (1 − b (r/d)²) exp(−(r/d)²), with a in eV and d in Å. `(distances, couplings)` lists shells of neighbors, their distances in Å and their J in eV, for atoms that do not move. [Bonds](#bond-by-bond) give J for each vector, and the [`Exchange`](../dft/exchange.md) of a DFT calculation is taken as it is |
+| `exchange` | (3,) float64, two (S,) float64, bonds or an `Exchange` | | eV, Å | the exchange J of a pair at the distance r. `(a, b, d)` is the curve J(r) = 4a (r/d)² (1 − b (r/d)²) exp(−(r/d)²), with a in eV and d in Å. `(distances, couplings)` lists shells of neighbors, their distances in Å and their J in eV, for atoms that do not move. [Bonds](#bond-by-bond) give J for each vector, and the [`Exchange`](../dft/exchange.md) or [`PairExchange`](../dft/pair-exchange.md) of a DFT calculation is taken as it is |
 | `cutoff` | float64 | | Å | the largest distance of pairs that interact |
 | `offset` | bool | `True` | | whether the exchange energy of a pair is counted from aligned moments, −J (e<sub>i</sub>·e<sub>j</sub> − 1) |
 | `dmi` | bonds | `None` | eV, Å | the vectors **D** of the Dzyaloshinskii–Moriya interaction, [bond by bond](#bond-by-bond) |

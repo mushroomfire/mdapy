@@ -30,6 +30,8 @@ constexpr std::size_t kPairBytes = std::size_t{512} << 20;
 constexpr double kEmpty = 1e-10;
 // the difference of two energies, hartree, up to which they are one level
 constexpr double kOneLevel = 1e-7;
+// the same of two bands of which the occupations are divided by it
+constexpr double kSameLevel = 1e-5;
 // the vector potential of the differences of the velocity, 1/bohr
 constexpr double kStep = 1e-3;
 
@@ -193,7 +195,7 @@ void Rpa::set_augmentation(std::vector<double> overlaps, std::vector<std::vector
     const auto within = [&](int b) { return b >= 0 && b < h_.projections(); };
     if (!std::ranges::all_of(left, within) || !std::ranges::all_of(right, within))
         throw std::invalid_argument("a pair of projectors that there are not");
-    h_.set_overlaps(overlaps);
+    if (!overlaps.empty()) h_.set_overlaps(overlaps);
     overlaps_ = std::move(overlaps);
     strengths_ = std::move(strengths);
     left_.upload(left.data(), left.size());
@@ -252,6 +254,12 @@ std::vector<double> Rpa::solve(std::size_t slot, int spin, const Vec3& k, int ke
     if (slot >= slots_.size()) slots_.resize(slot + 1);
     slots_[slot] = std::move(s);
     return energies;
+}
+
+void Rpa::set_slopes(std::size_t slot, std::span<const double> slopes) {
+    Slot& s = slots_.at(slot);
+    s.slopes.assign(s.energies.size(), 0.0);
+    std::copy_n(slopes.begin(), std::min(slopes.size(), s.slopes.size()), s.slopes.begin());
 }
 
 void Rpa::occupy(std::size_t slot, std::span<const double> f) {
@@ -428,9 +436,19 @@ void Rpa::projected(const Slot& s, const Point& p, int count, DeviceArray<Comple
     h_.project(coefficients_.data(), count, out.data());
 }
 
+Rpa::Bands Rpa::range(const Bands& bands, const Slot& s) {
+    if (bands.count >= 0) return bands;
+    switch (bands.part) {
+        case Part::held: return {.from = 0, .count = s.held};
+        case Part::empty: return {.from = s.held, .count = s.kept - s.held};
+        case Part::kept: break;
+    }
+    return {.from = 0, .count = s.kept};
+}
+
 template <class Visit>
 void Rpa::each_pairs(int spin, std::span<const int> first, std::span<const int> second, std::span<const Int3> shifts,
-                     Visit&& visit, Bands bands) {
+                     Visit&& visit, Bands bands, Bands others, int other_spin) {
     if (components_.empty()) throw std::logic_error("the components come before the pairs");
     if (second.size() != first.size() || shifts.size() != first.size())
         throw std::invalid_argument("a second point and a shift for each first one");
@@ -448,12 +466,14 @@ void Rpa::each_pairs(int spin, std::span<const int> first, std::span<const int> 
     const std::size_t most = std::max<std::size_t>(1, kPairBytes / (points * sizeof(Complex)));
     for (std::size_t i = 0; i < first.size(); ++i) {
         const Point &p = mesh_.at(static_cast<std::size_t>(first[i])), &q = mesh_.at(static_cast<std::size_t>(second[i]));
-        const Slot &sp = slot_of(spin, p), &sq = slot_of(spin, q);
-        const int count_first = bands.count < 0 ? sp.held : bands.count, end = bands.from + count_first;
+        const Slot &sp = slot_of(spin, p), &sq = slot_of(other_spin, q);
+        const Bands of_first = range(bands, sp), of_second = range(others, sq);
+        const int from = of_first.from, count_first = of_first.count, end = from + count_first;
+        const int low = of_second.from, count_second = of_second.count, high = low + count_second;
         const int na = static_cast<int>(std::min<std::size_t>(most, static_cast<std::size_t>(count_first)));
-        if (na == 0) continue;
+        if (na == 0 || count_second == 0) continue;
         const int nb = static_cast<int>(std::min<std::size_t>(std::max<std::size_t>(1, most / static_cast<std::size_t>(na)),
-                                                              static_cast<std::size_t>(sq.kept)));
+                                                              static_cast<std::size_t>(count_second)));
         const std::size_t room = static_cast<std::size_t>(na) * static_cast<std::size_t>(nb);
         a.reserve(points * static_cast<std::size_t>(na));
         b.reserve(points * static_cast<std::size_t>(nb));
@@ -461,15 +481,15 @@ void Rpa::each_pairs(int spin, std::span<const int> first, std::span<const int> 
         rho.reserve(n * room);
         if (augmented) {
             projected(sp, p, end, bra);
-            projected(sq, q, sq.kept, ket);
+            projected(sq, q, high, ket);
             products.reserve(left_.size() * room);
             whole.reserve(rows * room);
         }
-        for (int k = bands.from; k < end; k += na) {
+        for (int k = from; k < end; k += na) {
             const int ca = std::min(na, end - k);
             in_boxes(sp, p, Int3{0, 0, 0}, k, ca, fft, a.data());
-            for (int j = 0; j < sq.kept; j += nb) {
-                const int cb = std::min(nb, sq.kept - j), count = ca * cb;
+            for (int j = low; j < high; j += nb) {
+                const int cb = std::min(nb, high - j), count = ca * cb;
                 in_boxes(sq, q, shifts[i], j, cb, fft, b.data());
                 pair_kernel<<<blocks(points * static_cast<std::size_t>(count)), kThreads>>>(points, ca, cb, a.data(),
                                                                                             b.data(), pairs.data());
@@ -649,6 +669,69 @@ void Rpa::add_spectrum(int spin, std::span<const int> first, std::span<const int
                                                                    pairs.data(), weights.data(), rho, x_.data());
         check_cuda(cudaGetLastError(), "the spectrum of the response");
     });
+}
+
+void Rpa::begin_transverse(std::vector<Int3> components, std::span<const Complex> functions,
+                           std::span<const Complex> pairs) {
+    const std::size_t n = components.size(), of_pairs = left_.size();
+    if (n == 0 || functions.empty() || functions.size() % n != 0)
+        throw std::invalid_argument("components, and a number of each in every operator");
+    const std::size_t count = functions.size() / n;
+    if (!pairs.empty() && pairs.size() != count * of_pairs)
+        throw std::invalid_argument("a number of each pair of projectors in every operator");
+    // the part of the projectors comes in rows of its own after the components
+    extra_ = pairs.empty() ? 0 : count;
+    const std::size_t rows = n + extra_;
+    std::vector<Complex> all(count * rows, kZero);
+    std::ranges::copy(functions, all.begin());
+    for (std::size_t i = 0; i < extra_; ++i) all[(n + i) * count + i] = kOne;
+    operators_.upload(all.data(), all.size());
+    std::vector<Complex> added(pairs.empty() ? 0 : rows * of_pairs, kZero);
+    for (std::size_t e = 0; e < (pairs.empty() ? 0 : of_pairs); ++e)
+        std::ranges::copy(pairs.subspan(e * count, count), added.begin() + static_cast<std::ptrdiff_t>(e * rows + n));
+    pair_rows_.upload(added.data(), added.size());
+    set_components(std::move(components));
+    frequencies_.clear();
+    others_.clear();
+    x_.resize(count * count);
+    x_.zero();
+}
+
+void Rpa::add_transverse(std::span<const int> first, std::span<const int> second, std::span<const Int3> shifts,
+                         std::span<const double> scales) {
+    MDAPY_SPAN("rpa_add_transverse");
+    if (!overlaps_.empty()) throw std::logic_error("the transverse response takes no overlap");
+    if (scales.size() != first.size()) throw std::invalid_argument("a scale for each pair of points");
+    const std::size_t rows = size(), count = operators_.size() / rows;
+    const int c = static_cast<int>(count), r = static_cast<int>(rows);
+    for (const Slot& s : slots_)
+        if (s.slopes.size() != s.energies.size()) throw std::logic_error("the slopes of the occupations come first");
+    DeviceArray<Complex> elements, weighed;
+    DeviceArray<double> weights;
+    std::vector<double> w;
+    const auto visit = [&](std::size_t i, const Point&, const Point&, const Slot& sp, const Slot& sq, int k, int ca,
+                           int j, int cb, const Complex* rho) {
+        const std::size_t pairs = static_cast<std::size_t>(ca) * static_cast<std::size_t>(cb);
+        w.resize(pairs);
+        for (std::size_t t = 0; t < pairs; ++t) {
+            const std::size_t u = static_cast<std::size_t>(k) + t % static_cast<std::size_t>(ca);
+            const std::size_t v = static_cast<std::size_t>(j) + t / static_cast<std::size_t>(ca);
+            const double d = sp.energies[u] - sq.energies[v];
+            w[t] = scales[i] * (std::abs(d) < kSameLevel ? 0.5 * (sp.slopes[u] + sq.slopes[v])
+                                                         : (sp.occupations[u] - sq.occupations[v]) / d);
+        }
+        weights.assign(w.data(), w.size());
+        elements.reserve(count * pairs);
+        weighed.reserve(count * pairs);
+        const int p = ca * cb;
+        blas_.gemm(Op::N, Op::N, c, p, r, kOne, operators_.data(), c, rho, r, kZero, elements.data(), c);
+        weigh_kernel<<<blocks(count * pairs), kThreads>>>(count, p, weights.data(), elements.data(), weighed.data());
+        check_cuda(cudaGetLastError(), "the weights of the response");
+        blas_.gemm(Op::N, Op::C, c, c, p, kOne, weighed.data(), c, elements.data(), c, kOne, x_.data(), c);
+    };
+    // the pairs with electrons in the first band, then those with them in the second alone
+    each_pairs(0, first, second, shifts, visit, Bands{}, Bands{.part = Part::kept}, 1);
+    each_pairs(0, first, second, shifts, visit, Bands{.part = Part::empty}, Bands{.part = Part::held}, 1);
 }
 
 std::vector<Complex> Rpa::combine(std::span<const Complex> coefficients) {

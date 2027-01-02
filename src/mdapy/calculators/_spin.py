@@ -259,7 +259,7 @@ class SpinHamiltonian(Calculator):
 
     Parameters
     ----------
-    exchange : (float64, float64, float64), tuple of numpy.ndarray or Exchange
+    exchange : (float64, float64, float64), tuple of numpy.ndarray, Exchange or PairExchange
         The exchange J of a pair with its distance r, every pair counted
         twice in the energy. Three numbers a (eV), b and d (Å) give the
         Bethe-Slater curve 4 a (r/d)² (1 - b (r/d)²) exp(-(r/d)²), a half
@@ -274,7 +274,9 @@ class SpinHamiltonian(Calculator):
         ``type`` of the atom and of the neighbor, for any when left out. A
         bond may be given from one end or from both; a pair takes the bond
         within 0.1 Å of its vector, or none. The ``Exchange`` of
-        ``mdapy.properties.magnetism.exchange`` gives such bonds.
+        ``mdapy.properties.magnetism.exchange`` gives such bonds, and the
+        ``PairExchange`` of ``mdapy.properties.magnetism.pair_exchange`` those
+        of its column ``J`` between the types of its ``system``.
     cutoff : float64
         The largest distance of pairs that interact, in Å.
     offset : bool, optional
@@ -361,6 +363,13 @@ class SpinHamiltonian(Calculator):
         self.__offset = 1.0 if offset else 0.0
         if all(hasattr(exchange, name) for name in ("vectors", "couplings", "cell")):
             exchange = (exchange.vectors @ exchange.cell, 1e-3 * exchange.couplings)
+        elif all(hasattr(exchange, name) for name in ("bonds", "shells", "sum_rule")):
+            frame = exchange.bonds
+            exchange = (
+                frame.select("x", "y", "z").to_numpy(),
+                1e-3 * frame["J"].to_numpy(),
+                frame.select("first", "second").to_numpy() + 1,
+            )
         # the bonds of the exchange, and those of the DMI
         self.__bonds: tuple | None = None
         self.__dmi = None if dmi is None else _bonds_of("dmi", dmi, False)
@@ -399,8 +408,8 @@ class SpinHamiltonian(Calculator):
         else:
             raise InvalidParameter(
                 "exchange is (a, b, d) of the Bethe-Slater curve, (distances, "
-                "couplings) of shells, (vectors, couplings[, types]) of bonds or an "
-                f"Exchange, not {exchange!r}"
+                "couplings) of shells, (vectors, couplings[, types]) of bonds, an "
+                f"Exchange or a PairExchange, not {exchange!r}"
             )
         k = np.asarray(anisotropy, dtype=float)
         if k.ndim > 1 or k.size == 0 or not np.isfinite(k).all():

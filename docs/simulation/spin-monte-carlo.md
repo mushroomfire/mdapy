@@ -81,8 +81,8 @@ Six shells are too few for a prediction. With all ten shells of the paper the cr
 1050 K. The paper finds 1414 K in the mean field and 950 K in the random phase approximation, and
 iron has 1043 K in experiment.
 
-To use your own exchange interactions, pass the result of [`exchange`](../dft/exchange.md) directly:
-`SpinHamiltonian(result, cutoff)`.
+To use your own exchange interactions, pass the result of [`exchange`](../dft/exchange.md) or of
+[`pair_exchange`](../dft/pair-exchange.md) directly: `SpinHamiltonian(result, cutoff)`.
 
 ## Anisotropy at a temperature
 

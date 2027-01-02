@@ -99,6 +99,8 @@ of silicon. [The DFT calculator](dft.md) explains every parameter.
   supercell. `spin_spiral`
 - **[Exchange interactions](exchange.md)** How strongly the moments of a ferromagnet couple,
   its spin waves and its Curie temperature. `exchange`
+- **[Exchange between all magnetic atoms](pair-exchange.md)** The same for antiferromagnets, ferrimagnets
+  and alloys with several magnetic atoms in the cell, from one calculation. `pair_exchange`
 - **[Dzyaloshinskii–Moriya interaction](dmi.md)** What twists the moments of a
   ferromagnet without inversion symmetry. `spiralization`
 - **[Magnetic anisotropy](magnetic-anisotropy.md)** How the energy depends on the direction

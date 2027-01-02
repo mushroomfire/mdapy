@@ -2,11 +2,12 @@
 
 <p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#exchange-interactions)</p>
 
-`exchange` computes the exchange interactions J of a ferromagnet, which a [spin-lattice
-model](../simulation/spin-lattice.md) or a [Monte Carlo
-simulation](../simulation/spin-monte-carlo.md) of the magnet takes as input:
-`SpinHamiltonian(result, cutoff)`. It also returns the stiffness of the spin waves and the Curie temperature in two
-approximations, the mean field and the random phase approximation.
+`exchange` computes the exchange interactions J of a ferromagnet with one magnetic atom in
+the cell. A [spin-lattice model](../simulation/spin-lattice.md) or a [Monte Carlo
+simulation](../simulation/spin-monte-carlo.md) of the magnet takes them as input:
+`SpinHamiltonian(result, cutoff)`. `exchange` also returns the stiffness of the spin waves and the Curie temperature
+in two approximations, the mean field and the random phase approximation. For antiferromagnets
+and other magnets with several magnetic atoms in the cell, use [`pair_exchange`](pair-exchange.md).
 
 To find J, `exchange` turns the moments into flat [spin spirals](spin-spirals.md) and
 computes their energies on a mesh of wave vectors through Γ. The interactions J are those
@@ -177,8 +178,9 @@ moment in the sphere falls from 2.3 Bohr magnetons in the ferromagnet to 1.8 at 
 at H. The J of `exchange` describe the energies of flat spirals whose moments relax in
 size. [Rosengaard and Johansson (1997)](../reference/references.md#rosengaard1997) also
 took theirs from spirals computed with DFT. The J of `exchange` are not the ones for small
-rotations of the moments of the ferromagnet, which the Green function method of [Pajda et
-al. (2001)](../reference/references.md#pajda2001) gives. `moment_change` tells how large
+rotations of the moments of the ferromagnet. Those come from
+[`pair_exchange`](pair-exchange.md#why-exchange-gives-other-numbers) or from the Green function method of
+[Pajda et al. (2001)](../reference/references.md#pajda2001). `moment_change` tells how large
 the change is, and `exchange` warns above 10 %.
 
 ## Energies of single spirals

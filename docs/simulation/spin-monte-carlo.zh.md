@@ -69,7 +69,7 @@ with plot.style():
 
 六个壳层不足以作出预测。用论文中全部十个壳层时，交点移到约 1050 K。论文用平均场得到 1414 K，用无规相近似得到 950 K；铁的实验值是 1043 K。
 
-要用自己计算的交换相互作用，直接传入 [`exchange`](../dft/exchange.md) 的结果：`SpinHamiltonian(result, cutoff)`。
+要用自己计算的交换相互作用，直接传入 [`exchange`](../dft/exchange.md) 或 [`pair_exchange`](../dft/pair-exchange.md) 的结果：`SpinHamiltonian(result, cutoff)`。
 
 ## 某一温度下的各向异性 { #anisotropy-at-a-temperature }
 
@@ -268,4 +268,4 @@ run.systems[-1]  # 沿立方体对角线的螺旋
 !!! quote "请引用"
     热浴法请引用 [Miyatake 等 (1986)](../reference/references.md#miyatake1986)，过弛豫请引用 [Creutz (1987)](../reference/references.md#creutz1987)，给出 `direction` 时请引用 [Asselin 等 (2010)](../reference/references.md#asselin2010)。
 
-<!-- translated from bcd0b6282d6d -->
+<!-- translated from ab4daefafd22 -->

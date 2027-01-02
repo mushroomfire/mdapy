@@ -77,6 +77,7 @@ hide:
 - **[非共线磁性与自旋轨道耦合](noncollinear.md)** 磁矩可以指向任意方向，自旋可以与电子的轨道运动耦合。`magmoms` 用矢量给出，`spin_orbit`
 - **[自旋螺旋](spin-spirals.md)** 不用超胞，计算任意波矢的自旋螺旋的能量。`spin_spiral`
 - **[交换相互作用](exchange.md)** 铁磁体的磁矩之间耦合有多强，以及自旋波和居里温度。`exchange`
+- **[所有磁性原子之间的交换作用](pair-exchange.md)** 用于晶胞中有几个磁性原子的反铁磁体、亚铁磁体和合金，只需一次自洽计算。`pair_exchange`
 - **[Dzyaloshinskii–Moriya 相互作用](dmi.md)** 在没有反演对称性的铁磁体中，是这种相互作用让相邻磁矩彼此偏转。`spiralization`
 - **[磁各向异性](magnetic-anisotropy.md)** 能量怎样随磁化方向变化。`magnetic_anisotropy`
 
@@ -174,4 +175,4 @@ flowchart TB
 
 DFT 的结果与势函数的结果形式相同，所以用法也相同，可以用于[能量最小化](../simulation/minimize.md)、[分子动力学](../simulation/running.md)、[性质计算](../properties/index.md)和[训练集](../mlip/index.md)。电子结构的结果有两种：表格和数组可以直接[画图](../analysis/visualization/plots.md)，`VolumetricField` 网格数据可以画成[等值面](../analysis/isosurface.md)，也可以写入文件。[从 DFT 得到势函数](../examples/dft-potential.md)这个例子从准备结构、标注开始，一直做到训练出势函数。
 
-<!-- translated from 7eea6528f684 -->
+<!-- translated from 685762630521 -->

@@ -634,6 +634,12 @@ stability of nickel oxide: An LSDA+U study, *Phys. Rev. B* **57**, 1505 (1998).
 [doi:10.1103/PhysRevB.57.1505](https://doi.org/10.1103/PhysRevB.57.1505)
 { #dudarev1998 }
 
+**dos Santos et al. (2026).** F. J. dos Santos, L. Binci, G. Menichetti, R. Mahajan, N. Marzari
+and I. Timrov, Comparative study of magnetic exchange parameters and magnon dispersions in NiO
+and MnO from first principles, *Phys. Rev. B* **113**, 024427 (2026).
+[doi:10.1103/gtxm-6vtg](https://doi.org/10.1103/gtxm-6vtg)
+{ #dossantos2026 }
+
 **Duffy and Rutherford (2007).** D. M. Duffy and A. M. Rutherford, Including the
 effects of electronic stopping and electron–ion interactions in radiation damage
 simulations, *J. Phys.: Condens. Matter* **19**, 016207 (2007).
@@ -1161,6 +1167,11 @@ atomistic-continuum modeling of short-pulse laser melting and disintegration of 
 films, *Phys. Rev. B* **68**, 064114 (2003).
 [doi:10.1103/PhysRevB.68.064114](https://doi.org/10.1103/PhysRevB.68.064114)
 { #ivanov2003 }
+
+**Jacobsson et al. (2013).** A. Jacobsson, B. Sanyal, M. Ležaić and S. Blügel, Exchange
+parameters and adiabatic magnon energies from spin-spiral calculations, *Phys. Rev. B* **88**,
+134427 (2013). [doi:10.1103/PhysRevB.88.134427](https://doi.org/10.1103/PhysRevB.88.134427)
+{ #jacobsson2013 }
 
 **Janak (1978).** J. F. Janak, Proof that ∂E/∂nᵢ = ε in density-functional theory,
 *Phys. Rev. B* **18**, 7165 (1978).
@@ -2200,6 +2211,11 @@ Marzari, Breakdown of optical phonons' splitting in two-dimensional materials,
 *Nano Lett.* **17**, 3758 (2017).
 [doi:10.1021/acs.nanolett.7b01090](https://doi.org/10.1021/acs.nanolett.7b01090)
 { #sohier2017 }
+
+**Solovyev (2021).** I. V. Solovyev, Exchange interactions and magnetic force theorem,
+*Phys. Rev. B* **103**, 104428 (2021).
+[doi:10.1103/PhysRevB.103.104428](https://doi.org/10.1103/PhysRevB.103.104428)
+{ #solovyev2021 }
 
 **Song et al. (2024).** K. Song et al., General-purpose machine-learned
 potential for 16 elemental metals and their alloys, *Nat. Commun.* **15**,

@@ -301,11 +301,13 @@ class Calls:
             total += np.einsum("ab,abxyz->xyz", smaller, np.abs(rho) ** 2)
         return total
 
-    def begin(self, components, roots, frequencies, zero):
-        self.g, self.w, self.zero = components, frequencies, zero
+    def begin(self, components, roots, frequencies, zero, others=()):
+        self.g, self.zero = components, zero
+        self.count = len(frequencies)
+        self.w = np.append(1j * np.asarray(frequencies), others)
         self.roots = math.sqrt(4 * math.pi) * roots
         size = len(roots) + 3 * zero
-        self.x = np.zeros((len(frequencies), size, size), dtype=complex)
+        self.x = np.zeros((len(self.w), size, size), dtype=complex)
         self.transitions = np.zeros((3, 3))
 
     def add(self, spin, first, second, shifts, scale):
@@ -323,7 +325,7 @@ class Calls:
                 part = np.einsum("ab,abx,aby->xy", weight, head, head.conj())
                 self.transitions += scale * part.real
             for x, w in zip(self.x, self.w):
-                factor = scale * weight / (d**2 + w**2)
+                factor = scale * weight / (d**2 - w**2)
                 # by columns, as that of the GPU
                 x += np.einsum("ab,abg,abh->hg", factor, rows, rows.conj())
 
@@ -352,6 +354,54 @@ class Calls:
             np.reshape(x, shape if i < 2 else (*shape, extra, extra))
             for i, x in enumerate(out)
         )
+
+    def screen(self, counts, windows, combinations, directions):
+        """The inverse of the whole matrix along each direction of q."""
+        extra, n = 3 * self.zero, len(self.g)
+        self.left = np.zeros((len(self.w), len(combinations), n, n), dtype=complex)
+        tensors = []
+        for c, (size, window) in enumerate(zip(counts, windows)):
+            t = np.concatenate([np.ones(extra), window[:size]])
+            for f, x in enumerate(self.x):
+                x = np.eye(extra + size) + x.T[: extra + size, : extra + size] * np.outer(t, t)  # fmt: skip
+                body = x[extra:, extra:]
+                found = np.zeros_like(body)
+                if self.zero:
+                    for *q, share in directions:
+                        along = np.block([
+                            [q @ x[:3, :3] @ q, q @ x[:3, 3:]],
+                            [(x[3:, :3] @ q)[:, None], body],
+                        ])  # fmt: skip
+                        found += share * np.linalg.inv(along)[1:, 1:]
+                    inner = np.linalg.solve(body, x[3:, :3])
+                    tensors.append((x[:3, :3] - x[:3, 3:] @ inner).T)
+                else:
+                    found = np.linalg.inv(body)
+                found = (found - np.eye(size)) * np.outer(window[:size], window[:size])
+                for k, share in enumerate(combinations[:, c]):
+                    self.left[f, k, :size, :size] += share * found
+        return np.reshape(tensors, (len(counts), -1, 3, 3))
+
+    def elements(self, states, shift, components, phases, conjugate, low, high):
+        spin, i, j, first, count = states
+        shape = self.exchange_grid
+        _, b, rho, _ = self._pairs(spin, i, j, shift, shape)
+        rows = rho[first : first + count][(..., *np.mod(components, shape).T)]
+        rows = (rows.conj() if conjugate else rows) * phases * self.roots
+        m = np.einsum("nmg,fkgh,nmh->fkmn", rows.conj(), self.left, rows, optimize=True)
+        m = m.real
+        return m[: self.count].ravel(), m[self.count :, :, low:high].ravel()
+
+    def exchange_of(self, states, shift, v):
+        spin, i, j, first, count = states
+        _, b, rho, _ = self._pairs(spin, i, j, shift, self.exchange_grid)
+        squares = np.abs(rho[first : first + count, b["f"] > 0]) ** 2
+        return np.einsum("nmxyz,xyz->n", squares, v.reshape(self.exchange_grid))
+
+    def expectations(self, states, v):
+        spin, i, _, first, count = states
+        boxes = self._bands(spin, i, np.zeros(3, dtype=int), self.grid)[1]
+        return (np.abs(boxes[first : first + count]) ** 2 * v.reshape(self.grid)).mean((1, 2, 3))  # fmt: skip
 
     def begin_spectrum(self, components, nodes, pairs=None):
         assert (pairs is None) == (self.overlaps is None)

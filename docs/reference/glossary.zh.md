@@ -351,6 +351,8 @@
 | 能量损失、等离激元（energy loss, plasmon） | 快电子或 X 射线光子在动量转移 **q** 处交给晶体价电子的能量：即损失函数 −Im 1/ε(**q**, E)，其中的尖峰是等离激元，即全部电子的集体振荡（`EnergyLoss`，来自 `ElectronicStructure.energy_loss`）。见[有限动量的能量损失](../dft/energy-loss.md) |
 | 电子的动态结构因子（dynamic structure factor of the electrons） | S(**q**, E)，每个晶胞，单位 1/eV，表示晶胞中的电子吸收动量 **q** 和能量 E 的概率；可用 X 射线和快电子测量（`EnergyLoss.structure_factor`）。原子的动态结构因子是 `DynamicStructureFactor` |
 | RPA 能量、精确交换（RPA energy, exact exchange） | 把泛函的交换和关联换成占据能带的精确交换和无规相近似（RPA）关联后的晶胞能量；RPA 关联由独立电子在虚频率下的响应得到，包含范德华吸引；使用 PBE 能带时记作 (EXX+RPA)@PBE（`RPAEnergy`，来自 `ElectronicStructure.rpa`）。见[精确交换与 RPA 能量](../dft/rpa.md) |
+| 准粒子能量、GW（quasiparticle energy, GW） | 晶体从某条能带失去一个电子或得到一个电子的能量，也就是光电子能谱测量的量；两个带边的能量之差就是带隙。GW 近似从泛函的能带出发（G<sub>0</sub>W<sub>0</sub>@PBE），由精确交换和其他电子的屏蔽响应算出它（`QuasiparticleEnergies`，来自 `ElectronicStructure.gw`）。见[GW 准粒子能量](../dft/gw.md) |
+| 重整化因子 Z（renormalization） | 加入或移走的电子留在准粒子中的份额，其余部分变成其他电子的激发（`QuasiparticleEnergies.renormalization`）。见[可疑的能量](../dft/gw.md#doubtful-energies) |
 | 自由载流子、等离子体频率、阻尼（free carriers, plasma frequency, damping） | 金属费米面处的电子，受电场加速；ω<sub>p</sub>² 衡量它们的数量和轻重，阻尼 ħ/τ 衡量它们失去动量的快慢。见[光学谱](../dft/dielectric-function.md#the-damping-of-a-metal) |
 | 动力学矩阵（dynamical matrix） | 晶胞能量对两个原子位移的二阶导数，位移随波矢 **q** 在晶胞间变化，即力常数的傅里叶和；除以质量后其本征值是 **q** 处声子频率的平方 |
 | 波矢小群（small group of a wave vector） | 把波矢 **q** 变为其自身（相差一个倒格矢）的晶体操作；连同把它变为 −**q** 的操作（时间反演带回），它们把响应在 **q** 处的电子波矢和位移原子联系起来，使 `ElectronicStructure.phonons` 只需求解彼此不相关的部分。见[电子结构](../dft/electronic-structure.md#results)。 |
@@ -693,4 +695,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 575a5f7e1370 -->
+<!-- translated from f57b69f984b0 -->

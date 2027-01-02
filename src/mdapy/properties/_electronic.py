@@ -36,6 +36,7 @@ from mdapy.properties._bonding import CrystalOrbitalPopulations
 from mdapy.properties._electron_phonon import ElectronPhononCoupling
 from mdapy.properties._energy_loss import EnergyLoss
 from mdapy.properties._field_gradients import FieldGradients, _field_gradients
+from mdapy.properties._gw import QuasiparticleEnergies
 from mdapy.properties._hot_electrons import (
     _LEAST,
     HotElectrons,
@@ -1839,6 +1840,105 @@ class ElectronicStructure:
                     "error", "exchange", "correlation", "semilocal", "cutoffs",
                     "correlations", "frequencies", "dielectric", "mesh",
                     "exchange_mesh", "bands",
+                )
+            },
+        )  # fmt: skip
+
+    def gw(
+        self,
+        kpoints: ArrayLike | None = None,
+        bands: ArrayLike | None = None,
+        *,
+        mesh: int | ArrayLike | None = None,
+        cutoff: float | None = None,
+    ) -> QuasiparticleEnergies:
+        """The quasiparticle energies of a crystal with a gap in the one-shot GW
+        approximation, on the bands of the self-consistent field, all those of its
+        plane waves.
+
+        Parameters
+        ----------
+        kpoints : array_like, optional
+            (K, 3) float64 or one of (3,) wave vectors of ``mesh``, fractions of
+            the reciprocal lattice vectors. Default those that no symmetry of
+            the crystal relates.
+        bands : array_like, optional
+            (2,) int32 the first and the last band, counted from 0. Default the
+            four highest occupied and the four lowest empty ones.
+        mesh : int32 or array_like, optional
+            Number of wave vectors along each reciprocal lattice vector, one
+            count or (3,) int32, of a mesh through Γ. Default that of the
+            self-consistent field.
+        cutoff : float64, optional
+            Largest kinetic energy in eV of the plane waves of the response,
+            at most two thirds of ``encut``. Default half of ``encut``.
+
+        Returns
+        -------
+        QuasiparticleEnergies
+            The energies, their parts and their uncertainty.
+
+        Warns
+        -----
+        UserWarning
+            For energies beside the gap that are doubtful: less than 0.6 of the
+            state is in the quasiparticle, or the equation has several
+            solutions.
+
+        Raises
+        ------
+        InvalidParameter
+            For a metal, a wave vector that is not one of ``mesh``, bands or a
+            cutoff that there are not, a cell that does not fit the GPU, a
+            pseudopotential with d or f electrons but not the others of their
+            shell, or with ultrasoft or PAW pseudopotentials, r2SCAN, HSE06,
+            an electron temperature, spinors, constrained moments, a total
+            magnetization, the dipole correction, DFT+U, an excited state or
+            a cell with a charge.
+        """
+        fixed = self.__fixed
+        calculator = self.__calculator
+        calculator._check_response(fixed, "gw")
+        counts = fixed["mesh"] if mesh is None else _repeat(mesh, "mesh")
+        if kpoints is not None:
+            kpoints = np.atleast_2d(np.asarray(kpoints, dtype=float))
+            if kpoints.ndim != 2 or kpoints.shape[1] != 3 or len(kpoints) == 0:
+                raise InvalidParameter("kpoints are (K, 3) wave vectors")
+        if bands is not None:
+            found = np.asarray(bands)
+            if found.shape != (2,) or (found != np.rint(found)).any():
+                raise InvalidParameter("bands are the first and the last band")
+            bands = (int(found[0]), int(found[1]))
+        found = calculator._gw(fixed, counts, kpoints, bands, cutoff)
+        told = found["told"]
+        if told:
+            _, k, band = told[0]
+            least = float(found["renormalization"].min())
+            warnings.warn(
+                f"{len(told)} of {found['energies'].size} energies are doubtful, "
+                f"the first of band {band} at "
+                f"{np.round(found['kpoints'][k], 4).tolist()}: less than 0.6 of the "
+                f"state is in the quasiparticle (the least is {least:.2f}), or the "
+                "equation has several solutions. self_energy shows them; a finer "
+                "mesh may change them",
+                stacklevel=2,
+            )
+        fermi = self.fermi
+        return QuasiparticleEnergies(
+            energies=found["energies"] - fermi,
+            kohn_sham=found["kohn_sham"] - fermi,
+            occupied=found["held"],
+            fermi=fermi,
+            _tables=tuple(
+                tuple(tuple((e - fermi, x) for e, x in k) for k in of_spin)
+                for of_spin in found["tables"]
+            ),
+            **{
+                name: found[name]
+                for name in (
+                    "errors", "exchange", "correlation", "semilocal",
+                    "renormalization", "doubtful", "kpoints", "bands", "mesh",
+                    "cutoffs", "dielectric",
                 )
             },
         )  # fmt: skip

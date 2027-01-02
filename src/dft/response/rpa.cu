@@ -125,6 +125,65 @@ __global__ void wings_kernel(std::size_t m, std::size_t rows, const double* t, c
     out[k] = make_cuDoubleComplex(t[j] * v.x, t[j] * v.y);
 }
 
+// out_p = d_p a_p of the columns, d complex
+__global__ void weigh_complex_kernel(std::size_t rows, int pairs, const Complex* d, const Complex* a, Complex* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= rows * static_cast<std::size_t>(pairs)) return;
+    out[i] = cuCmul(d[i / rows], a[i]);
+}
+
+// out (m, 3) = t_i x(3 + i, j), the wings on the other side
+__global__ void sides_kernel(std::size_t m, std::size_t rows, const double* t, const Complex* x, Complex* out) {
+    const std::size_t k = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (k >= 3 * m) return;
+    const std::size_t i = k % m, j = k / m;
+    const Complex v = x[j * rows + 3 + i];
+    out[k] = make_cuDoubleComplex(t[i] * v.x, t[i] * v.y);
+}
+
+// each of the sums of matrices (n, n) += c_s t_i t_j (a(i, j) - 1), a (m, m)
+__global__ void combine_kernel(std::size_t m, std::size_t n, std::size_t sums, const double* c, const double* t,
+                               const Complex* a, Complex* out) {
+    const std::size_t k = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (k >= m * m) return;
+    const std::size_t i = k % m, j = k / m;
+    const double f = t[i] * t[j], re = f * (a[k].x - (i == j ? 1.0 : 0.0)), im = f * a[k].y;
+    for (std::size_t s = 0; s < sums; ++s) {
+        Complex& x = out[(s * n + j) * n + i];
+        x = make_cuDoubleComplex(x.x + c[s] * re, x.y + c[s] * im);
+    }
+}
+
+// out = roots_g phase_g rho or its conjugate
+__global__ void columns_kernel(std::size_t n, std::size_t columns, const Complex* rho, const double* roots,
+                               const Complex* phases, bool conjugate, Complex* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= n * columns) return;
+    const Complex x = cuCmul(phases[i % n], make_cuDoubleComplex(rho[i].x, conjugate ? -rho[i].y : rho[i].y));
+    const double f = roots[i % n];
+    out[i] = make_cuDoubleComplex(f * x.x, f * x.y);
+}
+
+// sum_i v_i Re(conj(a_i) b_i) of a part of a column, a block each: parts
+// beyond one another, the columns the slower
+__global__ void sums_kernel(std::size_t rows, std::size_t parts, std::size_t length, const Complex* a, const Complex* b,
+                            const double* v, double* out) {
+    __shared__ double shares[kThreads];
+    const std::size_t column = blockIdx.x / parts, from = blockIdx.x % parts * length;
+    const std::size_t to = from + length < rows ? from + length : rows;
+    const Complex *x = a + column * rows, *y = b + column * rows;
+    double sum = 0.0;
+    for (std::size_t i = from + threadIdx.x; i < to; i += kThreads) {
+        const double product = x[i].x * y[i].x + x[i].y * y[i].y;
+        sum += v == nullptr ? product : v[i] * product;
+    }
+    shares[threadIdx.x] = sum;
+    __syncthreads();
+    if (threadIdx.x != 0) return;
+    for (int t = 1; t < kThreads; ++t) sum += shares[t];
+    out[blockIdx.x] = sum;
+}
+
 // the identity (n, n)
 __global__ void identity_kernel(std::size_t n, Complex* out) {
     const std::size_t k = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
@@ -413,17 +472,19 @@ void Rpa::set_components(std::vector<Int3> components) {
     if (pair_fft_ == nullptr || pair_fft_->grid() != grid) pair_fft_ = std::make_unique<Fft>(grid, kernels_);
 }
 
-void Rpa::begin(std::vector<Int3> components, std::vector<double> roots, std::vector<double> frequencies, bool zero) {
+void Rpa::begin(std::vector<Int3> components, std::vector<double> roots, std::vector<double> frequencies, bool zero,
+                std::vector<Complex> others) {
     if (roots.size() != components.size() || components.empty() || frequencies.empty())
         throw std::invalid_argument("components with a root each, and frequencies");
     extra_ = zero ? 3 : 0;
     set_components(std::move(components));
     roots_host_ = std::move(roots);
     frequencies_ = std::move(frequencies);
+    others_ = std::move(others);
     transitions_.fill(0.0);
     for (double& r : roots_host_) r *= std::sqrt(4.0 * std::numbers::pi);
     roots_.upload(roots_host_.data(), roots_host_.size());
-    x_.resize(size() * size() * frequencies_.size());
+    x_.resize(size() * size() * (frequencies_.size() + others_.size()));
     x_.zero();
 }
 
@@ -437,7 +498,7 @@ void Rpa::projected(const Slot& s, const Point& p, int count, DeviceArray<Comple
 
 template <class Visit>
 void Rpa::each_pairs(int spin, std::span<const int> first, std::span<const int> second, std::span<const Int3> shifts,
-                     Visit&& visit) {
+                     Visit&& visit, Bands bands) {
     if (components_.empty()) throw std::logic_error("the components come before the pairs");
     if (second.size() != first.size() || shifts.size() != first.size())
         throw std::invalid_argument("a second point and a shift for each first one");
@@ -456,7 +517,8 @@ void Rpa::each_pairs(int spin, std::span<const int> first, std::span<const int> 
     for (std::size_t i = 0; i < first.size(); ++i) {
         const Point &p = mesh_.at(static_cast<std::size_t>(first[i])), &q = mesh_.at(static_cast<std::size_t>(second[i]));
         const Slot &sp = slot_of(spin, p), &sq = slot_of(spin, q);
-        const int na = static_cast<int>(std::min<std::size_t>(most, static_cast<std::size_t>(sp.held)));
+        const int count_first = bands.count < 0 ? sp.held : bands.count, end = bands.from + count_first;
+        const int na = static_cast<int>(std::min<std::size_t>(most, static_cast<std::size_t>(count_first)));
         if (na == 0) continue;
         const int nb = static_cast<int>(std::min<std::size_t>(std::max<std::size_t>(1, most / static_cast<std::size_t>(na)),
                                                               static_cast<std::size_t>(sq.kept)));
@@ -466,13 +528,13 @@ void Rpa::each_pairs(int spin, std::span<const int> first, std::span<const int> 
         pairs.reserve(points * room);
         rho.reserve(n * room);
         if (augmented) {
-            projected(sp, p, sp.held, bra);
+            projected(sp, p, end, bra);
             projected(sq, q, sq.kept, ket);
             products.reserve(left_.size() * room);
             whole.reserve(rows * room);
         }
-        for (int k = 0; k < sp.held; k += na) {
-            const int ca = std::min(na, sp.held - k);
+        for (int k = bands.from; k < end; k += na) {
+            const int ca = std::min(na, end - k);
             in_boxes(sp, p, Int3{0, 0, 0}, k, ca, fft, a.data());
             for (int j = 0; j < sq.kept; j += nb) {
                 const int cb = std::min(nb, sq.kept - j), count = ca * cb;
@@ -507,7 +569,7 @@ void Rpa::add(int spin, std::span<const int> first, std::span<const int> second,
     MDAPY_SPAN("rpa_add");
     if (!overlaps_.empty()) throw std::logic_error("the energy takes no augmentation");
     const std::size_t n = components_.size(), rows = size(), nf = frequencies_.size();
-    DeviceArray<Complex> left, right, head, bra, ket, product;
+    DeviceArray<Complex> left, right, head, bra, ket, product, factors;
     DeviceArray<double> weights;
     const double root = std::sqrt(4.0 * std::numbers::pi);
     each_pairs(spin, first, second, shifts, [&](std::size_t i, const Point& p, const Point& q, const Slot& sp,
@@ -572,6 +634,20 @@ void Rpa::add(int spin, std::span<const int> first, std::span<const int> second,
             blas_.gemm(Op::N, Op::C, r, r, count, kOne, right.data(), r, left.data(), r, kOne,
                        x_.data() + f * rows * rows, r);
         }
+        std::vector<Complex> z(others_.empty() ? 0 : pairs_here);
+        for (std::size_t f = 0; f < others_.size(); ++f) {
+            const Complex square = cuCmul(others_[f], others_[f]);
+            for (std::size_t t = 0; t < pairs_here; ++t)
+                z[t] = cuCdiv(make_cuDoubleComplex(scale * g[t] * d[t], 0.0),
+                              make_cuDoubleComplex(d[t] * d[t] - square.x, -square.y));
+            factors.assign(z.data(), z.size());
+            weigh_complex_kernel<<<blocks(rows * pairs_here), kThreads>>>(rows, count, factors.data(), left.data(),
+                                                                         right.data());
+            check_cuda(cudaGetLastError(), "the weights of the response");
+            const int r = static_cast<int>(rows);
+            blas_.gemm(Op::N, Op::C, r, r, count, kOne, right.data(), r, left.data(), r, kOne,
+                       x_.data() + (nf + f) * rows * rows, r);
+        }
     });
 }
 
@@ -585,6 +661,7 @@ void Rpa::begin_spectrum(std::vector<Int3> components, std::vector<double> nodes
     extra_ = rows - components.size();
     set_components(std::move(components));
     frequencies_ = std::move(nodes);
+    others_.clear();
     x_.resize(size() * size() * frequencies_.size());
     x_.zero();
 }
@@ -723,6 +800,246 @@ RpaDeterminants Rpa::determinants(std::span<const int> counts, std::span<const d
                     out.head.push_back((i == j ? 1.0 : 0.0) + corner[3 * j + i].x - screened);
                 }
         }
+    }
+    return out;
+}
+
+std::vector<Complex> Rpa::screen(std::span<const int> counts, std::span<const double> windows,
+                                 std::span<const double> combinations, std::span<const double> directions) {
+    MDAPY_SPAN("rpa_screen");
+    const std::size_t n = components_.size(), rows = size(), nf = frequencies_.size() + others_.size();
+    if (counts.empty() || windows.size() != counts.size() * n) throw std::invalid_argument("a window of every component for each cutoff");
+    if (combinations.empty() || combinations.size() % counts.size() != 0)
+        throw std::invalid_argument("a coefficient for each cutoff in every sum");
+    if (directions.size() % 4 != 0 || (extra_ > 0 && directions.empty()))
+        throw std::invalid_argument("at q = 0 directions with a weight each");
+    if (x_.size() != rows * rows * nf) throw std::logic_error("no response to screen with");
+    sums_ = combinations.size() / counts.size();
+    screened_.resize(n * n * sums_ * nf);
+    screened_.zero();
+    std::vector<Complex> tensors;
+    DeviceArray<Complex> matrix(n * n), square(n * n), back(n * n), inverse(n * n), unit(n * n);
+    DeviceArray<Complex> rights, lefts, after, before, turned, corner;
+    DeviceArray<double> t, c_of;
+    for (std::size_t c = 0; c < counts.size(); ++c) {
+        if (counts[c] < 1 || static_cast<std::size_t>(counts[c]) > n)
+            throw std::invalid_argument("a cutoff holds one component or more, and no more than there are");
+        const std::size_t m = static_cast<std::size_t>(counts[c]);
+        const int mm = counts[c];
+        t.assign(windows.data() + c * n, m);
+        std::vector<double> coefficients(sums_);
+        for (std::size_t s = 0; s < sums_; ++s) coefficients[s] = combinations[s * counts.size() + c];
+        c_of.assign(coefficients.data(), sums_);
+        identity_kernel<<<blocks(m * m), kThreads>>>(m, unit.data());
+        for (std::size_t f = 0; f < nf; ++f) {
+            const Complex* x = x_.data() + f * rows * rows;
+            windowed_kernel<<<blocks(m * m), kThreads>>>(m, extra_, rows, t.data(), x, matrix.data());
+            check_cuda(cudaGetLastError(), "the response within a cutoff");
+            // A = 1 + X is not Hermitian off the imaginary axis: A^H A = R^H R,
+            // and A^-1 = R^-1 (A R^-1)^H
+            blas_.gemm(Op::C, Op::N, mm, mm, mm, kOne, matrix.data(), mm, matrix.data(), mm, kZero, square.data(), mm);
+            if (lapack_.potrf(square.data(), mm) != 0)
+                throw std::runtime_error("the dielectric matrix of the bands has no inverse");
+            check_cuda(cudaMemcpy(back.data(), unit.data(), m * m * sizeof(Complex), cudaMemcpyDeviceToDevice),
+                       "cudaMemcpy of the unit vectors");
+            blas_.trsm(mm, mm, square.data(), mm, back.data(), mm);
+            blas_.trsm(mm, mm, square.data(), mm, matrix.data(), mm);
+            blas_.gemm(Op::N, Op::C, mm, mm, mm, kOne, back.data(), mm, matrix.data(), mm, kZero, inverse.data(), mm);
+            if (extra_ > 0) {
+                // of the whole matrix [H U'; U A] along q the block of its inverse
+                // is A^-1 + A^-1 U q (q.L.q)^-1 q U' A^-1, L = H - U' A^-1 U
+                rights.reserve(3 * m);
+                lefts.reserve(3 * m);
+                after.reserve(3 * m);
+                before.reserve(3 * m);
+                turned.reserve(3 * m);
+                corner.reserve(9);
+                wings_kernel<<<blocks(3 * m), kThreads>>>(m, rows, t.data(), x, lefts.data());
+                sides_kernel<<<blocks(3 * m), kThreads>>>(m, rows, t.data(), x, rights.data());
+                check_cuda(cudaGetLastError(), "the wings of the response");
+                blas_.gemm(Op::N, Op::N, mm, 3, mm, kOne, inverse.data(), mm, rights.data(), mm, kZero, after.data(), mm);
+                blas_.gemm(Op::N, Op::N, 3, mm, mm, kOne, lefts.data(), 3, inverse.data(), mm, kZero, before.data(), 3);
+                blas_.gemm(Op::N, Op::N, 3, 3, mm, kOne, lefts.data(), 3, after.data(), mm, kZero, corner.data(), 3);
+                std::array<Complex, 9> tensor{}, part{}, average{};
+                corner.download(part.data(), 9);
+                for (std::size_t j = 0; j < 3; ++j)
+                    check_cuda(cudaMemcpy(tensor.data() + 3 * j, x + j * rows, 3 * sizeof(Complex),
+                                          cudaMemcpyDeviceToHost),
+                               "cudaMemcpy from the GPU");
+                for (std::size_t i = 0; i < 9; ++i)
+                    tensor[i] = make_cuDoubleComplex(tensor[i].x - part[i].x + (i % 4 == 0 ? 1.0 : 0.0),
+                                                     tensor[i].y - part[i].y);
+                for (std::size_t d = 0; d < directions.size(); d += 4) {
+                    const auto q = directions.subspan(d, 4);
+                    Complex along = kZero;
+                    for (std::size_t i = 0; i < 9; ++i) {
+                        along.x += q[i % 3] * q[i / 3] * tensor[i].x;
+                        along.y += q[i % 3] * q[i / 3] * tensor[i].y;
+                    }
+                    const Complex over = cuCdiv(make_cuDoubleComplex(q[3], 0.0), along);
+                    for (std::size_t i = 0; i < 9; ++i) {
+                        average[i].x += q[i % 3] * q[i / 3] * over.x;
+                        average[i].y += q[i % 3] * q[i / 3] * over.y;
+                    }
+                }
+                tensors.insert(tensors.end(), tensor.begin(), tensor.end());
+                corner.upload(average.data(), 9);
+                blas_.gemm(Op::N, Op::N, mm, 3, 3, kOne, after.data(), mm, corner.data(), 3, kZero, turned.data(), mm);
+                blas_.gemm(Op::N, Op::N, mm, mm, 3, kOne, turned.data(), mm, before.data(), 3, kOne, inverse.data(), mm);
+            }
+            combine_kernel<<<blocks(m * m), kThreads>>>(m, n, sums_, c_of.data(), t.data(), inverse.data(),
+                                                        screened_.data() + f * sums_ * n * n);
+            check_cuda(cudaGetLastError(), "the screened interaction");
+        }
+    }
+    x_ = DeviceArray<Complex>();  // the components may take another order from here on
+    return tensors;
+}
+
+void Rpa::check(const States& s) const {
+    if (!overlaps_.empty()) throw std::logic_error("the quasiparticle energies take no augmentation");
+    const Slot& slot = slot_of(s.spin, mesh_.at(static_cast<std::size_t>(s.first)));
+    if (s.from < 0 || s.count < 1 || s.from + s.count > slot.kept) throw std::invalid_argument("bands that were not kept");
+}
+
+std::vector<double> Rpa::sums(std::size_t rows, int columns, const Complex* a, const Complex* b, const double* v) {
+    constexpr std::size_t length = std::size_t{kThreads} * 64;
+    const std::size_t parts = (rows + length - 1) / length, count = parts * static_cast<std::size_t>(columns);
+    DeviceArray<double> found(count);
+    sums_kernel<<<static_cast<unsigned>(count), kThreads>>>(rows, parts, length, a, b, v, found.data());
+    check_cuda(cudaGetLastError(), "the sums of the columns");
+    std::vector<double> shares(count), out(static_cast<std::size_t>(columns), 0.0);
+    found.download(shares.data(), count);
+    for (std::size_t i = 0; i < count; ++i) out[i / parts] += shares[i];
+    return out;
+}
+
+Rpa::Elements Rpa::elements(const States& states, std::vector<Int3> components, std::span<const Complex> phases,
+                            bool conjugate, int low, int high) {
+    MDAPY_SPAN("rpa_elements");
+    check(states);
+    const std::size_t n = components.size(), ni = frequencies_.size(), nf = ni + others_.size();
+    if (n != components_.size() || phases.size() != n)
+        throw std::invalid_argument("as many components as those of q, with a phase each");
+    if (sums_ == 0 || screened_.size() != n * n * sums_ * nf) throw std::logic_error("screen comes before the elements");
+    const int all = slot_of(states.spin, mesh_.at(static_cast<std::size_t>(states.second))).kept;
+    if (low < 0 || high < low || high > all) throw std::invalid_argument("bands that were not kept");
+    set_components(std::move(components));
+    extra_ = 0;
+    DeviceArray<Complex> phase, columns, product;
+    phase.upload(phases.data(), n);
+    DeviceArray<double> device;
+    std::vector<double> host;
+    const std::size_t count = static_cast<std::size_t>(states.count);
+    Elements out{.imaginary = std::vector<double>(ni * sums_ * static_cast<std::size_t>(all) * count),
+                 .others = std::vector<double>((nf - ni) * sums_ * static_cast<std::size_t>(high - low) * count)};
+    const std::array first{states.first}, second{states.second};
+    const std::array<Int3, 1> shifts{states.shift};
+    each_pairs(
+        states.spin, first, second, shifts,
+        [&](std::size_t, const Point&, const Point&, const Slot&, const Slot&, int k, int ca, int j, int cb,
+            const Complex* rho) {
+            const std::size_t wide = static_cast<std::size_t>(ca), pairs = wide * static_cast<std::size_t>(cb);
+            columns.reserve(n * pairs);
+            product.reserve(n * pairs);
+            columns_kernel<<<blocks(n * pairs), kThreads>>>(n, pairs, rho, roots_.data(), phase.data(), conjugate,
+                                                           columns.data());
+            check_cuda(cudaGetLastError(), "the elements of the screened interaction");
+            // the bands of this block that a frequency takes, and where its sums start
+            struct Part {
+                int from = 0, to = 0;
+                std::size_t at = 0;
+            };
+            std::vector<Part> parts(nf);
+            std::size_t total = 0;
+            for (std::size_t f = 0; f < nf; ++f) {
+                const int from = f < ni ? j : std::max(low, j), to = f < ni ? j + cb : std::min(high, j + cb);
+                parts[f] = {.from = from, .to = std::max(from, to), .at = total};
+                total += sums_ * wide * static_cast<std::size_t>(parts[f].to - from);
+            }
+            device.reserve(total);
+            const int nn = static_cast<int>(n);
+            for (std::size_t f = 0; f < nf; ++f) {
+                const int here = (parts[f].to - parts[f].from) * ca;
+                if (here == 0) continue;
+                const Complex* w = columns.data() + n * wide * static_cast<std::size_t>(parts[f].from - j);
+                for (std::size_t s = 0; s < sums_; ++s) {
+                    blas_.gemm(Op::N, Op::N, nn, here, nn, kOne, screened_.data() + (f * sums_ + s) * n * n, nn, w, nn,
+                               kZero, product.data(), nn);
+                    sums_kernel<<<static_cast<unsigned>(here), kThreads>>>(
+                        n, 1, n, w, product.data(), nullptr,
+                        device.data() + parts[f].at + s * static_cast<std::size_t>(here));
+                    check_cuda(cudaGetLastError(), "the elements of the screened interaction");
+                }
+            }
+            host.resize(total);
+            device.download(host.data(), total);
+            const std::size_t state = static_cast<std::size_t>(k - states.from);
+            const double* next = host.data();
+            for (std::size_t f = 0; f < nf; ++f) {
+                const bool real = f >= ni;
+                const std::size_t bands = static_cast<std::size_t>(real ? high - low : all);
+                std::vector<double>& to = real ? out.others : out.imaginary;
+                for (std::size_t s = 0; s < sums_; ++s)
+                    for (int m = parts[f].from; m < parts[f].to; ++m, next += wide)
+                        std::copy_n(next, wide,
+                                    to.data() + (((real ? f - ni : f) * sums_ + s) * bands +
+                                                 static_cast<std::size_t>(m - (real ? low : 0))) * count + state);
+            }
+        },
+        {.from = states.from, .count = states.count});
+    return out;
+}
+
+std::vector<double> Rpa::exchange_of(const States& states, std::span<const double> v) {
+    MDAPY_SPAN("rpa_exchange_of");
+    check(states);
+    const Int3 grid = exchange_grid();
+    if (exchange_fft_ == nullptr || exchange_fft_->grid() != grid) exchange_fft_ = std::make_unique<Fft>(grid, kernels_);
+    Fft& fft = *exchange_fft_;
+    const std::size_t points = fft.points();
+    if (v.size() != points) throw std::invalid_argument("an interaction on the grid of the exchange");
+    const Point &p = mesh_.at(static_cast<std::size_t>(states.first)), &q = mesh_.at(static_cast<std::size_t>(states.second));
+    const Slot &sp = slot_of(states.spin, p), &sq = slot_of(states.spin, q);
+    std::vector<double> out(static_cast<std::size_t>(states.count), 0.0);
+    const int most = static_cast<int>(std::max<std::size_t>(1, kPairBytes / (points * sizeof(Complex))));
+    DeviceArray<double> on_grid;
+    on_grid.upload(v.data(), points);
+    const int na = std::min(most, states.count), nb = std::min(std::max(1, most / na), std::max(1, sq.held));
+    DeviceArray<Complex> a(points * static_cast<std::size_t>(na)), b(points * static_cast<std::size_t>(nb));
+    DeviceArray<Complex> pairs(points * static_cast<std::size_t>(na) * static_cast<std::size_t>(nb));
+    const double scale = 1.0 / (static_cast<double>(points) * static_cast<double>(points));
+    for (int k = 0; k < states.count; k += na) {
+        const int ca = std::min(na, states.count - k);
+        in_boxes(sp, p, Int3{0, 0, 0}, states.from + k, ca, fft, a.data());
+        for (int j = 0; j < sq.held; j += nb) {
+            const int cb = std::min(nb, sq.held - j), count = ca * cb;
+            in_boxes(sq, q, states.shift, j, cb, fft, b.data());
+            pair_kernel<<<blocks(points * static_cast<std::size_t>(count)), kThreads>>>(points, ca, cb, a.data(),
+                                                                                        b.data(), pairs.data());
+            check_cuda(cudaGetLastError(), "the products of the bands");
+            fft.to_reciprocal(pairs.data(), count);
+            const auto found = sums(points, count, pairs.data(), pairs.data(), on_grid.data());
+            for (std::size_t i = 0; i < found.size(); ++i)
+                out[static_cast<std::size_t>(k) + i % static_cast<std::size_t>(ca)] += scale * found[i];
+        }
+    }
+    return out;
+}
+
+std::vector<double> Rpa::expectations(const States& states, std::span<const double> v) {
+    MDAPY_SPAN("rpa_expectations");
+    check(states);
+    if (v.size() != points_) throw std::invalid_argument("a potential on the grid");
+    Fft fft(grid_, kernels_);
+    const Point& p = mesh_.at(static_cast<std::size_t>(states.first));
+    DeviceArray<double> on_grid;
+    on_grid.upload(v.data(), points_);
+    DeviceArray<Complex> boxes(points_);
+    std::vector<double> out;
+    for (int i = 0; i < states.count; ++i) {
+        in_boxes(slot_of(states.spin, p), p, Int3{0, 0, 0}, states.from + i, 1, fft, boxes.data());
+        out.push_back(sums(points_, 1, boxes.data(), boxes.data(), on_grid.data())[0] / static_cast<double>(points_));
     }
     return out;
 }

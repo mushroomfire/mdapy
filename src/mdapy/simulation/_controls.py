@@ -41,7 +41,7 @@ def _name(name: Any) -> str | None:
 class Hold:
     """Atoms kept still along some directions for a run: their velocities
     there are zero and their forces do nothing, as a ``movable`` column that
-    is False there.
+    is False there. A barostat or a ``Deform`` carries them with the box.
 
     Parameters
     ----------
@@ -1756,9 +1756,10 @@ def checked(controls: Any, n: int) -> tuple:
                 "a TwoTemperature with a Deform is not supported: the grid of the "
                 "electrons needs a box that does not change"
             )
-    if deforms and (moved.any() or held.any()):
+    if deforms and moved.any():
         raise InvalidParameter(
-            "a deformed box with held or moved atoms is not supported"
+            "atoms moved by a Move with a Deform are not supported: the box would "
+            "carry them as well. Atoms held by a Hold go with the box"
         )
     if spin_baths and (switches or fields):
         raise InvalidParameter(

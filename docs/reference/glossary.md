@@ -39,6 +39,7 @@ the top of the page finds any name.
 | topology of a trajectory | A system, usually read from a LAMMPS data file, whose bonds, charges, molecules and other columns the frames of a trajectory take, their atoms matched by id. |
 | file of a frame | `Trajectory.file_of(i)`, the path of the file that holds frame `i` of a trajectory, without reading the frame. |
 | molecular polycrystal | A polycrystal of whole molecules, from a unit with a `molecule` column: `build_polycrystal`. |
+| grain tracking | Following the grains of a polycrystal through the frames of a trajectory, so that a grain keeps one number: `GrainTracking`. See [Grain tracking](../analysis/grain-tracking.md). |
 | gradient polycrystal | A polycrystal whose grain size changes along one direction, from the seeds of `gradient_seeds`. |
 | bicrystal | Two grains of one crystal in a periodic box, with two like boundaries between them: `build_bicrystal`. See [Grain boundaries](../structures/build/grain-boundaries.md). |
 | coincidence site lattice | The lattice sites that two grains have in common; one in sigma (Σ) sites belongs to it, `GrainBoundary.sigma`. |

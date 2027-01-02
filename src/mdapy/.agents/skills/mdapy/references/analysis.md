@@ -12,6 +12,8 @@ Read this before identifying structures, averaging over a trajectory or plotting
 - `DiamondStructure()`: silicon, diamond, zincblende. CNA calls all their atoms "other".
 - `PlanarFaults()`: tells intrinsic stacking faults, twins and hcp apart in fcc. Counting hcp
   atoms does not: an intrinsic fault holds two layers of them, a twin boundary one.
+- `GrainTracking().compute(frames)` (`mdapy.analysis`): grains numbered through a trajectory,
+  boundaries and events; a fixed `GrainSegmentation(threshold=)` must suit the last frame too.
 - `SteinhardtParameters(solid=True)`: solid and liquid atoms.
 
 ```python

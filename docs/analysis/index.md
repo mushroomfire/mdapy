@@ -95,6 +95,8 @@ all analyses are [used in the same way](#how-an-analysis-is-used).
   boundaries of fcc crystals and their areas.
 - **[Grain segmentation](grain-segmentation.md)** Finds the grains of a polycrystal, their
   sizes and their orientations.
+- **[Grain tracking](grain-tracking.md)** Follows the grains of a polycrystal through a
+  trajectory, with their boundaries and what happens to them.
 - **[Space group](space-group.md)** Finds the space group of a crystal and its symmetry
   operations.
 

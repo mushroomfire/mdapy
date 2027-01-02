@@ -25,6 +25,11 @@
 //   chi0(z) = int dE A(E) [1 / (z - E) - 1 / (z + E)].
 // A pair gives to the two nodes of energy around |D| in the shares that keep
 // its weight and its first moment.
+//
+// The quasiparticle energies take X at complex frequencies z = w + i eta too,
+// with D / (D^2 - z^2) in place of D / (D^2 + w^2), and of the interaction that
+// 1 + X screens, less the bare one, W = (1 + X)^-1 - 1, for each state n k
+//   M_m(z) = v^1/2 conj(rho) W v^1/2 rho,  rho = <n k|exp(-i(q+G).r)|m k+q>.
 #pragma once
 
 #include <array>
@@ -96,8 +101,10 @@ public:
 
     // A wave vector q: the components G of its response in the order of |q + G|,
     // 1 / |q + G| of each, the imaginary frequencies, and whether q is zero,
-    // G = 0 then left out. X starts at zero.
-    void begin(std::vector<Int3> components, std::vector<double> roots, std::vector<double> frequencies, bool zero);
+    // G = 0 then left out. X starts at zero. The matrices of the frequencies
+    // others, complex, follow those of the imaginary ones.
+    void begin(std::vector<Int3> components, std::vector<double> roots, std::vector<double> frequencies, bool zero,
+               std::vector<Complex> others = {});
     // X += its sum over the pairs of points of a spin, scale before g D / (D^2 + w^2).
     void add(int spin, std::span<const int> first, std::span<const int> second, std::span<const Int3> shifts,
              double scale);
@@ -113,6 +120,37 @@ public:
     // components + g], and for each of the frequencies chosen.
     RpaDeterminants determinants(std::span<const int> counts, std::span<const double> windows,
                                  std::span<const int> chosen);
+
+    // W = t ((1 + t X t)^-1 - 1) t of every frequency for the windows t of each
+    // cutoff (as determinants takes them), and of these the sums over the
+    // cutoffs by the rows of combinations (sums, cutoffs), which stay on the
+    // GPU; X is given up. At q = 0 W is its average over the directions (d, 4), unit vectors
+    // and their weights, and the tensors 1 + X of the three first rows less what
+    // the wings screen come back, (cutoffs, frequencies, 3, 3) by columns.
+    std::vector<Complex> screen(std::span<const int> counts, std::span<const double> windows,
+                                std::span<const double> combinations, std::span<const double> directions);
+    // The bands [from, from + count) of a point of the mesh, and the pair of it
+    // with another, k + q = k_second + shift.
+    struct States {
+        int spin = 0, first = 0, second = 0;
+        Int3 shift{};
+        int from = 0, count = 0;
+    };
+    // The real part of M of the states with every band of the second point, of
+    // the sums that screen left: (imaginary frequencies, sums, bands, states),
+    // and with the bands [low, high) alone (others, sums, high - low, states).
+    // The q of the states is an image of that of screen: its components are in
+    // the order of the others, and rho, conjugated or not, takes a phase each.
+    struct Elements {
+        std::vector<double> imaginary, others;
+    };
+    Elements elements(const States& states, std::vector<Int3> components, std::span<const Complex> phases,
+                      bool conjugate, int low, int high);
+    // sum_m sum_G v(G) |rho(G)|^2 of each state over the bands m of the second
+    // point that hold electrons, v on exchange_grid().
+    std::vector<double> exchange_of(const States& states, std::span<const double> v);
+    // <n|v|n> of bands of a point, v on the grid of the potential.
+    std::vector<double> expectations(const States& states, std::span<const double> v);
 
     // The same of the spectrum of the response at q: its components G in any
     // order, and the nodes of energy, ascending from zero. matrices() is then A
@@ -158,9 +196,22 @@ private:
     // visit(point, second point, slot, second slot, bands from, count, bands
     // of the second from, count, rho) for each block of the pairs of bands of
     // the points i: rho (components, pairs), the bands of the first the faster
+    // (of the bands given of the first, or of those that hold electrons)
+    struct Bands {
+        int from = 0, count = -1;
+    };
     template <class Visit>
     void each_pairs(int spin, std::span<const int> first, std::span<const int> second, std::span<const Int3> shifts,
-                    Visit&& visit);
+                    Visit&& visit, Bands bands);
+    template <class Visit>
+    void each_pairs(int spin, std::span<const int> first, std::span<const int> second, std::span<const Int3> shifts,
+                    Visit&& visit) {
+        each_pairs(spin, first, second, shifts, std::forward<Visit>(visit), Bands{});
+    }
+    void check(const States& states) const;
+    // sum_i v_i Re(conj(a_i) b_i) of columns (rows, columns), on the host; v
+    // may be null
+    std::vector<double> sums(std::size_t rows, int columns, const Complex* a, const Complex* b, const double* v);
     static std::vector<std::int64_t> places(const std::vector<Int3>& miller, const Int3& shift, const Int3& grid);
 
     Lattice lattice_;
@@ -185,6 +236,9 @@ private:
     std::unique_ptr<Fft> pair_fft_;  // the smallest grid on which the response is right
     DeviceArray<Complex> x_;         // (size, size, frequencies)
     DeviceArray<double> roots_;
+    std::vector<Complex> others_;  // the complex frequencies after frequencies_
+    DeviceArray<Complex> screened_;  // (components, components, sums, frequencies) of screen
+    std::size_t sums_ = 0;
     std::array<double, 9> transitions_{};
     DeviceArray<Complex> coefficients_;
 

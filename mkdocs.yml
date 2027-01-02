@@ -246,6 +246,7 @@ plugins:
             Densities and potentials on the grid: 网格上的密度与势
             Charges and moments of the atoms: 原子的电荷与磁矩
             Exact exchange and RPA energies: 精确交换与 RPA 能量
+            Quasiparticle energies with GW: GW 准粒子能量
             Phonons and response: 声子与响应
             Phonons by perturbation theory: 微扰理论计算声子
             Hessian labels: Hessian 标签
@@ -795,6 +796,7 @@ nav:
           - Densities and potentials on the grid: dft/fields.md
           - Charges and moments of the atoms: dft/charges.md
           - Exact exchange and RPA energies: dft/rpa.md
+          - Quasiparticle energies with GW: dft/gw.md
       - Phonons and response:
           - Phonons by perturbation theory: dft/dfpt.md
           - Hessian labels: dft/hessian-labels.md

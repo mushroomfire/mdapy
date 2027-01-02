@@ -25,9 +25,10 @@ EVERY = (
     "electron_phonon",
     "dielectric_function",
     "rpa",
+    "gw",
     "energy_loss",
 )
-TO_FIRST_ORDER = (*EVERY[:3], "rpa", "energy_loss")
+TO_FIRST_ORDER = (*EVERY[:3], "rpa", "gw", "energy_loss")
 HOT = {"electron_temperature": 5000.0, "sigma": 0.1}
 HELD = {"total_magnetization": 0.0, "smearing": "fixed"}
 # the settings, their names in the message, and the responses that refuse them
@@ -47,9 +48,9 @@ TABLE = [
     ({"magmoms": [[0.0, 0.0, 1.0]]}, "noncollinear magmoms", EVERY),
     ({"magmoms": [[1.0, 0.0, 0.0]], "spin_spiral": (0.0, 0.0, 0.25)}, "spin_spiral", EVERY),
     ({"magmoms": [1.0]}, "magmoms", ("electron_phonon",)),
-    ({"ultrasoft": True}, "ultrasoft pseudopotentials or PAW datasets", ("electron_phonon", "rpa")),
-    (HOT, "electron_temperature", ("rpa",)),
-    ({"smearing": "marzari-vanderbilt"}, 'smearing="marzari-vanderbilt"', ("rpa", "energy_loss")),
+    ({"ultrasoft": True}, "ultrasoft pseudopotentials or PAW datasets", ("electron_phonon", "rpa", "gw")),
+    (HOT, "electron_temperature", ("rpa", "gw")),
+    ({"smearing": "marzari-vanderbilt"}, 'smearing="marzari-vanderbilt"', ("rpa", "gw", "energy_loss")),
     ({}, None, ()),
     ({"precision": "mixed", "bands_on_host": True, "restart": True}, None, ()),
 ]  # fmt: skip
@@ -72,7 +73,7 @@ def structure(monkeypatch, ultrasoft=False, **settings):
     collinear = moments is not None or dft.total_magnetization is not None
     field = {
         "fermi": 0.0, "spins": 4 if spinors else 2 if collinear else 1, "bands": 8, "moments": moments,
-        "pseudos": [types.SimpleNamespace(ultrasoft=ultrasoft, functional="PBE")],
+        "pseudos": [types.SimpleNamespace(ultrasoft=ultrasoft, functional="PBE", element="Al", valence=3.0)],
         "hubbard": {0: ("3p", 0.1)} if dft.hubbard else None, "mesh": np.array([2, 2, 2]),
         "occupations": np.ones((1, 1, 8)), "symmetric": False,
         "reciprocal": np.eye(3), "positions": np.zeros((1, 3)), "kinds": [0], "grid": (8, 8, 8),
@@ -92,6 +93,11 @@ def test_the_settings_of_a_response(monkeypatch, settings, name, refusing, respo
         def call(mesh):
             return bands.energy_loss([2.0, 0.0, 0.0], mesh=mesh, broadening=5.0)
 
+    if response == "gw":  # of states on a mesh
+
+        def call(mesh):
+            return bands.gw(mesh=mesh)
+
     if response in refusing:
         with pytest.raises(InvalidParameter) as caught:
             call(1)
@@ -101,7 +107,7 @@ def test_the_settings_of_a_response(monkeypatch, settings, name, refusing, respo
         if response == "dielectric_function":
             with pytest.raises(InvalidParameter, match="does not take"):
                 dft._velocities(field, np.zeros((1, 3)), 8)
-        elif response not in ("electron_phonon", "rpa", "energy_loss"):
+        elif response not in ("electron_phonon", "rpa", "gw", "energy_loss"):
             run = dft._dielectric if response == "dielectric" else dft._dynamical
             with pytest.raises(InvalidParameter, match="does not take"):
                 run(field, np.ones(3, dtype=int), np.zeros(3)) if response == "phonons" else run(field, np.ones(3, dtype=int))  # fmt: skip
@@ -115,6 +121,7 @@ def test_the_settings_of_a_response(monkeypatch, settings, name, refusing, respo
         monkeypatch.setattr(DFT, "_dynamical", computes)
         monkeypatch.setattr(DFT, "_bands", computes)
         monkeypatch.setattr(DFT, "_rpa", computes)
+        monkeypatch.setattr(DFT, "_gw", computes)
         monkeypatch.setattr(DFT, "_energy_loss", computes)
         monkeypatch.setattr(
             ElectronicStructure, "_ElectronicStructure__level", computes

@@ -91,6 +91,56 @@ with plot.style():
 
 只有第一个状态做了搜索。后面的每个状态都与第一个状态相同，只是空位换了位置，所以不用搜索就能得到它的事件。在一台 Apple M5 上，这 1000 个事件的行走用了 22 s。
 
+## 几个状态之间势垒很低 { #basins }
+
+有些状态之间的势垒比其他势垒低得多。这时行走会在它们之间来回跳，几乎每一步都花在这里。这样一组状态称为一个盆地（basin）。设 `basins=5` 时，行走在两个状态之间来回穿过五次以后，MDAPY 就把它们合并成一个盆地。此后，一步就能离开整个盆地。
+
+铜中空位旁边有一个镁原子，就是这种情况。镁原子与空位交换位置的势垒是 0.23 eV，而空位要离开它，至少需要越过 0.52 eV：
+
+```python
+elements = np.array(["Mg", *["Cu"] * (len(crystal) - 1)])
+beside = add_vacancies(crystal.with_columns(element=elements), atoms=[3])
+walk = kinetic_monte_carlo(
+    beside,
+    EAM.zhou(["Cu", "Mg"]),
+    temperature=600.0,
+    steps=100,
+    centers=around_the_vacancy,
+    basins=5,
+)
+walk.jumps.sum(), walk.jumps.max()  # 100 步共 2426 个事件，一步最多 216 个
+walk.times[-1] / 1000.0  # 23 ns
+
+# 事件最多的一步：离开盆地的事件，在它所离开的状态中
+k = int(walk.jumps.argmax())
+walk.catalogs[walk.left[k]].events[int(walk.events[k])]  # 0.57 eV
+
+# 行走在 41 个状态中各停留了多大比例的时间
+share = walk.occupation / walk.times[-1]
+```
+
+为了看清节省了多少，我们让这个合金做了两次行走，各约 30 000 个事件，时间都在 300 ns 左右：
+
+| | 步数 | 事件数 | 时间 | 力的计算次数 | 在 Apple M5 上用时 | 在镁原子旁的平均停留时间 |
+|---|---|---|---|---|---|---|
+| `basins=None` | 30 000 | 30 000 | 292 ns | 142 万 | 409 s | 807 ± 43 ps |
+| `basins=5` | 1500 | 32 780 | 318 ns | 47 万 | 151 s | 773 ± 41 ps |
+
+由事件列表中的速率算出的平均停留时间是 807 ps。温度和势垒越低，节省得越多。铅原子与空位交换位置的势垒是 0.05 eV。在 250 K 下，200 个单次事件只有 0.2 ns，而设 `basins=5` 时，200 步达到 3 s，相当于 3.7 × 10¹² 个事件。
+
+合并状态需要一些搜索。只有知道所有出路，才能正确地抽取离开盆地的一步，所以 MDAPY 在合并时会对每个状态再做搜索。看起来相同的盆地只需做一次。镁原子旁的第一个状态，搜索次数因此从 55 增加到 64。铅原子旁的第一个状态，在 600 K 下从 80 增加到 96，在 250 K 下从 18 增加到 96，因为在这个温度下，单个状态只需要找到最低的事件。
+
+这不是近似。MDAPY 同时抽取三样东西：盆地中最后到达的状态、离开盆地的事件和经过的时间。它们的分布与一次一次地跳跃时完全相同。什么时候合并状态只由行走的过去决定，所以也不影响统计结果。
+
+使用盆地时，有几项结果的含义要留意：
+
+- `states` 只列出每一步结束时所在的状态。在两个这样的状态之间，行走可能到过盆地中的任何状态。要找第 `i` 步的事件，应该查它所离开的状态的事件列表，即 `walk.catalogs[walk.left[i]].events[int(walk.events[i])]`，而不是 `walk.states[i]` 的事件列表。
+- `jumps` 是每一步代表的事件数。
+- `occupation` 是行走在每个状态停留的总时间，盆地内部的状态也包括在内。一个性质对时间的平均是 `(walk.occupation * values).sum() / walk.times[-1]`，其中每个状态取一个值。
+- 每一步之后的位置和时间都是精确的，所以可以像上面那样用它们计算扩散系数。一个很长的步中途，原子在什么位置，没有记录。
+
+一开始可以取 5。每一对状态在合并之前，最多要花费这么多步。所以数值取小一些可以节省步数，例如缺陷带着它的盆地在晶体中移动时。数值取大一些，则能看到更多的单次跳跃。不论取多少，统计结果都一样。
+
 ## 参数 { #parameters }
 
 `mdapy.simulation.monte_carlo.find_events(system, calculator, *, temperature, confidence=0.99, centers=None, radius=4.0, magnitude=0.1, window=20.0, max_barrier=20.0, max_searches=1000, prefactor=10.0, prefactor_radius=None, distance=0.1, barrier_difference=0.01, max_force=0.01, max_steps=1000, max_step=0.2, seed=0, parallel=1, log=None)`
@@ -118,12 +168,13 @@ with plot.style():
 | `parallel` | int32 | 1 | | 同时运行多少个搜索，见[同时运行多个搜索](#several-searches-at-once)。结果与它无关 |
 | `log` | str、路径或流 | `None` | | 日志写入的文件或流，已有的文件会被覆盖。每次搜索或行走的每一步写一行，见[日志](#the-log) |
 
-`mdapy.simulation.monte_carlo.kinetic_monte_carlo(system, calculator, *, temperature, steps, ...)` 的参数与上面相同，另外还有两个：
+`mdapy.simulation.monte_carlo.kinetic_monte_carlo(system, calculator, *, temperature, steps, ...)` 的参数与上面相同，另外还有三个：
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `steps` | int32 | | | 行走中的事件数 |
+| `steps` | int32 | | | 行走中的事件数。使用 `basins` 时，离开一个盆地的一步算一个 |
 | `reuse_radius` | float64 或 `None` | 8.0 | Å | 在后面的状态中，如果某个原子周围这个距离以内的所有原子排列与以前相同，以前围绕它的搜索就继续有效，见[重复使用事件](#events-used-again)。它必须大于 `radius`。`None` 表示每个新状态都从头搜索 |
+| `basins` | int32 或 `None` | `None` | | 在两个状态之间穿过多少次以后，把它们合并成一个盆地，以后行走用一步离开整个盆地，见[几个状态之间势垒很低](#basins)。`None` 表示每步一个事件 |
 
 回到以前到过的状态时，行走使用第一次到达时找到的事件。
 
@@ -143,7 +194,7 @@ with plot.style():
 - `events` 是相关事件的个数，`hits` 是找到它们的搜索次数；
 - 后面是 `confidence`、`computations` 和 `wall`（s）。
 
-最后几行统计每种结局各有多少次搜索。`kinetic_monte_carlo` 的日志中，一行对应一步，内容是 `step`、`time`（ps）、`energy`（eV）、`barrier`（eV）、`state`、`states`（已知状态的个数）、`computations` 和 `wall`（s）。
+最后几行统计每种结局各有多少次搜索。`kinetic_monte_carlo` 的日志中，一行对应一步，内容是 `step`、`time`（ps）、`energy`（eV）、`barrier`（eV）、`state`、`states`（已知状态的个数）、`computations` 和 `wall`（s）。使用 `basins` 时，`wall` 之前还有两列：`basin`（这一步同时离开多少个状态）和 `jumps`。
 
 ## 结果 { #results }
 
@@ -154,7 +205,7 @@ with plot.style():
 | `system` | `System` | 弛豫后的状态，搜索从这里开始，`info` 中有它的 `energy` |
 | `energy` | float64 | 这个状态的能量，单位 eV |
 | `temperature` | float64 | 计算速率和窗口用的温度，单位 K |
-| `events` | `polars.DataFrame` | 每个事件一行，势垒最低的在最前：`barrier` 和 `reverse_barrier`（float64，eV，分别从原来的状态和从产物到鞍点的势垒）、`prefactor`（float64，THz）、`rate`（float64，1/ps）、`count`（int32，有多少次搜索找到了它，包括以前状态中的搜索）和 `relevant`（bool，是否在窗口之内）。设 `prefactor="vineyard"` 时，窗口之外的事件的指前因子和速率是 NaN |
+| `events` | `polars.DataFrame` | 每个事件一行，势垒最低的在最前，使用 `basins` 的行走后来找到的事件接在它们后面：`barrier` 和 `reverse_barrier`（float64，eV，分别从原来的状态和从产物到鞍点的势垒）、`prefactor`（float64，THz）、`rate`（float64，1/ps）、`count`（int32，有多少次搜索找到了它，包括以前状态中的搜索）和 `relevant`（bool，是否在窗口之内）。设 `prefactor="vineyard"` 时，窗口之外的事件的指前因子和速率是 NaN |
 | `saddles` | `System` 序列 | 每个事件的鞍点，顺序与 `events` 相同，`info` 中有它的 `energy` |
 | `products` | `System` 序列 | 每个事件通向的状态，已经弛豫，顺序与 `events` 相同，`info` 中有它的 `energy` |
 | `confidence` | float64 | 达到的置信度 |
@@ -170,15 +221,18 @@ with plot.style():
 | `system` | `System` | 最后的状态 |
 | `times` | (steps + 1,) float64 | 到达每个状态的时间，单位 ps |
 | `energies` | (steps + 1,) float64 | 每个状态的能量，单位 eV |
-| `barriers` | (steps,) float64 | 每一步越过的势垒，单位 eV |
-| `events` | (steps,) int32 | 每一步发生的事件，用行号表示，即它在所离开状态的 `events` 中排第几行 |
+| `barriers` | (steps,) float64 | 每一步越过的势垒，单位 eV；使用 `basins` 时是最后越过的势垒 |
+| `events` | (steps,) int32 | 每一步发生的事件，用行号表示，即它在所离开状态 `catalogs[left[i]]` 的 `events` 中排第几行 |
 | `states` | (steps + 1,) int32 | 每一步之后的状态，用它在 `catalogs` 中的索引表示。再次到达的状态，索引不变 |
 | `catalogs` | `EventCatalog` 元组 | 每个不同状态的事件，按第一次到达的顺序排列。`catalogs[i].system` 就是状态 i |
 | `computations` | int64 | 能量和力一共计算了多少次 |
+| `left` | (steps,) int32 | 每一步的事件离开的是哪个状态，用它在 `catalogs` 中的索引表示。不使用 `basins` 时就是 `states[:-1]` |
+| `jumps` | (steps,) float64 | 每一步代表多少个事件。不使用 `basins` 时是 1 |
+| `occupation` | (states,) float64 | 在每个状态停留的总时间，单位 ps。它们的和等于 `times` 的最后一个值 |
 
 ## 错误 { #errors }
 
-如果参数超出范围，`reuse_radius` 不大于 `radius`，`centers` 不是 (N,) bool 掩码，或者其中没有能自由移动的原子，或者计算器不能计算能量和力，这两个函数都会抛出 `InvalidParameter`。体系既没有质量也没有元素时，抛出 `MissingProperty`。
+如果参数超出范围，`basins` 不是大于等于 1 的整数，`reuse_radius` 不大于 `radius`，`centers` 不是 (N,) bool 掩码，或者其中没有能自由移动的原子，或者计算器不能计算能量和力，这两个函数都会抛出 `InvalidParameter`。体系既没有质量也没有元素时，抛出 `MissingProperty`。
 
 它们在下面几种情况会抛出 `CalculationFailed`：
 
@@ -190,7 +244,7 @@ with plot.style():
 
 ## 方法 { #the-method }
 
-**搜索。** 每次搜索随机选一个中心，把 `radius` 以内的每个原子都推动一下，位移服从高斯分布，大小由 `magnitude` 决定。[二聚体](dimer.md)沿这个推动的方向出发，爬到一个鞍点。从鞍点开始，MDAPY 沿不稳定方向向两侧各移动 0.2 Å，再做能量最小化。得到的两个极小点中，必须有一个是出发的状态，另一个必须与它不同，也就是产物。否则，这次搜索记为“not connected”。如果鞍点与某个已知的鞍点在 `distance` 和 `barrier_difference` 的范围内一致，它们就是同一个事件，这个事件的 `count` 加一。
+**搜索。** 每次搜索随机选一个中心，把 `radius` 以内的每个原子都推动一下，位移服从高斯分布，大小由 `magnitude` 决定。[二聚体](dimer.md)沿这个推动的方向出发，爬到一个鞍点。从鞍点开始，MDAPY 沿不稳定方向向两侧各移动 0.2 Å，再做能量最小化。得到的两个极小点中，必须有一个是出发的状态，另一个必须与它不同，也就是产物。否则，这次搜索记为“not connected”。如果鞍点与某个已知的鞍点在 `distance` 和 `barrier_difference` 的范围内一致，它们就是同一个事件，这个事件的 `count` 加一。能量很平坦时，两次搜索通向同一个鞍点，停下来的位置却可能相距较远。因此，如果两个事件的产物相同、势垒也几乎相同，MDAPY 会让两个鞍点继续收敛。两者重合，就是同一个事件；两者始终分开，就是通向同一产物的两条路径，两者的速率都计入。
 
 **窗口。** 只有势垒比最低势垒高出不超过 `window` kT 的事件才算相关。高出 20 kT 的事件，平均五亿步才会抽到一次。
 
@@ -231,9 +285,24 @@ with plot.style():
 
 出于同样的原因，盒子应该取行走温度下的晶格常数，而不是 0 K 的晶格常数。这样得到的是膨胀后晶体的势垒，正好弥补两个指前因子之间的差别。
 
-**局限。** 势垒很低的事件会拖慢行走。如果一个原子在两个位置之间来回跳，大部分步数都会花在这些跳跃上，因为 MDAPY 不会把这样的状态归为一组。
+### 怎样离开盆地 { #how-a-basin-is-left }
+
+抽取的方法来自 [Athènes 和 Bulatov (2014)](../reference/references.md#athenes2014) 的路径分解，这里用连续时间写出。MDAPY 先从速率表中逐个消去盆地的状态，再倒着进行，为每个状态抽取行走经过了多少次、停留了多久。整个过程只有正数的加、乘、除，所以速率相差三十个数量级时，结果仍然准确。在此之前，[Novotny (1995)](../reference/references.md#novotny1995) 曾用吸收马尔可夫链研究体系怎样离开亚稳态，[Puchala 等 (2010)](../reference/references.md#puchala2010) 提出过寻找盆地中各个状态的算法。
+
+**盆地中的窗口。** 对单个状态，`window` 从最低的势垒算起。在盆地中，最低的势垒属于留在盆地内部的跳跃，通向外面的事件可能在窗口之外。因此，对盆地中的状态，窗口从离开盆地的最低事件算起。合并状态时，MDAPY 会在每个状态中继续搜索，直到离开盆地的事件单独达到 `confidence`。这样，一步所用的事件在事件列表中可能不是 `relevant`，因为这一列始终是对单个状态而言的。
+
+**没有出路的状态。** 盆地中有些状态只通向同一盆地的其他状态。在这样的状态中寻找出路时，置信度不能告诉我们何时停止。MDAPY 再做一定次数的搜索，次数等于内部事件达到置信度所需的次数：`confidence` 为 0.99 时，每个内部事件 4.65 次。如果仍然没有找到出路，就认为这个状态没有出路。
+
+**不合并的情况。** 在下面几种情况下，不论行走在两个状态之间穿过多少次，都仍然一步一个事件：
+
+- 其中一个状态的搜索达到 `max_searches` 时停止，没有达到 `confidence`；
+- 合并后的盆地没有已知的出路，例如小体系的所有状态都已知道时；
+- 在盆地内部和离开盆地的一步中，某个原子的移动范围会达到盒子的一半或更多。有了这个限制，行走中两个状态之间的最短矢量总是原子真实的位移；
+- 合并后的盆地会超过 200 个状态。
+
+**局限。** 每个新的盆地都要先穿过若干次才能合并。在小盒子中，如果低势垒贯穿整个晶体，行走仍然会变慢，因为盆地不能伸展到盒子的一半。
 
 !!! quote "请引用"
-    [Henkelman 和 Jónsson (2001)](../reference/references.md#henkelman2001)；二聚体引用 [Henkelman 和 Jónsson (1999)](../reference/references.md#henkelman1999)，置信度引用 [Chill 等 (2014)](../reference/references.md#chill2014)，重复使用事件引用 [Xu 和 Henkelman (2008)](../reference/references.md#xu2008)。
+    [Henkelman 和 Jónsson (2001)](../reference/references.md#henkelman2001)；二聚体引用 [Henkelman 和 Jónsson (1999)](../reference/references.md#henkelman1999)，置信度引用 [Chill 等 (2014)](../reference/references.md#chill2014)，重复使用事件引用 [Xu 和 Henkelman (2008)](../reference/references.md#xu2008)，使用 `basins` 时引用 [Athènes 和 Bulatov (2014)](../reference/references.md#athenes2014)。
 
-<!-- translated from e71bf1bc8c74 -->
+<!-- translated from e745d64f1181 -->

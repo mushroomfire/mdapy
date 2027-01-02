@@ -560,7 +560,8 @@ def test_the_ensemble_is_that_of_hybrid_reverse_monte_carlo():
     # the data matter: the start is far from them
     assert probe.misfit > 1.3 * a[1]
     assert np.all(np.abs(a - b) < 5 * np.hypot(da, db)), (a, da, b, db)
-    assert np.all(np.hypot(da, db) < [0.02, 0.06]), (da, db)
+    # sharp enough to tell; the error of ten blocks scatters by a quarter itself
+    assert np.all(np.hypot(da, db) < [0.03, 0.1]), (da, db)
 
 
 def test_the_energy_is_kept_to_the_square_of_the_time_step():

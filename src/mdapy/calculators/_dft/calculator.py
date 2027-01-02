@@ -3226,8 +3226,8 @@ class DFT(Calculator):
             The state of ``_fixed_density``.
         response : str
             ``"dielectric"``, ``"phonons"``, ``"electron_phonon"``,
-            ``"hessian"``, ``"dielectric_function"``, ``"rpa"``, ``"gw"`` or
-            ``"energy_loss"``.
+            ``"hessian"``, ``"dielectric_function"``, ``"rpa"``, ``"gw"``,
+            ``"energy_loss"`` or ``"pair_exchange"``.
 
         Raises
         ------
@@ -3259,7 +3259,10 @@ class DFT(Calculator):
             settings["hubbard with ultrasoft pseudopotentials or PAW datasets"] = (
                 bool(ground["hubbard"]) and ultrasoft
             )
-        if response in ("rpa", "gw", "energy_loss"):
+        if response == "pair_exchange":  # the bands of a pass, alone
+            del settings["hubbard"]
+            settings["relax_moments"] = self.relax_moments
+        if response in ("rpa", "gw", "energy_loss", "pair_exchange"):
             if response != "energy_loss":
                 settings["ultrasoft pseudopotentials or PAW datasets"] = ultrasoft
                 settings["electron_temperature"] = self.electron_temperature is not None
@@ -4263,6 +4266,86 @@ class DFT(Calculator):
                 )  # fmt: skip
             except ValueError as error:
                 raise InvalidParameter(f"energy_loss: {error}") from None
+
+    def _pair_exchange(
+        self, system: System, kpoints: np.ndarray, mesh: np.ndarray, sites: np.ndarray,
+        followers: np.ndarray, bands: int | None, on_wave: Any,
+    ) -> dict[str, Any]:  # fmt: skip
+        """The exchange interactions of the magnetic atoms of a collinear order,
+        from the response of its field to small turns of the moments.
+
+        Parameters
+        ----------
+        system : System
+            The magnetic cell.
+        kpoints : numpy.ndarray
+            (3,) int64 the k-points of the bands.
+        mesh : numpy.ndarray
+            (3,) int64 the wave vectors, a divisor of them.
+        sites : numpy.ndarray
+            (S,) int64 the atoms whose moments are held.
+        followers : numpy.ndarray
+            (F,) int64 those whose moments follow.
+        bands : int32, optional
+            The bands of each spin.
+        on_wave : callable
+            Called with the number of each irreducible wave vector, how many
+            there are, and the vector (3,) float64.
+
+        Returns
+        -------
+        dict
+            ``held`` (Q, S, S) complex128, the J of the wave vectors ``waves``
+            (Q, 3) float64, with the part of an atom with itself; ``moments``
+            and ``shares`` (S,) float64 in Bohr magnetons, those of the spheres
+            and of all space shared among the sites; ``sum_rule`` (float64),
+            ``bands`` (int), ``bonds`` (``transverse.bonds``, the values of J
+            and of the bare one, the vectors in Å) and ``stars`` (B,) int64.
+            Energies in meV.
+
+        Raises
+        ------
+        InvalidParameter
+            For what the response does not take.
+        """
+        from mdapy.calculators._dft import constraint, scf, symmetry, transverse
+
+        ground = self._fixed_density(system)
+        self._check_response(ground, "pair_exchange")
+        ground = self._response_density(system, ground)
+        positions = np.asarray(ground["positions"], dtype=float)
+        kinds = np.asarray(ground["kinds"])
+        cell = np.asarray(ground["cell"], dtype=float)
+        if self.moment_radius is None:
+            radii = constraint.inner_radii(cell, positions, kinds) * constraint.OUTER
+        else:
+            radii = np.full(len(kinds), self.moment_radius / BOHR)
+        self.__select_device()
+        with together(self.comm):
+            try:
+                found = transverse.pairs(
+                    ground, self.functional or scf.functional_of(ground["pseudos"]),
+                    self.encut / HARTREE, kpoints, mesh, sites, followers, radii, bands,
+                    self.smearing, self.sigma / HARTREE, self.comm, self.kernels, on_wave,
+                )  # fmt: skip
+            except ValueError as error:
+                raise InvalidParameter(f"pair_exchange: {error}") from None
+        unit = 1e3 * HARTREE
+        bonds = transverse.bonds(
+            np.stack([found.held, found.bare]) * unit, found.waves, mesh, cell * BOHR,
+            positions[sites],
+        )  # fmt: skip
+        operations = (
+            symmetry.operations(cell, positions, kinds, ground["moments"])
+            if ground["symmetric"]
+            else symmetry.identity(len(kinds))
+        )
+        return {
+            "held": found.held * unit, "waves": found.waves, "moments": found.moments,
+            "shares": found.shares, "sum_rule": found.sum_rule * unit,
+            "bands": found.bands, "bonds": bonds,
+            "stars": transverse.stars(bonds, positions[sites], sites, operations),
+        }  # fmt: skip
 
     def _velocities(
         self, ground: dict[str, Any], kpoints: np.ndarray, bands: int

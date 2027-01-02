@@ -23,6 +23,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <complex>
 #include <cstdint>
 #include <cstring>
@@ -2707,6 +2708,31 @@ NB_MODULE(_dft, m) {
         .def("set_augmentation", [](mdapy::dft::Rpa& r, Doubles1 overlaps, Rows strengths, Kinds left, Kinds right) {
             r.set_augmentation({overlaps.data(), overlaps.data() + overlaps.size()}, spins_of(strengths),
                                std::span(left.data(), left.size()), std::span(right.data(), right.size()));
+        })
+        .def("set_slopes", [](mdapy::dft::Rpa& r, std::size_t slot, Doubles1 slopes) {
+            r.set_slopes(slot, std::span(slopes.data(), slopes.size()));
+        })
+        // functions (components, operators) and pairs (pairs of projectors, operators); transverse()
+        // is then X (operators, operators) by columns
+        .def("begin_transverse", [](mdapy::dft::Rpa& r, Integers3 components, Coefficients functions, Coefficients pairs) {
+            if (functions.shape(0) != components.shape(0) || (pairs.size() > 0 && pairs.shape(1) != functions.shape(1)))
+                throw std::invalid_argument("a row of the operators for each component and each pair");
+            r.begin_transverse(triples_of(components), std::span(as_device(functions.data()), functions.size()),
+                               std::span(as_device(pairs.data()), pairs.size()));
+        })
+        .def("add_transverse", [](mdapy::dft::Rpa& r, Kinds first, Kinds second, Integers3 shifts, Doubles1 scales) {
+            const auto moved = triples_of(shifts);
+            nb::gil_scoped_release released;
+            r.add_transverse(std::span(first.data(), first.size()), std::span(second.data(), second.size()), moved,
+                             std::span(scales.data(), scales.size()));
+        })
+        .def("transverse", [](const mdapy::dft::Rpa& r) {
+            const auto x = r.matrices();
+            const auto n = static_cast<std::size_t>(std::llround(std::sqrt(static_cast<double>(x.size()))));
+            std::complex<double>* out = nullptr;
+            auto result = new_array<std::complex<double>>({n, n}, out);
+            std::copy_n(reinterpret_cast<const std::complex<double>*>(x.data()), x.size(), out);
+            return result;
         })
         .def("add_spectrum", [](mdapy::dft::Rpa& r, int spin, Kinds first, Kinds second, Integers3 shifts,
                                 Doubles1 scales) {

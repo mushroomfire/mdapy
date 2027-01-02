@@ -30,6 +30,11 @@
 // with D / (D^2 - z^2) in place of D / (D^2 + w^2), and of the interaction that
 // 1 + X screens, less the bare one, W = (1 + X)^-1 - 1, for each state n k
 //   M_m(z) = v^1/2 conj(rho) W v^1/2 rho,  rho = <n k|exp(-i(q+G).r)|m k+q>.
+//
+// The transverse response of collinear spins joins a band n of spin 0 at k with
+// one m of spin 1 at k + q, for operators A_i between them:
+//   X_ij = sum_p scale (f_n - f_m) / (e_n - e_m) <n|A_i|m> conj(<n|A_j|m>),
+// with the slope df/de for two bands of one energy.
 #pragma once
 
 #include <array>
@@ -63,7 +68,8 @@ public:
         std::vector<Atom> atoms, std::span<const double> potentials, Kernels kernels);
 
     // Ultrasoft pseudopotentials and PAW datasets, of the spectrum of the
-    // response alone: the overlaps and, of each spin, the strengths of the
+    // response alone: the overlaps (none for projectors without one, as the
+    // orbitals of DFT+U, whose strengths go by spin) and, of each spin, the strengths of the
     // projectors (blocks as Hamiltonian::set_overlaps), and the pairs (left[e],
     // right[e]) of the columns of the projectors whose products
     //   P_e = conj(b_left) b'_right + conj(b_right) b'_left, once where they are one,
@@ -79,6 +85,8 @@ public:
     // The occupations (0 to 1) of the bands of a slot, from the lowest; those
     // not given are empty.
     void occupy(std::size_t slot, std::span<const double> f);
+    // df/de of the bands of a slot, for add_transverse; zero where not given.
+    void set_slopes(std::size_t slot, std::span<const double> slopes);
     // The bands kept of a slot, (bands, plane waves), for the tests.
     std::vector<Complex> bands(std::size_t slot) const;
 
@@ -165,6 +173,17 @@ public:
     // (rows, size(), size()).
     std::vector<Complex> combine(std::span<const Complex> coefficients);
 
+    // The transverse response of operators A_i at q, zero at first: of the
+    // components G as of begin, <n|A_i|m> = sum_G functions_iG rho(G) + sum_e
+    // pairs_ie P_e, (operators, components) and (operators, pairs of
+    // set_augmentation), by columns; pairs may be empty.
+    void begin_transverse(std::vector<Int3> components, std::span<const Complex> functions,
+                          std::span<const Complex> pairs = {});
+    // X += its sum over the pairs of points, spin 0 at the first and spin 1 at
+    // the second, a scale for each; and X (operators, operators) by columns.
+    void add_transverse(std::span<const int> first, std::span<const int> second, std::span<const Int3> shifts,
+                        std::span<const double> scales);
+
     // sum_n f_n <n|d2H/dk_a dk_b|n> of the bands of a slot at k, (3, 3), from
     // differences of the velocity in a vector potential.
     std::array<double, 9> curvature(std::size_t slot, int spin, const Vec3& k);
@@ -174,7 +193,7 @@ private:
         DeviceArray<Complex> bands;  // (plane waves, kept)
         std::size_t waves = 0;
         int kept = 0, held = 0;  // held: the bands from the lowest up to the last that holds electrons
-        std::vector<double> energies, occupations;
+        std::vector<double> energies, occupations, slopes;
     };
     struct Point {
         Vec3 k{};
@@ -196,13 +215,17 @@ private:
     // visit(point, second point, slot, second slot, bands from, count, bands
     // of the second from, count, rho) for each block of the pairs of bands of
     // the points i: rho (components, pairs), the bands of the first the faster
-    // (of the bands given of the first, or of those that hold electrons)
+    // (of the bands given of the first, or of those that hold electrons; of
+    // the second, all that are kept or those of others)
+    enum class Part { held, empty, kept };
     struct Bands {
-        int from = 0, count = -1;
+        int from = 0, count = -1;  // a count below 0: those of the part
+        Part part = Part::held;
     };
+    static Bands range(const Bands& bands, const Slot& s);
     template <class Visit>
     void each_pairs(int spin, std::span<const int> first, std::span<const int> second, std::span<const Int3> shifts,
-                    Visit&& visit, Bands bands);
+                    Visit&& visit, Bands bands, Bands others = {.part = Part::kept}, int other_spin = -1);
     template <class Visit>
     void each_pairs(int spin, std::span<const int> first, std::span<const int> second, std::span<const Int3> shifts,
                     Visit&& visit) {
@@ -246,6 +269,7 @@ private:
     std::vector<std::vector<double>> strengths_;  // of each spin
     DeviceArray<int> left_, right_;
     DeviceArray<Complex> pair_rows_;  // (rows, pairs) of begin_spectrum, or none
+    DeviceArray<Complex> operators_;  // (operators, size()) of begin_transverse
 };
 
 // The kernel of exchange and correlation between the components exp(i(q+G).r)

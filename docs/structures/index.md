@@ -107,6 +107,9 @@ teach the same step by step.
   cubic and hexagonal crystals and build them. `coincidence_boundaries`, `build_bicrystal`
 - **[Graphene on grain boundaries](build/graphene.md)** Put sheets of graphene along the
   boundaries of a polycrystal. `add_graphene`
+- **[Interfaces and twisted layers](build/matched-interfaces.md)** Find a cell that fits two
+  different crystals, or two layers turned on each other, and build them in it.
+  `match_lattices`, `commensurate_twists`, `build_interface`
 
 </div>
 

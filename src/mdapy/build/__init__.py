@@ -28,6 +28,12 @@ from mdapy.build._grain_boundary import (
     coincidence_boundaries,
 )
 from mdapy.build._graphene import add_graphene
+from mdapy.build._interface import (
+    LatticeMatch,
+    build_interface,
+    commensurate_twists,
+    match_lattices,
+)
 from mdapy.build._polycrystal import (
     build_polycrystal,
     gradient_seeds,
@@ -41,6 +47,7 @@ __all__ = [
     "DISLOCATIONS",
     "Dislocation",
     "GrainBoundary",
+    "LatticeMatch",
     "STRUCTURES",
     "TwinBoundary",
     "add_graphene",
@@ -49,14 +56,17 @@ __all__ = [
     "add_vacuum",
     "build_bicrystal",
     "build_crystal",
+    "build_interface",
     "build_polycrystal",
     "coincidence_boundaries",
+    "commensurate_twists",
     "dislocation_cylinder",
     "dislocation_quadrupole",
     "edge_dislocation",
     "insert_dislocation",
     "random_alloy",
     "gradient_seeds",
+    "match_lattices",
     "random_rotations",
     "rotations_about",
     "slip",

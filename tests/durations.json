@@ -60,6 +60,7 @@
 "tests/build/test_dislocation_models.py": 36.5,
 "tests/build/test_grain_boundary.py": 15.3,
 "tests/build/test_graphene.py": 1.7,
+"tests/build/test_interface.py": 3.0,
 "tests/build/test_polycrystal.py": 7.7,
 "tests/build/test_sqs.py": 0.5,
 "tests/calculators/test_d3.py": 15.7,

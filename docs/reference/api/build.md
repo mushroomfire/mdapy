@@ -71,6 +71,16 @@ accept these names, and `list(DISLOCATIONS)` lists them.
 
 ::: mdapy.build.build_bicrystal
 
+## Interfaces and twisted layers
+
+::: mdapy.build.match_lattices
+
+::: mdapy.build.commensurate_twists
+
+::: mdapy.build.build_interface
+
+::: mdapy.build.LatticeMatch
+
 ## Transforming
 
 ::: mdapy.transform.replicate

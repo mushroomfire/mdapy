@@ -41,6 +41,9 @@
 | 双晶（bicrystal） | 周期盒子中同一晶体的两个晶粒，之间有两个相同的晶界：`build_bicrystal`。见[晶界](../structures/build/grain-boundaries.md)。 |
 | 重合位置点阵（coincidence site lattice） | 两个晶粒共有的格点位置；每 sigma（Σ）个格点中有一个属于它，即 `GrainBoundary.sigma`。 |
 | 倾转晶界与扭转晶界（tilt and twist boundary） | 旋转轴位于晶界面内或垂直于晶界面的晶界：`GrainBoundary.kind`；当晶界面在两个晶粒中属于同一 {hkl} 族时，倾转晶界是对称的。 |
+| 晶格匹配（lattice match） | 两种晶体的表面都能放进去的公共晶胞，为此要让其中的薄膜稍有应变，并在衬底上转过一个角度：`LatticeMatch`，由 `match_lattices` 找出。见[界面与扭转层](../structures/build/matched-interfaces.md)。 |
+| 公度扭转（commensurate twist） | 石墨烯等材料的两个相同的层相互转过某个角度后，没有应变也有公共晶胞，这样的角度由 `commensurate_twists` 列出。 |
+| 终止面（termination） | 晶体在表面或界面处的最后一层原子面：`build_interface` 的 `terminations`。 |
 | 孪晶界（twin boundary） | 在界面中互为镜像的两个晶粒之间的边界：六方晶体中为 `TwinBoundary`，fcc 中为 `twin_lamellae`。 |
 
 ## 势函数 { #potentials }
@@ -674,6 +677,7 @@
 | 高光方向、金属度、各处的基础光、按给定颜色打光 | `highlight`, `metalness`, `base_light`, `srgb` | `spec_dir`, `metallic`, `emission`, `gamma` |
 | 图片光线在哪里追踪 | `device`（`"cpu"`、`"gpu"`、`"auto"`） | `backend`, `use_gpu` |
 | 双晶每个晶粒的厚度（Å）、第二晶粒沿晶界的平移（Å）和该处移除的原子 | `thickness`, `translation`, `removed` | `size`, `shift`, `rbt`, `delete` |
+| 界面处每种晶体的晶面层数、两种晶体之间的距离（Å）、真空厚度（Å）、薄膜承担的应变比例 | `layers`, `gap`, `vacuum`, `film_share` | `film_thickness`, `separation`, `distance`, `strain_ratio` |
 | 位置是否弛豫 | `relax`（bool） | `relax_atoms`, `minimize` |
 | INCAR 标签、k 点网格、POTCAR 文件夹和每种元素的 POTCAR | `incar`, `kpoints`, `potcars`, `setups` | `params`, `kpts`, `pp_path`, `potcar_map` |
 | 运行程序的命令、运行所在文件夹 | `command`, `directory` | `exe`, `workdir`, `label` |
@@ -695,4 +699,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from f57b69f984b0 -->
+<!-- translated from ce1f2a65363d -->

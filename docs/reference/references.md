@@ -1419,6 +1419,11 @@ published online in 2026.
 [doi:10.1107/S2053273326012635](https://doi.org/10.1107/S2053273326012635)
 { #lobato2026 }
 
+**Lopes dos Santos et al. (2012).** J. M. B. Lopes dos Santos, N. M. R. Peres and A. H. Castro
+Neto, Continuum model of the twisted graphene bilayer, *Phys. Rev. B* **86**, 155449 (2012).
+[doi:10.1103/PhysRevB.86.155449](https://doi.org/10.1103/PhysRevB.86.155449)
+{ #lopesdossantos2012 }
+
 **Lorch (1969).** E. Lorch, Neutron diffraction by germania, silica and
 radiation-damaged silica glasses, *J. Phys. C: Solid State Phys.* **2**, 229 (1969).
 [doi:10.1088/0022-3719/2/2/305](https://doi.org/10.1088/0022-3719/2/2/305)
@@ -2690,6 +2695,11 @@ Bernard, Special quasirandom structures, *Phys. Rev. Lett.* **65**, 353
 **Ziegler et al. (1985).** J. F. Ziegler, J. P. Biersack and U. Littmark,
 *The Stopping and Range of Ions in Solids* (Pergamon, New York, 1985).
 { #ziegler1985 }
+
+**Zur and McGill (1984).** A. Zur and T. C. McGill, Lattice match: An application to
+heteroepitaxy, *J. Appl. Phys.* **55**, 378 (1984).
+[doi:10.1063/1.333084](https://doi.org/10.1063/1.333084)
+{ #zur1984 }
 
 **Zwanzig (1965).** R. Zwanzig, Time-correlation functions and transport coefficients in
 statistical mechanics, *Annu. Rev. Phys. Chem.* **16**, 67 (1965).

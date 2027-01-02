@@ -293,6 +293,39 @@ def test_a_wide_vacuum(files, device, kinetic):
     assert energies[0] == pytest.approx(energies[1], abs=0.02)
 
 
+def test_a_reference_density_of_its_own(files, device):
+    """Extended Wang and Teter needs no reference density with vacuum: a slab has
+    one energy and one reference density, near that of the crystal, for any
+    width of the vacuum; and an atom in larger and larger boxes keeps its energy to
+    some hundredths of an eV, where Wang and Teter at the electrons over the
+    volume move by tenths and lie below the crystal."""
+    given = dict(pseudopotentials=files, device=device, tolerance=1e-9)
+    extended = OrbitalFreeDFT(300.0, kinetic="ext-wt", **given)
+    slab = crystal(repeat=(1, 1, 3))
+    energies = []
+    for empty in (16.0, 40.0):
+        box = slab.box.matrix.copy()
+        box[2, 2] += empty
+        energies.append(extended.compute(slab.with_box(Box(box))).energy)
+        assert extended.last["iterations"] < 60
+        found = extended.last["reference_density"]
+        assert found == pytest.approx(12 / 4.1**3, rel=0.1)
+    assert energies[0] == pytest.approx(energies[1], abs=0.02)
+
+    alone = {"wt": [], "ext-wt": []}
+    for size in (12.0, 16.0):
+        atom = System(np.full((1, 3), size / 2), Box(np.eye(3) * size), elements="Al")
+        density = 3 / size**3
+        plain = OrbitalFreeDFT(300.0, reference_density=density, **given)
+        alone["wt"].append(plain.compute(atom).energy)
+        alone["ext-wt"].append(extended.compute(atom).energy)
+        assert extended.last["reference_density"] > 20 * density
+    bound = extended.compute(crystal()).energy / 4
+    assert abs(alone["ext-wt"][1] - alone["ext-wt"][0]) < 0.03
+    assert abs(alone["wt"][1] - alone["wt"][0]) > 0.06
+    assert min(alone["ext-wt"]) > bound > max(alone["wt"])
+
+
 def test_a_functional_without_a_minimum(device):
     """The energy of Wang, Govind and Carter falls without end where atoms are
     close, which is found out; with vacuum too the missing reference density is
@@ -340,6 +373,8 @@ def test_pickle(files):
         ("electron_temperature must", dict(kinetic="lkt", electron_temperature=-1.0)),
         ("give electron_temperature", dict(kinetic="lkt", functional="kdt16")),
         ("reference_density is of", dict(kinetic="lkt", reference_density=0.2)),
+        ("'ext-wt' finds it", dict(kinetic="ext-wt", reference_density=0.2)),
+        ("'ext-wt' is of the", dict(kinetic="ext-wt", electron_temperature=1000.0)),
         ("tolerance must be positive", dict(tolerance=math.nan)),
         ("max_iterations", dict(max_iterations=0)),
         ("is not a folder", dict(pseudopotentials="/no/such/folder")),

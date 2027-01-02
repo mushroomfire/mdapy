@@ -65,6 +65,7 @@ with plot.style():
 | `kinetic` | What it is | Electron temperature |
 |---|---|---|
 | `"wt"` (default) | Wang and Teter: a nonlocal functional with the linear response of the uniform electron gas | no |
+| `"ext-wt"` | Sun and Chen: `"wt"` with a reference density that follows from the density itself | no |
 | `"wgc"` | Wang, Govind and Carter: the same response, with a kernel that follows the density | no |
 | `"lkt"` | Luo, Karasiev and Trickey: a generalized gradient approximation | yes, as LKTF |
 | `"tf-vw"` | Thomas and Fermi, plus `gradient_weight` times the term of von Weizsäcker | yes |
@@ -78,6 +79,7 @@ numbers are for aluminum only.** For other elements, make such a comparison your
 |---|---:|---:|---:|---:|
 | Kohn-Sham | 3.967 | 84 | 0.76 | 1.12 |
 | `"wt"` | 3.985 | 85 | 1.34 | 2.73 |
+| `"ext-wt"` | 3.988 | 86 | 1.42 | 2.66 |
 | `"wgc"` | 3.969 | 81 | 0.79 | 1.32 |
 | `"lkt"` | 4.066 | 90 | 2.15 | 2.95 |
 | `"tf-vw"` | 4.049 | 111 | 3.29 | 4.16 |
@@ -87,22 +89,27 @@ layers at a = 4.05 Å with 12 Å of vacuum, not relaxed, with the reference dens
 crystal for `"wt"` and `"wgc"`. The Kohn-Sham values of the vacancy (4 × 4 × 4 k-points) and
 of the surface were not converged further.*
 
-| Error of the force, root mean square (eV/Å) | Kohn-Sham force | `"wt"` | `"wgc"` | `"lkt"` | `"tf-vw"` |
-|---|---:|---:|---:|---:|---:|
-| crystal, 32 atoms, displaced at random by 0.1 Å along each axis | 0.45 | 0.04 | 0.04 | 0.30 | 0.57 |
-| by 0.2 Å | 1.17 | 0.13 | 0.18 | 0.57 | 1.09 |
-| by 0.3 Å | 2.44 | 0.25 | 0.57 | 0.80 | 1.52 |
-| liquid at 1000 K, 64 atoms, five snapshots | 0.64 | 0.12 | 0.21 | 0.43 | 0.76 |
+| Error of the force, root mean square (eV/Å) | Kohn-Sham force | `"wt"` | `"ext-wt"` | `"wgc"` | `"lkt"` | `"tf-vw"` |
+|---|---:|---:|---:|---:|---:|---:|
+| crystal, 32 atoms, displaced at random by 0.1 Å along each axis | 0.45 | 0.04 | 0.03 | 0.04 | 0.30 | 0.57 |
+| by 0.2 Å | 1.17 | 0.13 | 0.09 | 0.18 | 0.57 | 1.09 |
+| by 0.3 Å | 2.44 | 0.25 | 0.16 | 0.57 | 0.80 | 1.52 |
+| liquid at 1000 K, 64 atoms, five snapshots | 0.64 | 0.12 | 0.12 | 0.21 | 0.43 | 0.76 |
 
 *The snapshots of the liquid come from a simulation with `"wt"`. The Kohn-Sham forces on them
 used 600 eV and 3 × 3 × 2 k-points. The mean pressure of the five is −3.0 GPa with Kohn-Sham,
-−3.2 with `"wt"`, −2.5 with `"wgc"`, −1.5 with `"lkt"` and −3.6 with `"tf-vw"`.*
+−3.2 with `"wt"`, −3.6 with `"ext-wt"`, −2.5 with `"wgc"`, −1.5 with `"lkt"` and −3.6 with `"tf-vw"`.*
 
 From these numbers:
 
 - **`"wt"` describes bulk aluminum near its normal density.** Its forces are wrong by a tenth
   in the crystal and by a fifth in the liquid, where they are too small by 11 %. Use it for the
   structure and the dynamics of the solid and the liquid.
+- **`"ext-wt"` is the one to take when matter expands or the cell holds vacuum**, because it
+  needs no [reference density](#vacuum-and-the-reference-density). In bulk aluminum it is close to
+  `"wt"`: the forces of the displaced crystals are better by a quarter to a third, those of the
+  liquid the same. The lattice constant and the vacancy are slightly worse, and the energy of the
+  surface is as far off.
 - **`"wgc"` is the best for crystals at rest**, with their vacancies and surfaces. But it has
   [no lowest energy](#where-wgc-fails) where atoms come close, so it is not for liquids or hot
   crystals.
@@ -113,8 +120,8 @@ From these numbers:
 - **Only `"wgc"` comes near the energies of the surface and the vacancy.** The others are too
   high by a factor of almost two or more.
 - **`"wt"` is wrong when matter expands**, if its reference density is the mean density. At
-  a = 8 Å it puts the energy of aluminum at −59.4 eV per atom, below the crystal. The next
-  section says what to do.
+  a = 8 Å it puts the energy of aluminum at −59.4 eV per atom, below the crystal. See
+  [what to do](#vacuum-and-the-reference-density).
 
 ## Where `"wgc"` fails { #where-wgc-fails }
 
@@ -151,7 +158,41 @@ slab_calculator = OrbitalFreeDFT(
 ```
 
 The limit of a thousandth was chosen for aluminum. A cell that you stretch a lot can be
-wrong before it is reached. Along a vector of the box that is not periodic, at least 10 Å
+wrong before it is reached.
+
+`"ext-wt"` needs no such number. It computes its reference density from the density of the
+electrons, as an average in which dense regions count more and empty space hardly at all. A slab
+and a crystal can then be computed with the same calculator, and `calculator.last` tells you the
+reference density that was found:
+
+<!-- skip-test -->
+```python
+extended = OrbitalFreeDFT(
+    600.0, kinetic="ext-wt", pseudopotentials={"Al": "al.lda.lps"}
+)
+```
+
+The table shows what this changes when fcc aluminum expands until only single atoms are left:
+
+| Energy (eV per atom) | Kohn-Sham | `"ext-wt"` | `"wt"` | `"lkt"` |
+|---|---:|---:|---:|---:|
+| a = 4.05 Å | −57.91 | −57.90 | −57.90 | −58.02 |
+| 5 Å | −56.88 | −56.88 | −56.98 | −56.75 |
+| 6 Å | −55.75 | −55.65 | −56.86 | −54.69 |
+| 8 Å | −54.51 | −53.75 | −59.41 | −51.80 |
+| one atom in a cube of 16 Å | −53.74 | −52.37 | −63.83 | −49.81 |
+
+*All at 600 eV with the same pseudopotential and without spin. `"wt"` has the electrons over the volume
+as its reference density, which for the atom had to be passed as `reference_density`.*
+
+**`"ext-wt"` is not entirely independent of empty space either.** Its average still counts very thin
+density a little, so the lowest energy has a trace of electrons spread over the vacuum. For a slab
+we saw no effect: the surface energy is the same to 0.001 J/m² with 12, 20 and 40 Å of vacuum. For a
+single atom of aluminum the energy falls by 0.02 eV when the cube grows from 16 to 24 Å, and by
+0.13 eV at 48 Å. Keep the box of atoms and small clusters moderate, and compare energies in the same
+box.
+
+Along a vector of the box that is not periodic, at least 10 Å
 must be empty, as for [`DFT`](dft.md). `"lkt"` and `"tf-vw"` have no reference density.
 
 The minimization recognizes vacuum by itself, and its preconditioner then follows the
@@ -210,7 +251,7 @@ without projectors too.
 | `pseudopotentials` | mapping, str or path-like | `MDAPY_PSEUDO_DIR` | | local pseudopotentials by element, or a folder of UPF files |
 | `functional` | str | that of the files | | exchange and correlation: `"lda_pw"`, `"lda_pw_mod"`, `"pbe"`, `"pbe_pw"`, `"pbesol"`, `"pbesol_pw"`, and with an electron temperature `"lda_gdsmfb"`, `"kdt16"` |
 | `electron_temperature` | float64 | `None` | K | the temperature of the electrons, with `"lkt"` and `"tf-vw"` |
-| `reference_density` | float64 | electrons over volume | electrons/Å³ | the [density of the gas](#vacuum-and-the-reference-density) that `"wt"` and `"wgc"` refer to |
+| `reference_density` | float64 | electrons over volume | electrons/Å³ | the [density of the gas](#vacuum-and-the-reference-density) that `"wt"` and `"wgc"` refer to; an error with the others |
 | `tolerance` | float64 | 1e-7 | eV per electron | the estimated error of the energy at which the minimization stops |
 | `max_iterations` | int32 | 200 | | iterations before it gives up |
 | `restart` | bool | `True` | | start from the densities of the last computations |
@@ -246,7 +287,7 @@ the forces. After a computation, `calculator.density()` returns the density as a
 | `parts` | eV | the parts of the energy: `von_weizsacker`, `local_kinetic`, `nonlocal_kinetic`, `external`, `hartree`, `exchange_correlation`, `ions` |
 | `chemical_potential` | eV | the derivative of the energy with the number of electrons |
 | `least_density`, `largest_density` | electrons/Å³ | the extremes of the density |
-| `reference_density` | electrons/Å³ | the one used, with `"wt"` and `"wgc"` |
+| `reference_density` | electrons/Å³ | the one used with `"wt"` and `"wgc"`, or found with `"ext-wt"` |
 | `grid` | | the points along each vector |
 | `electrons` | | the valence electrons of the cell |
 | `residual` | eV per electron | the estimated error of the energy |
@@ -274,10 +315,11 @@ Measured for aluminum on an NVIDIA V100 with 32 GB:
 *Energy, forces and virial of a crystal displaced at random by 0.05 Å along each axis. The step
 is the mean of ten steps of 2 fs, started from the crystal with velocities of 900 K.*
 
-The memory is 96 bytes for each point of the grid with `"wt"` and 128 with `"wgc"` and `"lkt"`, which is
+The memory is 96 bytes for each point of the grid with `"wt"` and `"ext-wt"` and 128 with `"wgc"` and `"lkt"`, which is
 about 0.1 GB for 1000 atoms of aluminum at 600 eV and 0.25 GB with `"lkt"` at 900 eV. On the
 processor, four threads of an Apple M5 take 0.14 s for the first calculation of 256 atoms with
 `"wt"` at 600 eV, and 1.1 s for 2,048 atoms.
+`"ext-wt"` takes as many iterations as `"wt"` there, and 15 to 25 % more time.
 
 ## Definition
 
@@ -306,7 +348,15 @@ G(\eta) = \frac{1}{F(\eta)} - 3\eta^2 - 1 ,
 $$
 
 where F is the Lindhard function, equal to 1 at η = 0, and η = q / 2k<sub>F</sub> of the
-reference density. For `"wgc"` the nonlocal term is
+reference density. `"ext-wt"` takes the same expression at the reference density
+
+$$
+n^* = \frac{\int n^{\kappa + 1}}{\int n^{\kappa}} , \qquad
+\kappa = \frac{1}{2 (4/3)^{1/3} - 1} \approx 0.832 ,
+$$
+
+which is the density itself in a uniform gas. Its potential contains the change of n* with the
+density, and its virial the change with the strain. For `"wgc"` the nonlocal term is
 
 $$
 C \iint n^{\alpha}(\mathbf r)\, w\!\left(\zeta, \mathbf r - \mathbf r'\right) n^{\beta}(\mathbf r') ,
@@ -340,6 +390,7 @@ default reference density the virial includes its change with the volume.
 ## References
 
 - `"wt"`: [Wang and Teter (1992)](../reference/references.md#wang1992).
+- `"ext-wt"`: [Sun and Chen (2026)](../reference/references.md#sun2026).
 - `"wgc"`: [Wang, Govind and Carter (1999)](../reference/references.md#wang1999).
 - `"lkt"`: [Luo, Karasiev and Trickey (2018)](../reference/references.md#luo2018), at a
   temperature [Luo, Karasiev and Trickey (2020)](../reference/references.md#luo2020).

@@ -248,10 +248,9 @@ def test_split_and_merge():
 def test_twin_appears_and_grain_vanishes_into_its_neighbor():
     twinned = {"a": (0, 4), "c": (4, 8), "b": (8, 12)}
     result = follow([TWO] * 2 + [twinned] * 4 + [{"b": (0, 12)}] * 4, TURNS)
-    # 50 degrees from its parent: not a split, but the parent is named
-    assert (
-        events(result)[0] == (2, "appeared", 2, 1) or events(result)[0][1] == "appeared"
-    )
+    # 50 degrees from both neighbors, which gave as many atoms: not a split
+    frame, kind, grain, other = events(result)[0]
+    assert (frame, kind, grain) == (2, "appeared", 2) and other in (0, 1)
     kinds = [kind for _, kind, _, _ in events(result)]
     assert kinds == ["appeared", "vanished", "vanished"]
 

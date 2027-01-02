@@ -47,6 +47,7 @@
 #include "dft/orbital_free/orbital_free.h"
 #include "dft/propagation/chebyshev.h"
 #include "dft/propagation/propagation.h"
+#include "dft/response/gamma_rpa.h"
 #include "dft/response/rpa.h"
 #include "dft/response/velocity.h"
 #include "dft/scf/augmentation.h"
@@ -577,6 +578,100 @@ void take_group(Input& in, nb::handle group) {
             throw std::runtime_error(std::string("the gather of the band group: ") + error.what());
         }
     };
+}
+
+// what Rpa and the one of Gamma alone in real arithmetic have alike
+template <class R>
+void bind_response(nb::class_<R>& c) {
+    c
+        .def("__init__",
+             [](R* self, Matrix a, std::array<int, 3> grid, double cutoff, nb::list tables,
+                nb::list angular, nb::list dij, double dq, Rows positions, Kinds species, Spins potential,
+                const std::string& kernels) {
+                 if (static_cast<int>(potential.shape(1)) != grid[0] || static_cast<int>(potential.shape(2)) != grid[1] ||
+                     static_cast<int>(potential.shape(3)) != grid[2])
+                     throw std::invalid_argument("a potential (spins, n1, n2, n3) on the grid");
+                 new (self) R(lattice_of(a), grid_of(grid), cutoff, species_of(tables, angular, dij, dq),
+                              atoms_of(positions, species), std::span(potential.data(), potential.size()),
+                              mdapy::dft::kernels_of(kernels));
+             },
+             nb::arg("a"), nb::arg("grid"), nb::arg("cutoff"), nb::arg("tables"), nb::arg("angular"), nb::arg("dij"),
+             nb::arg("dq"), nb::arg("positions"), nb::arg("species"), nb::arg("potential"),
+             nb::arg("kernels") = "mdapy")
+        // the eigenvalues of a k-point, those of the lowest keep bands kept with them
+        .def(
+            "solve",
+            [](R& r, std::size_t slot, int spin, std::array<double, 3> k, int keep) {
+                std::vector<double> e;
+                {
+                    nb::gil_scoped_release released;
+                    e = r.solve(slot, spin, Vec3{k[0], k[1], k[2]}, keep);
+                }
+                return array_of(e, {e.size()});
+            },
+            nb::arg("slot"), nb::arg("spin"), nb::arg("k"), nb::arg("keep") = -1)
+        .def("occupy", [](R& r, std::size_t slot, Doubles1 f) {
+            r.occupy(slot, std::span(f.data(), f.size()));
+        })
+        .def("set_mesh", &R::set_mesh)
+        .def("add_point", [](R& r, std::array<double, 3> k, std::size_t from, Kinds source,
+                             Coefficients1 phase, bool conjugate) {
+            r.add_point(Vec3{k[0], k[1], k[2]}, from, std::span(source.data(), source.size()),
+                        std::span(as_device(phase.data()), phase.size()), conjugate);
+        })
+        .def_prop_ro("exchange_grid", [](const R& r) {
+            const Int3 g = r.exchange_grid();
+            return nb::make_tuple(g[0], g[1], g[2]);
+        })
+        .def(
+            "begin",
+            [](R& r, Integers3 components, Doubles1 roots, Doubles1 frequencies, bool zero,
+               std::vector<std::complex<double>> others) {
+                const auto z = std::span(as_device(others.data()), others.size());
+                r.begin(triples_of(components), {roots.data(), roots.data() + roots.size()},
+                        {frequencies.data(), frequencies.data() + frequencies.size()}, zero, {z.begin(), z.end()});
+            },
+            nb::arg("components"), nb::arg("roots"), nb::arg("frequencies"), nb::arg("zero"),
+            nb::arg("others") = std::vector<std::complex<double>>{})
+        .def("add", [](R& r, int spin, Kinds first, Kinds second, Integers3 shifts, double scale) {
+            const auto moved = triples_of(shifts);
+            nb::gil_scoped_release released;
+            r.add(spin, std::span(first.data(), first.size()), std::span(second.data(), second.size()), moved, scale);
+        })
+        // the tensors of q = 0, (cutoffs, frequencies, 3, 3) by columns
+        .def("screen", [](R& r, Kinds counts, Rows windows, Rows combinations, Rows directions) {
+            std::vector<Complex> x;
+            {
+                nb::gil_scoped_release released;
+                x = r.screen(std::span(counts.data(), counts.size()), std::span(windows.data(), windows.size()),
+                             std::span(combinations.data(), combinations.size()),
+                             std::span(directions.data(), directions.size()));
+            }
+            std::complex<double>* out = nullptr;
+            auto result = new_array<std::complex<double>>(
+                {counts.size(), x.size() / (9 * counts.size()), std::size_t{3}, std::size_t{3}}, out);
+            std::copy_n(reinterpret_cast<const std::complex<double>*>(x.data()), x.size(), out);
+            return result;
+        })
+        // states: (spin, first, second, from, count); flat, in the order of Elements
+        .def("elements", [](R& r, std::array<int, 5> states, std::array<int, 3> shift,
+                            Integers3 components, Coefficients1 phases, bool conjugate, int low, int high) {
+            mdapy::dft::Rpa::Elements e;
+            {
+                nb::gil_scoped_release released;
+                e = r.elements(states_of(states, shift), triples_of(components),
+                               std::span(as_device(phases.data()), phases.size()), conjugate, low, high);
+            }
+            return nb::make_tuple(array_of(e.imaginary, {e.imaginary.size()}), array_of(e.others, {e.others.size()}));
+        })
+        .def("exchange_of", [](R& r, std::array<int, 5> states, std::array<int, 3> shift, Doubles1 v) {
+            const auto x = r.exchange_of(states_of(states, shift), std::span(v.data(), v.size()));
+            return array_of(x, {x.size()});
+        })
+        .def("expectations", [](R& r, std::array<int, 5> states, Doubles1 v) {
+            const auto x = r.expectations(states_of(states, {0, 0, 0}), std::span(v.data(), v.size()));
+            return array_of(x, {x.size()});
+        });
 }
 
 }  // namespace
@@ -2555,36 +2650,9 @@ NB_MODULE(_dft, m) {
     // (dft/response/rpa.h): a, grid, cutoff, the species and the atoms as
     // Hamiltonian takes them, potential (spins, n1, n2, n3) in hartree; points
     // of the mesh by their indices, int32, and shifts (pairs, 3) int32.
-    nb::class_<mdapy::dft::Rpa>(m, "Rpa")
-        .def("__init__",
-             [](mdapy::dft::Rpa* self, Matrix a, std::array<int, 3> grid, double cutoff, nb::list tables,
-                nb::list angular, nb::list dij, double dq, Rows positions, Kinds species, Spins potential,
-                const std::string& kernels) {
-                 if (static_cast<int>(potential.shape(1)) != grid[0] || static_cast<int>(potential.shape(2)) != grid[1] ||
-                     static_cast<int>(potential.shape(3)) != grid[2])
-                     throw std::invalid_argument("a potential (spins, n1, n2, n3) on the grid");
-                 new (self) mdapy::dft::Rpa(lattice_of(a), grid_of(grid), cutoff, species_of(tables, angular, dij, dq),
-                                            atoms_of(positions, species), std::span(potential.data(), potential.size()),
-                                            mdapy::dft::kernels_of(kernels));
-             },
-             nb::arg("a"), nb::arg("grid"), nb::arg("cutoff"), nb::arg("tables"), nb::arg("angular"), nb::arg("dij"),
-             nb::arg("dq"), nb::arg("positions"), nb::arg("species"), nb::arg("potential"),
-             nb::arg("kernels") = "mdapy")
-        // the eigenvalues of a k-point, those of the lowest keep bands kept with them
-        .def(
-            "solve",
-            [](mdapy::dft::Rpa& r, std::size_t slot, int spin, std::array<double, 3> k, int keep) {
-                std::vector<double> e;
-                {
-                    nb::gil_scoped_release released;
-                    e = r.solve(slot, spin, Vec3{k[0], k[1], k[2]}, keep);
-                }
-                return array_of(e, {e.size()});
-            },
-            nb::arg("slot"), nb::arg("spin"), nb::arg("k"), nb::arg("keep") = -1)
-        .def("occupy", [](mdapy::dft::Rpa& r, std::size_t slot, Doubles1 f) {
-            r.occupy(slot, std::span(f.data(), f.size()));
-        })
+    nb::class_<mdapy::dft::Rpa> response(m, "Rpa");
+    bind_response(response);
+    response
         // the bands kept of a slot, (bands, plane waves)
         .def("bands", [](const mdapy::dft::Rpa& r, std::size_t slot, std::size_t waves) {
             const auto c = r.bands(slot);
@@ -2592,16 +2660,6 @@ NB_MODULE(_dft, m) {
             auto result = new_array<std::complex<double>>({c.size() / std::max<std::size_t>(waves, 1), waves}, out);
             std::copy_n(reinterpret_cast<const std::complex<double>*>(c.data()), c.size(), out);
             return result;
-        })
-        .def("set_mesh", &mdapy::dft::Rpa::set_mesh)
-        .def("add_point", [](mdapy::dft::Rpa& r, std::array<double, 3> k, std::size_t from, Kinds source,
-                             Coefficients1 phase, bool conjugate) {
-            r.add_point(Vec3{k[0], k[1], k[2]}, from, std::span(source.data(), source.size()),
-                        std::span(as_device(phase.data()), phase.size()), conjugate);
-        })
-        .def_prop_ro("exchange_grid", [](const mdapy::dft::Rpa& r) {
-            const Int3 g = r.exchange_grid();
-            return nb::make_tuple(g[0], g[1], g[2]);
         })
         .def("exchange", [](mdapy::dft::Rpa& r, int spin, Kinds first, Kinds second, Integers3 shifts) {
             const Int3 g = r.exchange_grid();
@@ -2614,21 +2672,6 @@ NB_MODULE(_dft, m) {
             }
             return array_of(s, {static_cast<std::size_t>(g[0]), static_cast<std::size_t>(g[1]),
                                 static_cast<std::size_t>(g[2])});
-        })
-        .def(
-            "begin",
-            [](mdapy::dft::Rpa& r, Integers3 components, Doubles1 roots, Doubles1 frequencies, bool zero,
-               std::vector<std::complex<double>> others) {
-                const auto z = std::span(as_device(others.data()), others.size());
-                r.begin(triples_of(components), {roots.data(), roots.data() + roots.size()},
-                        {frequencies.data(), frequencies.data() + frequencies.size()}, zero, {z.begin(), z.end()});
-            },
-            nb::arg("components"), nb::arg("roots"), nb::arg("frequencies"), nb::arg("zero"),
-            nb::arg("others") = std::vector<std::complex<double>>{})
-        .def("add", [](mdapy::dft::Rpa& r, int spin, Kinds first, Kinds second, Integers3 shifts, double scale) {
-            const auto moved = triples_of(shifts);
-            nb::gil_scoped_release released;
-            r.add(spin, std::span(first.data(), first.size()), std::span(second.data(), second.size()), moved, scale);
         })
         // X of each frequency, (frequencies, size, size), stored by columns: element (f, j, i) is X_ij
         .def("matrices", [](const mdapy::dft::Rpa& r) {
@@ -2658,40 +2701,6 @@ NB_MODULE(_dft, m) {
             const std::size_t c = counts.size(), f = chosen.size(), h = d.head.empty() ? 0 : 3;
             return nb::make_tuple(array_of(d.logarithm, {c, f}), array_of(d.trace, {c, f}),
                                   array_of(d.head, {c, f, h, h}), array_of(d.bare, {c, f, h, h}));
-        })
-        // the tensors of q = 0, (cutoffs, frequencies, 3, 3) by columns
-        .def("screen", [](mdapy::dft::Rpa& r, Kinds counts, Rows windows, Rows combinations, Rows directions) {
-            std::vector<Complex> x;
-            {
-                nb::gil_scoped_release released;
-                x = r.screen(std::span(counts.data(), counts.size()), std::span(windows.data(), windows.size()),
-                             std::span(combinations.data(), combinations.size()),
-                             std::span(directions.data(), directions.size()));
-            }
-            std::complex<double>* out = nullptr;
-            auto result = new_array<std::complex<double>>(
-                {counts.size(), x.size() / (9 * counts.size()), std::size_t{3}, std::size_t{3}}, out);
-            std::copy_n(reinterpret_cast<const std::complex<double>*>(x.data()), x.size(), out);
-            return result;
-        })
-        // states: (spin, first, second, from, count); flat, in the order of Elements
-        .def("elements", [](mdapy::dft::Rpa& r, std::array<int, 5> states, std::array<int, 3> shift,
-                            Integers3 components, Coefficients1 phases, bool conjugate, int low, int high) {
-            mdapy::dft::Rpa::Elements e;
-            {
-                nb::gil_scoped_release released;
-                e = r.elements(states_of(states, shift), triples_of(components),
-                               std::span(as_device(phases.data()), phases.size()), conjugate, low, high);
-            }
-            return nb::make_tuple(array_of(e.imaginary, {e.imaginary.size()}), array_of(e.others, {e.others.size()}));
-        })
-        .def("exchange_of", [](mdapy::dft::Rpa& r, std::array<int, 5> states, std::array<int, 3> shift, Doubles1 v) {
-            const auto x = r.exchange_of(states_of(states, shift), std::span(v.data(), v.size()));
-            return array_of(x, {x.size()});
-        })
-        .def("expectations", [](mdapy::dft::Rpa& r, std::array<int, 5> states, Doubles1 v) {
-            const auto x = r.expectations(states_of(states, {0, 0, 0}), std::span(v.data(), v.size()));
-            return array_of(x, {x.size()});
         })
         // pairs: (pairs, rows), the rows of an augmentation by columns
         .def(
@@ -2757,6 +2766,21 @@ NB_MODULE(_dft, m) {
         .def("curvature", [](mdapy::dft::Rpa& r, std::size_t slot, int spin, std::array<double, 3> k) {
             const auto sum = r.curvature(slot, spin, Vec3{k[0], k[1], k[2]});
             return array_of(std::vector<double>(sum.begin(), sum.end()), {3, 3});
+        });
+
+    // the same of Gamma alone, in real arithmetic (dft/response/gamma_rpa.h)
+    nb::class_<mdapy::dft::GammaRpa> real(m, "GammaRpa");
+    bind_response(real);
+    real
+        // real, (frequencies + 2 others, size, size)
+        .def("matrices", [](const mdapy::dft::GammaRpa& r) {
+            const auto x = r.matrices();
+            const std::size_t n = r.size();
+            return array_of(x, {x.size() / (n * n), n, n});
+        })
+        .def("set_matrices", [](mdapy::dft::GammaRpa& r, nb::ndarray<const double, nb::ndim<3>, nb::c_contig,
+                                                                    nb::device::cpu> x) {
+            r.set_matrices(std::span(x.data(), x.size()));
         });
 
     // the coefficients of the second-order extrapolation from the positions

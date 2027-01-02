@@ -79,7 +79,7 @@ public:
 
     // All eigenvalues of spin at k (fractions of the reciprocal vectors),
     // ascending. The lowest keep bands (all when negative) stay on the GPU as
-    // those of slot, which is made when it is the next one. With an overlap S
+    // those of slot, which is made when there is none. With an overlap S
     // those of H - e S, orthonormal with it.
     std::vector<double> solve(std::size_t slot, int spin, const Vec3& k, int keep);
     // The occupations (0 to 1) of the bands of a slot, from the lowest; those
@@ -232,9 +232,6 @@ private:
         each_pairs(spin, first, second, shifts, std::forward<Visit>(visit), Bands{});
     }
     void check(const States& states) const;
-    // sum_i v_i Re(conj(a_i) b_i) of columns (rows, columns), on the host; v
-    // may be null
-    std::vector<double> sums(std::size_t rows, int columns, const Complex* a, const Complex* b, const double* v);
     static std::vector<std::int64_t> places(const std::vector<Int3>& miller, const Int3& shift, const Int3& grid);
 
     Lattice lattice_;

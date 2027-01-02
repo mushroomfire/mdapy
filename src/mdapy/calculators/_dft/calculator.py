@@ -4163,8 +4163,8 @@ class DFT(Calculator):
         mesh : numpy.ndarray
             (3,) int32 wave vectors along each reciprocal lattice vector.
         kpoints : numpy.ndarray, optional
-            (K, 3) float64 those of the energies, points of the mesh; None for
-            the ones that no operation relates.
+            (K, 3) float64 those of the energies; None for the ones of the mesh
+            that no operation relates.
         bands : tuple of int32, optional
             The first and the last band; None for four on each side of the gap.
         cutoff : float64, optional

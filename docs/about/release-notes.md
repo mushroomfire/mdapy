@@ -22,6 +22,10 @@
   within a strain and an area, each as a `LatticeMatch`. `commensurate_twists` lists the angles at which
   two layers of graphene, MoS₂ or another hexagonal or square lattice have a common cell, and the closest
   ones to a wanted angle. `build_interface` builds the two crystals or any number of layers in such a cell.
+- New: [packing molecules](../structures/build/molecules.md). `pack_molecules` in `mdapy.build` fills a
+  box, or a `Sphere`, `Cylinder` or `Block` in it, with water, mixtures or your own molecules without
+  overlaps, by number or by density, also around a surface or a solute. `build_molecule` makes eleven
+  small molecules (`MOLECULES`), among them SPC/E and TIP3P water with charges.
 - New: [quasiparticle energies with GW](../dft/gw.md). `ElectronicStructure.gw` computes the band
   gap and the bands of semiconductors and insulators in the one-shot GW approximation, from all bands
   of the plane waves and at the exact frequencies, without a plasmon pole. It takes the limit of the

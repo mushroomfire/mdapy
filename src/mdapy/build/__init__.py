@@ -34,8 +34,10 @@ from mdapy.build._interface import (
     commensurate_twists,
     match_lattices,
 )
+from mdapy.build._molecules import MOLECULES, build_molecule
 from mdapy.build._nanoparticle import WulffShape, build_icosahedron, build_nanowire
 from mdapy.build._nanotube import build_nanotube
+from mdapy.build._packing import Block, Cylinder, Sphere, pack_molecules
 from mdapy.build._polycrystal import (
     build_polycrystal,
     gradient_seeds,
@@ -47,11 +49,15 @@ from mdapy.build._space_group import build_from_space_group
 from mdapy.build._sqs import sqs_alloy
 
 __all__ = [
+    "Block",
+    "Cylinder",
     "DISLOCATIONS",
     "Dislocation",
     "GrainBoundary",
     "LatticeMatch",
+    "MOLECULES",
     "STRUCTURES",
+    "Sphere",
     "TwinBoundary",
     "WulffShape",
     "add_graphene",
@@ -63,6 +69,7 @@ __all__ = [
     "build_from_space_group",
     "build_icosahedron",
     "build_interface",
+    "build_molecule",
     "build_nanotube",
     "build_nanowire",
     "build_polycrystal",
@@ -72,6 +79,7 @@ __all__ = [
     "dislocation_quadrupole",
     "edge_dislocation",
     "insert_dislocation",
+    "pack_molecules",
     "random_alloy",
     "gradient_seeds",
     "match_lattices",

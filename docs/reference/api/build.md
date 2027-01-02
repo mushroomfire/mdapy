@@ -75,6 +75,24 @@ accept these names, and `list(DISLOCATIONS)` lists them.
 
 ::: mdapy.build.build_nanotube
 
+## Molecules
+
+::: mdapy.build.pack_molecules
+
+::: mdapy.build.Sphere
+
+::: mdapy.build.Cylinder
+
+::: mdapy.build.Block
+
+::: mdapy.build.build_molecule
+
+::: mdapy.build.MOLECULES
+    options:
+      show_attribute_values: false
+
+The names of the molecules that `build_molecule` and `pack_molecules` accept.
+
 ## Grain boundaries
 
 ::: mdapy.build.GrainBoundary

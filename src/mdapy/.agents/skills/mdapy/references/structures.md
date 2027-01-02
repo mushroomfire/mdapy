@@ -98,6 +98,8 @@ large = replicate(unit, (10, 10, 10))
 - Grains must stay larger than twice the width of a boundary, some 1 nm: count the atoms
   that are not fcc before calling a small sample a polycrystal.
 - Dislocations need the elastic constants and an orientation: `structures/build/dislocations.md`.
+- `pack_molecules(slab, "water", density=1.0, seed=1)` keeps the atoms of `slab` and fills the
+  free volume of its box. It only avoids overlaps: relax and equilibrate before measuring.
 - A random structure needs `seed=` to be made again.
 
 ## More builders and transforms
@@ -112,6 +114,7 @@ large = replicate(unit, (10, 10, 10))
 | textured or graded grains; graphene on boundaries | `rotations_about`, `random_rotations`, `gradient_seeds`, `add_graphene` | `structures/build/polycrystals.md`, `structures/build/graphene.md` |
 | single dislocation (cylinder, or edge in a slab) | `Dislocation`, `DISLOCATIONS`, `dislocation_cylinder`, `edge_dislocation` | `structures/build/dislocations.md` |
 | Wulff particles, nanowires, icosahedra (geometry only; core-shell by `substitute`) | `WulffShape`, `build_nanowire`, `build_icosahedron` | `structures/build/nanoparticles.md` |
+| water, mixtures, solvent around a slab or solute | `pack_molecules`, `build_molecule`, `MOLECULES`; part of the box: `Sphere`, `Cylinder`, `Block` | `structures/build/molecules.md` |
 | added atoms, vacancies | `add_interstitials`, `add_vacancies`, `substitute` | `structures/build/defects.md` |
 | orthogonal box; affine map | `mdapy.transform.orthogonal_cell`; `mdapy.transform.affine` | `structures/build/orthogonal-cell.md`, `structures/build/affine.md` |
 | atoms a slice keeps; join; bonds | `mdapy.transform.slice_mask`; `mdapy.transform.combine`; `mdapy.transform.create_bonds` | `structures/build/slice.md`, `structures/build/combine.md`, `structures/build/bonds.md` |

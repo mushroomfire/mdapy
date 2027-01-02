@@ -140,6 +140,7 @@ plugins:
             Nanoparticles and nanowires: 纳米颗粒与纳米线
             Nanotubes: 纳米管
             Interfaces and twisted layers: 界面与扭转层
+            Packing molecules: 填充分子
             Transforming: 变换
             Periodic copies and images: 周期复制与镜像
             Orthogonal cells: 正交胞
@@ -752,6 +753,7 @@ nav:
           - Nanoparticles and nanowires: structures/build/nanoparticles.md
           - Nanotubes: structures/build/nanotubes.md
           - Interfaces and twisted layers: structures/build/matched-interfaces.md
+          - Packing molecules: structures/build/molecules.md
       - Transforming:
           - Periodic copies and images: structures/build/transform.md
           - Orthogonal cells: structures/build/orthogonal-cell.md

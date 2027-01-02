@@ -115,6 +115,8 @@ teach the same step by step.
 - **[Interfaces and twisted layers](build/matched-interfaces.md)** Find a cell that fits two
   different crystals, or two layers turned on each other, and build them in it.
   `match_lattices`, `commensurate_twists`, `build_interface`
+- **[Packing molecules](build/molecules.md)** Fill a box or a part of it with water or other
+  molecules, also around a surface or a solute. `pack_molecules`
 
 </div>
 

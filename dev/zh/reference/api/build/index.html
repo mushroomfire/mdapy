@@ -1596,6 +1596,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.build.build_from_space_group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        build_from_space_group
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.build.STRUCTURES" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2706,6 +2717,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.build.build_from_space_group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        build_from_space_group
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.build.STRUCTURES" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3260,7 +3282,9 @@ directions.</p>
               <div class="doc-md-description">
                 <p>One of <code>mdapy.build.STRUCTURES</code>: "sc", "bcc", "fcc", "diamond",
 "cscl", "rocksalt", "zincblende", "fluorite", "l1_2", "perovskite",
-"hcp", "wurtzite", "lonsdaleite", "graphite" or "graphene".</p>
+"d0_3", "l2_1", "a15", "c15", "spinel", "l1_0", "d0_22", "bct",
+"hcp", "wurtzite", "lonsdaleite", "graphite", "graphene", "d0_19",
+"c14", "c36", "nias" or "omega".</p>
               </div>
             </td>
             <td>
@@ -3292,8 +3316,9 @@ directions.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Lattice constant c of a hexagonal structure in Å; by default the
-ideal sqrt(8/3) a, and needed for graphite and graphene.</p>
+                <p>Lattice constant c of a tetragonal or hexagonal structure in Å; by
+default the ideal value of the structure, and needed for bct,
+graphite and graphene.</p>
               </div>
             </td>
             <td>
@@ -3327,8 +3352,9 @@ Default "X".</p>
             <td>
               <div class="doc-md-description">
                 <p>The crystal directions along the three box vectors: [hkl] in the
-cubic cell, orthogonal; or [uvw] or [hkil] in the hexagonal cell,
-linearly independent. Default the cell itself.</p>
+cubic cell, orthogonal; or [uvw] in the tetragonal cell and [uvw] or
+[hkil] in the hexagonal cell, linearly independent. Default the cell
+itself.</p>
               </div>
             </td>
             <td>
@@ -3372,6 +3398,254 @@ Default (1, 1, 1).</p>
             <td>
               <div class="doc-md-description">
                 <p>The crystal, ordered by z, then y, then x.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.build.build_from_space_group" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">build_from_space_group</span>
+
+
+<a href="#mdapy.build.build_from_space_group" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">build_from_space_group</span><span class="p">(</span><span class="n">space_group</span><span class="p">,</span> <span class="n">elements</span><span class="p">,</span> <span class="n">positions</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">setting</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>The conventional cell of a crystal from its space group and its
+inequivalent atoms.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>space_group</code>
+            </td>
+            <td>
+                  <code>int32 or <span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The number of the space group, 1 to 230, or its Hermann-Mauguin symbol,
+short or full, such as "Fm-3m", "P6_3/mmc" or "P 1 21/n 1". A symbol
+of another setting, such as "Pbnm", selects that setting.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>elements</code>
+            </td>
+            <td>
+                  <code>str or sequence of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The element of each inequivalent atom, or of all of them.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>positions</code>
+            </td>
+            <td>
+                  <code>(3,) or (N, 3) float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The fractional coordinates of the inequivalent atoms.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>a</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Lattice constants in Å. Those that the lattice system fixes may be
+left out.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>b</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Lattice constants in Å. Those that the lattice system fixes may be
+left out.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>c</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Lattice constants in Å. Those that the lattice system fixes may be
+left out.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>alpha</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Angles of the cell in degrees. Those that the lattice system fixes may
+be left out.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>beta</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Angles of the cell in degrees. Those that the lattice system fixes may
+be left out.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>gamma</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Angles of the cell in degrees. Those that the lattice system fixes may
+be left out.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>setting</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The choice of the setting, as spglib names it, such as "1" or "2" for
+the origin, "H" or "R" for the axes of a rhombohedral group, or "c1"
+for a monoclinic one. By default origin choice 2, hexagonal axes, and
+the unique axis b.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>tolerance</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Distance in Å within which images of an atom are one atom, and two
+inequivalent atoms are on the same place. Default 0.01.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.01</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The conventional cell, periodic, with a along x and b in the xy plane,
+ordered by z, then y, then x.</p>
               </div>
             </td>
           </tr>

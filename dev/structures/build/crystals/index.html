@@ -1063,6 +1063,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#space-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From a space group
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="From a space group">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2227,6 +2255,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#space-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From a space group
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="From a space group">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2282,7 +2338,8 @@
 <h1 id="crystals">Crystals<a class="headerlink" href="#crystals" title="Permanent link">&para;</a></h1>
 <p><code>build_crystal</code> builds a perfect crystal in a periodic box. The crystal can consist of one
 element or have different elements on its sublattices, and you can choose which crystal
-directions lie along the box.</p>
+directions lie along the box. For a structure that is not in its list,
+<a href="#space-group"><code>build_from_space_group</code></a> builds the crystal from its space group.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
@@ -2339,6 +2396,38 @@ directions lie along the box.</p>
 <p><em>Top: fcc copper, bcc iron, hcp magnesium and diamond silicon. Bottom: rocksalt NaCl,
 perovskite SrTiO<sub>3</sub>, wurtzite ZnO and graphite. The spheres have three quarters
 of the display radii, so that you can also see the inner atoms.</em></p>
+<p>And these are eight of the ordered and more complex structures:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">more</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"l2_1"</span><span class="p">,</span> <span class="mf">5.95</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Mn"</span><span class="p">,</span> <span class="s2">"Al"</span><span class="p">),</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"a15"</span><span class="p">,</span> <span class="mf">4.56</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"Cr"</span><span class="p">,</span> <span class="s2">"Si"</span><span class="p">),</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)),</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"c15"</span><span class="p">,</span> <span class="mf">7.05</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"Mg"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">),</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"spinel"</span><span class="p">,</span> <span class="mf">8.08</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"Mg"</span><span class="p">,</span> <span class="s2">"Al"</span><span class="p">,</span> <span class="s2">"O"</span><span class="p">)),</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"d0_22"</span><span class="p">,</span> <span class="mf">3.85</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"Al"</span><span class="p">,</span> <span class="s2">"Ti"</span><span class="p">),</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"d0_19"</span><span class="p">,</span> <span class="mf">5.29</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"Ni"</span><span class="p">,</span> <span class="s2">"Sn"</span><span class="p">),</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)),</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"c14"</span><span class="p">,</span> <span class="mf">5.22</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"Mg"</span><span class="p">,</span> <span class="s2">"Zn"</span><span class="p">),</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"omega"</span><span class="p">,</span> <span class="mf">4.6</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ti"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">)),</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">]</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">pictures</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">render</span><span class="p">(</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="n">c</span><span class="p">,</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>        <span class="n">radius</span><span class="o">=</span><span class="mf">0.75</span> <span class="o">*</span> <span class="n">element_radii</span><span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]),</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>        <span class="n">view</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.45</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">),</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>        <span class="n">zoom</span><span class="o">=</span><span class="mf">0.82</span><span class="p">,</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>        <span class="n">width</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>        <span class="n">height</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>        <span class="n">legend</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="p">)</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">more</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="p">]</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="n">write_png</span><span class="p">(</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    <span class="s2">"images/crystals-more.png"</span><span class="p">,</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">[:</span><span class="mi">4</span><span class="p">]),</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">[</span><span class="mi">4</span><span class="p">:])]),</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="p">)</span>
+</code></pre></div>
+<p><img alt="Eight ordered and complex crystal structures" src="../images/crystals-more.png" /></p>
+<p><em>Top: the Heusler alloy Cu<sub>2</sub>MnAl, Cr<sub>3</sub>Si of type A15, the Laves phase
+MgCu<sub>2</sub> and the spinel MgAl<sub>2</sub>O<sub>4</sub>. Bottom: Al<sub>3</sub>Ti,
+Ni<sub>3</sub>Sn, the Laves phase MgZn<sub>2</sub> and the omega phase of titanium.</em></p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2370,7 +2459,7 @@ of the display radii, so that you can also see the inner atoms.</em></p>
 <td>float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>the lattice constant <span class="arithmatex">\(c\)</span> of a hexagonal structure. The default is the ideal value <span class="arithmatex">\(\sqrt{8/3}\,a\)</span>; graphite and graphene have no default, so you must give it</td>
+<td>the lattice constant <span class="arithmatex">\(c\)</span> of a tetragonal or hexagonal structure. The default is the ideal value in the tables below; bct, graphite and graphene have no default, so you must give it</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
@@ -2395,7 +2484,9 @@ of the display radii, so that you can also see the inner atoms.</em></p>
 </tr>
 </tbody>
 </table>
-<p>These structures are available. If you give a single element, it fills every sublattice:</p>
+<p>These structures are available. If you give a single element, it fills every sublattice.
+The names in parentheses are the elements of a typical compound, in the order in which you give
+them:</p>
 <table>
 <thead>
 <tr>
@@ -2467,6 +2558,36 @@ of the display radii, so that you can also see the inner atoms.</em></p>
 <td>(A, B, O) of ABO<sub>3</sub>, B at the corners</td>
 </tr>
 <tr>
+<td><code>"d0_3"</code></td>
+<td>cubic</td>
+<td>16</td>
+<td>(Fe, Al) of Fe<sub>3</sub>Al; one element gives bcc</td>
+</tr>
+<tr>
+<td><code>"l2_1"</code></td>
+<td>cubic</td>
+<td>16</td>
+<td>(Cu, Mn, Al) of the Heusler alloy Cu<sub>2</sub>MnAl</td>
+</tr>
+<tr>
+<td><code>"a15"</code></td>
+<td>cubic</td>
+<td>8</td>
+<td>(Cr, Si) of Cr<sub>3</sub>Si; one element gives β-W</td>
+</tr>
+<tr>
+<td><code>"c15"</code></td>
+<td>cubic</td>
+<td>24</td>
+<td>(Mg, Cu) of the Laves phase MgCu<sub>2</sub></td>
+</tr>
+<tr>
+<td><code>"spinel"</code></td>
+<td>cubic</td>
+<td>56</td>
+<td>(Mg, Al, O) of MgAl<sub>2</sub>O<sub>4</sub></td>
+</tr>
+<tr>
 <td><code>"hcp"</code></td>
 <td>hexagonal</td>
 <td>2</td>
@@ -2498,7 +2619,83 @@ of the display radii, so that you can also see the inner atoms.</em></p>
 </tr>
 </tbody>
 </table>
-<p>The cubic cell has the lattice vectors <span class="arithmatex">\(a\,\mathbf x\)</span>, <span class="arithmatex">\(a\,\mathbf y\)</span> and <span class="arithmatex">\(a\,\mathbf z\)</span>.
+<p>The tetragonal and the further hexagonal structures have a default <span class="arithmatex">\(c/a\)</span> of their own:</p>
+<table>
+<thead>
+<tr>
+<th>Structure</th>
+<th>Cell</th>
+<th>Atoms</th>
+<th>Default <span class="arithmatex">\(c/a\)</span></th>
+<th>Sublattices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"l1_0"</code></td>
+<td>tetragonal</td>
+<td>4</td>
+<td>1</td>
+<td>(Cu, Au) of CuAu, in layers along <span class="arithmatex">\(z\)</span></td>
+</tr>
+<tr>
+<td><code>"d0_22"</code></td>
+<td>tetragonal</td>
+<td>8</td>
+<td>2</td>
+<td>(Al, Ti) of Al<sub>3</sub>Ti</td>
+</tr>
+<tr>
+<td><code>"bct"</code></td>
+<td>tetragonal</td>
+<td>2</td>
+<td>none</td>
+<td>corner, center</td>
+</tr>
+<tr>
+<td><code>"d0_19"</code></td>
+<td>hexagonal</td>
+<td>8</td>
+<td><span class="arithmatex">\(\sqrt{2/3}\)</span></td>
+<td>(Ni, Sn) of Ni<sub>3</sub>Sn</td>
+</tr>
+<tr>
+<td><code>"c14"</code></td>
+<td>hexagonal</td>
+<td>12</td>
+<td><span class="arithmatex">\(\sqrt{8/3}\)</span></td>
+<td>(Mg, Zn) of the Laves phase MgZn<sub>2</sub></td>
+</tr>
+<tr>
+<td><code>"c36"</code></td>
+<td>hexagonal</td>
+<td>24</td>
+<td><span class="arithmatex">\(\sqrt{32/3}\)</span></td>
+<td>(Mg, Ni) of the Laves phase MgNi<sub>2</sub></td>
+</tr>
+<tr>
+<td><code>"nias"</code></td>
+<td>hexagonal</td>
+<td>4</td>
+<td><span class="arithmatex">\(\sqrt{8/3}\)</span></td>
+<td>(Ni, As) of NiAs, type B8<sub>1</sub></td>
+</tr>
+<tr>
+<td><code>"omega"</code></td>
+<td>hexagonal</td>
+<td>3</td>
+<td><span class="arithmatex">\(\sqrt{3/8}\)</span></td>
+<td>the atom at the corner, the two atoms of the honeycomb</td>
+</tr>
+</tbody>
+</table>
+<p>Where the symmetry leaves an internal coordinate free, as in the Laves phases <code>"c14"</code> and
+<code>"c36"</code>, in D0<sub>19</sub> and for the oxygen of spinel, the structure takes the ideal
+value, at which the nearest neighbors of a kind are equally far. Real compounds differ a
+little from it. To use the measured values, build the crystal
+<a href="#space-group">from its space group</a>.</p>
+<p>The cubic cell has the lattice vectors <span class="arithmatex">\(a\,\mathbf x\)</span>, <span class="arithmatex">\(a\,\mathbf y\)</span> and <span class="arithmatex">\(a\,\mathbf z\)</span>,
+and the tetragonal cell <span class="arithmatex">\(a\,\mathbf x\)</span>, <span class="arithmatex">\(a\,\mathbf y\)</span> and <span class="arithmatex">\(c\,\mathbf z\)</span>.
 The hexagonal cell has <span class="arithmatex">\(\mathbf a_1 = a\,\mathbf x\)</span>,
 <span class="arithmatex">\(\mathbf a_2 = a(-\tfrac12\,\mathbf x + \tfrac{\sqrt3}{2}\,\mathbf y)\)</span> and
 <span class="arithmatex">\(\mathbf c = c\,\mathbf z\)</span>, so its box is not orthogonal.</p>
@@ -2512,17 +2709,123 @@ common factors, so <span class="arithmatex">\([220]\)</span> is the same as <spa
   with the first direction along x, the second along y and the third along z. If the
   directions are left-handed, you get the mirror image of the crystal, which is the same
   crystal.</li>
-<li><strong>Hexagonal crystals.</strong> The directions only have to be linearly independent. The first
-  lies along x and the second in the xy plane. The box is orthogonal only if the
-  directions are.</li>
+<li><strong>Tetragonal and hexagonal crystals.</strong> The directions only have to be linearly
+  independent. The first lies along x and the second in the xy plane. The box is orthogonal
+  only if the directions are. A tetragonal direction is three integers <span class="arithmatex">\([uvw]\)</span> in units of
+  the cell vectors, so <span class="arithmatex">\([101]\)</span> is not normal to the plane <span class="arithmatex">\((101)\)</span>.</li>
 </ul>
 <p>Along each direction, the length of the box is the shortest translation that moves every
 atom onto an atom of the same element. In fcc and bcc crystals of one element this is, for
 example, <span class="arithmatex">\(\tfrac12[110]\)</span> and <span class="arithmatex">\(\tfrac12[111]\)</span>. In CsCl it is the whole <span class="arithmatex">\([111]\)</span>, because
 half of it would move Cs onto Cl.</p>
+<h2 id="space-group">From a space group<a class="headerlink" href="#space-group" title="Permanent link">&para;</a></h2>
+<p>Any crystal is fixed by its space group, its lattice parameters and the positions of its
+inequivalent atoms, which papers and databases list. <code>build_from_space_group</code> returns the
+conventional cell of such a crystal:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_from_space_group</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># rutile TiO2: Ti on 2a, O on 4f with x = 0.3048</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">rutile</span> <span class="o">=</span> <span class="n">build_from_space_group</span><span class="p">(</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="s2">"P4_2/mnm"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Ti"</span><span class="p">,</span> <span class="s2">"O"</span><span class="p">],</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.3048</span><span class="p">,</span> <span class="mf">0.3048</span><span class="p">,</span> <span class="mi">0</span><span class="p">)],</span> <span class="n">a</span><span class="o">=</span><span class="mf">4.594</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">2.959</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="p">)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">rutile</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># corundum Al2O3 in hexagonal axes, by the number of its group</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">corundum</span> <span class="o">=</span> <span class="n">build_from_space_group</span><span class="p">(</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="mi">167</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Al"</span><span class="p">,</span> <span class="s2">"O"</span><span class="p">],</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.3522</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.3064</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">)],</span> <span class="n">a</span><span class="o">=</span><span class="mf">4.759</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">12.991</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="p">)</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">corundum</span><span class="p">)</span> <span class="o">==</span> <span class="mi">30</span>
+</code></pre></div>
+<p>The positions are fractional coordinates of one atom of each set of equivalent atoms. MDAPY
+applies the operations of the space group, which come from the database of spglib, and counts
+images closer than <code>tolerance</code> as one atom. So a special position given with rounded digits,
+such as 0.3333 for 1/3, becomes one atom. Use <a href="../transform/"><code>replicate</code></a> for a larger box.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Unit</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>space_group</code></td>
+<td>int32 or str</td>
+<td></td>
+<td></td>
+<td>the number, 1 to 230, or the Hermann-Mauguin symbol, such as <code>"Fm-3m"</code> or <code>"P6_3/mmc"</code></td>
+</tr>
+<tr>
+<td><code>elements</code></td>
+<td>str or sequence of str</td>
+<td></td>
+<td></td>
+<td>the element of each position, or of all of them</td>
+</tr>
+<tr>
+<td><code>positions</code></td>
+<td>(N, 3) float64</td>
+<td></td>
+<td></td>
+<td>the fractional coordinates of the inequivalent atoms</td>
+</tr>
+<tr>
+<td><code>a</code>, <code>b</code>, <code>c</code></td>
+<td>float64</td>
+<td><code>None</code></td>
+<td>Å</td>
+<td>the lattice constants; <code>a</code> is always needed</td>
+</tr>
+<tr>
+<td><code>alpha</code>, <code>beta</code>, <code>gamma</code></td>
+<td>float64</td>
+<td><code>None</code></td>
+<td>degrees</td>
+<td>the angles of the cell</td>
+</tr>
+<tr>
+<td><code>setting</code></td>
+<td>str</td>
+<td><code>None</code></td>
+<td></td>
+<td>the choice of the setting, see below</td>
+</tr>
+<tr>
+<td><code>tolerance</code></td>
+<td>float64</td>
+<td>0.01</td>
+<td>Å</td>
+<td>the distance within which atoms are on the same place</td>
+</tr>
+</tbody>
+</table>
+<p>You can leave out the lattice parameters that the crystal system fixes. A cubic group needs
+only <code>a</code>, a tetragonal or hexagonal one <code>a</code> and <code>c</code>, an orthorhombic one <code>a</code>, <code>b</code> and <code>c</code>, and
+a monoclinic one also the angle of its unique axis, <code>beta</code> by default. A triclinic group needs
+all six.</p>
+<h3 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h3>
+<p>Many space groups can be described in more than one way, and the same coordinates then mean
+different crystals. By default MDAPY takes the standard setting of the International Tables:</p>
+<ul>
+<li><strong>Origin choice 2</strong>, at a center of inversion, where a group has two origins. For example,
+  silicon in <code>Fd-3m</code> is at (1/8, 1/8, 1/8). Databases and programs do not agree on this, and
+  pymatgen takes origin choice 1 for <code>Fd-3m</code>, so check the origin of your source.</li>
+<li><strong>Hexagonal axes</strong> for the rhombohedral groups.</li>
+<li><strong>Unique axis b</strong> for the monoclinic groups.</li>
+</ul>
+<p>Give <code>setting</code> to choose another one, with the name that spglib uses: <code>"1"</code> for the first origin,
+<code>"R"</code> for rhombohedral axes, where you give <code>a</code> and <code>alpha</code>, or <code>"c1"</code> for a unique axis c.
+The symbol of another setting, such as <code>"Pbnm"</code> for <code>"Pnma"</code>, also selects that setting.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">diamond</span> <span class="o">=</span> <span class="n">build_from_space_group</span><span class="p">(</span><span class="mi">227</span><span class="p">,</span> <span class="s2">"Si"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">a</span><span class="o">=</span><span class="mf">5.43</span><span class="p">,</span> <span class="n">setting</span><span class="o">=</span><span class="s2">"1"</span><span class="p">)</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">diamond</span><span class="p">)</span> <span class="o">==</span> <span class="mi">8</span>
+</code></pre></div>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>build_crystal</code> returns a <a href="../../system/"><code>System</code></a> with an <code>element</code> column, in a box that
-is periodic in every direction. The atoms are ordered by z, then y, then x, that is, plane
+<p><code>build_crystal</code> and <code>build_from_space_group</code> return a <a href="../../system/"><code>System</code></a> with an
+<code>element</code> column, in a box that is periodic in every direction. The box of
+<code>build_from_space_group</code> has the vector <span class="arithmatex">\(a\)</span> along x and <span class="arithmatex">\(b\)</span> in the xy plane. The atoms are ordered by z, then y, then x, that is, plane
 by plane and row by row. Rounding does not disturb this order: atoms of one plane or row
 are recognized even if their coordinates differ in the last digits.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
@@ -2531,13 +2834,23 @@ are recognized even if their coordinates differ in the last digits.</p>
 <li>the structure or an element is unknown, or the structure does not take this number of
   elements;</li>
 <li>a lattice constant is not positive, <code>c</code> is given for a cubic structure, or <code>c</code> is
-  missing for graphite or graphene;</li>
+  missing for bct, graphite or graphene;</li>
 <li><code>orientation</code> is not three directions of integers, or one of them is zero;</li>
 <li>the directions are not orthogonal in a cubic crystal, or are linearly dependent in a
-  hexagonal one;</li>
+  tetragonal or hexagonal one;</li>
 <li>a hexagonal direction of four integers has <span class="arithmatex">\(h + k + i \ne 0\)</span>;</li>
 <li><code>repeat</code> is not a positive integer or three of them.</li>
 </ul>
+<p><code>build_from_space_group</code> raises <code>InvalidParameter</code> when</p>
+<ul>
+<li>the space group, the setting or an element is unknown;</li>
+<li>a lattice parameter that the crystal system needs is missing, or one contradicts it, for
+  example <code>b</code> differs from <code>a</code> in a cubic group;</li>
+<li>no cell has the angles that you gave;</li>
+<li>two positions are on the same place, or equivalent by symmetry.</li>
+</ul>
+<p>It warns when atoms lie closer than 0.5 Å, which usually means that a special position has too
+few digits.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li>atomsk <a href="https://atomsk.univ-lille.fr/doc/en/mode_create.html"><code>--create</code></a> builds the

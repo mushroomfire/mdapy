@@ -1065,6 +1065,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#space-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        按空间群搭建
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="按空间群搭建">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        setting
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2229,6 +2257,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#space-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        按空间群搭建
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="按空间群搭建">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        setting
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2282,7 +2338,7 @@
 
 
 <h1 id="_1">晶体<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p><code>build_crystal</code> 在周期盒子里搭建完美晶体。晶体可以只有一种元素，也可以在不同的亚晶格上放不同的元素，还可以选择让哪些晶向沿着盒子的方向。</p>
+<p><code>build_crystal</code> 在周期盒子里搭建完美晶体。晶体可以只有一种元素，也可以在不同的亚晶格上放不同的元素，还可以选择让哪些晶向沿着盒子的方向。列表里没有的结构，可以用 <a href="#space-group"><code>build_from_space_group</code></a> 按空间群搭建。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
@@ -2336,6 +2392,36 @@
 </code></pre></div>
 <p><img alt="八种晶体结构" src="../../../../structures/build/images/crystals.png" /></p>
 <p><em>上排：fcc 铜、bcc 铁、hcp 镁和金刚石结构的硅。下排：岩盐结构的 NaCl、钙钛矿 SrTiO<sub>3</sub>、纤锌矿结构的 ZnO 和石墨。球的半径取显示半径的四分之三，这样也能看到里面的原子。</em></p>
+<p>另外还有八种有序结构和更复杂的结构：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">more</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"l2_1"</span><span class="p">,</span> <span class="mf">5.95</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Mn"</span><span class="p">,</span> <span class="s2">"Al"</span><span class="p">),</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"a15"</span><span class="p">,</span> <span class="mf">4.56</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"Cr"</span><span class="p">,</span> <span class="s2">"Si"</span><span class="p">),</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)),</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"c15"</span><span class="p">,</span> <span class="mf">7.05</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"Mg"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">),</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"spinel"</span><span class="p">,</span> <span class="mf">8.08</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"Mg"</span><span class="p">,</span> <span class="s2">"Al"</span><span class="p">,</span> <span class="s2">"O"</span><span class="p">)),</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"d0_22"</span><span class="p">,</span> <span class="mf">3.85</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"Al"</span><span class="p">,</span> <span class="s2">"Ti"</span><span class="p">),</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"d0_19"</span><span class="p">,</span> <span class="mf">5.29</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"Ni"</span><span class="p">,</span> <span class="s2">"Sn"</span><span class="p">),</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)),</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"c14"</span><span class="p">,</span> <span class="mf">5.22</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"Mg"</span><span class="p">,</span> <span class="s2">"Zn"</span><span class="p">),</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"omega"</span><span class="p">,</span> <span class="mf">4.6</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ti"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">)),</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">]</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">pictures</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">render</span><span class="p">(</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="n">c</span><span class="p">,</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>        <span class="n">radius</span><span class="o">=</span><span class="mf">0.75</span> <span class="o">*</span> <span class="n">element_radii</span><span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]),</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>        <span class="n">view</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.45</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">),</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>        <span class="n">zoom</span><span class="o">=</span><span class="mf">0.82</span><span class="p">,</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>        <span class="n">width</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>        <span class="n">height</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>        <span class="n">legend</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="p">)</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">more</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="p">]</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="n">write_png</span><span class="p">(</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    <span class="s2">"images/crystals-more.png"</span><span class="p">,</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">[:</span><span class="mi">4</span><span class="p">]),</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">[</span><span class="mi">4</span><span class="p">:])]),</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="p">)</span>
+</code></pre></div>
+<p><img alt="八种有序和复杂晶体结构" src="../../../../structures/build/images/crystals-more.png" /></p>
+<p><em>上排：Heusler 合金 Cu<sub>2</sub>MnAl、A15 型的 Cr<sub>3</sub>Si、Laves 相 MgCu<sub>2</sub> 和尖晶石 MgAl<sub>2</sub>O<sub>4</sub>。下排：Al<sub>3</sub>Ti、Ni<sub>3</sub>Sn、Laves 相 MgZn<sub>2</sub> 和钛的 omega 相。</em></p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2367,7 +2453,7 @@
 <td>float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>六方结构的晶格常数 <span class="arithmatex">\(c\)</span>，默认取理想值 <span class="arithmatex">\(\sqrt{8/3}\,a\)</span>。石墨和石墨烯没有默认值，必须给出</td>
+<td>四方或六方结构的晶格常数 <span class="arithmatex">\(c\)</span>，默认取下表中的理想值。bct、石墨和石墨烯没有默认值，必须给出</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
@@ -2392,7 +2478,7 @@
 </tr>
 </tbody>
 </table>
-<p>可以使用下面这些结构。如果只给一种元素，它会占据所有亚晶格：</p>
+<p>可以使用下面这些结构。如果只给一种元素，它会占据所有亚晶格。括号里是一种典型化合物的元素，你给元素时按这个顺序：</p>
 <table>
 <thead>
 <tr>
@@ -2464,6 +2550,36 @@
 <td>ABO<sub>3</sub> 的 (A, B, O)，B 在顶角</td>
 </tr>
 <tr>
+<td><code>"d0_3"</code></td>
+<td>立方</td>
+<td>16</td>
+<td>Fe<sub>3</sub>Al 的 (Fe, Al)；只给一种元素时为 bcc</td>
+</tr>
+<tr>
+<td><code>"l2_1"</code></td>
+<td>立方</td>
+<td>16</td>
+<td>Heusler 合金 Cu<sub>2</sub>MnAl 的 (Cu, Mn, Al)</td>
+</tr>
+<tr>
+<td><code>"a15"</code></td>
+<td>立方</td>
+<td>8</td>
+<td>Cr<sub>3</sub>Si 的 (Cr, Si)；只给一种元素时为 β-W</td>
+</tr>
+<tr>
+<td><code>"c15"</code></td>
+<td>立方</td>
+<td>24</td>
+<td>Laves 相 MgCu<sub>2</sub> 的 (Mg, Cu)</td>
+</tr>
+<tr>
+<td><code>"spinel"</code></td>
+<td>立方</td>
+<td>56</td>
+<td>MgAl<sub>2</sub>O<sub>4</sub> 的 (Mg, Al, O)</td>
+</tr>
+<tr>
 <td><code>"hcp"</code></td>
 <td>六方</td>
 <td>2</td>
@@ -2495,33 +2611,203 @@
 </tr>
 </tbody>
 </table>
-<p>立方晶胞的晶格矢量是 <span class="arithmatex">\(a\,\mathbf x\)</span>、<span class="arithmatex">\(a\,\mathbf y\)</span> 和 <span class="arithmatex">\(a\,\mathbf z\)</span>。六方晶胞的晶格矢量是 <span class="arithmatex">\(\mathbf a_1 = a\,\mathbf x\)</span>、<span class="arithmatex">\(\mathbf a_2 = a(-\tfrac12\,\mathbf x + \tfrac{\sqrt3}{2}\,\mathbf y)\)</span> 和 <span class="arithmatex">\(\mathbf c = c\,\mathbf z\)</span>，所以它的盒子不是正交的。</p>
+<p>四方结构和其余的六方结构各有自己的默认 <span class="arithmatex">\(c/a\)</span>：</p>
+<table>
+<thead>
+<tr>
+<th>结构</th>
+<th>晶胞</th>
+<th>原子数</th>
+<th>默认 <span class="arithmatex">\(c/a\)</span></th>
+<th>亚晶格</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"l1_0"</code></td>
+<td>四方</td>
+<td>4</td>
+<td>1</td>
+<td>CuAu 的 (Cu, Au)，沿 <span class="arithmatex">\(z\)</span> 分层</td>
+</tr>
+<tr>
+<td><code>"d0_22"</code></td>
+<td>四方</td>
+<td>8</td>
+<td>2</td>
+<td>Al<sub>3</sub>Ti 的 (Al, Ti)</td>
+</tr>
+<tr>
+<td><code>"bct"</code></td>
+<td>四方</td>
+<td>2</td>
+<td>无</td>
+<td>顶角、体心</td>
+</tr>
+<tr>
+<td><code>"d0_19"</code></td>
+<td>六方</td>
+<td>8</td>
+<td><span class="arithmatex">\(\sqrt{2/3}\)</span></td>
+<td>Ni<sub>3</sub>Sn 的 (Ni, Sn)</td>
+</tr>
+<tr>
+<td><code>"c14"</code></td>
+<td>六方</td>
+<td>12</td>
+<td><span class="arithmatex">\(\sqrt{8/3}\)</span></td>
+<td>Laves 相 MgZn<sub>2</sub> 的 (Mg, Zn)</td>
+</tr>
+<tr>
+<td><code>"c36"</code></td>
+<td>六方</td>
+<td>24</td>
+<td><span class="arithmatex">\(\sqrt{32/3}\)</span></td>
+<td>Laves 相 MgNi<sub>2</sub> 的 (Mg, Ni)</td>
+</tr>
+<tr>
+<td><code>"nias"</code></td>
+<td>六方</td>
+<td>4</td>
+<td><span class="arithmatex">\(\sqrt{8/3}\)</span></td>
+<td>B8<sub>1</sub> 型 NiAs 的 (Ni, As)</td>
+</tr>
+<tr>
+<td><code>"omega"</code></td>
+<td>六方</td>
+<td>3</td>
+<td><span class="arithmatex">\(\sqrt{3/8}\)</span></td>
+<td>顶角上的原子、蜂窝上的两个原子</td>
+</tr>
+</tbody>
+</table>
+<p>有些结构的内部坐标不由对称性决定，例如 Laves 相 <code>"c14"</code> 和 <code>"c36"</code>、D0<sub>19</sub>，以及尖晶石中的氧。这时结构采用理想值，使同类近邻原子的间距都相等，实际化合物与它略有差别。要用实测值，请<a href="#space-group">按空间群</a>搭建晶体。</p>
+<p>立方晶胞的晶格矢量是 <span class="arithmatex">\(a\,\mathbf x\)</span>、<span class="arithmatex">\(a\,\mathbf y\)</span> 和 <span class="arithmatex">\(a\,\mathbf z\)</span>，四方晶胞的晶格矢量是 <span class="arithmatex">\(a\,\mathbf x\)</span>、<span class="arithmatex">\(a\,\mathbf y\)</span> 和 <span class="arithmatex">\(c\,\mathbf z\)</span>。六方晶胞的晶格矢量是 <span class="arithmatex">\(\mathbf a_1 = a\,\mathbf x\)</span>、<span class="arithmatex">\(\mathbf a_2 = a(-\tfrac12\,\mathbf x + \tfrac{\sqrt3}{2}\,\mathbf y)\)</span> 和 <span class="arithmatex">\(\mathbf c = c\,\mathbf z\)</span>，所以它的盒子不是正交的。</p>
 <h3 id="orientation">取向<a class="headerlink" href="#orientation" title="Permanent link">&para;</a></h3>
 <p><code>orientation</code> 中的方向，在立方晶体里是三个整数 <span class="arithmatex">\([hkl]\)</span>；在六方晶体里是三个整数 <span class="arithmatex">\([uvw]\)</span>，或者满足 <span class="arithmatex">\(h + k + i = 0\)</span> 的四个整数 <span class="arithmatex">\([hkil]\)</span>，其中 <span class="arithmatex">\([hkil]\)</span> 表示 <span class="arithmatex">\([uvw] = [2h + k,\; h + 2k,\; l]\)</span>。MDAPY 会约去每个方向的公因数，所以 <span class="arithmatex">\([220]\)</span> 和 <span class="arithmatex">\([110]\)</span> 是一样的。</p>
 <ul>
 <li><strong>立方晶体。</strong> 三个方向必须互相垂直。盒子也是正交的，第一个方向沿 x，第二个沿 y，第三个沿 z。如果三个方向构成左手系，得到的是晶体的镜像，而它和原来是同一个晶体。</li>
-<li><strong>六方晶体。</strong> 三个方向只要线性无关就可以。第一个沿 x，第二个在 xy 平面内。只有三个方向互相垂直时，盒子才是正交的。</li>
+<li><strong>四方和六方晶体。</strong> 三个方向只要线性无关就可以。第一个沿 x，第二个在 xy 平面内。只有三个方向互相垂直时，盒子才是正交的。四方晶体的方向是以晶胞矢量为单位的三个整数 <span class="arithmatex">\([uvw]\)</span>，所以 <span class="arithmatex">\([101]\)</span> 不是 <span class="arithmatex">\((101)\)</span> 面的法向。</li>
 </ul>
 <p>沿每个方向，盒子的长度都是最短的平移周期，也就是能让每个原子都移到同种元素原子上的最短平移。例如，在单一元素的 fcc 和 bcc 晶体里，它分别是 <span class="arithmatex">\(\tfrac12[110]\)</span> 和 <span class="arithmatex">\(\tfrac12[111]\)</span>。在 CsCl 里则是整个 <span class="arithmatex">\([111]\)</span>，因为只移动一半会把 Cs 移到 Cl 上。</p>
+<h2 id="space-group">按空间群搭建<a class="headerlink" href="#space-group" title="Permanent link">&para;</a></h2>
+<p>任何晶体都由空间群、晶格常数和不等价原子的位置确定，这些数据在论文和数据库里都能查到。<code>build_from_space_group</code> 返回这种晶体的惯用晶胞：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_from_space_group</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># 金红石 TiO2：Ti 在 2a，O 在 4f，x = 0.3048</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">rutile</span> <span class="o">=</span> <span class="n">build_from_space_group</span><span class="p">(</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="s2">"P4_2/mnm"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Ti"</span><span class="p">,</span> <span class="s2">"O"</span><span class="p">],</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.3048</span><span class="p">,</span> <span class="mf">0.3048</span><span class="p">,</span> <span class="mi">0</span><span class="p">)],</span> <span class="n">a</span><span class="o">=</span><span class="mf">4.594</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">2.959</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="p">)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">rutile</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># 六方轴下的刚玉 Al2O3，用空间群号指定</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">corundum</span> <span class="o">=</span> <span class="n">build_from_space_group</span><span class="p">(</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="mi">167</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Al"</span><span class="p">,</span> <span class="s2">"O"</span><span class="p">],</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.3522</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.3064</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">)],</span> <span class="n">a</span><span class="o">=</span><span class="mf">4.759</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">12.991</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="p">)</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">corundum</span><span class="p">)</span> <span class="o">==</span> <span class="mi">30</span>
+</code></pre></div>
+<p>原子位置用分数坐标给出，每组等价原子只给一个。MDAPY 把空间群的对称操作作用到这些原子上（操作来自 spglib 的数据库），距离小于 <code>tolerance</code> 的像算作同一个原子。所以位数不够的特殊位置，例如用 0.3333 表示 1/3，仍然只得到一个原子。需要更大的盒子时，用 <a href="../transform/"><code>replicate</code></a>。</p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>space_group</code></td>
+<td>int32 或 str</td>
+<td></td>
+<td></td>
+<td>空间群号（1 到 230）或 Hermann-Mauguin 符号，例如 <code>"Fm-3m"</code> 或 <code>"P6_3/mmc"</code></td>
+</tr>
+<tr>
+<td><code>elements</code></td>
+<td>str 或 str 序列</td>
+<td></td>
+<td></td>
+<td>每个位置的元素，或者所有位置共用的元素</td>
+</tr>
+<tr>
+<td><code>positions</code></td>
+<td>(N, 3) float64</td>
+<td></td>
+<td></td>
+<td>不等价原子的分数坐标</td>
+</tr>
+<tr>
+<td><code>a</code>, <code>b</code>, <code>c</code></td>
+<td>float64</td>
+<td><code>None</code></td>
+<td>Å</td>
+<td>晶格常数；<code>a</code> 总是需要给出</td>
+</tr>
+<tr>
+<td><code>alpha</code>, <code>beta</code>, <code>gamma</code></td>
+<td>float64</td>
+<td><code>None</code></td>
+<td>度</td>
+<td>晶胞的夹角</td>
+</tr>
+<tr>
+<td><code>setting</code></td>
+<td>str</td>
+<td><code>None</code></td>
+<td></td>
+<td>选用的 setting，见下文</td>
+</tr>
+<tr>
+<td><code>tolerance</code></td>
+<td>float64</td>
+<td>0.01</td>
+<td>Å</td>
+<td>距离在这个范围内的原子视为处在同一位置</td>
+</tr>
+</tbody>
+</table>
+<p>晶系已经固定的晶格参数可以省略。立方晶系的空间群只需要 <code>a</code>，四方和六方需要 <code>a</code> 和 <code>c</code>，正交需要 <code>a</code>、<code>b</code> 和 <code>c</code>，单斜还需要唯一轴对应的夹角，默认是 <code>beta</code>。三斜需要全部六个参数。</p>
+<h3 id="settings">setting<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h3>
+<p>很多空间群有不止一种描述方式，同一组坐标在不同描述下代表不同的晶体。MDAPY 默认采用 International Tables 的标准 setting：</p>
+<ul>
+<li>有两个原点的空间群，取<strong>第二种原点选择</strong>（origin choice 2），原点在对称中心上。例如在 <code>Fd-3m</code> 中，硅位于 (1/8, 1/8, 1/8)。各个数据库和程序的做法并不一致，pymatgen 对 <code>Fd-3m</code> 取第一种原点，所以要核对数据来源用的原点。</li>
+<li>三方晶系中的菱方（R）空间群用<strong>六方轴</strong>。</li>
+<li>单斜空间群以 <strong>b 为唯一轴</strong>。</li>
+</ul>
+<p>要选用别的 setting，用 <code>setting</code> 给出 spglib 中的名称：<code>"1"</code> 表示第一种原点；<code>"R"</code> 表示菱方轴，这时给 <code>a</code> 和 <code>alpha</code>；<code>"c1"</code> 表示以 c 为唯一轴。另一种 setting 的符号，例如相对于 <code>"Pnma"</code> 的 <code>"Pbnm"</code>，也会选中那个 setting。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">diamond</span> <span class="o">=</span> <span class="n">build_from_space_group</span><span class="p">(</span><span class="mi">227</span><span class="p">,</span> <span class="s2">"Si"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">a</span><span class="o">=</span><span class="mf">5.43</span><span class="p">,</span> <span class="n">setting</span><span class="o">=</span><span class="s2">"1"</span><span class="p">)</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">diamond</span><span class="p">)</span> <span class="o">==</span> <span class="mi">8</span>
+</code></pre></div>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>build_crystal</code> 返回一个带 <code>element</code> 列的 <a href="../../system/"><code>System</code></a>，盒子在每个方向都是周期的。原子先按 z、再按 y、最后按 x 排序，也就是一个面接一个面、一行接一行。舍入误差不会打乱这个顺序：即使坐标的最后几位不同，同一个面或同一行的原子也能识别出来。</p>
+<p><code>build_crystal</code> 和 <code>build_from_space_group</code> 返回一个带 <code>element</code> 列的 <a href="../../system/"><code>System</code></a>，盒子在每个方向都是周期的。<code>build_from_space_group</code> 的盒子中，矢量 <span class="arithmatex">\(a\)</span> 沿 x，<span class="arithmatex">\(b\)</span> 在 xy 平面内。原子先按 z、再按 y、最后按 x 排序，也就是一个面接一个面、一行接一行。舍入误差不会打乱这个顺序：即使坐标的最后几位不同，同一个面或同一行的原子也能识别出来。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>遇到下面的情况，<code>build_crystal</code> 会抛出 <code>InvalidParameter</code>：</p>
 <ul>
 <li>结构或元素不认识，或者元素的个数不适合这种结构；</li>
-<li>晶格常数不是正数，给立方结构设置了 <code>c</code>，或者石墨、石墨烯没有给出 <code>c</code>；</li>
+<li>晶格常数不是正数，给立方结构设置了 <code>c</code>，或者 bct、石墨、石墨烯没有给出 <code>c</code>；</li>
 <li><code>orientation</code> 不是三个由整数组成的方向，或者其中有零矢量；</li>
-<li>立方晶体的三个方向不互相垂直，或者六方晶体的三个方向线性相关；</li>
+<li>立方晶体的三个方向不互相垂直，或者四方、六方晶体的三个方向线性相关；</li>
 <li>用四个整数表示的六方晶向，<span class="arithmatex">\(h + k + i \ne 0\)</span>；</li>
 <li><code>repeat</code> 不是一个或三个正整数。</li>
 </ul>
+<p>遇到下面的情况，<code>build_from_space_group</code> 会抛出 <code>InvalidParameter</code>：</p>
+<ul>
+<li>空间群、setting 或元素不认识；</li>
+<li>缺少晶系需要的晶格参数，或者给出的参数与晶系矛盾，例如立方空间群中 <code>b</code> 不等于 <code>a</code>；</li>
+<li>给出的夹角构不成晶胞；</li>
+<li>两个位置重合，或者由对称性互相等价。</li>
+</ul>
+<p>原子间距离小于 0.5 Å 时会发出警告，这通常说明某个特殊位置的坐标位数不够。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li>atomsk 的 <a href="https://atomsk.univ-lille.fr/doc/en/mode_create.html"><code>--create</code></a> 可以搭建同样的晶体。只有一种情况两者不同：有两种元素的 bcc，方向 <span class="arithmatex">\([hkl]\)</span> 的 <span class="arithmatex">\(h\)</span>、<span class="arithmatex">\(k\)</span>、<span class="arithmatex">\(l\)</span> 都是奇数。这时 atomsk 把 <span class="arithmatex">\(\tfrac12[hkl]\)</span> 当作周期，会把一种元素移到另一种元素上；<code>build_crystal</code> 则保持 CsCl 的有序排列，和 <code>"cscl"</code> 一样。</li>
 <li>LAMMPS 的 <a href="https://docs.lammps.org/lattice.html"><code>lattice</code></a> 加上 <code>orient</code>，可以在 LAMMPS 脚本里做同样的事。</li>
 <li><a href="../slip-systems/">表面与滑移系</a>列出了常见表面和滑移面的取向。</li>
 </ul>
-<!-- translated from 905fe429bed5 -->
+<!-- translated from 2046e331f286 -->
 
 
 

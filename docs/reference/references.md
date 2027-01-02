@@ -1918,6 +1918,11 @@ solids from structural indicators, *Phys. Rev. Mater.* **4**, 113609 (2020).
 [doi:10.1103/PhysRevMaterials.4.113609](https://doi.org/10.1103/PhysRevMaterials.4.113609)
 { #richard2020 }
 
+**Rohlfing, Krüger and Pollmann (1995).** M. Rohlfing, P. Krüger and J. Pollmann, Quasiparticle band structure of
+CdS, *Phys. Rev. Lett.* **75**, 3489 (1995).
+[doi:10.1103/PhysRevLett.75.3489](https://doi.org/10.1103/PhysRevLett.75.3489)
+{ #rohlfing1995 }
+
 **Rolland et al. (2015).** N. Rolland, F. Vurpillot, S. Duguay and D. Blavette, A meshless
 algorithm to model field evaporation in atom probe tomography, *Microsc. Microanal.*
 **21**, 1649 (2015).
@@ -1952,6 +1957,11 @@ efficient and object-oriented platform for orbital-free DFT simulations, *WIREs 
 Mol. Sci.* **11**, e1482 (2020).
 [doi:10.1002/wcms.1482](https://doi.org/10.1002/wcms.1482)
 { #shao2020 }
+
+**Shih et al. (2010).** B.-C. Shih, Y. Xue, P. Zhang, M. L. Cohen and S. G. Louie, Quasiparticle band
+gap of ZnO: high accuracy from the conventional G<sub>0</sub>W<sub>0</sub> approach, *Phys. Rev. Lett.* **105**, 146401 (2010).
+[doi:10.1103/PhysRevLett.105.146401](https://doi.org/10.1103/PhysRevLett.105.146401)
+{ #shih2010 }
 
 **Siegfried et al. (2017).** S.-A. Siegfried, A. S. Sukhanov, E. V. Altynbaev,
 D. Honecker, A. Heinemann, A. V. Tsvyashchenko and S. V. Grigoriev, Spin-wave dynamics in
@@ -2397,6 +2407,12 @@ self-consistent ab-initio lattice dynamics, *Comput. Phys. Commun.* **263**, 107
 (2021).
 [doi:10.1016/j.cpc.2021.107945](https://doi.org/10.1016/j.cpc.2021.107945)
 { #vanroekeghem2021 }
+
+**van Setten et al. (2017).** M. J. van Setten, M. Giantomassi, X. Gonze, G.-M. Rignanese and
+G. Hautier, Automation methodologies and large-scale validation for GW: towards high-throughput GW
+calculations, *Phys. Rev. B* **96**, 155207 (2017).
+[doi:10.1103/PhysRevB.96.155207](https://doi.org/10.1103/PhysRevB.96.155207)
+{ #vansetten2017 }
 
 **van Setten et al. (2018).** M. J. van Setten, M. Giantomassi, E. Bousquet,
 M. J. Verstraete, D. R. Hamann, X. Gonze and G.-M. Rignanese, The PseudoDojo:

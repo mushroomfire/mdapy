@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New: [more crystal structures](../structures/build/crystals.md). `build_crystal` also builds
+  L1<sub>0</sub>, D0<sub>3</sub>, L2<sub>1</sub>, D0<sub>19</sub>, D0<sub>22</sub>, A15, the Laves
+  phases C14, C15 and C36, spinel, body-centered tetragonal, omega and NiAs. The new function
+  `build_from_space_group` builds any crystal from its space group, lattice parameters and
+  inequivalent atoms.
 - New: [nanoparticles and nanowires](../structures/build/nanoparticles.md). `WulffShape` in
   `mdapy.build` computes the equilibrium shape of a crystal from its surface energies and cuts particles
   of a diameter or a number of atoms out of it. `build_nanowire` builds periodic wires with round,
@@ -9,7 +14,9 @@
 - New: [quasiparticle energies with GW](../dft/gw.md). `ElectronicStructure.gw` computes the band
   gap and the bands of semiconductors and insulators in the one-shot GW approximation, from all bands
   of the plane waves and at the exact frequencies, without a plasmon pole. It takes the limit of the
-  cutoff itself and returns a `QuasiparticleEnergies` with the error of this limit.
+  cutoff itself and returns a `QuasiparticleEnergies` with the error of this limit. Any wave vector can be
+  asked for. `gw_band_structure` computes the bands along a path as a `QuasiparticleBandStructure`, and
+  `plot.quasiparticle_bands` draws them. Cells with Γ alone are computed in real arithmetic.
 - New: [electric field gradients](../dft/field-gradients.md). The method `field_gradients` of
   `ElectronicStructure` computes the gradient at every nucleus with PAW datasets, as a
   `FieldGradients` with the principal values and axes, the asymmetry, the quadrupole coupling

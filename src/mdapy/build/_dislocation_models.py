@@ -62,7 +62,8 @@ class Dislocation:
     core: tuple = (0.5, 0.5)
 
     def __post_init__(self):
-        if self.structure not in STRUCTURES or STRUCTURES[self.structure].hexagonal:
+        kind = STRUCTURES.get(self.structure)
+        if kind is None or kind.hexagonal or kind.tetragonal:
             raise InvalidParameter(
                 f"structure must be a cubic structure, not {self.structure!r}"
             )

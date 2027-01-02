@@ -28,13 +28,79 @@ class _Structure:
     basis: tuple[tuple[float, float, float], ...]
     sublattice: tuple[int, ...]
     elements: tuple[int, ...]
-    c_ratio: float | None = None  # default c / a of a hexagonal structure
+    c_ratio: float | None = None  # default c / a where a structure has a c
+    tetragonal: bool = False
 
 
 _T = 1 / 3
 _FCC = ((0, 0, 0), (0.5, 0.5, 0), (0, 0.5, 0.5), (0.5, 0, 0.5))
 _TETRAHEDRAL = ((0.25, 0.25, 0.25), (0.75, 0.75, 0.25), (0.75, 0.25, 0.75), (0.25, 0.75, 0.75))  # fmt: skip
 _IDEAL = sqrt(8 / 3)
+_BODY = ((0, 0, 0), (0.5, 0.5, 0.5))
+
+
+def _centered(*points: tuple[float, float, float]) -> tuple:
+    """The points and their images by the face centering."""
+    return tuple(
+        tuple((x + y) % 1 for x, y in zip(point, shift))
+        for point in points
+        for shift in _FCC
+    )
+
+
+# The Wyckoff sites are those of the Strukturbericht types, as in the AFLOW
+# Encyclopedia of Crystallographic Prototypes (Mehl et al., Comput. Mater. Sci.
+# 136, S1 (2017)). Where a site has a free parameter, it takes the value that
+# makes the nearest neighbors of a kind equally far, which the tests check by the neighbor distances.
+# Laves phases AB2: A on a diamond lattice (8a) and B on 16d of C15.
+_DIAMOND = _centered((0, 0, 0), (0.75, 0.75, 0.75))
+_PYROCHLORE = _centered(
+    (0.375, 0.375, 0.375),
+    (0.375, 0.125, 0.125),
+    (0.125, 0.375, 0.125),
+    (0.125, 0.125, 0.375),
+)
+# the oxygen of spinel, 32e with u = 1/4 (origin choice 2), a cubic close packing
+_SPINEL_O = _centered(
+    *[
+        (x / 8, y / 8, z / 8)
+        for x, y, z in (
+            (1, 1, 1),
+            (1, 1, 5),
+            (1, 3, 3),
+            (1, 3, 7),
+            (3, 1, 3),
+            (3, 1, 7),
+            (3, 3, 1),
+            (3, 3, 5),
+        )
+    ]
+)
+# 6h of P6_3/mmc at x = 5/6, z = 1/4
+_KAGOME = (
+    (5 / 6, 2 / 3, 0.25),
+    (_T, 1 / 6, 0.25),
+    (5 / 6, 1 / 6, 0.25),
+    (1 / 6, _T, 0.75),
+    (2 * _T, 5 / 6, 0.75),
+    (1 / 6, 5 / 6, 0.75),
+)
+
+
+def _f_sites(z: float) -> tuple:
+    """4f of P6_3/mmc."""
+    return (
+        (_T, 2 * _T, z),
+        (2 * _T, _T, z + 0.5),
+        (2 * _T, _T, 1 - z),
+        (_T, 2 * _T, (0.5 - z) % 1),
+    )
+
+
+def _kinds(*counts: tuple[int, int]) -> tuple[int, ...]:
+    """The sublattices of runs of atoms, as (sublattice, number)."""
+    return tuple(kind for kind, number in counts for _ in range(number))
+
 
 STRUCTURES = {
     "sc": _Structure(False, ((0, 0, 0),), (0,), (1,)),
@@ -70,6 +136,57 @@ STRUCTURES = {
         (0, 1, 2, 2, 2),
         (3,),
     ),
+    "d0_3": _Structure(
+        False,
+        _centered((0.5, 0.5, 0.5), (0.25, 0.25, 0.25), (0.75, 0.75, 0.75)) + _FCC,
+        _kinds((0, 12), (1, 4)),
+        (2,),
+    ),
+    "l2_1": _Structure(
+        False,
+        _centered((0.25, 0.25, 0.25), (0.75, 0.75, 0.75), (0.5, 0.5, 0.5)) + _FCC,
+        _kinds((0, 8), (1, 4), (2, 4)),
+        (3,),
+    ),
+    "a15": _Structure(
+        False,
+        (
+            (0.25, 0, 0.5),
+            (0.75, 0, 0.5),
+            (0.5, 0.25, 0),
+            (0.5, 0.75, 0),
+            (0, 0.5, 0.25),
+            (0, 0.5, 0.75),
+        )
+        + _BODY,
+        _kinds((0, 6), (1, 2)),
+        (2,),
+    ),
+    "c15": _Structure(False, _DIAMOND + _PYROCHLORE, _kinds((0, 8), (1, 16)), (2,)),
+    "spinel": _Structure(
+        False,
+        _DIAMOND + _PYROCHLORE + _SPINEL_O,
+        _kinds((0, 8), (1, 16), (2, 32)),
+        (3,),
+    ),
+    "l1_0": _Structure(False, _FCC, (0, 0, 1, 1), (2,), 1.0, tetragonal=True),
+    "d0_22": _Structure(
+        False,
+        (
+            (0, 0, 0.5),
+            (0.5, 0.5, 0),
+            (0, 0.5, 0.25),
+            (0.5, 0, 0.25),
+            (0, 0.5, 0.75),
+            (0.5, 0, 0.75),
+        )
+        + _BODY,
+        _kinds((0, 6), (1, 2)),
+        (2,),
+        2.0,
+        tetragonal=True,
+    ),
+    "bct": _Structure(False, _BODY, (0, 1), (1, 2), tetragonal=True),
     "hcp": _Structure(True, ((0, 0, 0), (_T, 2 * _T, 0.5)), (0, 1), (1, 2), _IDEAL),
     "wurtzite": _Structure(
         True,
@@ -92,6 +209,47 @@ STRUCTURES = {
         (1, 2),
     ),  # fmt: skip
     "graphene": _Structure(True, ((0, 0, 0), (_T, 2 * _T, 0)), (0, 1), (1, 2)),
+    "d0_19": _Structure(
+        True,
+        _KAGOME + ((_T, 2 * _T, 0.25), (2 * _T, _T, 0.75)),
+        _kinds((0, 6), (1, 2)),
+        (2,),
+        _IDEAL / 2,
+    ),
+    "c14": _Structure(
+        True,
+        _f_sites(1 / 16) + ((0, 0, 0), (0, 0, 0.5)) + _KAGOME,
+        _kinds((0, 4), (1, 8)),
+        (2,),
+        _IDEAL,
+    ),
+    "c36": _Structure(
+        True,
+        ((0, 0, 3 / 32), (0, 0, 19 / 32), (0, 0, 29 / 32), (0, 0, 13 / 32))
+        + _f_sites(27 / 32)
+        + _f_sites(1 / 8)
+        + ((0.5, 0, 0), (0, 0.5, 0), (0.5, 0.5, 0))
+        + ((0.5, 0, 0.5), (0, 0.5, 0.5), (0.5, 0.5, 0.5))
+        + ((1 / 6, _T, 0.25), (2 * _T, 5 / 6, 0.25), (1 / 6, 5 / 6, 0.25))
+        + ((5 / 6, 2 * _T, 0.75), (_T, 1 / 6, 0.75), (5 / 6, 1 / 6, 0.75)),
+        _kinds((0, 8), (1, 16)),
+        (2,),
+        2 * _IDEAL,
+    ),
+    "nias": _Structure(
+        True,
+        ((0, 0, 0), (0, 0, 0.5), (_T, 2 * _T, 0.25), (2 * _T, _T, 0.75)),
+        (0, 0, 1, 1),
+        (2,),
+        _IDEAL,
+    ),
+    "omega": _Structure(
+        True,
+        ((0, 0, 0), (_T, 2 * _T, 0.5), (2 * _T, _T, 0.5)),
+        (0, 1, 1),
+        (1, 2),
+        sqrt(3 / 8),
+    ),
 }
 
 
@@ -99,6 +257,8 @@ def _cell(structure: _Structure, a: float, c: float) -> np.ndarray:
     """The lattice vectors of the conventional cell, as rows."""
     if structure.hexagonal:
         return np.array([[a, 0, 0], [-0.5 * a, 0.5 * sqrt(3) * a, 0], [0, 0, c]])
+    if structure.tetragonal:
+        return np.diag([a, a, c])
     return a * np.eye(3)
 
 
@@ -235,19 +395,23 @@ def build_crystal(
     structure : str
         One of ``mdapy.build.STRUCTURES``: "sc", "bcc", "fcc", "diamond",
         "cscl", "rocksalt", "zincblende", "fluorite", "l1_2", "perovskite",
-        "hcp", "wurtzite", "lonsdaleite", "graphite" or "graphene".
+        "d0_3", "l2_1", "a15", "c15", "spinel", "l1_0", "d0_22", "bct",
+        "hcp", "wurtzite", "lonsdaleite", "graphite", "graphene", "d0_19",
+        "c14", "c36", "nias" or "omega".
     a : float64
         Lattice constant in Å.
     c : float64, optional
-        Lattice constant c of a hexagonal structure in Å; by default the
-        ideal sqrt(8/3) a, and needed for graphite and graphene.
+        Lattice constant c of a tetragonal or hexagonal structure in Å; by
+        default the ideal value of the structure, and needed for bct,
+        graphite and graphene.
     elements : str or sequence of str, optional
         The element of every atom, or of each sublattice of the structure.
         Default "X".
     orientation : sequence of three directions, optional
         The crystal directions along the three box vectors: [hkl] in the
-        cubic cell, orthogonal; or [uvw] or [hkil] in the hexagonal cell,
-        linearly independent. Default the cell itself.
+        cubic cell, orthogonal; or [uvw] in the tetragonal cell and [uvw] or
+        [hkil] in the hexagonal cell, linearly independent. Default the cell
+        itself.
     repeat : int32 or sequence of 3 int32, optional
         Number of periods along each box vector, or along all three.
         Default (1, 1, 1).
@@ -264,14 +428,15 @@ def build_crystal(
     kind = STRUCTURES[structure]
     if not _positive(a):
         raise InvalidParameter(f"a must be a positive number, not {a!r}")
-    if kind.hexagonal:
+    cubic = not (kind.hexagonal or kind.tetragonal)
+    if not cubic:
         if c is None and kind.c_ratio is None:
             raise InvalidParameter(f"{structure} needs c")
         c = kind.c_ratio * a if c is None else c
         if not _positive(c):
             raise InvalidParameter(f"c must be a positive number, not {c!r}")
     elif c is not None:
-        raise InvalidParameter("c is for hexagonal structures only")
+        raise InvalidParameter("c is for tetragonal and hexagonal structures only")
     names = (elements,) if isinstance(elements, str) else tuple(elements)
     allowed = sorted({1, *kind.elements})
     if len(names) not in allowed:
@@ -300,7 +465,7 @@ def build_crystal(
         vectors, fractional, kinds = cell, basis, sublattice
     else:
         directions = _directions(orientation, kind.hexagonal)
-        if not kind.hexagonal:
+        if cubic:
             products = directions @ directions.T
             if np.abs(products - np.diag(np.diag(products))).max() > 0:
                 raise InvalidParameter(

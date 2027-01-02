@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New: [EXAFS](../analysis/exafs.md). `EXAFS` in `mdapy.analysis.xray` computes the fine structure
+  above an X-ray absorption edge from a structure or the frames of a simulation, with single scattering
+  by all atoms and multiple scattering over two and three atoms. Its `EXAFSResult` has the parts of each
+  element, `transform` returns the Fourier transform as an `EXAFSTransform`, and
+  `plot.fine_structure` draws both.
 - New: [spin waves](../properties/spin-waves.md). `spin_waves` in `mdapy.properties.magnetism`
   computes the magnons of a `SpinHamiltonian` in linear spin-wave theory, for ferromagnets,
   antiferromagnets, canted structures and spirals, with the Dzyaloshinskii–Moriya interaction,

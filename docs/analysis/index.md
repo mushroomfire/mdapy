@@ -166,6 +166,8 @@ all analyses are [used in the same way](#how-an-analysis-is-used).
   pattern.
 - **[X-ray detector images](xray-detector.md)** Computes what a flat detector records in an
   X-ray beam: Laue spots, powder rings and the streaks of faults.
+- **[EXAFS](exafs.md)** Computes the fine structure above an X-ray absorption edge, which shows the
+  neighbors of one element.
 - **[Electron diffraction](electron-diffraction.md)** Computes the selected area pattern
   along a zone axis.
 - **[Transmission electron microscopy](electron-microscopy.md)** Computes high-resolution

@@ -31,6 +31,7 @@ functional, where what remains is the error of the pseudopotentials.
 | excited states with given occupations: energy, forces, stress, levels; norm-conserving, ultrasoft, PAW, HSE06, r2SCAN, DFT+U | differences of the energy; dE/df against the eigenvalues; the state of a fixed moment; `pw.x` with `occupations = 'from_input'` | dE/df 1e-7 hartree, forces 3e-7 hartree/bohr (norm-conserving); `pw.x` within 2e-6 hartree, forces 1e-5 hartree/bohr | [Excited states](#excited-states) |
 | zero-field splitting: the tensor of Gaussian orbitals; O₂, CH₂ | integrals in closed form, point dipoles, exact spin algebra; PyZFS on the same orbitals; published and measured values | 1e-6 of the closed forms, 4e-8 of PyZFS with its sum over the images | [Zero-field splitting](#zero-field-splitting) |
 | hyperfine tensors of radicals and of NV⁻ | closed forms and all-electron radial atoms, in the tests; all-electron calculations in Gaussian functions; GPAW, `gipaw.x`; published and measured values | dipolar part 1 to 3 %; contact 1 MHz (¹H), 3 MHz (¹⁴N), 2 % (¹³C); NV⁻ 1 % (¹³C) and 3 % (¹⁴N) of published PBE values | [Hyperfine tensors](#hyperfine-tensors) |
+| electric field gradients of PAW fields: 7 crystals with metals and oxides, 6 molecules, NV⁻ | lattice sums, closed forms, in the tests; ABINIT on the same datasets; the all-electron codes Elk and, for molecules, PySCF; published and measured values | the parts 5e-7 or better in the tests; each part 1e-4 to 1e-2 of ABINIT's; 1 to 18 % from all-electron with pslibrary, mostly 1 to 3 % with better datasets | [Electric field gradients](#electric-field-gradients) |
 | the correction of a charged defect for the size of its cell | a charge in a dielectric medium, whose energy alone is an integral; pydefect | 1e-6 eV for the charge; the term of the point charges 1e-6 eV | [Charged defects](#charged-defects) |
 | the free energy of exchange and correlation of hot electrons: points, entropy, forces, pressure, `"lda_gdsmfb"` and `"kdt16"` | the program of its authors, libxc, the published equations; T dF/dT and differences of F; ABACUS on the same input; published pressures of aluminum | points 1e-15 of the authors' program; ABACUS 34 μeV per atom, 0.001 GPa; the published change of the pressure within 0.6 GPa in LDA and, in GGA, to about 2 % with an ultrasoft and 12 % with a norm-conserving pseudopotential | [Exchange and correlation of hot electrons](#exchange-and-correlation-of-hot-electrons) |
 | the luminescence and absorption of a defect with its phonons | closed forms, sums over levels, exact arithmetic; nonrad, PyPhotonics; the energies along the path against the force constants, with the DFT | bands 1e-6 of their peak, overlaps 2e-13; the quantum along the path within 0.1 % | [Luminescence of defects](#luminescence-of-defects) |
@@ -2962,6 +2963,102 @@ The values of Szász et al. are those that [Körner et al.
 the core. HSE06 in the cell of 63 atoms, at the same structure, 600 eV and Γ, on a Tesla
 V100, gives 161.1 and 76.4 MHz for ¹³C, 8 to 12 % more than PBE, and −3.30 and −3.26 for
 ¹⁴N.
+
+## Electric field gradients
+
+[The gradient](field-gradients.md) is the sum of a part on the plane waves, an Ewald sum over the
+ions and a part of the sphere of the atom. Each is checked by itself in the tests, without a GPU:
+
+| Part | Against | Agreement |
+|---|---|---|
+| the ions | a direct sum over neutral cells inside a sphere of about 20 cell lengths | 3e-7 |
+| the ions | a cell repeated 2 × 1 × 3; fcc, where the gradient is zero | rounding |
+| the plane waves | second differences of the potential of a random density | 5e-7 |
+| the plane waves and the ions | neutral atoms of Gaussian charges in a triclinic box, which feel nothing of each other | rounding |
+| the sphere | integrals over r, θ and φ of the densities, written out with the harmonics, for the datasets of N and Fe | 3e-9 |
+
+In the DFT, rutile without symmetry has the same gradients as with it, and a shifted and turned
+cell differs by 2e-3 V/Å². η is zero on every threefold, fourfold and sixfold axis, and the gradient is
+zero at the cubic oxygen site of Cu₂O (below 5e-4 V/Å²).
+
+All the comparisons below use PBE, measured or published structures, and the same cells and k-points in
+both programs.
+
+**ABINIT** 10.0.3 reads the JTH 1.1 datasets, which exist for both programs, and prints the parts of the
+gradient. With its settings `pawxcdev 0` and `usexcnhat 1`, which treat exchange and correlation in the
+spheres as MDAPY does, V<sub>zz</sub> in V/Å² is:
+
+| | plane waves, without the compensation charges | ions | spheres |
+|---|---:|---:|---:|
+| Al in Al₂O₃: ABINIT; MDAPY | 4.021; 4.024 | −3.714; −3.714 | 5.413; 5.412 |
+| O in Al₂O₃ | 7.052; 7.082 | −16.530; −16.530 | −24.782; −24.783 |
+| Ti in TiO₂ | −15.607; −15.609 | 20.932; 20.932 | −25.970; −25.967 |
+| O in TiO₂ | −25.987; −26.009 | 53.860; 53.860 | 14.469; 14.470 |
+| N₂ | −149.234; −149.181 | 108.968; 108.968 | −57.066; −57.064 |
+
+The total that this version of ABINIT prints differs from MDAPY's: 42.34 against 22.75 V/Å² for
+oxygen in TiO₂. The plane-wave part that it prints equals MDAPY's when the compensation
+charges are left out of MDAPY's density, while its part of the spheres subtracts these charges. With
+their contribution added (−19.57 V/Å² here, computed by MDAPY), the totals agree to 0.1 %. So this one
+term is not checked by ABINIT. It is checked by the tests above and by the all-electron
+values below, which are near the totals that include it. The source of ABINIT was not read.
+
+**All-electron.** Elk 10.2.4 has no datasets. V<sub>zz</sub> in V/Å², and η where it is not zero by symmetry:
+
+| | MDAPY, pslibrary 1.0.0 | Elk | MDAPY, changed dataset | what was changed |
+|---|---:|---:|---:|---|
+| Ti, hcp | 18.95 | 17.66 | 17.69 | a third p projector |
+| Zn, 24 × 24 × 12 | 34.22 | 36.79 | 36.46 | 3s and 3p in the valence |
+| Zn, 36 × 36 × 18 | 34.91 | 37.29 | 37.14 | the same |
+| Cd, 36 × 36 × 18 | 70.51 | 76.58 | | |
+| Mg | 0.175 | 0.214 | | |
+| Ti in TiO₂ | −25.28; 0.326 | −22.65; 0.318 | −22.30; 0.326 | a third p projector, and d of O |
+| O in TiO₂ | 22.48; 0.904 | 24.27; 0.931 | 23.92; 0.932 | two d projectors of O |
+| Al in Al₂O₃ | 5.74 | 6.43 | 6.17 | 2s and 2p in the valence |
+| O in Al₂O₃ | −37.48; 0.505 | −39.44; 0.517 | −39.06; 0.513 | d of O |
+| Si in SiO₂ | 7.46; 0.942 | 7.53; 0.943 | 7.53; 0.940 | d of O |
+| O in SiO₂ | 87.39; 0.203 | 93.75; 0.197 | 93.13; 0.195 | d of O |
+| Cu in Cu₂O | −49.81 | −54.71 | −56.20 | 3s and 3p in the valence |
+| Fe in FeSi | 48.18 | 46.18 | 46.39 | JTH datasets |
+| Si in FeSi | −29.05 | −30.31 | −30.40 | JTH datasets |
+| Fe in FeS₂ | −33.28 | −33.68 | | |
+| S in FeS₂ | 143.61 | 144.61 | | |
+
+The changed datasets were made with `ld1.x` of Quantum ESPRESSO from the inputs of pslibrary, one
+change at a time. The unchanged input gives the value of the pslibrary file. For cadmium, 8 % from Elk,
+no dataset with 4p in the valence was made, and the cause is not known. In magnesium the parts nearly
+cancel.
+
+**Molecules** in a cube of 8 Å, against PySCF with the uncontracted basis aug-cc-pCVQZ, in V/Å²:
+
+| | pslibrary | with two d projectors for C, N, O | PySCF, 1s frozen | PySCF |
+|---|---:|---:|---:|---:|
+| N₂ | −119.68 | −114.30 | −113.36 | −111.28 |
+| CO, C | −101.82 | −98.91 | −95.84 | −93.77 |
+| CO, O | −74.78 | −69.92 | −71.23 | −70.29 |
+| H₂O, O | −167.51 | −171.11 | −168.54 | −163.87 |
+| NH₃, N | −81.96 | −86.67 | −85.46 | −82.80 |
+| H₂S, S | −244.92 | | | −245.51 |
+| HCl, Cl | 335.71 | | | 335.66 |
+
+Two causes of the differences are therefore known: the missing projectors for l = 2, and the frozen 1s
+orbital, which changes the gradient by 1 to 3 %. The good agreement of H₂O and NH₃ with pslibrary comes
+from a cancellation of the two.
+
+**`gipaw.x`** 7.6 with the same pslibrary files differs from MDAPY by 0.3 to 18 %: 18.42 V/Å² for Ti, 29.01
+for Zn, 66.15 for Cd, −45.17 for Cu₂O, −22.94 and 21.39 in TiO₂. The total energies are the same. `gipaw.x`
+makes projectors of its own, whose radii are two thirds of those of the PAW dataset. It was not shown that
+this is the cause.
+
+**Published values** of WIEN2k with PBE are 17.3 for Ti, 34.9 for Zn, 75.4 for Cd and −55.4 V/Å² for Cu₂O
+([Doumont et al. 2022](../reference/references.md#doumont2022)). For iron in FeSi, [Wright et al.
+(2016)](../reference/references.md#wright2016) give 27.9 V/Å² with WIEN2k, where MDAPY, Elk and `gipaw.x` find 46
+to 48. The published value differs, and the reason is not known.
+
+**The nitrogen of NV⁻**, at 600 eV and relaxed, has P = −5.38 MHz with 63 atoms and −5.24 MHz with 215. VASP with PBE gives −5.37 MHz
+([Thiering and Gali 2025](../reference/references.md#thiering2025)) and −5.02 ± 0.19 MHz, and the measured value is
+−4.945 MHz ([Pfender et al. 2017](../reference/references.md#pfender2017) for both). The dataset with
+d projectors gives −5.55 MHz. It was not found out which of the two is nearer to the limit of PBE.
 
 ## Charged defects
 

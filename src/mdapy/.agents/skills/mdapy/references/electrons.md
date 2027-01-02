@@ -57,6 +57,7 @@ steps, far longer than a ground state: run a small cell first and use `restart=`
 | energy with exact exchange and RPA correlation, of small cells | `.rpa(mesh)`: `RPAEnergy`, whose `energy` is for differences between crystals of the same atoms, no single atoms; norm-conserving pseudopotentials only; no forces | `dft/rpa.md` |
 | electron-phonon coupling | `.electron_phonon`: `ElectronPhononCoupling` | `dft/electron-phonon.md` |
 | defect spins | `.hyperfine`, `.zero_field_splitting`: `HyperfineTensors`, `ZeroFieldSplitting` | `dft/hyperfine.md`, `dft/zero-field-splitting.md` |
+| quadrupole couplings (NMR, NQR), Mössbauer splitting | `.field_gradients`: `FieldGradients` with `coupling` (MHz), `asymmetry`, `splitting` (mm/s); PAW datasets only, whose choice often limits the accuracy | `dft/field-gradients.md` |
 | magnetic anisotropy | `.magnetic_anisotropy`: `MagneticAnisotropy` | `dft/magnetic-anisotropy.md` |
 | error of the k-mesh | `.mesh_error`: `MeshError` | `dft/convergence.md` |
 

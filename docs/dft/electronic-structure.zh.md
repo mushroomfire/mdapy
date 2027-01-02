@@ -120,6 +120,7 @@ with plot.style():
 | `populations()` | `OrbitalPopulations` | 各原子每个赝轨道上的电子数，有自旋时还有磁矩（[详见](projections.md)） |
 | `cohp(cutoff, mesh=None, *, energies=None, sigma=None, bands=None)` | `CrystalOrbitalPopulations` | 距离小于 `cutoff` Å 的原子对的 COHP 和 COOP 及其积分（[详见](bonding.md)） |
 | `hyperfine(isotopes=None)` | [`HyperfineTensors`](hyperfine.md#results) | 带自旋的分子或缺陷中原子核的超精细张量，单位 MHz；需要 PAW 数据集 |
+| `field_gradients(isotopes=None)` | [`FieldGradients`](field-gradients.md#results) | 每个原子核处的电场梯度，单位 V/Å²，以及四极耦合，单位 MHz；需要 PAW 数据集 |
 | `zero_field_splitting()` | [`ZeroFieldSplitting`](zero-field-splitting.md#results) | 自旋为 1 或更大、只用 Γ 点计算时，由电子的偶极相互作用引起的零场分裂，单位 MHz |
 | `unfold(primitive, path, *, points=51, bands=None)` | `UnfoldedBandStructure` | 把超胞的能带反折叠到原胞的一条路径上（[详见](unfolding.md)） |
 | `bader()` | `BaderResult` | 每个原子的 Bader 电荷和体积，有自旋时还有磁矩（[详见](charges.md#bader-charges-of-a-ground-state)） |
@@ -156,11 +157,11 @@ with plot.style():
 | `dielectric` | 网格的要求与 `dos` 相同；[响应计算](dielectric.md)尚不支持的设置，例如 HSE06 或 DFT+U；[带电晶胞](charged-cells.md#what-is-refused)或固定总磁矩 | 晶体是金属，能带没有全满或全空；自洽计算无法进一步收敛到响应计算所需的精度；有能带或响应不收敛 |
 | `phonons` | 超胞或网格不是一个或三个正整数；盒子不是在每个方向都有周期性；有原子没有质量；金属使用了 `smearing="fixed"`；[响应计算](dfpt.md)尚不支持的设置；带电晶胞或固定总磁矩 | 自洽计算无法进一步收敛到响应计算所需的精度；有能带或响应不收敛 |
 
-其他方法的错误列在各自的页面：[`cohp`](bonding.md#errors)、[`stm` 和 `local_dos`](stm.md#errors)、[`hyperfine`](hyperfine.md#errors)、[`zero_field_splitting`](zero-field-splitting.md#errors)、[`dielectric_function`](dielectric-function.md#errors)、[`energy_loss`](energy-loss.md#errors)、[`hessian`](hessian-labels.md#errors)、[`electron_phonon`](electron-phonon.md#errors)、[`rpa`](rpa.md#errors) 和 [`magnetic_anisotropy`](magnetic-anisotropy.md#errors)。多个进程共同计算时，所有进程都会抛出错误。
+其他方法的错误列在各自的页面：[`cohp`](bonding.md#errors)、[`stm` 和 `local_dos`](stm.md#errors)、[`hyperfine`](hyperfine.md#errors)、[`field_gradients`](field-gradients.md#errors)、[`zero_field_splitting`](zero-field-splitting.md#errors)、[`dielectric_function`](dielectric-function.md#errors)、[`energy_loss`](energy-loss.md#errors)、[`hessian`](hessian-labels.md#errors)、[`electron_phonon`](electron-phonon.md#errors)、[`rpa`](rpa.md#errors) 和 [`magnetic_anisotropy`](magnetic-anisotropy.md#errors)。多个进程共同计算时，所有进程都会抛出错误。
 
 某些设置只能用于一部分方法，用在其他方法上时会抛出 `InvalidParameter`。每个方法的页面都列出了这些设置。下面两类计算的限制尤其多：
 
-- **[约束磁矩](constraints.md)。** 目前还不能计算能带，因为在固定密度下求解能带时，会漏掉约束磁矩的那个场。因此 `energies`、`band_structure`、`dos` 和其他需要能带的方法都不能用。网格上的标量场、`bader`、`hyperfine` 和 `work_function` 仍然可用。
+- **[约束磁矩](constraints.md)。** 目前还不能计算能带，因为在固定密度下求解能带时，会漏掉约束磁矩的那个场。因此 `energies`、`band_structure`、`dos` 和其他需要能带的方法都不能用。网格上的标量场、`bader`、`hyperfine`、`field_gradients` 和 `work_function` 仍然可用。
 - **[HSE06](functionals.md#hse06-bands)。** `mesh_error`、`magnetic_anisotropy`、`dielectric`、`dielectric_function`、`phonons`、`hessian`、`electron_phonon`、`stm` 和 `rpa` 都不能用。如果自洽计算的进程数超过 k 点数乘以自旋数，以致几个进程分担了同一个 k 点的能带，那么所有需要计算能带的方法也都不能用。
 
-<!-- translated from 056f91336172 -->
+<!-- translated from 4387eba0c2c4 -->

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- New: [electric field gradients](../dft/field-gradients.md). The method `field_gradients` of
+  `ElectronicStructure` computes the gradient at every nucleus with PAW datasets, as a
+  `FieldGradients` with the principal values and axes, the asymmetry, the quadrupole coupling
+  constants of NMR and, for iron and tin, the splitting of the Mössbauer line.
 - New: [EXAFS](../analysis/exafs.md). `EXAFS` in `mdapy.analysis.xray` computes the fine structure
   above an X-ray absorption edge from a structure or the frames of a simulation, with single scattering
   by all atoms and multiple scattering over two and three atoms. Its `EXAFSResult` has the parts of each

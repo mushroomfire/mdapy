@@ -258,6 +258,7 @@ plugins:
             Excited states of defects: 缺陷的激发态
             Zero-field splitting: 零场分裂
             Hyperfine tensors: 超精细张量
+            Electric field gradients: 电场梯度
             Hot electrons, lasers and fast atoms: 热电子、激光与快原子
             Hot electrons: 热电子
             Shocks and warm dense matter: 冲击与温稠密物质
@@ -805,6 +806,7 @@ nav:
           - Excited states of defects: dft/excited-states.md
           - Zero-field splitting: dft/zero-field-splitting.md
           - Hyperfine tensors: dft/hyperfine.md
+          - Electric field gradients: dft/field-gradients.md
       - Hot electrons, lasers and fast atoms:
           - Hot electrons: dft/hot-electrons.md
           - Shocks and warm dense matter: dft/warm-dense-matter.md

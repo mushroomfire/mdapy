@@ -120,6 +120,7 @@ hide:
 - **[缺陷的激发态](excited-states.md)** 把一个电子移到另一个能级，计算吸收、发射和零声子线。`excitation`
 - **[零场分裂](zero-field-splitting.md)** 对自旋为 1 或更大的缺陷，由电子之间的磁偶极相互作用计算 D 和 E。`zero_field_splitting`
 - **[超精细张量](hyperfine.md)** 缺陷或自由基的自旋与周围原子核怎样耦合，需要 PAW 数据集。`hyperfine`
+- **[电场梯度](field-gradients.md)** 计算 NMR 中原子核的四极耦合和 穆斯堡尔谱线的分裂，需要 PAW 数据集。`field_gradients`
 - **[带电缺陷](../properties/charged-defects.md)** 在性质部分：计算形成能和跃迁能级，并修正晶胞尺寸带来的误差。`finite_size_correction`、`defect_formation_energy`
 - **[缺陷发光](../properties/luminescence.md)** 在性质部分：计算包含声子的发光带和吸收带。`huang_rhys`
 
@@ -172,4 +173,4 @@ flowchart TB
 
 DFT 的结果与势函数的结果形式相同，所以用法也相同，可以用于[能量最小化](../simulation/minimize.md)、[分子动力学](../simulation/running.md)、[性质计算](../properties/index.md)和[训练集](../mlip/index.md)。电子结构的结果有两种：表格和数组可以直接[画图](../analysis/visualization/plots.md)，`VolumetricField` 网格数据可以画成[等值面](../analysis/isosurface.md)，也可以写入文件。[从 DFT 得到势函数](../examples/dft-potential.md)这个例子从准备结构、标注开始，一直做到训练出势函数。
 
-<!-- translated from a80d8aad9d24 -->
+<!-- translated from c97ef0aadef5 -->

@@ -63,6 +63,14 @@ accept these names, and `list(DISLOCATIONS)` lists them.
 
 ::: mdapy.build.add_graphene
 
+## Nanoparticles and nanowires
+
+::: mdapy.build.WulffShape
+
+::: mdapy.build.build_nanowire
+
+::: mdapy.build.build_icosahedron
+
 ## Grain boundaries
 
 ::: mdapy.build.GrainBoundary

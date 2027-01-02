@@ -413,6 +413,39 @@ def test_electronic_structure(spins):
         assert [t.get_text() for t in ax.texts] == ["up", "down"]
 
 
+@pytest.mark.parametrize("spins", [1, 2])
+def test_quasiparticle_bands(spins):
+    from mdapy.properties.electronic import QuasiparticleBandStructure
+
+    shape = (spins, 4, 3)
+    low = np.sort(np.random.default_rng(1).normal(size=shape), axis=2) + [-9, -6, 0]
+    fields = dict.fromkeys(
+        ("errors", "exchange", "correlation", "semilocal", "renormalization"),
+        np.zeros(shape),
+    )
+    path = QuasiparticleBandStructure(
+        energies=low * 1.2, kohn_sham=low, doubtful=np.zeros(shape, bool), **fields,
+        kpoints=np.zeros((4, 3)), bands=np.array([2, 4]), occupied=np.full(spins, 4),
+        fermi=1.0, mesh=np.full(3, 2), cutoffs=np.ones(8), dielectric=np.eye(3), _tables=(),
+        distances=np.array([0, 1, 1, 2.0]), labels=((0.0, "L"), (1.0, "Γ|K"), (2.0, "X")),
+    )  # fmt: skip
+    assert path.highest_occupied() == pytest.approx(1.2 * low[..., :2].max())
+    assert path.highest_occupied(kohn_sham=True) == low[..., :2].max()
+    ax = plot.quasiparticle_bands(path)
+    # two pieces of each band of both kinds, three points and the zero
+    assert len(ax.lines) == 2 * 2 * 3 * spins + 4
+    # the highest occupied band of both touches zero
+    for lines in (ax.lines[:6], ax.lines[6:12]):
+        if spins == 1:
+            assert max(x.get_ydata().max() for x in lines[:4]) == pytest.approx(0)
+    names = [t.get_text() for t in ax.get_legend().get_texts()]
+    assert names == (["functional", "GW"] if spins == 1 else ["functional", "GW up", "GW down"])  # fmt: skip
+    from dataclasses import replace
+
+    with pytest.raises(InvalidParameter, match="an occupied band"):
+        plot.quasiparticle_bands(replace(path, occupied=np.zeros(spins, int)))
+
+
 @pytest.mark.parametrize("mode", [True, False])
 def test_style_keeps_interactive_mode(mode):
     """A notebook turns interactive mode on when its first figure loads the

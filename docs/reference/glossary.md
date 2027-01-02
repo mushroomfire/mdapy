@@ -104,6 +104,10 @@ the top of the page finds any name.
 | BZP barostat | the Langevin barostat of Bussi, Zykova-Timan and Parrinello: the rate of the box, of a mass set by `barostat_damping`, pushed by the pressure and damped with noise; with beads it scales the centroids and the box by the centroid-virial pressure, as LAMMPS's `fix pimd/langevin` with `barostat BZP` |
 | centroid-virial estimator | the kinetic energy of quantum nuclei from the forces on the beads and their distances from the centroids, 3Nk_BT/2 − Σ(q−q_c)·F/2P; `kinetic_energy` of path integrals |
 | primary knock-on atom, PKA | the atom a neutron or an ion strikes first, which starts a cascade of collisions in the crystal; `set_pka` gives one atom its energy |
+| range (of ions), projected range | of `ion_ranges`: how deep ions stop below the surface, Å; the mean is `IonRanges.mean_depth`, the spread `straggle` |
+| channeling | ions that run between the rows or planes of atoms of a crystal, where they lose little energy and go deep |
+| recoil | an atom that an ion hit, with the energy it got: a row of `IonRanges.recoils` |
+| recoil interaction approximation | of `ion_ranges`: each atom near the ion feels the ion and no other atom |
 | cluster dynamics, rate theory | of `cluster_dynamics`: the equations for how many clusters of each number of vacancies or interstitials a crystal contains, in time, without the places of the clusters |
 | dpa, displacements per atom | the dose of an irradiation: how often each atom was knocked off its site on average; `dose_rate` of a `Stage` is the dpa in a second |
 | swelling | of `RateTheoryResult`: the volume of the voids over the volume of the crystal |
@@ -705,7 +709,8 @@ Boolean options are named positively, for example `include_self=True`.
   `swap_monte_carlo`, `semi_grand_monte_carlo`,
   `grand_canonical_monte_carlo`, `spin_monte_carlo`, `find_events`,
   `kinetic_monte_carlo`, `vacancy_monte_carlo`. The rate theory of radiation damage,
-  `cluster_dynamics`, is in `mdapy.simulation.rate_theory`.
+  `cluster_dynamics`, is in `mdapy.simulation.rate_theory`, and the ranges of ions,
+  `ion_ranges`, in `mdapy.simulation.ion_ranges`.
 - **Properties of materials** are functions in `mdapy.properties`, grouped by what
   they give, whatever the method: `defects`, `elastic`, `phonons`, `transport`,
   `thermodynamics`, `electronic` and `magnetism`, such as

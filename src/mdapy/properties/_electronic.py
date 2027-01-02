@@ -35,7 +35,10 @@ from mdapy.properties import (
 from mdapy.properties._bonding import CrystalOrbitalPopulations
 from mdapy.properties._electron_phonon import ElectronPhononCoupling
 from mdapy.properties._energy_loss import EnergyLoss
-from mdapy.properties._gw import QuasiparticleEnergies
+from mdapy.properties._gw import (
+    QuasiparticleBandStructure,
+    QuasiparticleEnergies,
+)
 from mdapy.properties._hot_electrons import (
     _LEAST,
     HotElectrons,
@@ -837,6 +840,17 @@ class ElectronicStructure:
         CalculationFailed
             If a band does not converge.
         """
+        k, distances, labels, _ = self.__sampled(path, points)
+        return ElectronicBandStructure(
+            k=k,
+            distances=distances,
+            energies=self.energies(k, bands=bands),
+            fermi=self.fermi,
+            labels=labels,
+        )
+
+    def __sampled(self, path: Any, points: int) -> tuple:
+        """_paths.sample of a path as band_structure takes it."""
         if path == "auto":
             sections = _paths.auto_path(self.system, _kinds(self.system))
         elif isinstance(path, str):
@@ -847,16 +861,7 @@ class ElectronicStructure:
             )
         else:
             sections = _paths.given_path(path)
-        k, distances, labels, _ = _paths.sample(
-            sections, points, self.__fixed["reciprocal"]
-        )
-        return ElectronicBandStructure(
-            k=k,
-            distances=distances,
-            energies=self.energies(k, bands=bands),
-            fermi=self.fermi,
-            labels=labels,
-        )
+        return _paths.sample(sections, points, self.__fixed["reciprocal"])
 
     def __projected(self, k: np.ndarray, bands: int | None, spin: bool = False):
         """The energies (S, K, B) relative to the Fermi level at k-points k,
@@ -1858,16 +1863,16 @@ class ElectronicStructure:
         Parameters
         ----------
         kpoints : array_like, optional
-            (K, 3) float64 or one of (3,) wave vectors of ``mesh``, fractions of
-            the reciprocal lattice vectors. Default those that no symmetry of
-            the crystal relates.
+            (K, 3) float64 or one of (3,) wave vectors, fractions of the
+            reciprocal lattice vectors. Default those of ``mesh`` that no
+            symmetry of the crystal relates; others take longer.
         bands : array_like, optional
             (2,) int32 the first and the last band, counted from 0. Default the
             four highest occupied and the four lowest empty ones.
         mesh : int32 or array_like, optional
             Number of wave vectors along each reciprocal lattice vector, one
-            count or (3,) int32, of a mesh through Γ. Default that of the
-            self-consistent field.
+            count or (3,) int32, of a mesh through Γ for the response and the
+            screened interaction. Default that of the self-consistent field.
         cutoff : float64, optional
             Largest kinetic energy in eV of the plane waves of the response,
             at most two thirds of ``encut``. Default half of ``encut``.
@@ -1887,7 +1892,7 @@ class ElectronicStructure:
         Raises
         ------
         InvalidParameter
-            For a metal, a wave vector that is not one of ``mesh``, bands or a
+            For a metal, wave vectors, bands or a
             cutoff that there are not, a cell that does not fit the GPU, a
             pseudopotential with d or f electrons but not the others of their
             shell, or with ultrasoft or PAW pseudopotentials, r2SCAN, HSE06,
@@ -1895,6 +1900,68 @@ class ElectronicStructure:
             magnetization, the dipole correction, DFT+U, an excited state or
             a cell with a charge.
         """
+        return QuasiparticleEnergies(
+            **self.__quasiparticles(kpoints, bands, mesh, cutoff)
+        )
+
+    def gw_band_structure(
+        self,
+        path: str | Sequence[Sequence[tuple[str, ArrayLike]]],
+        *,
+        points: int = 11,
+        bands: ArrayLike | None = None,
+        mesh: int | ArrayLike | None = None,
+        cutoff: float | None = None,
+    ) -> QuasiparticleBandStructure:
+        """The quasiparticle energies of ``gw`` along a path through the
+        Brillouin zone, each of its wave vectors computed.
+
+        Parameters
+        ----------
+        path : str or sequence of sequences of (str, array_like)
+            As of ``band_structure``.
+        points : int32, optional
+            Number of wave vectors on each line, its ends included.
+            Default 11.
+        bands, mesh, cutoff : optional
+            As of ``gw``.
+
+        Returns
+        -------
+        QuasiparticleBandStructure
+            The energies of ``gw`` at the wave vectors of the path, their
+            distances along it and the labels of the special points.
+
+        Warns
+        -----
+        UserWarning
+            As ``gw``.
+
+        Raises
+        ------
+        InvalidParameter
+            For a path that is none of these, fewer than 2 points, or what
+            ``gw`` refuses.
+        """
+        k, distances, labels, _ = self.__sampled(path, points)
+        # a wave vector that the path meets twice is computed once
+        _, first, place = np.unique(
+            np.rint(k * 1e8).astype(np.int64),
+            axis=0, return_index=True, return_inverse=True,
+        )  # fmt: skip
+        place = place.ravel()
+        found = self.__quasiparticles(k[first], bands, mesh, cutoff)
+        for name, value in found.items():
+            if isinstance(value, np.ndarray) and value.ndim == 3:
+                found[name] = value[:, place]
+        found["kpoints"] = k
+        found["_tables"] = tuple(tuple(x[p] for p in place) for x in found["_tables"])
+        return QuasiparticleBandStructure(**found, distances=distances, labels=labels)
+
+    def __quasiparticles(
+        self, kpoints: Any, bands: Any, mesh: Any, cutoff: float | None
+    ) -> dict[str, Any]:
+        """The attributes of ``QuasiparticleEnergies``, and its warning."""
         fixed = self.__fixed
         calculator = self.__calculator
         calculator._check_response(fixed, "gw")
@@ -1920,15 +1987,15 @@ class ElectronicStructure:
                 f"state is in the quasiparticle (the least is {least:.2f}), or the "
                 "equation has several solutions. self_energy shows them; a finer "
                 "mesh may change them",
-                stacklevel=2,
+                stacklevel=3,
             )
         fermi = self.fermi
-        return QuasiparticleEnergies(
-            energies=found["energies"] - fermi,
-            kohn_sham=found["kohn_sham"] - fermi,
-            occupied=found["held"],
-            fermi=fermi,
-            _tables=tuple(
+        return {
+            "energies": found["energies"] - fermi,
+            "kohn_sham": found["kohn_sham"] - fermi,
+            "occupied": found["held"],
+            "fermi": fermi,
+            "_tables": tuple(
                 tuple(tuple((e - fermi, x) for e, x in k) for k in of_spin)
                 for of_spin in found["tables"]
             ),
@@ -1940,7 +2007,7 @@ class ElectronicStructure:
                     "cutoffs", "dielectric",
                 )
             },
-        )  # fmt: skip
+        }  # fmt: skip
 
     def __more_bands(self, bands: int, top: float, reach: float) -> int:
         """More bands than bands, whose highest ends at top eV from the Fermi

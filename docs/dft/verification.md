@@ -2181,6 +2181,10 @@ The largest differences that the tests find or allow are:
 | silicon with and without its symmetry | each other | 2e-6 eV |
 | silicon without spin and with two equal spins | each other | 1e-4 eV |
 | silicon as 2 atoms with a mesh of 2 and as 16 atoms with Γ alone | each other | 2e-3 eV |
+| silicon at wave vectors of the mesh, computed as if the mesh did not contain them | the usual way | 2e-6 eV |
+| silicon at a wave vector off the mesh, with and without the symmetry | each other | 2e-6 eV |
+| random potentials, at wave vectors between those of the mesh | NumPy: all poles, as above | 1e-9 and 1e-6 hartree |
+| Γ alone in real arithmetic: response, screened interaction and elements for random potentials; the energies of silicon | complex arithmetic | 1e-9 hartree, 1e-7 eV |
 | silicon stretched along one axis, with a mesh of 2 × 2 × 1, and the same crystal turned in space | each other | 1e-3 eV |
 
 **ABINIT** computed silicon by the same method, contour deformation, with the same pseudopotential, LDA, a lattice constant of

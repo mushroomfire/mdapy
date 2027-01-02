@@ -133,6 +133,7 @@ with plot.style():
 | `electron_phonon(supercell, *, mesh=None, temperature=20000.0, sigma=None, symmetry=None)` | [`ElectronPhononCoupling`](electron-phonon.md#results) | 金属中电子与声子的耦合（[详见](electron-phonon.md)） |
 | `rpa(mesh=None, *, exchange_mesh=None, cutoff=None, frequencies=16)` | [`RPAEnergy`](rpa.md#results) | 采用精确交换和无规相近似关联的能量，单位 eV |
 | `gw(kpoints=None, bands=None, *, mesh=None, cutoff=None)` | [`QuasiparticleEnergies`](gw.md#results) | 有带隙的晶体失去和得到一个电子的能量，用 GW 近似计算 |
+| `gw_band_structure(path, *, points=11, bands=None, mesh=None, cutoff=None)` | [`QuasiparticleBandStructure`](gw.md#bands-along-a-path) | 同样的能量，沿布里渊区中的一条路径 |
 | `mesh_error(fold=2)` | `MeshError` | k 点网格引起的能量误差，单位 eV/原子（[详见](convergence.md#the-error-of-the-mesh)） |
 | `magnetic_anisotropy(directions, *, mesh=None)` | [`MagneticAnisotropy`](magnetic-anisotropy.md#results) | 共线自旋时，由力定理得到的磁各向异性能 |
 
@@ -164,4 +165,4 @@ with plot.style():
 - **[约束磁矩](constraints.md)。** 目前还不能计算能带，因为在固定密度下求解能带时，会漏掉约束磁矩的那个场。因此 `energies`、`band_structure`、`dos` 和其他需要能带的方法都不能用。网格上的标量场、`bader`、`hyperfine` 和 `work_function` 仍然可用。
 - **[HSE06](functionals.md#hse06-bands)。** `mesh_error`、`magnetic_anisotropy`、`dielectric`、`dielectric_function`、`phonons`、`hessian`、`electron_phonon`、`stm`、`rpa` 和 `gw` 都不能用。如果自洽计算的进程数超过 k 点数乘以自旋数，以致几个进程分担了同一个 k 点的能带，那么所有需要计算能带的方法也都不能用。
 
-<!-- translated from 6b02d570be80 -->
+<!-- translated from aa727e0a75ef -->

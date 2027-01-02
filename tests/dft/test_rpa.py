@@ -177,7 +177,7 @@ def on_processor(monkeypatch):
         return {"free": 16e9, "reserved": 0.0, "in_use": 0.0}
 
     part = SimpleNamespace(
-        Rpa=reference.Calls, sphere=reference.sphere, occupy=reference.occupy,
+        Rpa=reference.Calls, GammaRpa=reference.Calls, sphere=reference.sphere, occupy=reference.occupy,
         memory=memory, fft_grid=lambda cell, cutoff: (24, 24, 24),
     )  # fmt: skip
     monkeypatch.setattr(loader, "module", lambda: part)
@@ -363,8 +363,9 @@ def test_the_energy_of_a_structure(monkeypatch, on_processor):
 # --- the GPU -----------------------------------------------------------------
 
 
-def _random(spins, counts, occupations, cutoff=1.6):
-    """The Rpa of random potentials and its reference of each spin."""
+def _random(spins, counts, occupations, cutoff=1.6, real=False):
+    """The Rpa of random potentials, or the one of real bands, and its reference of
+    each spin."""
     _dft = gpu.device()
     k = np.zeros(3)
     _, a, grid, table, dij, positions, v = hamiltonians.setup(k, cutoff, 0.3, 0.3)
@@ -376,7 +377,14 @@ def _random(spins, counts, occupations, cutoff=1.6):
     )  # fmt: skip
     mesh = rpa.Mesh.of(counts, symmetries.identity(2))
     response = rpa.Response(
-        arguments, a, tuple(grid), cutoff, mesh, symmetries.identity(2), spins
+        arguments,
+        a,
+        tuple(grid),
+        cutoff,
+        mesh,
+        symmetries.identity(2),
+        spins,
+        real=real,
     )
     spheres = [_dft.sphere(a, x.tolist(), cutoff, grid)[0] for x in mesh.k]
     crystals = [

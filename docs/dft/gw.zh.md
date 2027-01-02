@@ -4,9 +4,9 @@
 
 LDA 和 GGA 泛函算出的半导体和绝缘体带隙太小：对硅，PBE 得到 0.6 eV，实验值是 1.2 eV。这是因为泛函的能带本来就不等于晶体失去或得到一个电子的能量。`gw` 计算的正是这种能量，叫做准粒子能量。它把每个态的交换关联势换成自能：一部分是精确交换，另一部分来自其他所有电子对加入或移走的这个电子的响应，晶体本身会屏蔽这种作用。
 
-这种方法适合计算有带隙的晶体的带隙和能带，晶胞中最多约 16 个轻原子。它不能用于金属，也不适合[分子和平板模型](#what-it-works-with)。需要能量、力或结构时，仍然用泛函计算。
+这种方法适合计算有带隙的晶体的带隙和能带。采用网格时，晶胞中最多约 16 个轻原子；只用 Γ 时，可以计算 64 个硅原子。它不能用于金属，也不适合[分子和平板模型](#what-it-works-with)。需要能量、力或结构时，仍然用泛函计算。
 
-下面的例子计算硅的带隙：
+下面的例子计算硅的带隙，以及沿一条路径的能带：
 
 <!-- skip-test -->
 ```python
@@ -14,6 +14,7 @@ from mdapy.build import build_crystal
 from mdapy.calculators import DFT
 from mdapy.properties.electronic import electronic_structure
 from mdapy.properties.phonons import primitive_cell
+from mdapy.visualization import plot
 
 silicon = primitive_cell(build_crystal("diamond", 5.431, elements="Si"))
 dft = DFT(400.0, kpoints=(6, 6, 6), smearing="fixed")
@@ -22,17 +23,20 @@ structure = electronic_structure(silicon, dft)
 result = structure.gw()
 result.direct_gap  # 3.267 eV，位于 Γ；PBE 得到 2.553
 result.energies[0, 0] - result.kohn_sham[0, 0]  # Γ 处的修正，eV
+
+bands = structure.gw_band_structure("fcc")
+plot.quasiparticle_bands(bands)
 ```
 
-![硅的能带，线为 PBE，点为准粒子能量](images/gw-silicon.png)
+![硅沿 fcc 路径的能带，灰色为 PBE，蓝色为 GW](images/gw-bands.png)
 
-*硅从 L 经 Γ 到 X 的能带。线是 PBE，点是 `gw` 在 6 × 6 × 6 网格的波矢上算出的能量，两者都以各自的最高占据态为零点。GW 把空带上移约 0.7 eV，能带的形状几乎不变。在一块 V100 上计算用了 3 分钟。*
+*硅的能带，灰色为 PBE，蓝色为 GW，两者都以各自的最高占据态为零点。GW 把空带上移约 0.7 eV，能带的形状几乎不变。在一块 V100 上，`gw` 用了 3 分钟，路径上的 66 个波矢用了 8 分钟。*
 
 `gw` 是 [`electronic_structure(system, dft)`](electronic-structure.md) 返回的 `ElectronicStructure` 的方法。它从自洽计算的能带出发（例子中为 PBE），对每条能带只修正一次，这种做法叫做 G<sub>0</sub>W<sub>0</sub>@PBE。波函数本身不变。
 
 ## 晶体的带隙 { #the-gap-of-a-crystal }
 
-`gw` 只在 `mesh` 的波矢上计算能量，所以 `gap` 和 `direct_gap` 是这些波矢中最小的带隙，而带边可能落在它们之间。硅的最低空态就在 Γ 到 X 的 85 % 处。沿着一条能带，修正的变化比能带本身小得多，因此可以从泛函的能带取带边，再加上邻近波矢的修正：
+`gap` 和 `direct_gap` 是 `gw` 算过的波矢中最小的带隙。默认只计算 `mesh` 的波矢，而带边可能落在它们之间。硅的最低空态就在 Γ 到 X 的 84 % 处。请先用泛函的能带找到带边，这一步花费很小，再把带边的波矢交给 `gw`：
 
 <!-- skip-test -->
 ```python
@@ -41,34 +45,44 @@ import numpy as np
 # 这个晶胞中从 Γ 到 X = (0.5, 0, 0) 的直线；最高占据态在 Γ
 line = np.linspace(0, 0.5, 101)[:, None] * [1, 0, 0]
 bands = structure.energies(line, bands=8)[0]
-gap = bands[:, 4].min() - bands[0, 3]  # PBE 为 0.568 eV
+edge = line[bands[:, 4].argmin()]  # (0.42, 0, 0)
 
-edges = structure.gw([[0, 0, 0], [1 / 3, 0, 0], [0.5, 0, 0]], bands=[3, 4])
-change = edges.energies[0] - edges.kohn_sham[0]  # eV，(3, 2)，能带 3 和 4
-gap + change[1:, 1].mean() - change[0, 0]  # 1.238 eV
+structure.gw([[0, 0, 0], edge], bands=[3, 4]).gap  # 1.234 eV；PBE 得到 0.568
 ```
+
+## 沿路径的能带 { #bands-along-a-path }
+
+`kpoints` 可以是任意波矢。不在 `mesh` 上的波矢也不做插值：凡是与它相差一个网格波矢的地方，`gw` 都求解全部能带，只有响应函数取自网格。
+
+`gw_band_structure` 沿一条路径这样计算，第一个例子就是如此。它接受的路径与 [`band_structure`](bands.md) 相同，可以是晶格的名称，也可以是自己给出的直线。路径两次经过同一个波矢时只计算一次。`points` 是每条直线上的波矢数。默认为 11，这时曲线在能带交叉处会有小的折角。
+
+`plot.quasiparticle_bands(result, ax=None, color=None)` 画出结果，并在下面画出泛函的能带。
 
 ## 选择赝势 { #pseudopotentials }
 
 GW 仍然用泛函处理芯电子，所以赝势对结果的影响比对其他性质更大。选择赝势文件有两条规则：
 
-- **壳层要完整。** 如果赝势包含 d 或 f 电子，就必须同时包含同一壳层的 s 和 p 电子，例如镓的 3s、3p 和 3d。否则会丢掉它们之间很强的交换作用，d 态朝错误的方向移动。用 PseudoDojo 的 *standard* 文件，GaAs 的 3d 态上移 2.7 eV；壳层完整时则下移 1.9 eV。MDAPY 拒绝壳层不完整的文件。Ga、Ge、As、Se、In、Sn、Sb、Te、Tl、Pb、Bi 和 Po 的 *standard* 文件都有这个问题，请改用 [PseudoDojo](http://www.pseudo-dojo.org) 的 *stringent* 赝势表。对 Ga 和 As，这些文件需要约 1600 eV 的 `encut`。Br、I、Hf 和 Ta 在两个表中的壳层都不完整。
+- **壳层要完整。** 如果赝势包含 d 或 f 电子，就必须同时包含同一壳层的 s 和 p 电子，例如镓的 3s、3p 和 3d。否则会丢掉它们之间很强的交换作用，d 态朝错误的方向移动。用 PseudoDojo 的 *standard* 文件，GaAs 的 3d 态上移 2.7 eV；壳层完整时则下移 1.9 eV。[Rohlfing、Krüger 和 Pollmann (1995)](../reference/references.md#rohlfing1995) 在 CdS 中镉的 4d 态上也发现了这一点：只含 4d 时上移 2.2 eV，同时包含 4s 和 4p 时下移 0.7 eV。MDAPY 拒绝壳层不完整的文件。Ga、Ge、As、Se、In、Sn、Sb、Te、Tl、Pb、Bi 和 Po 的 *standard* 文件都有这个问题，请改用 [PseudoDojo](http://www.pseudo-dojo.org) 的 *stringent* 赝势表。对 Ga 和 As，这些文件需要约 1600 eV 的 `encut`。Br、I、Hf 和 Ta 在两个表中的壳层都不完整。
 - **泛函要相同。** 和其他计算一样，赝势文件应当与 `DFT` 的泛函一致。
 
 ## 参数 { #parameters }
 
 `gw(kpoints=None, bands=None, *, mesh=None, cutoff=None)`
 
+`gw_band_structure(path, *, points=11, bands=None, mesh=None, cutoff=None)`
+
 | 参数 | 默认值 | 含义 |
 |---|---|---|
-| `kpoints` | `mesh` 中不能由对称性互相得到的所有波矢 | (K, 3) 或 (3,)，以倒格矢为单位的分数坐标，必须属于 `mesh` |
+| `kpoints` | `mesh` 中不能由对称性互相得到的所有波矢 | (K, 3) 或 (3,)，以倒格矢为单位的分数坐标，可以不在 `mesh` 上 |
+| `path` | | 晶格的名称，例如 `"fcc"`，或由特殊点构成的直线，与 [`band_structure`](bands.md) 相同 |
+| `points` | 11 | 路径中每条直线上的波矢数，包括两端 |
 | `bands` | 最高的四条占据带和最低的四条空带 | 第一条和最后一条能带，从 0 开始编号 |
 | `mesh` | 自洽计算的网格 | 沿各倒格矢的波矢数，一个数或三个数。网格总是包含 Γ |
 | `cutoff` | `encut` 的一半 | 响应函数的平面波的最大动能，单位 eV，最多为 `encut` 的三分之二 |
 
-求和用多少条能带、频率怎样取，都不需要选择。`gw` 总是使用平面波能给出的全部能带，因为能带数和截断必须一起增加。如果能带太少，能量看起来已经随截断收敛，实际上仍是错的。
+求和用多少条能带、频率怎样取，都不需要选择。`gw` 总是使用平面波能给出的全部能带，因为能带数和截断必须一起增加。如果能带太少，能量看起来已经随截断收敛，实际上仍是错的。[Shih 等 (2010)](../reference/references.md#shih2010) 用氧化锌说明了这一点：以前的计算用约 200 条能带，实际需要约 3000 条。
 
-**网格。** 晶胞含两个原子时，可以先用 4 × 4 × 4。改用 6 以后，硅的直接带隙变化 0.004 eV，金刚石变化 0.06 eV。晶胞越大，需要的波矢按比例越少。有些晶体需要更密的网格：氧化锌在 Γ 的带隙修正，网格为 4 时是 0.58 eV，为 6 时是 0.88 eV。`renormalization` 偏小就是网格不够的迹象，见[下文](#doubtful-energies)。这种晶体的自能在稀网格上的行为，见 [Rangel 等 (2020)](../reference/references.md#rangel2020)。
+**网格。** 晶胞含两个原子时，可以先用 4 × 4 × 4。改用 6 以后，硅的直接带隙变化 0.004 eV，金刚石变化 0.06 eV。离开 Γ 时，硅需要更密的网格：在一般的波矢上，带隙的修正从 4 到 6 变化 0.05 eV，再到 8 变化 0.01 eV。晶胞越大，需要的波矢按比例越少。有些晶体需要更密的网格：氧化锌在 Γ 的带隙修正，网格为 4 时是 0.58 eV，为 6 时是 0.88 eV。`renormalization` 偏小就是网格不够的迹象，见[下文](#doubtful-energies)。这种晶体的自能在稀网格上的行为，见 [Rangel 等 (2020)](../reference/references.md#rangel2020)。
 
 **截断。** 能量随 `cutoff` 收敛得很慢。因此 `gw` 用 `cutoff` 的 65 % 到 100 % 之间的八个截断分别计算，再取极限。`errors` 是只用其中较高的一半截断时极限值的变化量。要检验计算，请提高 `encut`，`cutoff` 的默认值也会随之提高。Γ 处的带隙，硅从 300 到 600 eV 变化 0.017 eV，金刚石从 800 到 1600 eV 变化 0.008 eV，MgO 在同一范围变化 0.025 eV，含 3d 电子的 GaAs 从 1200 到 2000 eV 变化 0.05 eV。这些[变化](verification.md#quasiparticle-energies-with-gw)最多是 `errors` 的三倍。单个态的变化可能更大，在 MgO 中达到 0.07 eV，是其 `errors` 的四倍。
 
@@ -95,6 +109,13 @@ GW 仍然用泛函处理芯电子，所以赝势对结果的影响比对其他�
 
 `self_energy(kpoint, band, spin=0)` 返回一个态的自能的关联部分，共两个数组：能量和对应的值，范围是能带能量上下至少 4 eV。`kpoint` 是在 `kpoints` 中的索引，`band` 是能带的编号，与 `bands` 一样从 0 开始。
 
+`gw_band_structure` 返回 `QuasiparticleBandStructure`，除上述内容外还有：
+
+| 属性 | 类型 | 含义 |
+|---|---|---|
+| `distances` | (K,) float64 | 沿路径的距离，单位 1/Å |
+| `labels` | (float64, str) 的元组 | 每个特殊点的距离和名称 |
+
 **能量零点。** 同一晶体中各态之间、两种自旋之间的能量差有意义。没有表面的晶体无法确定能量到真空的距离。
 
 ### 可疑的能量 { #doubtful-energies }
@@ -116,7 +137,7 @@ GW 仍然用泛函处理芯电子，所以赝势对结果的影响比对其他�
 
 多数值的差别在 0.1 eV 以内，最大的是 MgO 在 Γ 处的 0.22 eV。赝势和设置都相同时，带隙附近的态 MDAPY 与 [ABINIT](verification.md#quasiparticle-energies-with-gw) 相差 0.01 到 0.02 eV。文献的计算采用不同的赝势，外推截断极限的方法也不同，还不清楚差别来自哪一个。
 
-GW 的带隙依赖于出发点的泛函。从 PBE 出发时，对由 s 和 p 电子成键的晶体，带隙与实验值大多相差零点几 eV；氧化锌等含有平坦 d 带的晶体，带隙偏小得更多。结果不包含三种效应：原子的运动，它使金刚石的实验带隙减小约 0.4 eV（[Klimeš、Kaltak 和 Kresse 2014](../reference/references.md#klimes2014)）；激子，它使光吸收从低于带隙的能量开始；以及自旋轨道耦合。[Golze、Dvorak 和 Rinke (2019)](../reference/references.md#golze2019) 介绍了这种方法和它的各种变体。
+GW 的带隙依赖于出发点的泛函。从 PBE 出发时，对由 s 和 p 电子成键的晶体，带隙与实验值大多相差零点几 eV；氧化锌等含有平坦 d 带的晶体，带隙偏小得更多。[van Setten 等 (2017)](../reference/references.md#vansetten2017) 计算了 75 种不同类型的晶体，带隙比室温下的实验值平均低 0.18 eV，标准差为 0.63 eV。他们同样从 PBE 出发，但用等离激元极点模型处理频率。GW 的带隙不包含三种效应：原子的运动，它使金刚石的实验带隙减小约 0.4 eV（[Klimeš、Kaltak 和 Kresse 2014](../reference/references.md#klimes2014)）；激子，它使光吸收从低于带隙的能量开始；以及自旋轨道耦合。[Golze、Dvorak 和 Rinke (2019)](../reference/references.md#golze2019) 介绍了这种方法和它的各种变体。
 
 ## 花费 { #cost }
 
@@ -129,6 +150,16 @@ GW 的带隙依赖于出发点的泛函。从 PBE 出发时，对由 s 和 p 电
 | C | 2 | 800 | 4 | 22 s | 16 s |
 | C | 16 | 800 | 2 | 13 分钟 | 5.5 分钟 |
 | GaAs，含 3s3p3d，只算 Γ 和 X | 2 | 1200 | 2 | 8 分钟 | 3.5 分钟 |
+
+**只用 Γ。** 晶胞很大时，在 `DFT` 中取 `kpoints=(1, 1, 1)`，或取 `mesh=1`，可能就够了。网格和 `kpoints` 都只有 Γ 时，能带是实函数，`gw` 就用实数计算：显存减半，在 V100 上用时不到一半，能量不变。硅取最高的两条占据带和最低的两条空带时需要：
+
+| 原子数 | `encut`，eV | V100 | MI250X 的一半 | 显存 |
+|---:|---:|---:|---:|---:|
+| 16 | 300 | 9 s | 6 s | 2.7 GB |
+| 32 | 300 | 1.5 分钟 | 50 s | 9.3 GB |
+| 64 | 200 | 3.6 分钟 | 2 分钟 | 11 GB |
+
+**不在网格上的波矢**需要求解更多的能带。硅取 300 eV 和 4 的网格时，在 V100 上，30 个波矢的路径用 30 s，66 个波矢的用 60 s。如果显存放不下全部能带，`gw` 每次用到时重新求解，用时更长。
 
 含 3d 态的晶体贵得多，因为需要很高的截断能，电子也多。两个原子的 GaAs 用 1600 eV 和 2 的网格需要 18 GB 显存，16 个原子的 GaAs 则无法计算。
 
@@ -150,9 +181,9 @@ GW 的带隙依赖于出发点的泛函。从 PBE 出发时，对由 s 和 p 电
 
 | 异常 | 何时出现 |
 |---|---|
-| `InvalidParameter` | `kpoints` 不是 `mesh` 中的 (K, 3) 波矢；`bands` 不是 0 到平面波数之间的两个数；`mesh` 或 `cutoff` 不是正数；`cutoff` 超过 `encut` 的三分之二 |
+| `InvalidParameter` | `kpoints` 不是 (K, 3) 的波矢；路径不是 [`band_structure`](bands.md) 接受的路径，或 `points` 小于 2；`bands` 不是 0 到平面波数之间的两个数；`mesh` 或 `cutoff` 不是正数；`cutoff` 超过 `encut` 的三分之二 |
 | `InvalidParameter` | 用 `self_energy` 取没有计算过的态 |
-| `InvalidParameter` | 能带在 `mesh` 上没有带隙 |
+| `InvalidParameter` | 能带在 `mesh` 上，或在网格与 `kpoints` 相连的波矢上，没有带隙 |
 | `InvalidParameter` | [不支持](#what-it-works-with)的设置或赝势，或晶胞放不进显存 |
 
 ## 定义 { #definition }
@@ -188,4 +219,4 @@ $\epsilon = 1 + X$ 是 [RPA](rpa.md#definition) 的介电矩阵。对能量低�
 
 **截断的极限。** 只要包含全部能带，能量与极限的差就与响应的平面波数成反比（[Klimeš、Kaltak 和 Kresse 2014](../reference/references.md#klimes2014)）。MDAPY 采用与 [`rpa`](rpa.md#definition) 相同的拟合，它的极限相同。
 
-<!-- translated from d5cefec657d2 -->
+<!-- translated from 20c5b99c2603 -->

@@ -160,6 +160,7 @@ are fixed.
 | `electron_phonon(supercell, *, mesh=None, temperature=20000.0, sigma=None, symmetry=None)` | [`ElectronPhononCoupling`](electron-phonon.md#results) | for a metal, the coupling between electrons and phonons ([page](electron-phonon.md)) |
 | `rpa(mesh=None, *, exchange_mesh=None, cutoff=None, frequencies=16)` | [`RPAEnergy`](rpa.md#results) | the energy with exact exchange and the correlation of the random-phase approximation, eV |
 | `gw(kpoints=None, bands=None, *, mesh=None, cutoff=None)` | [`QuasiparticleEnergies`](gw.md#results) | for a crystal with a gap, the energies at which it gives up and takes electrons, in the GW approximation |
+| `gw_band_structure(path, *, points=11, bands=None, mesh=None, cutoff=None)` | [`QuasiparticleBandStructure`](gw.md#bands-along-a-path) | the same along a path through the Brillouin zone |
 | `mesh_error(fold=2)` | `MeshError` | the error of the energy caused by the mesh of k-points, eV per atom ([page](convergence.md#the-error-of-the-mesh)) |
 | `magnetic_anisotropy(directions, *, mesh=None)` | [`MagneticAnisotropy`](magnetic-anisotropy.md#results) | with collinear spins, the magnetic anisotropy energy from the force theorem |
 

@@ -119,6 +119,7 @@ with plot.style():
 | `phonon_spectral_function(result, *, ax=None, temperature=None, frequencies=None, broadening=0.03, vmax=None, cmap="viridis")` | 晶体在一个温度下的[声子谱函数](../../properties/phonon-line-shapes.md)沿路径的色图，对各模式求和，每条谱线用半宽为 `broadening` THz 的Lorentz 函数展宽。`vmax` 是最后一种颜色对应的值 |
 | `phonon_line_shape(result, q, mode, *, ax=None, frequencies=None, broadening=0.0)` | 一个模式在各个温度下的[谱线](../../properties/phonon-line-shapes.md)，点线标出简谐频率。`q` 和 `mode` 是波矢和模式的索引 |
 | `electronic_bands(result, *, ax=None, color=None)` | 沿路径的电子能量，相对于费米能级，标出特殊点。有自旋时，自旋向上为实线，向下为虚线 |
+| `quasiparticle_bands(result, *, ax=None, color=None)` | 沿路径的 [GW 能量](../../dft/gw.md#bands-along-a-path)，泛函的能带以灰色画在下面，两者都以各自的最高占据能量为零点 |
 | `unfolded_bands(result, *, ax=None, color=None, size=4.0)` | 超胞的能带反折叠到原胞的路径上。每个态是一个点，面积为 `size` 乘以它的谱权重，权重低于 1 % 的态略去。有自旋时，向上和向下用两种颜色 |
 | `electronic_dos(result, *, ax=None)` | 电子态密度，能量向上，便于放在能带图旁边。有自旋时，向上在右边，向下在左边 |
 
@@ -174,4 +175,4 @@ with plot.style():
 - `elastic_surface`：matplotlib 不认识色图，或者坐标轴不是三维的；
 - `elastic_section`：`normal` 不是三个有限数，或者为零。
 
-<!-- translated from b0eb2284a3c3 -->
+<!-- translated from 3bfd3139fb1d -->

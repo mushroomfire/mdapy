@@ -201,6 +201,11 @@ Monte Carlo data, *J. Comput. Phys.* **22**, 245 (1976).
 [doi:10.1016/0021-9991(76)90078-4](https://doi.org/10.1016/0021-9991%2876%2990078-4)
 { #bennett1976 }
 
+**Berendsen et al. (1987).** H. J. C. Berendsen, J. R. Grigera and T. P. Straatsma, The missing
+term in effective pair potentials, *J. Phys. Chem.* **91**, 6269 (1987).
+[doi:10.1021/j100308a038](https://doi.org/10.1021/j100308a038)
+{ #berendsen1987 }
+
 **Berger et al. (2025).** E. Berger, E. Fransson, F. Eriksson, E. Lindgren, G. Wahnström, T. H.
 Rod and P. Erhart, Dynasor 2: From simulation to experiment through correlation functions,
 *Comput. Phys. Commun.* **316**, 109759 (2025).
@@ -484,6 +489,11 @@ J. Echeverría, E. Cremades, F. Barragán and S. Alvarez, Covalent radii
 revisited, *Dalton Trans.*, 2832 (2008).
 [doi:10.1039/B801115J](https://doi.org/10.1039/B801115J)
 { #cordero2008 }
+
+**Coussan et al. (1998).** S. Coussan, Y. Bouteiller, J. P. Perchard and W. Q. Zheng, Rotational
+isomerism of ethanol and matrix isolation infrared spectroscopy, *J. Phys. Chem. A* **102**, 5789
+(1998). [doi:10.1021/jp9805961](https://doi.org/10.1021/jp9805961)
+{ #coussan1998 }
 
 **Cowley (1950).** J. M. Cowley, An approximate theory of order in alloys,
 *Phys. Rev.* **77**, 669 (1950).
@@ -1013,6 +1023,10 @@ preconditioning for self-consistent field iterations in density functional theor
 [doi:10.1088/1361-648X/abcbdb](https://doi.org/10.1088/1361-648X/abcbdb)
 { #herbst2021 }
 
+**Herzberg (1966).** G. Herzberg, *Electronic Spectra and Electronic Structure of Polyatomic
+Molecules* (Van Nostrand, New York, 1966).
+{ #herzberg1966 }
+
 **Heyden et al. (2005).** A. Heyden, A. T. Bell and F. J. Keil, Efficient
 methods for finding transition states in chemical reactions: comparison of
 improved dimer method and partitioned rational function optimization method,
@@ -1038,6 +1052,11 @@ Debye-Scherrer diffraction patterns in arbitrarily strained samples, *J. Appl. P
 **115**, 174906 (2014).
 [doi:10.1063/1.4874656](https://doi.org/10.1063/1.4874656)
 { #higginbotham2014 }
+
+**Hirota (1979).** E. Hirota, Anharmonic potential function and equilibrium structure of methane,
+*J. Mol. Spectrosc.* **77**, 213 (1979).
+[doi:10.1016/0022-2852(79)90103-6](https://doi.org/10.1016/0022-2852%2879%2990103-6)
+{ #hirota1979 }
 
 **Hirshfeld (1977).** F. L. Hirshfeld, Bonded-atom fragments for describing molecular
 charge densities, *Theor. Chim. Acta* **44**, 129–138 (1977).
@@ -1071,6 +1090,12 @@ microscope images of crystal lattice defects. II. The development of a dynamical
 *Proc. R. Soc. Lond. A* **263**, 217 (1961).
 [doi:10.1098/rspa.1961.0157](https://doi.org/10.1098/rspa.1961.0157)
 { #howie1961 }
+
+**Hoy and Bunker (1979).** A. R. Hoy and P. R. Bunker, A precise solution of the rotation bending
+Schrödinger equation for a triatomic molecule with application to the water molecule, *J. Mol.
+Spectrosc.* **74**, 1 (1979).
+[doi:10.1016/0022-2852(79)90019-5](https://doi.org/10.1016/0022-2852%2879%2990019-5)
+{ #hoy1979 }
 
 **Huang and Rhys (1950).** K. Huang and A. Rhys, Theory of light absorption and
 non-radiative transitions in F-centres, *Proc. R. Soc. Lond. A* **204**, 406 (1950).
@@ -1137,6 +1162,11 @@ Berne, G. Ciccotti and D. F. Coker (World Scientific, Singapore, 1998), p. 385.
 dislocations: an analytic formula, *Phys. Rev. Lett.* **78**, 266–269 (1997).
 [doi:10.1103/PhysRevLett.78.266](https://doi.org/10.1103/PhysRevLett.78.266)
 { #joos1997 }
+
+**Jorgensen et al. (1983).** W. L. Jorgensen, J. Chandrasekhar, J. D. Madura, R. W. Impey and M. L.
+Klein, Comparison of simple potential functions for simulating liquid water, *J. Chem. Phys.*
+**79**, 926 (1983). [doi:10.1063/1.445869](https://doi.org/10.1063/1.445869)
+{ #jorgensen1983 }
 
 **Jost and van Wüllen (2013).** P. Jost and C. van Wüllen, Why spin contamination is a
 major problem in the calculation of spin–spin coupling in triplet biradicals, *Phys. Chem.
@@ -1430,6 +1460,11 @@ published online in 2026.
 [doi:10.1107/S2053273326012635](https://doi.org/10.1107/S2053273326012635)
 { #lobato2026 }
 
+**Lopes dos Santos et al. (2012).** J. M. B. Lopes dos Santos, N. M. R. Peres and A. H. Castro
+Neto, Continuum model of the twisted graphene bilayer, *Phys. Rev. B* **86**, 155449 (2012).
+[doi:10.1103/PhysRevB.86.155449](https://doi.org/10.1103/PhysRevB.86.155449)
+{ #lopesdossantos2012 }
+
 **Lorch (1969).** E. Lorch, Neutron diffraction by germania, silica and
 radiation-damaged silica glasses, *J. Phys. C: Solid State Phys.* **2**, 229 (1969).
 [doi:10.1088/0022-3719/2/2/305](https://doi.org/10.1088/0022-3719/2/2/305)
@@ -1492,6 +1527,11 @@ modeling of twinning disconnections in zirconium, *Phys. Rev. B* **95**, 134102 
 [doi:10.1103/PhysRevB.95.134102](https://doi.org/10.1103/PhysRevB.95.134102)
 { #mackain2017 }
 
+**Mackay (1962).** A. L. Mackay, A dense non-crystallographic packing of equal spheres,
+*Acta Cryst.* **15**, 916–918 (1962).
+[doi:10.1107/S0365110X6200239X](https://doi.org/10.1107/S0365110X6200239X)
+{ #mackay1962 }
+
 **Maintz et al. (2013).** S. Maintz, V. L. Deringer, A. L. Tchougréeff and
 R. Dronskowski, Analytic projection from plane-wave and PAW wavefunctions and
 application to chemical-bonding analysis in solids, *J. Comput. Chem.* **34**, 2557
@@ -1528,6 +1568,16 @@ on Si(001), *Comput. Phys. Commun.* **205**, 13 (2016).
 **Marsh (1980).** S. P. Marsh (editor), *LASL Shock Hugoniot Data* (University of
 California Press, Berkeley, 1980).
 { #marsh1980 }
+
+**Martínez and Martínez (2003).** J. M. Martínez and L. Martínez, Packing optimization for
+automated generation of complex system's initial configurations for molecular dynamics and docking,
+*J. Comput. Chem.* **24**, 819 (2003). [doi:10.1002/jcc.10216](https://doi.org/10.1002/jcc.10216)
+{ #martinez2003 }
+
+**Martínez et al. (2009).** L. Martínez, R. Andrade, E. G. Birgin and J. M. Martínez, PACKMOL: A
+package for building initial configurations for molecular dynamics simulations, *J. Comput. Chem.*
+**30**, 2157 (2009). [doi:10.1002/jcc.21224](https://doi.org/10.1002/jcc.21224)
+{ #martinez2009 }
 
 **Martyna et al. (1994).** G. J. Martyna, D. J. Tobias and M. L. Klein,
 Constant pressure molecular dynamics algorithms, *J. Chem. Phys.* **101**, 4177
@@ -1924,6 +1974,11 @@ solids from structural indicators, *Phys. Rev. Mater.* **4**, 113609 (2020).
 [doi:10.1103/PhysRevMaterials.4.113609](https://doi.org/10.1103/PhysRevMaterials.4.113609)
 { #richard2020 }
 
+**Rohlfing, Krüger and Pollmann (1995).** M. Rohlfing, P. Krüger and J. Pollmann, Quasiparticle band structure of
+CdS, *Phys. Rev. Lett.* **75**, 3489 (1995).
+[doi:10.1103/PhysRevLett.75.3489](https://doi.org/10.1103/PhysRevLett.75.3489)
+{ #rohlfing1995 }
+
 **Rolland et al. (2015).** N. Rolland, F. Vurpillot, S. Duguay and D. Blavette, A meshless
 algorithm to model field evaporation in atom probe tomography, *Microsc. Microanal.*
 **21**, 1649 (2015).
@@ -1958,6 +2013,11 @@ efficient and object-oriented platform for orbital-free DFT simulations, *WIREs 
 Mol. Sci.* **11**, e1482 (2020).
 [doi:10.1002/wcms.1482](https://doi.org/10.1002/wcms.1482)
 { #shao2020 }
+
+**Shih et al. (2010).** B.-C. Shih, Y. Xue, P. Zhang, M. L. Cohen and S. G. Louie, Quasiparticle band
+gap of ZnO: high accuracy from the conventional G<sub>0</sub>W<sub>0</sub> approach, *Phys. Rev. Lett.* **105**, 146401 (2010).
+[doi:10.1103/PhysRevLett.105.146401](https://doi.org/10.1103/PhysRevLett.105.146401)
+{ #shih2010 }
 
 **Siegfried et al. (2017).** S.-A. Siegfried, A. S. Sukhanov, E. V. Altynbaev,
 D. Honecker, A. Heinemann, A. V. Tsvyashchenko and S. V. Grigoriev, Spin-wave dynamics in
@@ -2409,6 +2469,12 @@ self-consistent ab-initio lattice dynamics, *Comput. Phys. Commun.* **263**, 107
 [doi:10.1016/j.cpc.2021.107945](https://doi.org/10.1016/j.cpc.2021.107945)
 { #vanroekeghem2021 }
 
+**van Setten et al. (2017).** M. J. van Setten, M. Giantomassi, X. Gonze, G.-M. Rignanese and
+G. Hautier, Automation methodologies and large-scale validation for GW: towards high-throughput GW
+calculations, *Phys. Rev. B* **96**, 155207 (2017).
+[doi:10.1103/PhysRevB.96.155207](https://doi.org/10.1103/PhysRevB.96.155207)
+{ #vansetten2017 }
+
 **van Setten et al. (2018).** M. J. van Setten, M. Giantomassi, E. Bousquet,
 M. J. Verstraete, D. R. Hamann, X. Gonze and G.-M. Rignanese, The PseudoDojo:
 training and grading a 85 element optimized norm-conserving pseudopotential
@@ -2441,6 +2507,11 @@ W. A. Curtin, Average-atom interatomic potential for random alloys,
 *Phys. Rev. B* **93**, 104201 (2016).
 [doi:10.1103/PhysRevB.93.104201](https://doi.org/10.1103/PhysRevB.93.104201)
 { #varvenne2016 }
+
+**Venkateswarlu and Gordy (1955).** P. Venkateswarlu and W. Gordy, Methyl alcohol. II. Molecular
+structure, *J. Chem. Phys.* **23**, 1200 (1955).
+[doi:10.1063/1.1742240](https://doi.org/10.1063/1.1742240)
+{ #venkateswarlu1955 }
 
 **Vinet et al. (1987).** P. Vinet, J. R. Smith, J. Ferrante and J. H. Rose,
 Temperature effects on the universal equation of state of solids, *Phys. Rev. B*
@@ -2615,6 +2686,11 @@ ultra-efficient and accurate training of neuroevolution potentials (2026).
 [arXiv:2606.19557](https://arxiv.org/abs/2606.19557)
 { #wu2026torchnep }
 
+**Wulff (1901).** G. Wulff, XXV. Zur Frage der Geschwindigkeit des Wachsthums und der
+Auflösung der Krystallflächen, *Z. Kristallogr.* **34**, 449–530 (1901).
+[doi:10.1524/zkri.1901.34.1.449](https://doi.org/10.1524/zkri.1901.34.1.449)
+{ #wulff1901 }
+
 **Xu and Henkelman (2008).** L. Xu and G. Henkelman, Adaptive kinetic Monte Carlo for
 first-principles accelerated dynamics, *J. Chem. Phys.* **129**, 114104 (2008).
 [doi:10.1063/1.2976010](https://doi.org/10.1063/1.2976010)
@@ -2711,6 +2787,11 @@ Bernard, Special quasirandom structures, *Phys. Rev. Lett.* **65**, 353
 **Ziegler et al. (1985).** J. F. Ziegler, J. P. Biersack and U. Littmark,
 *The Stopping and Range of Ions in Solids* (Pergamon, New York, 1985).
 { #ziegler1985 }
+
+**Zur and McGill (1984).** A. Zur and T. C. McGill, Lattice match: An application to
+heteroepitaxy, *J. Appl. Phys.* **55**, 378 (1984).
+[doi:10.1063/1.333084](https://doi.org/10.1063/1.333084)
+{ #zur1984 }
 
 **Zwanzig (1965).** R. Zwanzig, Time-correlation functions and transport coefficients in
 statistical mechanics, *Annu. Rev. Phys. Chem.* **16**, 67 (1965).

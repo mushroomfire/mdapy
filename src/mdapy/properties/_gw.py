@@ -83,27 +83,27 @@ class QuasiparticleEnergies(Result):
     dielectric: np.ndarray
     _tables: tuple = field(repr=False)
 
-    def __edges(self) -> tuple[np.ndarray, np.ndarray]:
-        """(S, K) the highest energies of the occupied bands and the lowest of
-        the empty ones, among those computed."""
+    def __edges(self, energies: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """(S, K) the highest of energies of the occupied bands and the lowest
+        of the empty ones, among those computed."""
         band = np.arange(self.bands[0], self.bands[1] + 1)
         held = (band < self.occupied[:, None])[:, None]
-        below = np.where(held, self.energies, -np.inf).max(axis=2)
-        return below, np.where(held, np.inf, self.energies).min(axis=2)
+        below = np.where(held, energies, -np.inf).max(axis=2)
+        return below, np.where(held, np.inf, energies).min(axis=2)
 
     @property
     def gap(self) -> float:
         """The lowest energy of an empty band less the highest of an occupied
         one in eV, float64, among the wave vectors and bands computed; infinite
         where these hold only one of the two."""
-        below, above = self.__edges()
+        below, above = self.__edges(self.energies)
         return float(above.min() - below.max())
 
     @property
     def direct_gap(self) -> float:
         """The same at one wave vector, the smallest in eV, float64, of each
         spin with itself."""
-        below, above = self.__edges()
+        below, above = self.__edges(self.energies)
         return float((above - below).min())
 
     def self_energy(
@@ -147,3 +147,41 @@ class QuasiparticleEnergies(Result):
                 )
         energies, values = self._tables[spin][kpoint][band - first]
         return energies.copy(), values.copy()
+
+    def highest_occupied(self, *, kohn_sham: bool = False) -> float:
+        """The highest energy of an occupied band in eV relative to ``fermi``,
+        float64, among the wave vectors and bands computed: the zero from which
+        band structures are mostly drawn.
+
+        Parameters
+        ----------
+        kohn_sham : bool, optional
+            Whether of ``kohn_sham`` and not of ``energies``. Default False.
+
+        Returns
+        -------
+        float64
+            The energy; minus infinity where no band computed is occupied.
+        """
+        return float(
+            self.__edges(self.kohn_sham if kohn_sham else self.energies)[0].max()
+        )
+
+
+@dataclass(frozen=True)
+class QuasiparticleBandStructure(QuasiparticleEnergies):
+    """Quasiparticle energies along a path through the Brillouin zone: those of
+    ``QuasiparticleEnergies`` at the wave vectors of the path, and where these
+    are on it.
+
+    Attributes
+    ----------
+    distances : numpy.ndarray
+        (K,) float64 distance of each wave vector along the path, in 1/Å.
+    labels : tuple of (float64, str)
+        The distance and the label of each special point; two points that
+        meet at a break of the path share a label such as "U|K".
+    """
+
+    distances: np.ndarray
+    labels: tuple[tuple[float, str], ...]

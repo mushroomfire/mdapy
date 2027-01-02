@@ -51,6 +51,7 @@
 #include "analysis/tessellation.h"
 #include "analysis/voronoi.h"
 #include "build/crystal.h"
+#include "build/packing.h"
 #include "build/dislocation_loop.h"
 #include "build/polycrystal.h"
 #include "calculators/adp.h"
@@ -2025,6 +2026,43 @@ void polycrystals() {
     }
 }
 
+// Molecules of three atoms packed until none overlap, some of them moved on the way.
+void packed_molecules() {
+    constexpr std::int64_t kCount = 980;
+    constexpr double kSide = 24.2;
+    std::vector<std::int64_t> offsets{0};
+    std::vector<double> local, centers, turns, sites;
+    for (std::int64_t m = 0; m < kCount; ++m) {
+        offsets.push_back(3 * (m + 1));
+        local.insert(local.end(), {0.0, -0.39, 0.0, 0.76, 0.20, 0.0, -0.76, 0.20, 0.0});
+        const auto k = static_cast<double>(m);
+        for (const double step : {0.819173, 0.671044, 0.549700}) {
+            centers.push_back(kSide * std::fmod(k * step, 1.0));
+        }
+        const double angle = 2.399963 * k;
+        turns.insert(turns.end(), {std::cos(angle), 0.0, 0.6 * std::sin(angle), 0.8 * std::sin(angle)});
+    }
+    sites = centers;
+    const double matrix[9] = {kSide, 0, 0, 0, kSide, 0, 0, 0, kSide};
+    const double origin[3] = {0, 0, 0};
+    const bool pbc[3] = {true, true, true};
+    const mdapy::build::Space space(matrix, origin, pbc, {});
+    const mdapy::build::Bodies bodies{.offsets = offsets, .local = local};
+    mdapy::build::Packed first;
+    for (int threads : kThreads) {
+        mdapy::set_num_threads(threads);
+        mdapy::build::Packed packed =
+            mdapy::build::pack(bodies, centers, turns, {}, sites, space, 2.0, 1);
+        if (threads == kThreads[0]) {
+            first = std::move(packed);
+            check(first.fitted > kCount * 9 / 10, "the molecules find room");
+            continue;
+        }
+        check(packed.positions == first.positions, "packing is the same for any thread count");
+        check(packed.fitted == first.fitted, "as many molecules fit for any thread count");
+    }
+}
+
 // The displacements of two loops and their images, and the points inside a cube.
 void dislocation_loops() {
     const std::vector<double> corners{0, 0, 0, 9, 0, 0, 0, 9, 0, 5, 5, 5, 9, 5, 5, 9, 9, 5, 5, 9, 5};
@@ -2738,6 +2776,7 @@ int main() {
     detector_pictures();
     pictures();
     polycrystals();
+    packed_molecules();
     dislocation_loops();
     crystals();
     coverage();

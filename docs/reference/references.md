@@ -544,6 +544,12 @@ density-functional perturbation theory, *Phys. Rev. B* **51**, 6773 (1995).
 [doi:10.1103/PhysRevB.51.6773](https://doi.org/10.1103/PhysRevB.51.6773)
 { #degironcoli1995 }
 
+**De Lorenzi and Ercolessi (1992).** G. De Lorenzi and F. Ercolessi, Multiple jumps and
+vacancy diffusion in a face-centred cubic metal, *Europhys. Lett.* **20**, 349 (1992).
+[doi:10.1209/0295-5075/20/4/011](https://doi.org/10.1209/0295-5075/20/4/011),
+[arXiv:cond-mat/9208008](https://arxiv.org/abs/cond-mat/9208008)
+{ #delorenzi1992 }
+
 **Derevianko et al. (2026).** A. Derevianko, U. C. Perera, M. Krośnicki, K. Nalikowski,
 H. W. T. Morgan and V. Veryazov, Electric field gradients in multiconfigurational
 embedded-cluster calculations of solids, *Croat. Chem. Acta* **99** (3) (2026).

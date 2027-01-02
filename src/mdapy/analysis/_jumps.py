@@ -91,7 +91,7 @@ class AtomicJumpsResult(Result):
         One row for each element and shell: ``element`` (str), ``shell``
         (int32), ``count`` (int64, jumps), ``time`` (float64, ps, the integral
         over time of the number of pairs of an atom and an empty neighbor site
-        of that shell), ``rate`` (float64, ``count / time`` in 1/ps),
+        of that shell), ``rate`` (float64, jumps per such pair and time, 1/ps),
         ``error`` (float64, 1/ps, from the Poisson scatter of the count),
         ``block_error`` (float64, 1/ps, from the scatter over stretches of the
         time or over the runs), ``per_atom`` (float64, jumps per atom of the
@@ -125,7 +125,7 @@ class AtomicJumpsResult(Result):
     crossings : int64
         Number of changes of the nearest site of an atom.
     recrossing : float64
-        The part of the crossings that are no jumps, 1 - jumps / crossings.
+        The part of the crossings that are no jumps.
     returns : float64
         The part of the jumps that the next jump at one of their two sites
         undoes.
@@ -364,10 +364,11 @@ def _events(old: list, new: list) -> list[list[int]]:
 
 
 def _mechanism(
-    old: list, new: list, shells: list, total: np.ndarray
+    old: list, new: list, shells: list, total: dict[int, int]
 ) -> tuple[str, int, int]:
     """The mechanism of the moves of one event, and for ``vacancy`` the site
-    the vacancy left and that it reached. total: the atoms of each site before."""
+    the vacancy left and that it reached. total: the atoms that each of these
+    sites had before."""
     unknown = ("unknown", -1, -1)
     if 0 in shells or len(set(old)) < len(old) or len(set(new)) < len(new):
         return unknown
@@ -483,8 +484,10 @@ class _Run:
         changed = np.flatnonzero(new != self.site)
         old = self.site[changed]
         self.site = new
-        before = self.occupancy.total.copy() if len(changed) else None
         if len(changed):
+            # the atoms that each of these sites had, not those of all sites
+            chosen = np.concatenate([old, new[changed]])
+            before = dict(zip(chosen.tolist(), self.occupancy.total[chosen].tolist()))
             self.occupancy.move(old, new[changed], kinds[changed])
         self.__count()
         self.frames += 1

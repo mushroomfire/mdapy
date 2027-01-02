@@ -165,6 +165,8 @@ of silicon. [The DFT calculator](dft.md) explains every parameter.
   or more, from the magnetic dipoles of its electrons. `zero_field_splitting`
 - **[Hyperfine tensors](hyperfine.md)** How the spin of a defect or a radical couples to
   the nuclei around it, with PAW datasets. `hyperfine`
+- **[Electric field gradients](field-gradients.md)** The quadrupole couplings of the nuclei in
+  NMR and the splitting of Mössbauer lines, with PAW datasets. `field_gradients`
 - **[Charged defects](../properties/charged-defects.md)** In Properties: formation energies
   and transition levels, corrected for the size of the cell. `finite_size_correction`,
   `defect_formation_energy`

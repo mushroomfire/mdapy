@@ -25,6 +25,12 @@ import numpy as np
 from mdapy import units
 from mdapy.core.result import Result
 from mdapy.errors import InvalidParameter
+from mdapy.properties._nuclei import (
+    dipolar_spheres,
+    occupations,
+    plane_waves,
+    principal,
+)
 
 # the g factor of the free electron (its size) and the nuclear magneton in J/T,
 # CODATA 2022
@@ -236,97 +242,13 @@ def _moment(fixed: Mapping[str, Any]) -> float:
     return moment
 
 
-def _plane_waves(spin_density, cell, positions) -> tuple[np.ndarray, np.ndarray]:
-    """The value (N,) and the integral (N, 3, 3) with (3 r_a r_b - delta_ab r^2)
-    / r^5 at positions (fractional) of a periodic density on a grid, the
-    integral over all the images without the term of G = 0: -4 pi (G_a G_b /
-    G^2 - delta_ab / 3) m(G)."""
-    shape = spin_density.shape
-    counts = [np.fft.fftfreq(n, 1 / n) for n in shape]
-    phases = [
-        np.exp(2j * math.pi * np.outer(c, positions[:, i]))
-        for i, c in enumerate(counts)
-    ]
-    reciprocal = 2 * math.pi * np.linalg.inv(cell).T
-    g = [
-        sum(
-            c.reshape([-1 if i == j else 1 for j in range(3)]) * reciprocal[i, a]
-            for i, c in enumerate(counts)
-        )
-        for a in range(3)
-    ]
-    square = g[0] ** 2 + g[1] ** 2 + g[2] ** 2
-    square[0, 0, 0] = 1.0
-    transform = np.fft.fftn(spin_density) / spin_density.size
-
-    def at_nuclei(field: np.ndarray) -> np.ndarray:
-        rows = field.reshape(-1, shape[2]) @ phases[2]  # (n0 n1, N)
-        rows = np.einsum("abn,bn->an", rows.reshape(shape[0], shape[1], -1), phases[1])
-        return np.einsum("an,an->n", rows, phases[0]).real
-
-    tensor = np.empty((len(positions), 3, 3))
-    scaled = -4 * math.pi * transform / square
-    for a in range(3):
-        for b in range(a, 3):
-            part = g[a] * g[b] - (square / 3 if a == b else 0.0)
-            if a == b:
-                part[0, 0, 0] = 0.0
-            tensor[:, a, b] = tensor[:, b, a] = at_nuclei(scaled * part)
-    return at_nuclei(transform), tensor
-
-
-def _occupations(fixed: Mapping[str, Any]) -> list[np.ndarray]:
-    """(2, pairs) of each atom, the occupations of the pairs of its PAW
-    projector functions; with DFT+U those after the rows of its orbital."""
-    becsum = np.asarray(fixed["becsum"], dtype=float)
-    pseudos, hubbard = fixed["pseudos"], fixed.get("hubbard") or {}
-    out, at = [], 0
-    for s in (int(k) for k in fixed["kinds"]):
-        pp = pseudos[s]
-        width = sum(2 * p.angular + 1 for p in pp.projectors)
-        if s in hubbard:
-            label = str(hubbard[s][0]).lower()
-            first = next(o for o in pp.orbitals if o.label.lower() == label)
-            orbital = 2 * first.angular + 1
-            at += orbital * (width + orbital) - orbital * (orbital - 1) // 2
-        count = width * (width + 1) // 2
-        out.append(becsum[:, at : at + count])
-        at += count
-    return out
-
-
-def _spheres(pp, data: dict, contact: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """What each pair of projector functions of a species adds inside its
-    sphere, the all-electron less the pseudo density: (P,) to the density at the
-    nucleus, contact the weights of contact_weights, and (P, 3, 3) to the
-    dipolar integral."""
-    from mdapy.calculators._dft import angular, radial
-
-    r, coef, pair = data["r"], data["coef"], data["pair"]
-    ae, ps = data["ae"], data["ps"]
-    spherical = (ae / (r * r)) @ contact - ps[:, 0, 0] / r[0] ** 2
-    value = coef[:, 0] * spherical[pair] / math.sqrt(4 * math.pi)
-    tensor = np.zeros((len(pair), 3, 3))
-    if data["lmax_rho"] >= 2:
-        w = radial.simpson_weights(data["rab"]) / r**3
-        integral = (ae - ps[:, 2]) @ w
-        # 3 r_a r_b / r^2 - delta_ab = sum_M Y_2M int 3 r_a r_b / r^2 Y_2M, and
-        # r_a / r = sqrt(4 pi / 3) Y_1a
-        p = [angular.index(1, 1), angular.index(1, -1), angular.index(1, 0)]
-        gaunt = 4 * math.pi * angular.gaunt(1)[np.ix_(p, p, range(4, 9))]
-        tensor = np.einsum("p,pm,abm->pab", integral[pair], coef[:, 4:9], gaunt)
-    return value, tensor
-
-
-def _principal(tensors: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """The principal values (N, 3) and axes (N, 3, 3) in rows of symmetric
-    tensors, ordered by their distance from a third of the trace."""
-    values, vectors = np.linalg.eigh(tensors)
-    mean = values.mean(axis=1, keepdims=True)
-    order = np.argsort(np.abs(values - mean), axis=1, kind="stable")
-    axes = np.take_along_axis(np.swapaxes(vectors, 1, 2), order[..., None], axis=1)
-    axes[np.linalg.det(axes) < 0, 0] *= -1
-    return np.take_along_axis(values, order, axis=1), axes
+def _contact_spheres(data: dict, contact: np.ndarray) -> np.ndarray:
+    """(P,) what each pair of projector functions of a species adds to the
+    density at the nucleus inside its sphere, the all-electron less the pseudo
+    density; contact the weights of contact_weights."""
+    r = data["r"]
+    spherical = (data["ae"] / (r * r)) @ contact - data["ps"][:, 0, 0] / r[0] ** 2
+    return data["coef"][:, 0] * spherical[data["pair"]] / math.sqrt(4 * math.pi)
 
 
 def _hyperfine(
@@ -363,13 +285,13 @@ def _hyperfine(
     names, g = _nuclei(elements, isotopes)
     rho = np.asarray(fixed["density"], dtype=float)
     kinds = np.asarray(fixed["kinds"], dtype=int)
-    density, dipolar = _plane_waves(
+    density, dipolar = plane_waves(
         rho[0] - rho[1],
         np.asarray(fixed["cell"], dtype=float),
         np.asarray(fixed["positions"], dtype=float),
     )
     core = np.zeros(len(kinds))
-    occupations = _occupations(fixed)
+    pairs = occupations(fixed)
     for s in np.unique(kinds):
         pp = fixed["pseudos"][s]
         data = paw.onecenter(pp, False)
@@ -379,24 +301,23 @@ def _hyperfine(
             inner = CoreSpin(pp, data, z, functional)
         except ValueError as error:
             raise InvalidParameter(f"{pp.element}: {error}") from None
-        value, tensor = _spheres(pp, data, inner.contact)
-        becsum = np.stack([occupations[i] for i in atoms])
+        becsum = np.stack([pairs[i] for i in atoms])
         spin = becsum[:, 0] - becsum[:, 1]
-        density[atoms] += spin @ value
-        dipolar[atoms] += np.tensordot(spin, tensor, 1)
+        density[atoms] += spin @ _contact_spheres(data, inner.contact)
+        dipolar[atoms] += np.tensordot(spin, dipolar_spheres(data), 1)
         core[atoms] = inner.spin_density(becsum) @ inner.contact
     scale = _COUPLING / BOHR**3 / moment * g
     contact = 8 * math.pi / 3 * scale
     isotropic = contact * (density + core)
     dipolar = scale[:, None, None] * dipolar
     total = isotropic[:, None, None] * np.eye(3) + dipolar
-    principal, axes = _principal(total)
+    values, axes = principal(total)
     return HyperfineTensors(
         tensor=total,
         isotropic=isotropic,
         core=contact * core,
         dipolar=dipolar,
-        principal=principal,
+        principal=values,
         axes=axes,
         g_factors=g,
         isotopes=names,

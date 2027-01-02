@@ -35,6 +35,7 @@ from mdapy.properties import (
 from mdapy.properties._bonding import CrystalOrbitalPopulations
 from mdapy.properties._electron_phonon import ElectronPhononCoupling
 from mdapy.properties._energy_loss import EnergyLoss
+from mdapy.properties._field_gradients import FieldGradients, _field_gradients
 from mdapy.properties._hot_electrons import (
     _LEAST,
     HotElectrons,
@@ -2937,6 +2938,41 @@ class ElectronicStructure:
             vacuum_electrons=found["vacuum_electrons"],
             vacuum_volume=found["vacuum_volume"] * BOHR**3,
         )
+
+    def field_gradients(
+        self, isotopes: Mapping[str, str | float] | None = None
+    ) -> FieldGradients:
+        """The electric field gradients at the nuclei, which split the levels of
+        nuclei with a quadrupole moment: what nuclear magnetic and quadrupole
+        resonance and Mössbauer spectra measure. They follow from the density of
+        the self-consistent field, with the all-electron orbitals of the PAW
+        datasets inside the spheres.
+
+        Parameters
+        ----------
+        isotopes : mapping of str to str or float64, optional
+            By element the isotope of its nuclei, such as ``{"Cu": "65Cu"}``, or
+            their quadrupole moment in barn. Default the most abundant isotope
+            with a quadrupole moment of each element, such as 14N, 17O, 27Al and
+            63Cu, and for iron and tin the excited states of the Mössbauer lines
+            of 57Fe and 119Sn.
+
+        Returns
+        -------
+        FieldGradients
+            The tensor at each nucleus in V/Å², its principal values and axes, the
+            asymmetry, the coupling constant C_Q in MHz and the splitting of the
+            Mössbauer line in mm/s.
+
+        Raises
+        ------
+        InvalidParameter
+            With a pseudopotential that is no PAW dataset, or for an unknown isotope
+            or a moment that is not finite.
+        """
+        fixed = self.__fixed
+        elements = [fixed["pseudos"][k].element for k in fixed["kinds"]]
+        return _field_gradients(fixed, elements, isotopes)
 
     def hyperfine(
         self, isotopes: Mapping[str, str | float] | None = None

@@ -10,7 +10,7 @@ the energy from the mesh of wave vectors, and the energy of magnetic
 anisotropy by the force theorem, the crystal orbital Hamilton and
 overlap populations of pairs of atoms, the coupling of the electrons to the
 phonons, the zero-field splitting of a high spin, the hyperfine tensors of
-the nuclei, the electrons at a temperature of their own for the
+the nuclei and the electric field gradients at them, the electrons at a temperature of their own for the
 two-temperature model, the energy loss of fast
 electrons and X-rays, the energy with exact exchange and the correlation of
 the random-phase approximation, the electronic stopping power of a fast atom, the
@@ -33,6 +33,7 @@ from mdapy.properties._electronic import (
     ElectronicThermalProperties,
     ElectronPhononCoupling,
     EnergyLoss,
+    FieldGradients,
     HotElectrons,
     HyperfineTensors,
     MagneticAnisotropy,
@@ -69,6 +70,7 @@ __all__ = [
     "ElectronicStructure",
     "ElectronicThermalProperties",
     "EnergyLoss",
+    "FieldGradients",
     "HotElectrons",
     "HyperfineTensors",
     "KickSpectrum",

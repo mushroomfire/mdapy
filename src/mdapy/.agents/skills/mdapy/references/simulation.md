@@ -129,12 +129,17 @@ Controls go in `controls=[...]` of `md.run`, from `mdapy.simulation.controls`.
 | quantum nuclei (path integrals) | `MolecularDynamics(..., beads=P)` | processor, processes; forces on GPU | `simulation/pimd.md` |
 | time step by the fastest atom | `AdaptiveTimestep` | processor, GPU, LAMMPS | `simulation/adaptive-timestep.md` |
 | radiation damage: first atom; friction of electrons | `mdapy.simulation.set_pka`; `ElectronicStopping` | processor, GPU, LAMMPS | `simulation/running.md`, `simulation/electronic-stopping.md` |
+| depths of implanted ions, channeling, recoils | `mdapy.simulation.ion_ranges.ion_ranges` | processor, no calculator | `simulation/ion-ranges.md` |
 | two-temperature model (laser, cascades) | `TwoTemperature` | processor, GPU; LAMMPS with limits | `simulation/two-temperature.md` |
 | growth of films, sputtering | `Deposit` | processor, GPU; not LAMMPS | `simulation/deposition.md` |
 | spins and lattice | `SpinHamiltonian` with `SpinLangevin` | processor, GPU; one process, not LAMMPS | `simulation/spin-lattice.md` |
 | switch between two potentials (free energy) | `Switch` | processor, GPU; not LAMMPS | `simulation/switching.md` |
 | shocks: piston; Hugoniostat; MSST | `Wall`; `ensemble="nphug"`; `ensemble="msst"` | processor, GPU, LAMMPS | `simulation/shock.md` |
 
+- `ion_ranges(crystal, "B", 15e3, 10_000, stopping={"B": (energies, values)}, displacements={"Si": 0.079},
+  direction=(7, 30))` returns `IonRanges` (`mean_depth`, `profile()`, `ions`, `recoils`), from 1 keV on. Ask for a
+  stopping table: `"lindhard-scharff"` can be far off. Stacks: `Layer`; amorphous: `shift_images=True`.
+  Displacements: `mdapy.simulation.ion_ranges.debye_displacement`.
 - Velocities of a temperature as a function: `mdapy.simulation.thermal_velocities`.
 - `SpinHamiltonian` with shells, bonds or `dmi`: hold every atom with a `Hold`, without a barostat.
 - Results of `minimize`, `neb`, `dimer` are a `MinimizeResult`, `NEBResult`, `DimerResult`.

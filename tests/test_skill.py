@@ -49,7 +49,7 @@ MODULES = [
             "io build transform identify analysis analysis.atom_probe "
             "analysis.microscopy analysis.xray neighbor core calculators "
             "calculators.testing elements simulation simulation.controls "
-            "simulation.monte_carlo simulation.rate_theory "
+            "simulation.monte_carlo simulation.ion_ranges simulation.rate_theory "
             "properties.defects properties.elastic "
             "properties.electronic properties.magnetism properties.phonons "
             "properties.transport properties.thermodynamics mlip mlip.checks "

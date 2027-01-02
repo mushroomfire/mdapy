@@ -246,6 +246,7 @@ it first. The links below are the Markdown of the pages.
 - [Deposition](https://mushroomfire.github.io/mdapy/dev/simulation/deposition.md): To grow a film from a vapor or from sputtered atoms, or to simulate sputtering and implantation, let atoms arrive at a surface with `Deposit`.
 - [Electronic stopping](https://mushroomfire.github.io/mdapy/dev/simulation/electronic-stopping.md): An atom of a few hundred eV or more loses energy to the electrons it passes through.
 - [Two-temperature model](https://mushroomfire.github.io/mdapy/dev/simulation/two-temperature.md): A laser pulse shorter than a picosecond first heats the electrons of a metal, and the electrons then heat the atoms.
+- [Cluster dynamics](https://mushroomfire.github.io/mdapy/dev/simulation/cluster-dynamics.md): Radiation makes vacancies and interstitials, which move, recombine and gather in voids and dislocation loops.
 
 ## Simulation: Spins and quantum nuclei
 
@@ -500,6 +501,7 @@ it first. The links below are the Markdown of the pages.
 - [Potentials](https://mushroomfire.github.io/mdapy/dev/reference/api/calculators/): The quantities that a calculator can be asked for.
 - [Simulation](https://mushroomfire.github.io/mdapy/dev/reference/api/simulation/): `from mdapy.simulation import ...`
 - [Monte Carlo](https://mushroomfire.github.io/mdapy/dev/reference/api/monte-carlo/): `from mdapy.simulation.monte_carlo import ...`
+- [Rate theory](https://mushroomfire.github.io/mdapy/dev/reference/api/rate-theory/): `from mdapy.simulation.rate_theory import ...`
 
 ## Reference: Python API: Properties
 

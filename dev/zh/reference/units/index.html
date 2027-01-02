@@ -1358,6 +1358,8 @@
       
         
       
+        
+      
     
     
     
@@ -2028,6 +2030,7 @@
 </tbody>
 </table>
 <p>在 LAMMPS 的 <code>metal</code> 单位制中，长度、能量、时间、质量、温度、电荷、速度和力的单位与上表相同，应力和压强则不同，LAMMPS 用的是 bar。GPUMD 使用 fs 和 Å/fs，MDAPY 读写它的文件时会自动换算。</p>
+<p><a href="../../simulation/cluster-dynamics/">团簇动力学</a>的时间单位是个例外。它计算辐照损伤多年里的发展，所以时间以秒为单位，剂量以每个原子的平均离位次数（dpa）为单位。</p>
 <h2 id="types">类型<a class="headerlink" href="#types" title="Permanent link">&para;</a></h2>
 <p>参数表和结果表都写明确切的类型，同一个名称在每一页的含义都相同：</p>
 <table>
@@ -2137,7 +2140,7 @@
 </tbody>
 </table>
 <p>在 AMD GPU 上使用 <code>DFT(..., kernels="vendor")</code> 时，MDAPY 依次在 <code>LD_LIBRARY_PATH</code>、<code>$ROCM_PATH/lib</code> 和 <code>/opt/rocm/lib</code> 中查找 ROCm 的库。在 Windows 上使用 NVIDIA GPU 时，MDAPY 先在 <code>mdapy[cuda12-vendor]</code> 安装的包中查找，再在 <code>%CUDA_PATH%\bin</code> 中查找。<code>CUDA_PATH</code> 由 CUDA 工具包的安装程序设置。</p>
-<!-- translated from f20a6e4bf263 -->
+<!-- translated from d62f3cb215cd -->
 
 
 

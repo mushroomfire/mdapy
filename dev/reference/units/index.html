@@ -1356,6 +1356,8 @@
       
         
       
+        
+      
     
     
     
@@ -2031,6 +2033,9 @@ one.</p>
 <p>The <code>metal</code> units of LAMMPS are the same for length, energy, time, mass, temperature, charge,
 velocity and force. Stress and pressure differ, because LAMMPS uses bar. GPUMD uses fs and
 Å/fs, and MDAPY converts its files when it reads and writes them.</p>
+<p><a href="../../simulation/cluster-dynamics/">Cluster dynamics</a> is the exception for the time. It follows
+radiation damage over years, so its times are in seconds and its doses in displacements per atom
+(dpa).</p>
 <h2 id="types">Types<a class="headerlink" href="#types" title="Permanent link">&para;</a></h2>
 <p>The tables of parameters and results name exact types, and a name means the same on every
 page:</p>

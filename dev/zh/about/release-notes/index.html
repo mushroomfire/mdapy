@@ -3648,6 +3648,12 @@
   density follows from the density of the electrons, so surfaces, expanded crystals and atoms need
   no <code>reference_density</code>. For aluminum the page compares it with Kohn-Sham DFT: the energies of
   expanded crystals are much better than with <code>"wt"</code>, the vacancy and the surface are not.</li>
+<li>New: <a href="../../simulation/cluster-dynamics/">cluster dynamics of radiation defects</a> in
+  <code>mdapy.simulation.rate_theory</code>. <code>cluster_dynamics</code> computes how vacancies and interstitials gather in
+  voids and dislocation loops during irradiation and annealing, over hours and years, as a
+  <code>RateTheoryResult</code> with densities, sizes and the swelling. <code>DefectClusters</code> describes the clusters by
+  their energies, continued to large sizes by <code>capillary_law</code> or <code>loop_law</code>, and <code>Stage</code> the
+  temperature and the dose rate. It runs on the processor.</li>
 <li>New: <a href="../../properties/alloy-phase-boundaries/">phase boundaries of alloys</a> in
   <code>mdapy.properties.thermodynamics</code>. <code>alloy_free_energy</code> computes the free energy of a phase of two
   elements against its composition, as an <code>AlloyFreeEnergy</code>, and its <code>crossing</code> with another phase

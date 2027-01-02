@@ -1,0 +1,3181 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="原子尺度模拟的一体化 Python 工具包">
+      
+      
+      
+        <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/zh/simulation/cluster-dynamics/">
+      
+      
+        <link rel="prev" href="../two-temperature/">
+      
+      
+        <link rel="next" href="../spin-lattice/">
+      
+      
+        
+          <link rel="alternate" href="../../../simulation/cluster-dynamics/" hreflang="en">
+        
+          <link rel="alternate" href="./" hreflang="zh">
+        
+      
+      
+      <link rel="icon" href="../../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>团簇动力学 - MDAPY</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#_1" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+  这是 MDAPY 另一个版本的文档，不是最新发布版的。
+  <a href="../../../.."><strong>前往最新版。</strong></a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../" title="MDAPY" class="md-header__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MDAPY
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              团簇动力学
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      
+
+<div class="md-header__option">
+  <div class="md-select">
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          
+          <li class="md-select__item">
+            <a href="../../../simulation/cluster-dynamics/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          
+          <li class="md-select__item">
+            <a href="./" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mushroomfire/mdapy" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../" class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/installation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  入门
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../structures/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  结构
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../dft/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  DFT
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../mlip/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../properties/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  性质
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../analysis/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  分析
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  示例
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../performance/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  性能
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/api/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  参考
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../about/release-notes/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  关于
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="MDAPY" class="md-nav__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    MDAPY
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mushroomfire/mdapy" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../getting-started/installation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    入门
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../structures/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    结构
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../mlip/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MLIP
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    模拟
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    模拟
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../potentials/calculators/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    势函数
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../potentials/mirap/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    机器学习势与其他计算器
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../minimize/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    弛豫、路径与速率
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../running/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运行分子动力学
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../gpu/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运行位置
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../controls/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    对运行施加控制
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../deformation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    加载与冲击
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_9" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6_9" id="__nav_6_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    薄膜与辐照
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    薄膜与辐照
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deposition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    沉积
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../electronic-stopping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    电子阻止
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../two-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    双温模型
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    团簇动力学
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    团簇动力学
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#how-much-the-input-matters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        输入参数的影响有多大
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#annealing-and-several-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        退火与多个阶段
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-the-input-comes-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        输入参数从哪里来
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        参数
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        结果
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        错误
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-method-leaves-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        这种方法没有考虑什么
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        方法
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="方法">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-efficiency-of-dislocations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        位错的吸收效率
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#foils-and-grains" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        薄膜与晶粒
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#large-sizes-and-steps-in-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        大团簇与时间步
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        参考文献
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../spin-lattice/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    自旋与量子原子核
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../monte-carlo/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    蒙特卡洛
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../properties/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性质
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../analysis/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    分析
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../examples/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    示例
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../performance/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性能
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../reference/api/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../about/release-notes/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    关于
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#how-much-the-input-matters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        输入参数的影响有多大
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#annealing-and-several-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        退火与多个阶段
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-the-input-comes-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        输入参数从哪里来
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        参数
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        结果
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        错误
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-method-leaves-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        这种方法没有考虑什么
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        方法
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="方法">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-efficiency-of-dislocations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        位错的吸收效率
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#foils-and-grains" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        薄膜与晶粒
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#large-sizes-and-steps-in-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        大团簇与时间步
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        参考文献
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="_1">辐照缺陷的团簇动力学<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行环境</strong> CPU，单核</p>
+<p>辐照会产生空位和间隙原子。它们不断移动、复合，也会聚集成空洞和位错环。分子动力学能看到级联碰撞在几皮秒里怎样产生这些缺陷，但空洞要几小时甚至几年才能长大。要计算这样长的过程，可以用 <code>cluster_dynamics</code>。它不管原子的位置，只统计每种大小的团簇有多少，再根据团簇的能量和小团簇扩散的快慢，计算这些数目怎样随时间变化。这种方法也叫速率理论，既能算恒温或变温下的辐照，也能算退火。</p>
+<p>这里的时间以<strong>秒</strong>为单位，剂量以<strong>每个原子的平均离位次数（dpa）</strong>为单位。其他量仍用 MDAPY 的常用单位，如 Å、eV 和 Å²/ps。</p>
+<p>下面的例子在 575 K 下辐照一种类似铁的金属，计算其中的空洞直到 100 dpa。能移动的只有单空位和单个间隙原子。空位聚集成空洞，空洞的能量由 1.656 J/m² 的表面能算出；间隙原子不聚集：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation.rate_theory</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">DefectClusters</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">Stage</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">capillary_law</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">cluster_dynamics</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">volume</span> <span class="o">=</span> <span class="mf">11.8</span>  <span class="c1"># 每个原子，Å³</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">vacancies</span> <span class="o">=</span> <span class="n">DefectClusters</span><span class="p">(</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">energies</span><span class="o">=</span><span class="p">[</span><span class="mf">1.73</span><span class="p">],</span>  <span class="c1"># eV，单空位；更大的由 law 接着算</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">law</span><span class="o">=</span><span class="n">capillary_law</span><span class="p">(</span><span class="mf">1.656</span><span class="p">,</span> <span class="n">volume</span><span class="p">),</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">prefactors</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span>  <span class="c1"># Å²/ps</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">barriers</span><span class="o">=</span><span class="p">[</span><span class="mf">0.67</span><span class="p">],</span>  <span class="c1"># eV，只有单空位能移动</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">production</span><span class="o">=</span><span class="p">[</span><span class="mf">1.0</span><span class="p">],</span>  <span class="c1"># 每个离位原子留下一个空位</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">largest</span><span class="o">=</span><span class="mi">30_000_000</span><span class="p">,</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="p">)</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">interstitials</span> <span class="o">=</span> <span class="n">DefectClusters</span><span class="p">(</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">energies</span><span class="o">=</span><span class="p">[</span><span class="mf">4.0</span><span class="p">],</span> <span class="n">prefactors</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">barriers</span><span class="o">=</span><span class="p">[</span><span class="mf">0.34</span><span class="p">],</span> <span class="n">production</span><span class="o">=</span><span class="p">[</span><span class="mf">1.0</span><span class="p">]</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="p">)</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">crystal</span> <span class="o">=</span> <span class="p">{</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="s2">"volume"</span><span class="p">:</span> <span class="n">volume</span><span class="p">,</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="s2">"contact"</span><span class="p">:</span> <span class="mf">3.7</span><span class="p">,</span>  <span class="c1"># Å</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="s2">"dislocation_density"</span><span class="p">:</span> <span class="mf">5e-7</span><span class="p">,</span>  <span class="c1"># 1/Å²，即 5e13 m⁻²</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="s2">"dislocation_efficiency"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1.36</span><span class="p">,</span> <span class="mf">1.43</span><span class="p">),</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="p">}</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">irradiation</span> <span class="o">=</span> <span class="n">Stage</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mf">1e5</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">575.0</span><span class="p">,</span> <span class="n">dose_rate</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="n">times</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">geomspace</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1e5</span><span class="p">,</span> <span class="mi">51</span><span class="p">)</span>  <span class="c1"># s</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="n">run</span> <span class="o">=</span> <span class="n">cluster_dynamics</span><span class="p">(</span><span class="n">vacancies</span><span class="p">,</span> <span class="n">interstitials</span><span class="p">,</span> <span class="n">irradiation</span><span class="p">,</span> <span class="o">**</span><span class="n">crystal</span><span class="p">,</span> <span class="n">times</span><span class="o">=</span><span class="n">times</span><span class="p">)</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="n">run</span><span class="o">.</span><span class="n">doses</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># 100 dpa</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="n">run</span><span class="o">.</span><span class="n">density</span><span class="p">(</span><span class="s2">"vacancies"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># 每 Å³ 有 1.40e-8 个空洞，即每 m³ 1.4e22 个</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="mi">2</span> <span class="o">*</span> <span class="n">run</span><span class="o">.</span><span class="n">mean_radius</span><span class="p">(</span><span class="s2">"vacancies"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># 平均直径 231 Å</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="n">run</span><span class="o">.</span><span class="n">swelling</span><span class="p">()[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># 0.104，即肿胀 10.4 %</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span> <span class="mi">65</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>    <span class="n">a</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">doses</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">run</span><span class="o">.</span><span class="n">density</span><span class="p">(</span><span class="s2">"vacancies"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">*</span> <span class="mf">1e24</span><span class="p">)</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>    <span class="n">a</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mf">1e-3</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mf">1e13</span><span class="p">,</span> <span class="mf">1e17</span><span class="p">))</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>    <span class="n">a</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Dose (dpa)"</span><span class="p">)</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>    <span class="n">a</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Voids (cm$^{-3}$)"</span><span class="p">)</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>    <span class="k">for</span> <span class="n">dose</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">):</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>        <span class="n">index</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">doses</span> <span class="o">-</span> <span class="n">dose</span><span class="p">))</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>        <span class="n">radii</span><span class="p">,</span> <span class="n">density</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">distribution</span><span class="p">(</span><span class="s2">"vacancies"</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span>
+<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>        <span class="n">b</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">radii</span> <span class="o">/</span> <span class="mf">5.0</span><span class="p">,</span> <span class="n">density</span> <span class="o">*</span> <span class="mf">5e24</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">dose</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> dpa"</span><span class="p">)</span>
+<a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>    <span class="n">b</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">32</span><span class="p">),</span> <span class="n">yscale</span><span class="o">=</span><span class="s2">"log"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mf">1e12</span><span class="p">,</span> <span class="mf">1e16</span><span class="p">))</span>
+<a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a>    <span class="n">b</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Diameter (nm)"</span><span class="p">)</span>
+<a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a>    <span class="n">b</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Voids per diameter (cm$^{-3}$ nm$^{-1}$)"</span><span class="p">)</span>
+<a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a>    <span class="n">b</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/cluster-dynamics"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+</code></pre></div>
+<p><img alt="空洞密度随剂量的变化，以及四个剂量下空洞直径的分布" src="../../../simulation/images/cluster-dynamics.png" /></p>
+<p><em>左：单位体积内的空洞数随剂量的变化，含两个或更多空位的都算空洞。右：四个剂量下空洞直径的分布。位错吸收的间隙原子比空位略多，剩下的空位使空洞长大。</em></p>
+<p>在 Apple M5 上，这次计算约用 0.3 s。能量、扩散参数和剂量率取自 <a href="../../reference/references/#kohnert2018">Kohnert、Wirth 和 Capolungo（2018）</a>的表 2。这张表没有说明空位离位错多近时会被俘获。我们假定这个距离为 3.7 Å，与 <code>contact</code> 相同，按<a href="#the-efficiency-of-dislocations">下面的公式</a>得到吸收效率 1.36，间隙原子的效率再大 5 %。因此，这个例子只用来说明怎样计算，不是对铁的预测。</p>
+<h2 id="how-much-the-input-matters">输入参数的影响有多大<a class="headerlink" href="#how-much-the-input-matters" title="Permanent link">&para;</a></h2>
+<p>结果随能量按指数变化。对每个没有把握的输入，请按它的误差改一改，看看结果怎样变：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">for</span> <span class="n">barrier</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.62</span><span class="p">,</span> <span class="mf">0.72</span><span class="p">):</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">other</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">vacancies</span><span class="p">,</span> <span class="n">barriers</span><span class="o">=</span><span class="p">[</span><span class="n">barrier</span><span class="p">])</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">run_2</span> <span class="o">=</span> <span class="n">cluster_dynamics</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">interstitials</span><span class="p">,</span> <span class="n">irradiation</span><span class="p">,</span> <span class="o">**</span><span class="n">crystal</span><span class="p">)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">run_2</span><span class="o">.</span><span class="n">density</span><span class="p">(</span><span class="s2">"vacancies"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">run_2</span><span class="o">.</span><span class="n">mean_radius</span><span class="p">(</span><span class="s2">"vacancies"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># 0.62 eV：每 Å³ 4.8e-9 个，385 Å；0.72 eV：每 Å³ 3.7e-8 个，142 Å</span>
+</code></pre></div>
+<p>势垒低 0.05 eV，空洞就只剩三分之一。最小的那些团簇的能量影响最大，因为能形成多少空洞由它们决定。所以，小团簇的能量要逐个计算，只有更大的团簇才用能量公式。反应距离和吸收效率往往是假定的，这个例子也是如此，所以也要改变它们试一试。</p>
+<h2 id="annealing-and-several-stages">退火与多个阶段<a class="headerlink" href="#annealing-and-several-stages" title="Permanent link">&para;</a></h2>
+<p>要改变温度或者停止辐照，就传入由几个阶段组成的列表。<code>Stage</code> 中写两个温度，表示从第一个温度线性变到第二个。用 <code>initial</code> 可以从前一次计算的终点接着算。下面把辐照过的金属在半小时内从 575 K 加热到 1100 K，再保温一小时：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">anneal</span> <span class="o">=</span> <span class="p">[</span><span class="n">Stage</span><span class="p">(</span><span class="mf">1800.0</span><span class="p">,</span> <span class="p">(</span><span class="mf">575.0</span><span class="p">,</span> <span class="mf">1100.0</span><span class="p">)),</span> <span class="n">Stage</span><span class="p">(</span><span class="mf">3600.0</span><span class="p">,</span> <span class="mf">1100.0</span><span class="p">)]</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">after</span> <span class="o">=</span> <span class="n">cluster_dynamics</span><span class="p">(</span><span class="n">vacancies</span><span class="p">,</span> <span class="n">interstitials</span><span class="p">,</span> <span class="n">anneal</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="n">run</span><span class="p">,</span> <span class="o">**</span><span class="n">crystal</span><span class="p">)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">after</span><span class="o">.</span><span class="n">density</span><span class="p">(</span><span class="s2">"vacancies"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">after</span><span class="o">.</span><span class="n">mean_radius</span><span class="p">(</span><span class="s2">"vacancies"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># 每 Å³ 2.7e-9 个，333 Å：小空洞溶解，大空洞长大</span>
+</code></pre></div>
+<p><code>initial</code> 也可以是一个字典，写出各种大小的团簇在每个原子中有多少。正的大小表示间隙原子，负的表示空位。例如，<code>{-1: 1e-5}</code> 是一块淬火后的金属，每 100 000 个原子有一个空位。级联碰撞的结果也可以这样输入。如果不考虑某一类缺陷，就为它传入 <code>None</code>。</p>
+<h2 id="where-the-input-comes-from">输入参数从哪里来<a class="headerlink" href="#where-the-input-comes-from" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>输入</th>
+<th>在 MDAPY 中怎样得到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单个缺陷的能量</td>
+<td><a href="../../properties/defect-energies/"><code>vacancy_formation_energy</code> 和 <code>interstitial_formation_energy</code></a></td>
+</tr>
+<tr>
+<td>小团簇的能量</td>
+<td>去掉或加入原子，用 <a href="../minimize/"><code>minimize</code></a> 弛豫，再减去完整晶体中同样多原子的能量</td>
+</tr>
+<tr>
+<td><code>capillary_law</code> 的表面能</td>
+<td><a href="../../properties/defect-energies/"><code>surface_energy</code></a></td>
+</tr>
+<tr>
+<td>势垒</td>
+<td><a href="../neb/">微动弹性带</a>或<a href="../dimer/">二聚体方法</a></td>
+</tr>
+<tr>
+<td>扩散系数的前因子</td>
+<td><a href="../../analysis/msd/">均方位移</a>；或者用 <a href="../transition-rates/"><code>vineyard_rate</code></a> 算出跳跃速率，乘以跳跃距离的平方，再乘以近邻数，除以 6</td>
+</tr>
+<tr>
+<td>位错密度</td>
+<td><a href="../../analysis/dislocations/">位错分析</a>，位错线总长除以体积</td>
+</tr>
+<tr>
+<td>每个离位原子留下的团簇</td>
+<td>对<a href="../../examples/radiation-cascade/">级联碰撞</a>做 <a href="../../analysis/wigner-seitz/">Wigner–Seitz 分析</a></td>
+</tr>
+</tbody>
+</table>
+<p>如果已知的是结合能，那么团簇的能量等于其中各单个缺陷的能量之和，减去直到这个大小为止的所有结合能：<code>F = n * F1 - np.cumsum([0, E2, E3, ...])</code>，<code>n</code> 从 1 开始。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><code>mdapy.simulation.rate_theory.cluster_dynamics(vacancies, interstitials, stages, *, volume, contact=0.0, recombination_distance=0.0, dislocation_density=0.0, dislocation_efficiency=(1.0, 1.0), grain_size=None, thickness=None, initial=None, times=None, tolerance=1e-4, group_width=0.03, progress=None, cancel=None)</code></p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vacancies</code>、<code>interstitials</code></td>
+<td><code>DefectClusters</code> 或 <code>None</code></td>
+<td></td>
+<td></td>
+<td>两类缺陷的团簇，见下一个表。<code>None</code> 表示不考虑这一类</td>
+</tr>
+<tr>
+<td><code>stages</code></td>
+<td><code>Stage</code> 或由它们组成的序列</td>
+<td></td>
+<td></td>
+<td>整个过程，见下文</td>
+</tr>
+<tr>
+<td><code>volume</code></td>
+<td>float64</td>
+<td></td>
+<td>Å³</td>
+<td>一个原子的体积</td>
+</tr>
+<tr>
+<td><code>contact</code></td>
+<td>float64</td>
+<td>0.0</td>
+<td>Å</td>
+<td>两个团簇的表面相距这么近时发生反应</td>
+</tr>
+<tr>
+<td><code>recombination_distance</code></td>
+<td>float64</td>
+<td>0.0</td>
+<td>Å</td>
+<td>空位和间隙原子相距这么近时会自发复合。它是异类团簇之间反应距离的下限</td>
+</tr>
+<tr>
+<td><code>dislocation_density</code></td>
+<td>float64</td>
+<td>0.0</td>
+<td>1/Å²</td>
+<td>单位体积内位错线的长度。10¹⁴ m⁻² 即 1e-6</td>
+</tr>
+<tr>
+<td><code>dislocation_efficiency</code></td>
+<td>(float64, float64)</td>
+<td>(1.0, 1.0)</td>
+<td></td>
+<td>位错吸收空位和间隙原子的效率</td>
+</tr>
+<tr>
+<td><code>grain_size</code></td>
+<td>float64 或 <code>None</code></td>
+<td><code>None</code></td>
+<td>Å</td>
+<td>晶粒直径，晶界会吸收缺陷</td>
+</tr>
+<tr>
+<td><code>thickness</code></td>
+<td>float64 或 <code>None</code></td>
+<td><code>None</code></td>
+<td>Å</td>
+<td>薄膜厚度，两个表面会吸收缺陷</td>
+</tr>
+<tr>
+<td><code>initial</code></td>
+<td>dict、<code>RateTheoryResult</code> 或 <code>None</code></td>
+<td><code>None</code></td>
+<td>每个原子</td>
+<td>开始时的团簇，以带符号的大小为键；也可以是以前的结果，其大小分组必须相同。<code>None</code> 表示完整晶体</td>
+</tr>
+<tr>
+<td><code>times</code></td>
+<td>(T,) float64 或 <code>None</code></td>
+<td><code>None</code></td>
+<td>s</td>
+<td>除开始时刻和每个阶段的终点外，还要保存哪些时刻的状态。<code>None</code> 表示每个阶段保存 60 个状态：恒温时从阶段长度的百万分之一开始按等比取时刻，变温时按等间隔取</td>
+</tr>
+<tr>
+<td><code>tolerance</code></td>
+<td>float64</td>
+<td>1e-4</td>
+<td></td>
+<td>每个时间步允许的相对误差</td>
+</tr>
+<tr>
+<td><code>group_width</code></td>
+<td>float64</td>
+<td>0.03</td>
+<td></td>
+<td>大团簇分组的宽度与团簇大小之比，见<a href="#the-method">方法</a></td>
+</tr>
+<tr>
+<td><code>progress</code></td>
+<td>可调用对象或 <code>None</code></td>
+<td><code>None</code></td>
+<td></td>
+<td>以 <code>progress(done, total)</code> 的形式调用</td>
+</tr>
+<tr>
+<td><code>cancel</code></td>
+<td><code>CancelToken</code> 或 <code>None</code></td>
+<td><code>None</code></td>
+<td></td>
+<td>取消计算，见<a href="../../structures/parallelism/">并行</a></td>
+</tr>
+</tbody>
+</table>
+<p><code>DefectClusters(energies, prefactors, barriers, law=None, production=(), shape="sphere", burgers=None, efficiency=(1.0, 1.0), largest=None)</code></p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>energies</code></td>
+<td>(K,) float64</td>
+<td></td>
+<td>eV</td>
+<td>含 1、2、…、K 个缺陷的团簇的形成能</td>
+</tr>
+<tr>
+<td><code>prefactors</code></td>
+<td>float64 或 (M,) float64</td>
+<td></td>
+<td>Å²/ps</td>
+<td>扩散系数的前因子，可以所有能移动的大小共用一个，也可以每个大小一个。1 Å²/ps 即 10⁻⁸ m²/s</td>
+</tr>
+<tr>
+<td><code>barriers</code></td>
+<td>(M,) float64</td>
+<td></td>
+<td>eV</td>
+<td>含 1、…、M 个缺陷的团簇的迁移能。更大的团簇不移动</td>
+</tr>
+<tr>
+<td><code>law</code></td>
+<td>可调用对象或 <code>None</code></td>
+<td><code>None</code></td>
+<td>eV</td>
+<td>更大团簇的能量，<code>law(sizes)</code>。它得到一个由大小组成的 float64 数组，其中的大小不一定是整数，要返回同样多个能量。MDAPY 会加上一个常数，使它与 <code>energies</code> 衔接</td>
+</tr>
+<tr>
+<td><code>production</code></td>
+<td>(J,) float64</td>
+<td>无</td>
+<td></td>
+<td>一个离位原子留下多少个含 1、…、J 个缺陷的团簇</td>
+</tr>
+<tr>
+<td><code>shape</code></td>
+<td>str</td>
+<td><code>"sphere"</code></td>
+<td></td>
+<td><code>"sphere"</code>；或 <code>"loop"</code>，表示含两个或更多缺陷的团簇是平的位错环</td>
+</tr>
+<tr>
+<td><code>burgers</code></td>
+<td>float64 或 <code>None</code></td>
+<td><code>None</code></td>
+<td>Å</td>
+<td>Burgers 矢量的长度，位错环必须给出</td>
+</tr>
+<tr>
+<td><code>efficiency</code></td>
+<td>(float64, float64)</td>
+<td>(1.0, 1.0)</td>
+<td></td>
+<td>含两个或更多缺陷的团簇吸收空位和间隙原子时所乘的系数</td>
+</tr>
+<tr>
+<td><code>largest</code></td>
+<td>int64 或 <code>None</code></td>
+<td><code>None</code></td>
+<td></td>
+<td>最大的团簇。<code>None</code> 在有 <code>law</code> 时表示 1 000 000，否则表示 K。取 1 时缺陷不聚集</td>
+</tr>
+</tbody>
+</table>
+<p><code>Stage(duration, temperature, dose_rate=0.0)</code></p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>duration</code></td>
+<td>float64</td>
+<td></td>
+<td>s</td>
+<td>这个阶段持续多久</td>
+</tr>
+<tr>
+<td><code>temperature</code></td>
+<td>float64 或 (float64, float64)</td>
+<td></td>
+<td>K</td>
+<td>恒定温度，或线性变化的起始和终止温度</td>
+</tr>
+<tr>
+<td><code>dose_rate</code></td>
+<td>float64</td>
+<td>0.0</td>
+<td>dpa/s</td>
+<td>每秒的 dpa。0 表示退火</td>
+</tr>
+</tbody>
+</table>
+<p>计算大团簇的能量有两个现成的公式，也可以用自己写的关于大小的函数：</p>
+<ul>
+<li><code>capillary_law(surface_energy, volume)</code> 计算球形空洞的表面的能量，表面能以 J/m² 为单位。</li>
+<li><code>loop_law(shear_modulus, poisson_ratio, burgers, volume, core_radius, fault_energy=0.0)</code> 计算各向同性晶体中圆形棱柱位错环的能量。剪切模量以 GPa 为单位，长度以 Å 为单位，层错能以 J/m² 为单位。请先用原子模型算出一些位错环的能量，再由它们拟合 <code>core_radius</code>。</li>
+</ul>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>cluster_dynamics</code> 返回 <code>RateTheoryResult</code>。其中的浓度都是平均每个原子的团簇数。小团簇每个大小单独算，大团簇按大小分组，每组有第一个和最后一个大小。</p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>times</code></td>
+<td>(T,) float64</td>
+<td>s</td>
+<td>从开始算起的时间</td>
+</tr>
+<tr>
+<td><code>doses</code></td>
+<td>(T,) float64</td>
+<td>dpa</td>
+<td>剂量</td>
+</tr>
+<tr>
+<td><code>temperatures</code></td>
+<td>(T,) float64</td>
+<td>K</td>
+<td>温度</td>
+</tr>
+<tr>
+<td><code>smallest</code>、<code>largest</code></td>
+<td>(C,) int64</td>
+<td></td>
+<td>每组的第一个和最后一个大小，n 表示 n 个间隙原子，−n 表示 n 个空位</td>
+</tr>
+<tr>
+<td><code>numbers</code></td>
+<td>(T, C) float64</td>
+<td>每个原子</td>
+<td>每组的团簇数</td>
+</tr>
+<tr>
+<td><code>contents</code></td>
+<td>(T, C) float64</td>
+<td>每个原子</td>
+<td>每组团簇中的空位数或间隙原子数</td>
+</tr>
+<tr>
+<td><code>produced</code></td>
+<td>(T, 2) float64</td>
+<td>每个原子</td>
+<td>辐照产生的空位数和间隙原子数</td>
+</tr>
+<tr>
+<td><code>absorbed</code></td>
+<td>(T, 2) float64</td>
+<td>每个原子</td>
+<td>被位错和表面吸收的空位数和间隙原子数。如果位错和表面放出的比吸收的多，就是负数</td>
+</tr>
+<tr>
+<td><code>outgrown</code></td>
+<td>(T, 2) float64</td>
+<td>每个原子</td>
+<td>长得比 <code>largest</code> 更大的团簇中的空位数和间隙原子数</td>
+</tr>
+<tr>
+<td><code>negative_share</code></td>
+<td>(T,) float64</td>
+<td></td>
+<td>不移动的团簇中数目为负的占多少，这是分组太宽造成的误差</td>
+</tr>
+<tr>
+<td><code>vacancies</code>、<code>interstitials</code>、<code>volume</code></td>
+<td></td>
+<td></td>
+<td>输入的参数</td>
+</tr>
+</tbody>
+</table>
+<p>下面的方法计算实验能测量的量。<code>kind</code> 是 <code>"vacancies"</code> 或 <code>"interstitials"</code>，<code>minimum</code> 是计入的最小团簇，可以取显微镜刚好能看到的大小：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>返回值</th>
+<th>单位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>density(kind, minimum=1)</code></td>
+<td>(T,) float64，单位体积内的团簇数</td>
+<td>1/Å³</td>
+</tr>
+<tr>
+<td><code>mean_radius(kind, minimum=2)</code></td>
+<td>(T,) float64，平均半径，没有团簇时为 NaN</td>
+<td>Å</td>
+</tr>
+<tr>
+<td><code>swelling(minimum=2)</code></td>
+<td>(T,) float64，空洞体积与晶体体积之比</td>
+<td></td>
+</tr>
+<tr>
+<td><code>distribution(kind, index=-1)</code></td>
+<td>两个 (K,) float64：半径，以及 <code>times[index]</code> 时刻单位体积、半径每 Å 范围内的团簇数</td>
+<td>Å、1/Å⁴</td>
+</tr>
+</tbody>
+</table>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>参数超出上面各表的范围时，会抛出 <code>InvalidParameter</code>。下面几种情况也会：</p>
+<ul>
+<li>有辐照时，<code>production</code> 留下的空位数和间隙原子数相差超过 0.1 %；</li>
+<li>能移动的团簇的能量不是正数，这样晶体会被它们充满；</li>
+<li><code>law</code> 没有为每个大小返回有限的能量；</li>
+<li><code>initial</code> 是以前的结果，但大小分组不同。</li>
+</ul>
+<p>下面两种情况会抛出 <code>CalculationFailed</code>：</p>
+<ul>
+<li>长得比 <code>largest</code> 更大的团簇，带走了团簇中超过 0.1 % 的缺陷。请增大这个值，增加的计算量很小；</li>
+<li>一个阶段需要超过 200 000 步，或者时间步变得太小。错误信息会说明算到了哪个时刻。原因通常是某两个能量使一种团簇立刻分解。</li>
+</ul>
+<p>如果数目为负的团簇超过 0.5 %，MDAPY 会发出警告。这时请减小 <code>group_width</code>。</p>
+<h2 id="what-the-method-leaves-out">这种方法没有考虑什么<a class="headerlink" href="#what-the-method-leaves-out" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>位置。</strong>每个团簇遇到的都是其他团簇的平均浓度。电子辐照产生的近距离缺陷对，以及级联碰撞中心密集的缺陷，实际的复合比这样算出的多。请先用分子动力学或<a href="../kinetic-monte-carlo/">动力学蒙特卡洛</a>对级联碰撞做退火，再输入剩下的团簇。浓度也不随离表面的深度变化。</li>
+<li><strong>小体积。</strong>算出的数目都是平均值。如果所考虑的体积中平均不到一个团簇左右，结果就由偶然性决定，这时要用动力学蒙特卡洛。</li>
+<li><strong>滑移的位错环。</strong>所有能移动的团簇都做三维扩散。沿一条直线滑移的位错环，反应速率与此不同。</li>
+<li><strong>大团簇相遇。</strong>两个不移动的空洞或位错环不会合并，位错密度也不变。</li>
+<li><strong>溶质、氦和应力。</strong>可以改变势垒来描述陷阱，但不能加入第二种元素。</li>
+<li><strong>密集的空洞。</strong>空洞很密时，每个空洞吸收的缺陷比它单独存在时略多。在上面的例子中，到 100 dpa 时，这会使空洞密度至多降低约 27 %，直径至多增大约 9 %，肿胀至多减小约 7 %。低于 0.1 dpa 时，影响小于 5 %。</li>
+</ul>
+<h2 id="the-method">方法<a class="headerlink" href="#the-method" title="Permanent link">&para;</a></h2>
+<p>这里的大小带符号：x = n 表示 n 个间隙原子，x = −n 表示 n 个空位，x = 0 表示完整晶体。<span class="arithmatex">\(c_x\)</span> 是平均每个原子的团簇数，其中 <span class="arithmatex">\(c_0 = 1\)</span>；<span class="arithmatex">\(F_x\)</span> 是团簇的形成能。能移动的团簇 m 与团簇 x 的每个反应，速率都是</p>
+<div class="arithmatex">\[
+R = \frac{K}{\Omega}\left[c_m c_x - c_{m+x}\,
+e^{-(F_m + F_x - F_{m+x})/k_\mathrm{B}T}\right]\frac{1}{1+\delta_{mx}},
+\]</div>
+<p>其中 Ω 是一个原子的体积。第一项是两个团簇相遇，第二项是较大的团簇放出 m。复合、长大、缩小和成对，都由这一个公式得到。因此，如果有位错或表面而没有辐照，每种浓度最后都会达到平衡值 <span class="arithmatex">\(e^{-F_x/k_\mathrm{B}T}\)</span>。</p>
+<p>速率常数 K 是两个团簇各自扩散的贡献之和：</p>
+<div class="arithmatex">\[
+K = 4\pi\,\left[D_m\,Z\,C(x; m) + D_x\,Z\,C(m; x)\right],\qquad D = D_0\,e^{-E/k_\mathrm{B}T},
+\]</div>
+<p>其中 Z 是吸收一方的 <code>efficiency</code>。C 是吸收能力相同的球的半径。对球形团簇，它等于两个半径加上 <code>contact</code>。对位错环，MDAPY 把它当作一个圆环来算，圆环的半径就是位错环的半径，截面的半径等于移动团簇的半径加上 <code>contact</code>。</p>
+<h3 id="the-efficiency-of-dislocations">位错的吸收效率<a class="headerlink" href="#the-efficiency-of-dislocations" title="Permanent link">&para;</a></h3>
+<p>设晶体的位错密度为 ρ，位错在距离 <span class="arithmatex">\(r\)</span> 处俘获缺陷，那么它的效率是</p>
+<div class="arithmatex">\[
+Z = \frac{2\pi\,(1-h^2)}{\ln(1/h) - 3/4 + h^2(4-h^2)/4},\qquad h = r\sqrt{\pi\rho}.
+\]</div>
+<p>间隙原子引起的晶格畸变更大，在比空位更远的地方就会被俘获。空洞正是因为这个差别才长大，所以肿胀对它很敏感。</p>
+<h3 id="foils-and-grains">薄膜与晶粒<a class="headerlink" href="#foils-and-grains" title="Permanent link">&para;</a></h3>
+<p>薄膜的表面和晶粒的边界每秒吸收 <span class="arithmatex">\(D k^2 c\)</span> 的缺陷，其中 c 是整个薄膜或晶粒内的<strong>平均</strong>浓度。如果没有别的东西吸收缺陷，厚度为 l 的薄膜有 <span class="arithmatex">\(k^2 = 12/l^2\)</span>，直径为 d 的晶粒有 <span class="arithmatex">\(k^2 = 60/d^2\)</span>，用半径表示就是 <span class="arithmatex">\(15/R^2\)</span>。如果团簇和位错也在吸收缺陷，内部的浓度会更平缓，<span class="arithmatex">\(k^2\)</span> 也更大。MDAPY 在每个时刻都会计算它。你可能还会见到 <span class="arithmatex">\(8/l^2\)</span> 和 <span class="arithmatex">\(6/R^2\)</span>。这两个值对应的是中心处的<strong>最大</strong>浓度，不能与平均浓度一起使用。</p>
+<p>计算复合时用的是两个平均浓度的乘积。如果只有表面吸收缺陷，这个乘积偏小，薄膜中最多差 1.2 倍，晶粒中最多差 1.43 倍。</p>
+<h3 id="large-sizes-and-steps-in-time">大团簇与时间步<a class="headerlink" href="#large-sizes-and-steps-in-time" title="Permanent link">&para;</a></h3>
+<p>大小不超过 16 的团簇，每个大小有一个方程；如果有更大的团簇能移动，单独列方程的大小还会更多。再往上，团簇按大小分组，每组的宽度是 <code>group_width</code> 乘以团簇大小。每组有两个未知数：团簇的数目和平均大小。这就是 <a href="../../reference/references/#golubov2001">Golubov 等（2001）</a>的分组方法，MDAPY 把它推广到了任意大小的移动团簇。这样分组，空位和间隙原子的总数严格守恒。辐照时，分组宽度几乎不影响结果。退火时，大团簇会靠消耗小团簇长大，这时宽度应保持在 0.03 或更小。</p>
+<p>时间积分用 RODAS4，这是一种四阶隐式方法，按 <code>tolerance</code> 自动选择步长。<a href="../../reference/references/#jourdan2014">Jourdan 等（2014）</a>介绍了这些方程，以及大小很多时怎样求解。</p>
+<p>MDAPY 的测试把反应速率与一个逐个写出每个反应的程序比较，把解与另一种积分方法的结果比较。此外，还与下列结果比较：团簇聚集和长大的精确解，空洞和位错环的粗化规律，在网格上求解的向薄膜表面和晶界的扩散，以及每个大小都有自己方程的计算。</p>
+<h2 id="references">参考文献<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../reference/references/#kohnert2018">Kohnert、Wirth 和 Capolungo（2018）</a>，这种方法的综述</li>
+<li><a href="../../reference/references/#golubov2001">Golubov 等（2001）</a>，每组有两个未知数的分组方法</li>
+<li><a href="../../reference/references/#jourdan2014">Jourdan 等（2014）</a>，有移动团簇时的高效求解</li>
+</ul>
+<!-- translated from a804c47dde42 -->
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../two-temperature/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 双温模型">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                双温模型
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../spin-lattice/" class="md-footer__link md-footer__link--next" aria-label="下一页: 自旋-晶格 MD">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                自旋-晶格 MD
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2022–2026 Yongchao Wu · MPL-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.indexes", "navigation.top", "navigation.prune", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

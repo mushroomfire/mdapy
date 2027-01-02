@@ -1460,6 +1460,8 @@
       
         
       
+        
+      
     
     
     
@@ -2303,7 +2305,7 @@
 <li>
 <p><a href="#films-and-radiation"><img alt="灰色的铜晶体和沉积在上面的原子" src="../../simulation/images/deposition.png" /></a></p>
 <p><strong><a href="#films-and-radiation">薄膜与辐照</a></strong></p>
-<p>让原子落到表面上，或者跟踪快原子和被它们加热的电子。</p>
+<p>让原子落到表面上，跟踪快原子和被它们加热的电子，或者计算辐照损伤多年里的发展。</p>
 </li>
 <li>
 <p><a href="#spins-and-quantum-nuclei"><img alt="由路径积分得到的五种同位素组成的氢化锂的晶格常数" src="../../examples/images/lih-isotopes.png" /></a></p>
@@ -2404,6 +2406,7 @@
 <li><strong><a href="deposition/">沉积</a></strong> 让原子落到表面上，用于薄膜生长、溅射和离子注入。<code>Deposit</code> · <em>CPU · GPU</em></li>
 <li><strong><a href="electronic-stopping/">电子阻止</a></strong> 考虑电子的摩擦，让快原子减速。<code>ElectronicStopping</code> · <em>CPU · GPU · LAMMPS</em></li>
 <li><strong><a href="two-temperature/">双温模型</a></strong> 让电子有自己的温度，用于激光或级联碰撞加热的金属。<code>TwoTemperature</code> · <em>CPU · GPU · LAMMPS</em></li>
+<li><strong><a href="cluster-dynamics/">团簇动力学</a></strong> 计算辐照产生的空洞和位错环在几小时到几年里怎样长大，不用原子模型。<code>cluster_dynamics</code> · <em>CPU</em></li>
 </ul>
 </div>
 <h2 id="spins-and-quantum-nuclei">自旋与量子原子核<a class="headerlink" href="#spins-and-quantum-nuclei" title="Permanent link">&para;</a></h2>
@@ -2477,7 +2480,7 @@ flowchart TB
 </ul>
 <h2 id="what-comes-out">输出结果<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p><code>md.thermo</code> 是一张 polars 表，每次记录占一行。<code>md.frames</code>、<code>md.iterate</code> 和 <code>md.system</code> 返回 <code>System</code> 对象，和从文件读入的结构一样，可以用于所有<a href="../analysis/">分析</a>和<a href="../analysis/visualization/rendering/">画图</a>。有三个例子演示了完整的研究：<a href="../examples/cluster-melting/">铜团簇熔化</a>、<a href="../examples/radiation-cascade/">钨和 MoNbTaVW 的辐照损伤</a>以及<a href="../examples/shock/">铜的冲击与层裂</a>。</p>
-<!-- translated from 482541541b4d -->
+<!-- translated from 72f01c037837 -->
 
 
 

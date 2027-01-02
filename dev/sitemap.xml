@@ -1667,6 +1667,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/reference/api/monte-carlo/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/reference/api/rate-theory/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/reference/api/rate-theory/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/reference/api/rate-theory/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/reference/api/simulation/</loc>
         <lastmod>2027-01-02</lastmod>
         <changefreq>daily</changefreq>
@@ -1833,6 +1840,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/simulation/adaptive-timestep/"/>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/simulation/adaptive-timestep/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/simulation/cluster-dynamics/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/simulation/cluster-dynamics/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/simulation/cluster-dynamics/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/simulation/controls/</loc>
@@ -4075,6 +4089,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devreference/api/monte-carlo/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/reference/api/rate-theory/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/reference/api/rate-theory/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devreference/api/rate-theory/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/reference/api/simulation/</loc>
         <lastmod>2027-01-02</lastmod>
         <changefreq>daily</changefreq>
@@ -4241,6 +4262,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/simulation/adaptive-timestep/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devsimulation/adaptive-timestep/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/simulation/cluster-dynamics/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/simulation/cluster-dynamics/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devsimulation/cluster-dynamics/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/simulation/controls/</loc>

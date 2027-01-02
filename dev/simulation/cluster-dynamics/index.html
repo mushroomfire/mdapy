@@ -1,0 +1,3250 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="An all-in-one Python toolkit for atomistic simulation">
+      
+      
+      
+        <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/simulation/cluster-dynamics/">
+      
+      
+        <link rel="prev" href="../two-temperature/">
+      
+      
+        <link rel="next" href="../spin-lattice/">
+      
+      
+        
+          <link rel="alternate" href="./" hreflang="en">
+        
+          <link rel="alternate" href="../../zh/simulation/cluster-dynamics/" hreflang="zh">
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Cluster dynamics - MDAPY</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#cluster-dynamics-of-radiation-defects" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+  This is the documentation of another version of MDAPY than the latest release.
+  <a href="../../.."><strong>Go to the latest.</strong></a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="MDAPY" class="md-header__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MDAPY
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Cluster dynamics
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      
+
+<div class="md-header__option">
+  <div class="md-select">
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          
+          <li class="md-select__item">
+            <a href="../../zh/simulation/cluster-dynamics/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mushroomfire/mdapy" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/installation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Getting started
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../structures/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Structures
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../dft/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  DFT
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../mlip/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../properties/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Properties
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../analysis/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Analysis
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Examples
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../performance/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Performance
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/api/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../about/release-notes/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="MDAPY" class="md-nav__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    MDAPY
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mushroomfire/mdapy" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../getting-started/installation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../structures/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structures
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../mlip/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MLIP
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulation
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Simulation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../potentials/calculators/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Potentials
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../potentials/mirap/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Machine-learned and other calculators
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../minimize/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Relaxation, paths and rates
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../running/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running molecular dynamics
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../gpu/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Where it runs
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../controls/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acting on a run
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../deformation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Loading and shock
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_9" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6_9" id="__nav_6_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Films and radiation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Films and radiation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deposition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deposition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../electronic-stopping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electronic stopping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../two-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Two-temperature model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cluster dynamics
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cluster dynamics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#how-much-the-input-matters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How much the input matters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#annealing-and-several-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Annealing and several stages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-the-input-comes-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where the input comes from
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-method-leaves-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the method leaves out
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The method
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The method">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-efficiency-of-dislocations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The efficiency of dislocations
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#foils-and-grains" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Foils and grains
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#large-sizes-and-steps-in-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Large sizes and steps in time
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../spin-lattice/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spins and quantum nuclei
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../monte-carlo/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monte Carlo
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../properties/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Properties
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../analysis/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Analysis
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../examples/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../performance/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../reference/api/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../about/release-notes/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#how-much-the-input-matters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How much the input matters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#annealing-and-several-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Annealing and several stages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-the-input-comes-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where the input comes from
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-method-leaves-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the method leaves out
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The method
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The method">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-efficiency-of-dislocations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The efficiency of dislocations
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#foils-and-grains" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Foils and grains
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#large-sizes-and-steps-in-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Large sizes and steps in time
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="cluster-dynamics-of-radiation-defects">Cluster dynamics of radiation defects<a class="headerlink" href="#cluster-dynamics-of-radiation-defects" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>Runs on</strong> the processor, on one core</p>
+<p>Radiation makes vacancies and interstitials, which move, recombine and gather in voids and
+dislocation loops. Molecular dynamics shows how a cascade makes them, in picoseconds, but the
+voids grow over hours and years. To follow this growth, <code>cluster_dynamics</code> forgets the positions
+of the atoms and counts the clusters of each size. It computes how the numbers change with time,
+from the energies of the clusters and from how fast the small ones diffuse. This method is also
+called rate theory. It works for irradiation at a constant or changing temperature, and for
+annealing.</p>
+<p>The time here is in <strong>seconds</strong> and the dose in <strong>displacements per atom (dpa)</strong>. The other
+quantities have the usual units of MDAPY, such as Å, eV and Å²/ps.</p>
+<p>The example irradiates a metal like iron at 575 K and follows its voids to 100 dpa. Single
+vacancies and single interstitials move. The vacancies form voids, whose energy comes from a
+surface energy of 1.656 J/m², while the interstitials do not cluster:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation.rate_theory</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">DefectClusters</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">Stage</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">capillary_law</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">cluster_dynamics</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">volume</span> <span class="o">=</span> <span class="mf">11.8</span>  <span class="c1"># of an atom, Å³</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">vacancies</span> <span class="o">=</span> <span class="n">DefectClusters</span><span class="p">(</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">energies</span><span class="o">=</span><span class="p">[</span><span class="mf">1.73</span><span class="p">],</span>  <span class="c1"># eV, of a single vacancy; the law continues from here</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">law</span><span class="o">=</span><span class="n">capillary_law</span><span class="p">(</span><span class="mf">1.656</span><span class="p">,</span> <span class="n">volume</span><span class="p">),</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">prefactors</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span>  <span class="c1"># Å²/ps</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">barriers</span><span class="o">=</span><span class="p">[</span><span class="mf">0.67</span><span class="p">],</span>  <span class="c1"># eV, only single vacancies move</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">production</span><span class="o">=</span><span class="p">[</span><span class="mf">1.0</span><span class="p">],</span>  <span class="c1"># one vacancy from each displaced atom</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">largest</span><span class="o">=</span><span class="mi">30_000_000</span><span class="p">,</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="p">)</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">interstitials</span> <span class="o">=</span> <span class="n">DefectClusters</span><span class="p">(</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">energies</span><span class="o">=</span><span class="p">[</span><span class="mf">4.0</span><span class="p">],</span> <span class="n">prefactors</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">barriers</span><span class="o">=</span><span class="p">[</span><span class="mf">0.34</span><span class="p">],</span> <span class="n">production</span><span class="o">=</span><span class="p">[</span><span class="mf">1.0</span><span class="p">]</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="p">)</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">crystal</span> <span class="o">=</span> <span class="p">{</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="s2">"volume"</span><span class="p">:</span> <span class="n">volume</span><span class="p">,</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="s2">"contact"</span><span class="p">:</span> <span class="mf">3.7</span><span class="p">,</span>  <span class="c1"># Å</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="s2">"dislocation_density"</span><span class="p">:</span> <span class="mf">5e-7</span><span class="p">,</span>  <span class="c1"># 1/Å², which is 5e13 per m²</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="s2">"dislocation_efficiency"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1.36</span><span class="p">,</span> <span class="mf">1.43</span><span class="p">),</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="p">}</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">irradiation</span> <span class="o">=</span> <span class="n">Stage</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mf">1e5</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">575.0</span><span class="p">,</span> <span class="n">dose_rate</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="n">times</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">geomspace</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1e5</span><span class="p">,</span> <span class="mi">51</span><span class="p">)</span>  <span class="c1"># s</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="n">run</span> <span class="o">=</span> <span class="n">cluster_dynamics</span><span class="p">(</span><span class="n">vacancies</span><span class="p">,</span> <span class="n">interstitials</span><span class="p">,</span> <span class="n">irradiation</span><span class="p">,</span> <span class="o">**</span><span class="n">crystal</span><span class="p">,</span> <span class="n">times</span><span class="o">=</span><span class="n">times</span><span class="p">)</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="n">run</span><span class="o">.</span><span class="n">doses</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># 100 dpa</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="n">run</span><span class="o">.</span><span class="n">density</span><span class="p">(</span><span class="s2">"vacancies"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># 1.40e-8 voids per Å³, 1.4e22 per m³</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="mi">2</span> <span class="o">*</span> <span class="n">run</span><span class="o">.</span><span class="n">mean_radius</span><span class="p">(</span><span class="s2">"vacancies"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># a mean diameter of 231 Å</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="n">run</span><span class="o">.</span><span class="n">swelling</span><span class="p">()[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># 0.104, a swelling of 10.4 %</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span> <span class="mi">65</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>    <span class="n">a</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">doses</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">run</span><span class="o">.</span><span class="n">density</span><span class="p">(</span><span class="s2">"vacancies"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">*</span> <span class="mf">1e24</span><span class="p">)</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>    <span class="n">a</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mf">1e-3</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mf">1e13</span><span class="p">,</span> <span class="mf">1e17</span><span class="p">))</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>    <span class="n">a</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Dose (dpa)"</span><span class="p">)</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>    <span class="n">a</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Voids (cm$^{-3}$)"</span><span class="p">)</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>    <span class="k">for</span> <span class="n">dose</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">):</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>        <span class="n">index</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">doses</span> <span class="o">-</span> <span class="n">dose</span><span class="p">))</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>        <span class="n">radii</span><span class="p">,</span> <span class="n">density</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">distribution</span><span class="p">(</span><span class="s2">"vacancies"</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span>
+<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>        <span class="n">b</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">radii</span> <span class="o">/</span> <span class="mf">5.0</span><span class="p">,</span> <span class="n">density</span> <span class="o">*</span> <span class="mf">5e24</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">dose</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> dpa"</span><span class="p">)</span>
+<a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>    <span class="n">b</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">32</span><span class="p">),</span> <span class="n">yscale</span><span class="o">=</span><span class="s2">"log"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mf">1e12</span><span class="p">,</span> <span class="mf">1e16</span><span class="p">))</span>
+<a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a>    <span class="n">b</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Diameter (nm)"</span><span class="p">)</span>
+<a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a>    <span class="n">b</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Voids per diameter (cm$^{-3}$ nm$^{-1}$)"</span><span class="p">)</span>
+<a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a>    <span class="n">b</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/cluster-dynamics"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+</code></pre></div>
+<p><img alt="The density of voids against the dose, and the distribution of their diameters at four doses" src="../images/cluster-dynamics.png" /></p>
+<p><em>Left: the number of voids in a volume, of two or more vacancies, against the dose. Right: how the diameters of the voids are
+distributed at four doses. The voids grow because the dislocations absorb a few more interstitials
+than vacancies, so some vacancies are left over for the voids.</em></p>
+<p>The run takes about 0.3 s on an Apple M5. The energies, the diffusion and the rates are those of
+table 2 of <a href="../../reference/references/#kohnert2018">Kohnert, Wirth and Capolungo (2018)</a>. That
+table does not say how near to a dislocation a vacancy is captured. We assumed 3.7 Å, the value of
+<code>contact</code>, which makes the efficiency 1.36 by the <a href="#the-efficiency-of-dislocations">formula below</a>.
+The efficiency for interstitials is 5 % larger. So this is an example of a run and not a prediction
+for iron.</p>
+<h2 id="how-much-the-input-matters">How much the input matters<a class="headerlink" href="#how-much-the-input-matters" title="Permanent link">&para;</a></h2>
+<p>The results depend exponentially on the energies. Change each uncertain input by its error and look
+at what happens:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">for</span> <span class="n">barrier</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.62</span><span class="p">,</span> <span class="mf">0.72</span><span class="p">):</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">other</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">vacancies</span><span class="p">,</span> <span class="n">barriers</span><span class="o">=</span><span class="p">[</span><span class="n">barrier</span><span class="p">])</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">run_2</span> <span class="o">=</span> <span class="n">cluster_dynamics</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">interstitials</span><span class="p">,</span> <span class="n">irradiation</span><span class="p">,</span> <span class="o">**</span><span class="n">crystal</span><span class="p">)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">run_2</span><span class="o">.</span><span class="n">density</span><span class="p">(</span><span class="s2">"vacancies"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">run_2</span><span class="o">.</span><span class="n">mean_radius</span><span class="p">(</span><span class="s2">"vacancies"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># 0.62 eV: 4.8e-9 per Å³ and 385 Å; 0.72 eV: 3.7e-8 per Å³ and 142 Å</span>
+</code></pre></div>
+<p>With a barrier 0.05 eV lower, there are only a third of the voids. The energies of the smallest
+clusters matter most, because they decide how many voids form. So compute these clusters one by one
+and use the law only for larger ones. The distances of reaction and the efficiencies are often
+assumed, as here, so vary them too.</p>
+<h2 id="annealing-and-several-stages">Annealing and several stages<a class="headerlink" href="#annealing-and-several-stages" title="Permanent link">&para;</a></h2>
+<p>Pass a list of stages to change the temperature or to switch the beam off. Two temperatures in a
+<code>Stage</code> mean a linear change from the first to the second. With <code>initial</code>, a new run continues from
+the end of a former one. Here the irradiated metal is heated from 575 K to 1100 K in half an hour
+and then held for an hour:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">anneal</span> <span class="o">=</span> <span class="p">[</span><span class="n">Stage</span><span class="p">(</span><span class="mf">1800.0</span><span class="p">,</span> <span class="p">(</span><span class="mf">575.0</span><span class="p">,</span> <span class="mf">1100.0</span><span class="p">)),</span> <span class="n">Stage</span><span class="p">(</span><span class="mf">3600.0</span><span class="p">,</span> <span class="mf">1100.0</span><span class="p">)]</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">after</span> <span class="o">=</span> <span class="n">cluster_dynamics</span><span class="p">(</span><span class="n">vacancies</span><span class="p">,</span> <span class="n">interstitials</span><span class="p">,</span> <span class="n">anneal</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="n">run</span><span class="p">,</span> <span class="o">**</span><span class="n">crystal</span><span class="p">)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">after</span><span class="o">.</span><span class="n">density</span><span class="p">(</span><span class="s2">"vacancies"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">after</span><span class="o">.</span><span class="n">mean_radius</span><span class="p">(</span><span class="s2">"vacancies"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># 2.7e-9 per Å³, 333 Å: small voids dissolve, and large ones grow</span>
+</code></pre></div>
+<p><code>initial</code> may also be a dictionary of the clusters per atom by size. A positive size means
+interstitials and a negative one vacancies. So <code>{-1: 1e-5}</code> is a quenched metal with one vacancy for
+every 100 000 atoms, and the result of a cascade can be entered in the same way. To leave out one
+kind of defect, pass <code>None</code> for it.</p>
+<h2 id="where-the-input-comes-from">Where the input comes from<a class="headerlink" href="#where-the-input-comes-from" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>In MDAPY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>energy of a single defect</td>
+<td><a href="../../properties/defect-energies/"><code>vacancy_formation_energy</code> and <code>interstitial_formation_energy</code></a></td>
+</tr>
+<tr>
+<td>energies of small clusters</td>
+<td>remove or add atoms, <a href="../minimize/"><code>minimize</code></a>, and subtract the energy of as many atoms in the perfect crystal</td>
+</tr>
+<tr>
+<td>surface energy for <code>capillary_law</code></td>
+<td><a href="../../properties/defect-energies/"><code>surface_energy</code></a></td>
+</tr>
+<tr>
+<td>barriers</td>
+<td>the <a href="../neb/">nudged elastic band</a> or the <a href="../dimer/">dimer method</a></td>
+</tr>
+<tr>
+<td>diffusion prefactors</td>
+<td>the <a href="../../analysis/msd/">mean squared displacement</a>, or the jump rate from <a href="../transition-rates/"><code>vineyard_rate</code></a> times the squared jump length times the number of neighbors over 6</td>
+</tr>
+<tr>
+<td>density of dislocations</td>
+<td>the <a href="../../analysis/dislocations/">dislocation analysis</a>, the length of the lines over the volume</td>
+</tr>
+<tr>
+<td>clusters per displaced atom</td>
+<td>the <a href="../../analysis/wigner-seitz/">Wigner–Seitz analysis</a> of a <a href="../../examples/radiation-cascade/">cascade</a></td>
+</tr>
+</tbody>
+</table>
+<p>If you know binding energies instead, the energy of a cluster is that of its single defects minus
+all binding energies up to its size: <code>F = n * F1 - np.cumsum([0, E2, E3, ...])</code>, with <code>n</code> from 1.</p>
+<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><code>mdapy.simulation.rate_theory.cluster_dynamics(vacancies, interstitials, stages, *, volume, contact=0.0, recombination_distance=0.0, dislocation_density=0.0, dislocation_efficiency=(1.0, 1.0), grain_size=None, thickness=None, initial=None, times=None, tolerance=1e-4, group_width=0.03, progress=None, cancel=None)</code></p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Unit</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vacancies</code>, <code>interstitials</code></td>
+<td><code>DefectClusters</code> or <code>None</code></td>
+<td></td>
+<td></td>
+<td>the clusters of each kind, see the next table. <code>None</code> leaves out the kind</td>
+</tr>
+<tr>
+<td><code>stages</code></td>
+<td><code>Stage</code> or a sequence of them</td>
+<td></td>
+<td></td>
+<td>the history, see below</td>
+</tr>
+<tr>
+<td><code>volume</code></td>
+<td>float64</td>
+<td></td>
+<td>Å³</td>
+<td>the volume of an atom</td>
+</tr>
+<tr>
+<td><code>contact</code></td>
+<td>float64</td>
+<td>0.0</td>
+<td>Å</td>
+<td>two clusters react when their surfaces are this near</td>
+</tr>
+<tr>
+<td><code>recombination_distance</code></td>
+<td>float64</td>
+<td>0.0</td>
+<td>Å</td>
+<td>a vacancy and an interstitial this near recombine by themselves. It is the least distance of reaction between clusters of opposite kinds</td>
+</tr>
+<tr>
+<td><code>dislocation_density</code></td>
+<td>float64</td>
+<td>0.0</td>
+<td>1/Å²</td>
+<td>the length of dislocations in a volume. 10¹⁴ m⁻² is 1e-6</td>
+</tr>
+<tr>
+<td><code>dislocation_efficiency</code></td>
+<td>(float64, float64)</td>
+<td>(1.0, 1.0)</td>
+<td></td>
+<td>how well dislocations absorb vacancies and interstitials</td>
+</tr>
+<tr>
+<td><code>grain_size</code></td>
+<td>float64 or <code>None</code></td>
+<td><code>None</code></td>
+<td>Å</td>
+<td>the diameter of the grain, whose boundary absorbs defects</td>
+</tr>
+<tr>
+<td><code>thickness</code></td>
+<td>float64 or <code>None</code></td>
+<td><code>None</code></td>
+<td>Å</td>
+<td>the thickness of a foil, whose two surfaces absorb defects</td>
+</tr>
+<tr>
+<td><code>initial</code></td>
+<td>dict, <code>RateTheoryResult</code> or <code>None</code></td>
+<td><code>None</code></td>
+<td>per atom</td>
+<td>the clusters at the start, by signed size, or a former result with the same classes of sizes. <code>None</code> is the perfect crystal</td>
+</tr>
+<tr>
+<td><code>times</code></td>
+<td>(T,) float64 or <code>None</code></td>
+<td><code>None</code></td>
+<td>s</td>
+<td>when to keep the state, besides the start and the end of each stage. <code>None</code> keeps 60 states in each stage: in equal ratios of the time from a millionth of the stage on, or in equal steps when the temperature changes</td>
+</tr>
+<tr>
+<td><code>tolerance</code></td>
+<td>float64</td>
+<td>1e-4</td>
+<td></td>
+<td>the relative error that one step in time may make</td>
+</tr>
+<tr>
+<td><code>group_width</code></td>
+<td>float64</td>
+<td>0.03</td>
+<td></td>
+<td>the width of the classes of large clusters over their size, see <a href="#the-method">The method</a></td>
+</tr>
+<tr>
+<td><code>progress</code></td>
+<td>callable or <code>None</code></td>
+<td><code>None</code></td>
+<td></td>
+<td>called as <code>progress(done, total)</code></td>
+</tr>
+<tr>
+<td><code>cancel</code></td>
+<td><code>CancelToken</code> or <code>None</code></td>
+<td><code>None</code></td>
+<td></td>
+<td>stops the run, see <a href="../../structures/parallelism/">Parallelism</a></td>
+</tr>
+</tbody>
+</table>
+<p><code>DefectClusters(energies, prefactors, barriers, law=None, production=(), shape="sphere", burgers=None, efficiency=(1.0, 1.0), largest=None)</code></p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Unit</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>energies</code></td>
+<td>(K,) float64</td>
+<td></td>
+<td>eV</td>
+<td>the formation energies of the clusters of 1, 2, …, K defects</td>
+</tr>
+<tr>
+<td><code>prefactors</code></td>
+<td>float64 or (M,) float64</td>
+<td></td>
+<td>Å²/ps</td>
+<td>the prefactors of the diffusion coefficients, one for all mobile sizes or one for each. 1 Å²/ps is 10⁻⁸ m²/s</td>
+</tr>
+<tr>
+<td><code>barriers</code></td>
+<td>(M,) float64</td>
+<td></td>
+<td>eV</td>
+<td>the migration energies of the clusters of 1, …, M defects. Larger clusters do not move</td>
+</tr>
+<tr>
+<td><code>law</code></td>
+<td>callable or <code>None</code></td>
+<td><code>None</code></td>
+<td>eV</td>
+<td>the energies of larger clusters, <code>law(sizes)</code>. It gets a float64 array of sizes, which are not always whole numbers, and returns as many energies. MDAPY adds a constant so that it joins <code>energies</code></td>
+</tr>
+<tr>
+<td><code>production</code></td>
+<td>(J,) float64</td>
+<td>none</td>
+<td></td>
+<td>how many clusters of 1, …, J defects one displaced atom leaves behind</td>
+</tr>
+<tr>
+<td><code>shape</code></td>
+<td>str</td>
+<td><code>"sphere"</code></td>
+<td></td>
+<td><code>"sphere"</code>, or <code>"loop"</code> for flat dislocation loops of two or more defects</td>
+</tr>
+<tr>
+<td><code>burgers</code></td>
+<td>float64 or <code>None</code></td>
+<td><code>None</code></td>
+<td>Å</td>
+<td>the length of the Burgers vector, needed for loops</td>
+</tr>
+<tr>
+<td><code>efficiency</code></td>
+<td>(float64, float64)</td>
+<td>(1.0, 1.0)</td>
+<td></td>
+<td>factors on how well clusters of two or more defects absorb vacancies and interstitials</td>
+</tr>
+<tr>
+<td><code>largest</code></td>
+<td>int64 or <code>None</code></td>
+<td><code>None</code></td>
+<td></td>
+<td>the largest cluster. <code>None</code> means 1 000 000 with a <code>law</code>, or else K. With 1, the defects do not cluster</td>
+</tr>
+</tbody>
+</table>
+<p><code>Stage(duration, temperature, dose_rate=0.0)</code></p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Unit</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>duration</code></td>
+<td>float64</td>
+<td></td>
+<td>s</td>
+<td>how long the stage lasts</td>
+</tr>
+<tr>
+<td><code>temperature</code></td>
+<td>float64 or (float64, float64)</td>
+<td></td>
+<td>K</td>
+<td>constant, or the first and the last temperature of a linear change</td>
+</tr>
+<tr>
+<td><code>dose_rate</code></td>
+<td>float64</td>
+<td>0.0</td>
+<td>dpa/s</td>
+<td>the displacements per atom in a second. 0 is annealing</td>
+</tr>
+</tbody>
+</table>
+<p>Two laws are ready to use. Any other function of the sizes works too:</p>
+<ul>
+<li><code>capillary_law(surface_energy, volume)</code> is the energy of the surface of a round void, with the
+  surface energy in J/m².</li>
+<li><code>loop_law(shear_modulus, poisson_ratio, burgers, volume, core_radius, fault_energy=0.0)</code> is the
+  energy of a circular prismatic loop in an isotropic crystal. The shear modulus is in GPa, the
+  lengths are in Å and the energy of the stacking fault is in J/m². Fit <code>core_radius</code> to the
+  energies of loops that you computed with atoms.</li>
+</ul>
+<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>cluster_dynamics</code> returns a <code>RateTheoryResult</code>. Its concentrations are numbers of clusters per atom
+of the crystal. Small sizes stand alone. Larger ones form classes, each with a first and a last size.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Unit</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>times</code></td>
+<td>(T,) float64</td>
+<td>s</td>
+<td>the times, from the start</td>
+</tr>
+<tr>
+<td><code>doses</code></td>
+<td>(T,) float64</td>
+<td>dpa</td>
+<td>the doses</td>
+</tr>
+<tr>
+<td><code>temperatures</code></td>
+<td>(T,) float64</td>
+<td>K</td>
+<td>the temperatures</td>
+</tr>
+<tr>
+<td><code>smallest</code>, <code>largest</code></td>
+<td>(C,) int64</td>
+<td></td>
+<td>the first and the last size of each class, n for n interstitials and −n for n vacancies</td>
+</tr>
+<tr>
+<td><code>numbers</code></td>
+<td>(T, C) float64</td>
+<td>per atom</td>
+<td>the clusters of each class</td>
+</tr>
+<tr>
+<td><code>contents</code></td>
+<td>(T, C) float64</td>
+<td>per atom</td>
+<td>the vacancies or interstitials in them</td>
+</tr>
+<tr>
+<td><code>produced</code></td>
+<td>(T, 2) float64</td>
+<td>per atom</td>
+<td>the vacancies and interstitials made by the irradiation</td>
+</tr>
+<tr>
+<td><code>absorbed</code></td>
+<td>(T, 2) float64</td>
+<td>per atom</td>
+<td>those lost at dislocations and surfaces. It is negative when these emitted more than they absorbed</td>
+</tr>
+<tr>
+<td><code>outgrown</code></td>
+<td>(T, 2) float64</td>
+<td>per atom</td>
+<td>those in clusters that became larger than <code>largest</code></td>
+</tr>
+<tr>
+<td><code>negative_share</code></td>
+<td>(T,) float64</td>
+<td></td>
+<td>the part of the immobile clusters whose number is negative, an error of too wide classes</td>
+</tr>
+<tr>
+<td><code>vacancies</code>, <code>interstitials</code>, <code>volume</code></td>
+<td></td>
+<td></td>
+<td>the input</td>
+</tr>
+</tbody>
+</table>
+<p>Its methods compute what an experiment measures. <code>kind</code> is <code>"vacancies"</code> or <code>"interstitials"</code>, and
+<code>minimum</code> is the smallest size counted. Use the size that a microscope can just see for it:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>density(kind, minimum=1)</code></td>
+<td>(T,) float64, clusters in a volume</td>
+<td>1/Å³</td>
+</tr>
+<tr>
+<td><code>mean_radius(kind, minimum=2)</code></td>
+<td>(T,) float64, NaN without clusters</td>
+<td>Å</td>
+</tr>
+<tr>
+<td><code>swelling(minimum=2)</code></td>
+<td>(T,) float64, the volume of the voids over that of the crystal</td>
+<td></td>
+</tr>
+<tr>
+<td><code>distribution(kind, index=-1)</code></td>
+<td>two (K,) float64: the radii, and the clusters per volume and per Å of radius at <code>times[index]</code></td>
+<td>Å, 1/Å⁴</td>
+</tr>
+</tbody>
+</table>
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>InvalidParameter</code> is raised for values outside the tables above, and when</p>
+<ul>
+<li><code>production</code> leaves different numbers of vacancies and interstitials, by more than 0.1 %, under
+  irradiation;</li>
+<li>the energy of a mobile cluster is not positive, so that the crystal would fill with them;</li>
+<li><code>law</code> does not return a finite energy for each size;</li>
+<li><code>initial</code> is a result with other classes of sizes.</li>
+</ul>
+<p><code>CalculationFailed</code> is raised when</p>
+<ul>
+<li>more than 0.1 % of the content of the clusters outgrew <code>largest</code>. Increase it, which costs little;</li>
+<li>a stage needs more than 200 000 steps, or the steps become too small. The message says which time
+  was reached. Usually two energies make a cluster that falls apart at once.</li>
+</ul>
+<p>A warning appears when more than 0.5 % of the clusters have a negative number. Then reduce
+<code>group_width</code>.</p>
+<h2 id="what-the-method-leaves-out">What the method leaves out<a class="headerlink" href="#what-the-method-leaves-out" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Places.</strong> Every cluster meets the mean concentration of the others. The close pairs that an
+  electron makes, and the crowded center of a cascade, recombine more than that. Anneal the cascade
+  with molecular dynamics or <a href="../kinetic-monte-carlo/">kinetic Monte Carlo</a> first, and use the
+  clusters that are left. Concentrations do not depend on the depth below a surface either.</li>
+<li><strong>Small volumes.</strong> The numbers are averages. If the volume you think of contains less than about
+  one cluster, chance decides, and you need kinetic Monte Carlo.</li>
+<li><strong>Gliding loops.</strong> All mobile clusters diffuse in three dimensions. Loops that glide along a line
+  react at other rates.</li>
+<li><strong>Large clusters that meet.</strong> Two immobile voids or loops never join, and the dislocation density
+  does not change.</li>
+<li><strong>Solutes, helium and stress.</strong> You can change a barrier to describe traps, but there is no second
+  element.</li>
+<li><strong>Crowded voids.</strong> When voids are dense, each one absorbs a little more than it would alone. In the
+  example at 100 dpa this lowers the density of voids by at most about 27 %, raises their diameter by
+  at most about 9 % and lowers the swelling by at most about 7 %. Below 0.1 dpa the effect is smaller than 5 %.</li>
+</ul>
+<h2 id="the-method">The method<a class="headerlink" href="#the-method" title="Permanent link">&para;</a></h2>
+<p>Sizes have a sign here: x = n for n interstitials, x = −n for n vacancies, and x = 0 for the perfect
+crystal. <span class="arithmatex">\(c_x\)</span> is the number of clusters per atom, with <span class="arithmatex">\(c_0 = 1\)</span>, and <span class="arithmatex">\(F_x\)</span> their formation
+energy. Every reaction of a mobile cluster m with a cluster x has the rate</p>
+<div class="arithmatex">\[
+R = \frac{K}{\Omega}\left[c_m c_x - c_{m+x}\,
+e^{-(F_m + F_x - F_{m+x})/k_\mathrm{B}T}\right]\frac{1}{1+\delta_{mx}},
+\]</div>
+<p>where Ω is the volume of an atom. The first term is the meeting of two clusters and the second the
+emission of m from the larger one. Recombination, growth, shrinkage and the formation of a pair
+all follow from this one formula. As a result, without irradiation every concentration goes to the
+equilibrium <span class="arithmatex">\(e^{-F_x/k_\mathrm{B}T}\)</span> if there are dislocations or surfaces.</p>
+<p>The rate constant K adds the diffusion of both partners:</p>
+<div class="arithmatex">\[
+K = 4\pi\,\left[D_m\,Z\,C(x; m) + D_x\,Z\,C(m; x)\right],\qquad D = D_0\,e^{-E/k_\mathrm{B}T},
+\]</div>
+<p>with the <code>efficiency</code> Z of the cluster that absorbs. C is the radius of a sphere that would absorb
+as much. For a round cluster it is the sum of the two radii and <code>contact</code>. For a loop MDAPY uses a
+ring with the radius of the loop, whose thickness is the radius of the mobile cluster plus
+<code>contact</code>.</p>
+<h3 id="the-efficiency-of-dislocations">The efficiency of dislocations<a class="headerlink" href="#the-efficiency-of-dislocations" title="Permanent link">&para;</a></h3>
+<p>A dislocation that captures a defect at the distance <span class="arithmatex">\(r\)</span>, in a crystal with the density ρ of
+dislocations, has the efficiency</p>
+<div class="arithmatex">\[
+Z = \frac{2\pi\,(1-h^2)}{\ln(1/h) - 3/4 + h^2(4-h^2)/4},\qquad h = r\sqrt{\pi\rho}.
+\]</div>
+<p>Interstitials distort the crystal more and are captured from farther away than vacancies. This
+difference makes voids grow, so the swelling depends on it strongly.</p>
+<h3 id="foils-and-grains">Foils and grains<a class="headerlink" href="#foils-and-grains" title="Permanent link">&para;</a></h3>
+<p>The surfaces of a foil and the boundary of a grain absorb <span class="arithmatex">\(D k^2 c\)</span> in a second, where c is the
+<strong>mean</strong> concentration in the body. When nothing else absorbs the defects, a foil of the thickness l
+has <span class="arithmatex">\(k^2 = 12/l^2\)</span>, and a grain of the diameter d has <span class="arithmatex">\(k^2 = 60/d^2\)</span>, or <span class="arithmatex">\(15/R^2\)</span> with its radius.
+When clusters and dislocations absorb them too, the concentration is flatter inside and <span class="arithmatex">\(k^2\)</span> is
+larger. MDAPY computes this at every moment. You may also find <span class="arithmatex">\(8/l^2\)</span> and <span class="arithmatex">\(6/R^2\)</span>. These belong to the
+<strong>largest</strong> concentration, in the middle of the body, and must not be used with the mean.</p>
+<p>Recombination uses the product of two mean concentrations. When the surface is the only thing that
+absorbs defects, this is too small by a factor of up to 1.2 in a foil and 1.43 in a grain.</p>
+<h3 id="large-sizes-and-steps-in-time">Large sizes and steps in time<a class="headerlink" href="#large-sizes-and-steps-in-time" title="Permanent link">&para;</a></h3>
+<p>The single sizes up to 16 have an equation each, or more when larger clusters move. Above that, sizes
+form classes whose width is <code>group_width</code> times the size. Each class has two unknowns, the number of
+clusters and their mean size. This is the grouping of <a href="../../reference/references/#golubov2001">Golubov et
+al. (2001)</a>, extended to mobile clusters of any size. It
+keeps the number of vacancies and interstitials exactly. Under irradiation the width hardly matters.
+When large clusters grow at the expense of small ones during annealing, keep the width at 0.03 or
+below.</p>
+<p>The time advances with RODAS4, an implicit method of order 4 that chooses its steps by <code>tolerance</code>.
+<a href="../../reference/references/#jourdan2014">Jourdan et al. (2014)</a> describe the equations and how to
+solve them for many sizes.</p>
+<p>The tests of MDAPY compare the rates with a program that writes out each reaction, and its solution
+with another method of integration. They also compare with exact solutions for clusters that
+coagulate and grow, with the laws by which voids and loops coarsen, with diffusion to foils and
+grains on a grid, and with runs in which every size has its own equation.</p>
+<h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../reference/references/#kohnert2018">Kohnert, Wirth and Capolungo (2018)</a>, a review of the method</li>
+<li><a href="../../reference/references/#golubov2001">Golubov et al. (2001)</a>, classes with two unknowns</li>
+<li><a href="../../reference/references/#jourdan2014">Jourdan et al. (2014)</a>, efficient solution with mobile clusters</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../two-temperature/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Two-temperature model">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Two-temperature model
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../spin-lattice/" class="md-footer__link md-footer__link--next" aria-label="Next: Spin-lattice MD">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Spin-lattice MD
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2022–2026 Yongchao Wu · MPL-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.indexes", "navigation.top", "navigation.prune", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

@@ -1358,6 +1358,8 @@
       
         
       
+        
+      
     
     
     
@@ -2442,6 +2444,26 @@
 <tr>
 <td>初级离位原子、PKA（primary knock-on atom）</td>
 <td>中子或离子首先撞击的原子，它引发晶体中的级联碰撞；<code>set_pka</code> 给一个原子赋予其能量</td>
+</tr>
+<tr>
+<td>团簇动力学、速率理论（cluster dynamics, rate theory）</td>
+<td><code>cluster_dynamics</code> 所用的方法：列出方程，计算晶体中含不同数目空位或间隙原子的团簇各有多少、怎样随时间变化，不考虑团簇的位置</td>
+</tr>
+<tr>
+<td>dpa（displacements per atom）</td>
+<td>辐照剂量：平均每个原子被撞离格点的次数；<code>Stage</code> 的 <code>dose_rate</code> 是每秒的 dpa</td>
+</tr>
+<tr>
+<td>肿胀（swelling）</td>
+<td><code>RateTheoryResult</code> 中空洞的体积与晶体体积之比</td>
+</tr>
+<tr>
+<td>（位错的）偏向（bias）</td>
+<td>位错吸收间隙原子比吸收空位略强，因此有空位剩下来形成空洞；即 <code>dislocation_efficiency</code> 两个数之比</td>
+</tr>
+<tr>
+<td>阱强度（sink strength）</td>
+<td>k²，单位 1/Å²：阱每秒吸收 D k² c 的缺陷，D 是缺陷的扩散系数，c 是平均浓度；位错的阱强度等于吸收效率乘以位错密度</td>
 </tr>
 <tr>
 <td>压头（indenter）</td>
@@ -4813,12 +4835,12 @@
 <li><strong>构建结构</strong>用 <code>build_*</code> 函数。</li>
 <li><strong>读写</strong>用 <code>read</code>、<code>write</code> 和 <code>read_trajectory</code>。</li>
 <li>与其他软件包的<strong>转换</strong>位于 <code>mdapy.interop</code>，是 <code>to_*</code> 和 <code>from_*</code> 函数。</li>
-<li><strong>运行模拟</strong>位于 <code>mdapy.simulation</code>：<code>MolecularDynamics</code>、<code>minimize</code>、<code>neb</code>、<code>dimer</code>、<code>ParallelTempering</code>、<code>temperature_ladder</code>、<code>thermal_velocities</code>、<code>set_pka</code>，<code>mdapy.simulation.controls</code> 中一次运行的控制项，以及 <code>mdapy.simulation.monte_carlo</code> 中的蒙特卡洛：<code>swap_monte_carlo</code>、<code>semi_grand_monte_carlo</code>、<code>grand_canonical_monte_carlo</code>、<code>spin_monte_carlo</code>、<code>find_events</code>、<code>kinetic_monte_carlo</code>。</li>
+<li><strong>运行模拟</strong>位于 <code>mdapy.simulation</code>：<code>MolecularDynamics</code>、<code>minimize</code>、<code>neb</code>、<code>dimer</code>、<code>ParallelTempering</code>、<code>temperature_ladder</code>、<code>thermal_velocities</code>、<code>set_pka</code>，<code>mdapy.simulation.controls</code> 中一次运行的控制项，以及 <code>mdapy.simulation.monte_carlo</code> 中的蒙特卡洛：<code>swap_monte_carlo</code>、<code>semi_grand_monte_carlo</code>、<code>grand_canonical_monte_carlo</code>、<code>spin_monte_carlo</code>、<code>find_events</code>、<code>kinetic_monte_carlo</code>。辐照损伤的速率理论 <code>cluster_dynamics</code> 位于 <code>mdapy.simulation.rate_theory</code>。</li>
 <li><strong>材料性质</strong>是 <code>mdapy.properties</code> 中的函数，按给出的结果分组，与方法无关：<code>defects</code>、<code>elastic</code>、<code>phonons</code>、<code>transport</code>、<code>thermodynamics</code>、<code>electronic</code> 和 <code>magnetism</code>，如 <code>mdapy.properties.elastic.elastic_constants</code>。</li>
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from d36c35df9075 -->
+<!-- translated from 08fcc07711d4 -->
 
 
 

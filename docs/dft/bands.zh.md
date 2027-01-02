@@ -14,7 +14,7 @@ from mdapy.visualization import plot
 
 silicon = primitive_cell(build_crystal("diamond", 5.431, elements="Si"))
 structure = electronic_structure(silicon, DFT(500.0, kspacing=0.2, smearing="fixed"))
-structure.energies([0.5, 0.5, 0.5])  # X 处相对费米能级的 eV
+structure.energies([0.5, 0, 0])  # X 处相对费米能级的 eV
 bands = structure.band_structure("fcc", bands=8)  # Γ–X–U|K–Γ–L–W–X
 dos = structure.dos(14, bands=8)  # 晶胞每 eV 的态数，14 × 14 × 14 个波矢
 
@@ -39,9 +39,9 @@ with plot.style():
 
 - `"auto"`：用 [seekpath](https://seekpath.readthedocs.io) 根据晶体的对称性确定标准路径，适用于任何晶体。
 - `"sc"`、`"fcc"`、`"bcc"` 或 `"hexagonal"`：使用这种晶格的标准路径。晶体的取向必须与 `build_crystal` 建出的一致，晶胞是不是原胞都可以。
-- 由若干段组成的列表：自己指定路径，例如 `[[("Γ", (0, 0, 0)), ("X", (0.5, 0.5, 0.5))], ...]`，每个波矢以你所用晶胞的倒格矢为单位。
+- 由若干段组成的列表：自己指定路径，例如 `[[("Γ", (0, 0, 0)), ("X", (0.5, 0, 0))], ...]`，每个波矢以你所用晶胞的倒格矢为单位。
 
-如果从文献的表格中抄录路径，要特别小心，因为这些数值与晶胞的取法有关。在 `primitive_cell` 得到的 fcc 原胞中，X 点是 (0.5, 0.5, 0.5)，而不是教科书中的 (0.5, 0, 0.5)，因为教科书使用另一组基矢。`points` 是每条线段上的波矢数，包括两个端点。
+如果从文献的表格中抄录路径，要特别小心，因为这些数值与晶胞的取法有关。在 `primitive_cell` 得到的 fcc 原胞中，从 Γ 到 X 的直线终点是 (0.5, 0, 0)，而不是教科书中的 (0.5, 0, 0.5)，因为教科书使用另一组基矢。`points` 是每条线段上的波矢数，包括两个端点。
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
@@ -124,4 +124,4 @@ $$
 
 MDAPY 用梯形法计算这些积分，范围是 $E_F$ 和 $\mu$ 两侧各 20 $kT$。积分步长为 $kT$ 的百分之一，且不超过 1 meV。态密度每隔 2 meV 计算一个点，点与点之间用插值。
 
-<!-- translated from ab03f03a3198 -->
+<!-- translated from f5695b69a51f -->

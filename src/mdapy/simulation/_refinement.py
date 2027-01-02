@@ -86,7 +86,8 @@ def refine_structure(
         The atoms, at the density of the sample, in a box periodic in every
         direction and at least twice the cutoff across.
     potential : Calculator
-        The potential, on the processor.
+        The potential, on the processor or on a GPU, where the measured
+        scattering is then computed too, in the same precision.
     data : ScatteringData or sequence of ScatteringData
         The measured curves.
     weight : float64
@@ -134,11 +135,6 @@ def refine_structure(
     """
     if not isinstance(potential, Calculator):
         raise InvalidParameter(f"potential must be a Calculator, not {potential!r}")
-    if potential.device != "cpu":
-        raise InvalidParameter(
-            "the measured scattering is computed on the processor: take the "
-            'potential with device="cpu"'
-        )
     if temperature is None:
         raise InvalidParameter("temperature is needed, one or the first and the last")
     first, last = _temperatures(temperature)
@@ -147,7 +143,10 @@ def refine_structure(
     models = _count("models", models, 1)
     every = _count("record_every", record_every, 1)
     seed = _count("seed", seed, 0)
-    measured = MeasuredScattering(data, _positive("weight", weight), cutoff)
+    measured = MeasuredScattering(
+        data, _positive("weight", weight), cutoff, device=potential.device,
+        precision=potential.precision,
+    )  # fmt: skip
     both = Overlay([potential, measured])
     held = int(_HELD * steps) if first != last else 0
     stages = (

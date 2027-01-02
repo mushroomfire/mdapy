@@ -1,6 +1,6 @@
 # 由实测散射数据得到结构
 
-<p class="runs-on" markdown>**运行于** CPU，可与任何在 CPU 上计算的势函数一起使用</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md)，单进程 · 不支持 [LAMMPS](in-lammps.md)</p>
 
 X 射线或中子散射能测出玻璃或液体的结构因子，却不能告诉我们原子在哪里。模拟知道原子的位置，但势函数可能不准，而且模拟的冷却速度比真实样品快得多。`refine_structure` 把两者结合起来：它用势函数做分子动力学，并附加一项能量，原子的散射与实测曲线差得越远，这项能量就越高。最后得到一组结构，它们既符合测量，能量也低。
 
@@ -203,7 +203,28 @@ md.run(200, ensemble="nvt", temperature=300.0)
 relaxed = minimize(md.system, both, max_force=0.05).system
 ```
 
-维里是完整的，所以也可以使用[恒压器](ensembles.md)。MDAPY 的 GPU 部分和 LAMMPS 引擎不支持测量数据：势函数在 GPU 上时，`Overlay` 会拒绝计算。
+维里是完整的，所以也可以使用[恒压器](ensembles.md)。LAMMPS 引擎和[多进程模拟](processes.md)都不支持测量数据。
+
+## 在 GPU 上 { #on-the-gpu }
+
+给 `refine_structure` 一个设了 `device="cuda"` 的势函数，整个模拟就在 NVIDIA 或 AMD GPU 上运行，散射的计算也在其中。如果自己写 `Overlay`，两部分都要放在 GPU 上：
+
+<!-- skip-test -->
+```python
+potential = EAM.zhou(["Zr", "Cu"], device="cuda")
+measured = MeasuredScattering([xray, neutron], weight=0.1, device="cuda")
+both = Overlay([potential, measured])
+```
+
+势函数必须是 [`Overlay` 在 GPU 上能够叠加的](potentials/overlay.md#how-it-acts)，而且要写明元素：`LennardJones({"Cu": (0.4, 2.3)}, 4.0)` 可以，`LennardJones((0.4, 2.3), 4.0)` 不行。MIRAP 目前还不能在这里使用。
+
+下表是 Zr-Cu-Al 玻璃每一步的时间，单位是 ms。势函数为 EAM，数据是两条各 291 个点的曲线，截断半径为 15 Å。处理器用的是 Xeon E5-2698 v4 的 6 个线程，GPU 是 NVIDIA V100，用混合精度。加上数据后，V100 用双精度的时间大约是混合精度的 1.1 到 1.2 倍。
+
+| 原子数 | 处理器，只有 EAM | 处理器，加上数据 | V100，只有 EAM | V100，加上数据 |
+|---|---|---|---|---|
+| 10,976 | 18.4 | 86.4 | 0.44 | 2.56 |
+| 87,808 | 157 | 720 | 0.88 | 15.8 |
+| 351,232 | | | 3.57 | 63.3 |
 
 ## 参数 { #parameters }
 
@@ -212,7 +233,7 @@ relaxed = minimize(md.system, both, max_force=0.05).system
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `system` | `System` | | | 起始结构，含 `element` 列 |
-| `potential` | `Calculator` | | | 势函数，在 CPU 上计算 |
+| `potential` | `Calculator` | | | 势函数，在 CPU 或 [GPU](#on-the-gpu) 上计算 |
 | `data` | `ScatteringData` 或其序列 | | | 测量曲线 |
 | `weight` | float64 | | eV/atom | 数据的[权重](#choosing-the-weight)，必须为正 |
 | `temperature` | float64 或 (float64, float64) | | K | 一个温度，或者起始温度和最终温度：先在起始温度运行十分之一的步数，其余步数均匀降温 |
@@ -225,7 +246,7 @@ relaxed = minimize(md.system, both, max_force=0.05).system
 | `log` | str、路径或流 | `None` | | 同时把记录写到这里；已有的文件会被覆盖 |
 | `progress`、`cancel` | | `None` | | 见[进度与取消](../structures/parallelism.md) |
 
-`MeasuredScattering(data, weight, cutoff=15.0)` 有同样的三个参数。这里 `weight` 可以为 0，表示只做比较。
+`MeasuredScattering(data, weight, cutoff=15.0, *, device="cpu", precision=None)` 有同样的三个参数。这里 `weight` 可以为 0，表示只做比较。`device` 和 `precision` 的含义见[GPU 上的势函数](gpu.md#potentials)。
 
 `ScatteringData(q, s, *, radiation, error, weights=None, scale=False, offset=False, q_damp=None)`：
 
@@ -275,7 +296,7 @@ relaxed = minimize(md.system, both, max_force=0.05).system
 
 ## 错误 { #errors }
 
-以下情况抛出 `InvalidParameter`：参数超出范围；盒子不是每个方向都有周期性，或宽度小于 `cutoff` 的两倍；S(q) 的点太稀疏；可比较的点少于 10 个；势函数在 GPU 上。体系没有元素时抛出 `MissingProperty`。拟合得到的比例系数不为正时抛出 `CalculationFailed`，这说明结构与数据毫无相似之处；模拟崩溃时也会抛出它。
+以下情况抛出 `InvalidParameter`：参数超出范围；盒子不是每个方向都有周期性，或宽度小于 `cutoff` 的两倍；S(q) 的点太稀疏；可比较的点少于 10 个；GPU 上的势函数不能与数据叠加。体系没有元素时抛出 `MissingProperty`。拟合得到的比例系数不为正时抛出 `CalculationFailed`，这说明结构与数据毫无相似之处；模拟崩溃时也会抛出它。
 
 ## 方法 { #the-method }
 
@@ -302,4 +323,4 @@ $$
 !!! quote "请引用"
     [Tóth 和 Baranyai (2001)](../reference/references.md#toth2001) 与 [Zarrouk 和 Caro (2025)](../reference/references.md#zarrouk2025)。
 
-<!-- translated from 893d37c17653 -->
+<!-- translated from 1db07a990935 -->

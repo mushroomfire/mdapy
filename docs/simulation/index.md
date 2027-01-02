@@ -202,7 +202,7 @@ The page of each feature says more, for example whether it runs on many processe
   run. `Switch` · *processor · GPU*
 - **[Structures from measured scattering](structure-refinement.md)** Find structures of a glass or a
   liquid that agree with a measured S(q) or G(r) and have a low energy. `refine_structure`,
-  `MeasuredScattering` · *processor*
+  `MeasuredScattering` · *processor · GPU*
 
 </div>
 

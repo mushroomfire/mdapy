@@ -98,13 +98,14 @@ receive only the pairs within theirs.
 must have the same elements in the same order. A [`SpinHamiltonian`](../spin-lattice.md) has
 no elements and can be added to any of them. [D3](d3.md) needs `elements=` with the same
 elements in the same order. It finds its pairs itself, so its cutoff does not make the
-neighbor list longer. [MIRAP](mirap.md) cannot be part of a sum on the GPU.
+neighbor list longer. [Measured scattering](../structure-refinement.md) does the same, and it
+takes the elements from the potential beside it. [MIRAP](mirap.md) cannot be part of a sum on the GPU.
 
 **On many processes.** If all calculators are potentials of MDAPY with the same elements in
 the same order, each is [split](../processes.md) as it would be alone, with ghosts within
 the largest cutoff. Otherwise each process computes its atoms and their ghosts as a whole.
 For a many-body potential the ghosts then reach twice the cutoff. Molecular dynamics with a
-sum that contains [D3](d3.md), a `SpinHamiltonian`, `Springs`, or a calculator that is
+sum that contains [D3](d3.md), measured scattering, a `SpinHamiltonian`, `Springs`, or a calculator that is
 neither a potential of MDAPY nor a [`Torch`](torch.md) model runs on one process only.
 
 **In LAMMPS.** To use a sum in LAMMPS, write `pair_style hybrid/overlay` in a

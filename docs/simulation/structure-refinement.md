@@ -1,6 +1,6 @@
 # Structures from measured scattering
 
-<p class="runs-on" markdown>**Runs on** the processor, with any potential that computes on the processor</p>
+<p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md), in one process · not [LAMMPS](in-lammps.md)</p>
 
 X-ray or neutron scattering measures the structure factor of a glass or a liquid, but not where
 its atoms are. A simulation knows where the atoms are, but its potential may be wrong and it
@@ -268,8 +268,34 @@ md.run(200, ensemble="nvt", temperature=300.0)
 relaxed = minimize(md.system, both, max_force=0.05).system
 ```
 
-The virial is complete, so a [barostat](ensembles.md) works as well. In the GPU part of MDAPY and in the
-LAMMPS engine the measured data are not available: an `Overlay` refuses a potential on the GPU.
+The virial is complete, so a [barostat](ensembles.md) works as well. Neither the LAMMPS engine nor a
+[run on many processes](processes.md) takes measured data.
+
+## On the GPU { #on-the-gpu }
+
+Give `refine_structure` a potential with `device="cuda"`, and the whole run moves to an NVIDIA or AMD GPU,
+the scattering included. In an `Overlay` of your own, both parts need the device:
+
+<!-- skip-test -->
+```python
+potential = EAM.zhou(["Zr", "Cu"], device="cuda")
+measured = MeasuredScattering([xray, neutron], weight=0.1, device="cuda")
+both = Overlay([potential, measured])
+```
+
+The potential must be one that an [`Overlay` takes on the GPU](potentials/overlay.md#how-it-acts), and it
+must name its elements. `LennardJones({"Cu": (0.4, 2.3)}, 4.0)` does, `LennardJones((0.4, 2.3), 4.0)`
+does not. MIRAP cannot be used there yet.
+
+The time of a step in ms for a Zr-Cu-Al glass with an EAM potential, two curves of 291 points and a cutoff
+of 15 Å, on 6 threads of a Xeon E5-2698 v4 and on an NVIDIA V100 in mixed precision. In double precision the
+V100 takes about 1.1 to 1.2 times as long with the data.
+
+| Atoms | Processor, EAM alone | Processor, with the data | V100, EAM alone | V100, with the data |
+|---|---|---|---|---|
+| 10,976 | 18.4 | 86.4 | 0.44 | 2.56 |
+| 87,808 | 157 | 720 | 0.88 | 15.8 |
+| 351,232 | | | 3.57 | 63.3 |
 
 ## Parameters { #parameters }
 
@@ -278,7 +304,7 @@ LAMMPS engine the measured data are not available: an `Overlay` refuses a potent
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `system` | `System` | | | the atoms to start from, with an `element` column |
-| `potential` | `Calculator` | | | the potential, on the processor |
+| `potential` | `Calculator` | | | the potential, on the processor or [on the GPU](#on-the-gpu) |
 | `data` | `ScatteringData` or a sequence | | | the measured curves |
 | `weight` | float64 | | eV/atom | the [weight](#choosing-the-weight) of the data, positive |
 | `temperature` | float64 or (float64, float64) | | K | one temperature, or the first and the last: then a tenth of the steps at the first, and even cooling in the others |
@@ -291,8 +317,9 @@ LAMMPS engine the measured data are not available: an `Overlay` refuses a potent
 | `log` | str, path or stream | `None` | | where the records are also written; a file is overwritten |
 | `progress`, `cancel` | | `None` | | see [Progress and cancellation](../structures/parallelism.md) |
 
-`MeasuredScattering(data, weight, cutoff=15.0)` takes the same three parameters. Here `weight` may be
-0, to compare only.
+`MeasuredScattering(data, weight, cutoff=15.0, *, device="cpu", precision=None)` takes the same three
+parameters. Here `weight` may be 0, to compare only. `device` and `precision` are those of the
+[potentials on the GPU](gpu.md#potentials).
 
 `ScatteringData(q, s, *, radiation, error, weights=None, scale=False, offset=False, q_damp=None)`:
 
@@ -346,7 +373,7 @@ Each `FittedScattering` contains only the points that are compared:
 
 `InvalidParameter` is raised when a parameter is out of range, when the box is not periodic
 in every direction or is narrower than twice `cutoff`, when the points of S(q) are too far apart, when fewer than
-10 points can be compared, and when the potential is on the GPU. `MissingProperty` is raised when
+10 points can be compared, and when a potential on the GPU cannot be added to the data. `MissingProperty` is raised when
 the system has no elements. `CalculationFailed` is raised when a fitted scale is not positive, which
 means that the structure does not resemble the data at all, and when a run breaks down.
 

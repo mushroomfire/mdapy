@@ -134,6 +134,36 @@ def test_one_temperature(case):
     assert result.records["step"].to_list() == [0, 10, 20]
 
 
+def test_on_the_gpu(case, monkeypatch):
+    """The data follow the potential to the device, here a stand-in, and make
+    the same models there."""
+    from mdapy.calculators import _gpu
+
+    from calculators.gpu_stand_in import stand_in
+
+    module = stand_in()
+    monkeypatch.setattr(_gpu, "cuda", lambda: module)
+    _, liquid, _, data, _ = case
+    found = [
+        refine_structure(
+            liquid,
+            LennardJones({"Cu": (0.06, 2.5)}, 5.5, shift=True, device=device),
+            data,
+            weight=0.02,
+            temperature=300.0,
+            steps=20,
+            models=1,
+            cutoff=CUTOFF,
+            record_every=10,
+        )
+        for device in ("cpu", "cuda")
+    ]
+    places = [f.systems[0]["positions"] for f in found]
+    np.testing.assert_allclose(*places, atol=1e-8)
+    misfits = [f.records["misfit"].to_numpy() for f in found]
+    np.testing.assert_allclose(*misfits, rtol=1e-8)
+
+
 def test_what_is_refused(case):
     _, liquid, wrong, data, _ = case
     options = {
@@ -150,13 +180,6 @@ def test_what_is_refused(case):
     with pytest.raises(InvalidParameter, match="Calculator"):
         refine_structure(liquid, 3, data, **options)
 
-    class Elsewhere(LennardJones):
-        device = "cuda"
-
-    there = Elsewhere((0.06, 2.5), 5.5)
-    there.device = "cuda"
-    with pytest.raises(InvalidParameter, match="processor"):
-        refine_structure(liquid, there, data, **options)
     token = CancelToken()
     token.cancel()
     with pytest.raises(Cancelled):

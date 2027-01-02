@@ -18,6 +18,8 @@
 #include <array>
 #include <cstdint>
 #include <span>
+#include <stdexcept>
+#include <string>
 #include <vector>
 
 #include "core/parallel.h"
@@ -32,6 +34,11 @@ struct PairCounts {
     double unit;
 };
 
+// The number of binary digits after the point that terms up to largest, count
+// of them at most, may have in sums of whole numbers, which then stay below
+// 2^62.
+int scattering_digits(double largest, std::int64_t count);
+
 // The atoms sorted into cells, which find each pair closer than the cutoff
 // once. A pair of the species a and b belongs to the channel of (a, b), 0 to
 // types (types + 1) / 2 - 1 in the order (0, 0), (0, 1), ..., (1, 1), ...
@@ -40,7 +47,7 @@ public:
     // positions: n x 3; matrix: 3 x 3, rows a, b, c; origin: 3; species: n,
     // from 0 to types - 1. Knot k of each channel lies at (k - 1) cutoff /
     // intervals, k from 0 to intervals + 2. The box is periodic along every
-    // direction; throws std::invalid_argument for one thinner than twice the
+    // direction; throws NotScattering for one thinner than twice the
     // cutoff.
     ScatteringPairs(std::span<const double> positions, std::span<const std::int32_t> species,
                     int types, const double* matrix, const double* origin, double cutoff,
@@ -95,5 +102,64 @@ void project(std::span<const double> kernel, std::span<const double> weights,
 void project_back(std::span<const double> kernel, std::span<const double> weights,
                   std::span<const double> row, std::int64_t rows, std::int64_t columns,
                   std::int64_t channels, std::span<double> out, const Control& control = {});
+
+// A structure that has nothing in common with the measurement: a fitted factor
+// that is not positive.
+class NothingInCommon : public std::runtime_error {
+public:
+    using std::runtime_error::runtime_error;
+};
+
+// A system whose scattering cannot be compared: a box thinner than twice the
+// cutoff, or an element without a weight.
+class NotScattering : public std::invalid_argument {
+public:
+    using std::invalid_argument::invalid_argument;
+};
+
+// The factor and the constant that bring a model nearest to what it is
+// compared with, each point in units of its error; those not fitted 1 and 0.
+struct ScatteringFit {
+    double scale = 1.0;
+    double offset = 0.0;
+};
+
+// A measured curve made ready for a cutoff (calculators/_scattering.py), M of
+// its points compared with the model.
+struct ScatteringCurve {
+    std::string name;              // for messages
+    std::vector<double> uniform;   // (Q,): what a uniform density of 1 adds to S at each q
+    std::vector<std::int64_t> used;  // (M,): of an S(q), the q compared
+    std::vector<double> transform;   // (M, Q): of a G(r), its transform of S(q) - 1; else empty
+    std::vector<double> target;    // (M,)
+    std::vector<double> error;     // (M,), positive
+    bool scale = false, offset = false;  // whether each is fitted
+
+    std::int64_t points() const { return static_cast<std::int64_t>(target.size()); }
+};
+
+// Throws NothingInCommon for a fitted factor that is not positive.
+ScatteringFit fit_scattering(const ScatteringCurve& curve, std::span<const double> model);
+
+// The energy of the curves, and its part of the pressure times the volume that
+// comes with the uniform density.
+struct ScatteringEnergy {
+    double energy = 0.0;
+    double uniform = 0.0;
+};
+
+// pairs: what the pairs add to S at each q, curve after curve; by_q: the
+// derivative of the energy with each of them. each: the weight times the
+// number of atoms, over that of the points of all curves.
+ScatteringEnergy scattering_energy(std::span<const ScatteringCurve> curves,
+                                   std::span<const double> pairs, double density, double each,
+                                   std::span<double> by_q);
+
+// What a pair of each two elements weighs in S at each q, both its orders
+// counted: out[i, c] (rows x channels) of the weights of the elements
+// (rows x elements) and the numbers of their atoms. Throws
+// NotScattering where the mean weight of the atoms is zero.
+void scattering_pair_weights(std::span<const double> elements,
+                             std::span<const std::int64_t> numbers, std::span<double> out);
 
 }  // namespace mdapy::calculators

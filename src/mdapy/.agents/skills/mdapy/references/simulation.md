@@ -132,7 +132,7 @@ Controls go in `controls=[...]` of `md.run`, from `mdapy.simulation.controls`.
 | two-temperature model (laser, cascades) | `TwoTemperature` | processor, GPU; LAMMPS with limits | `simulation/two-temperature.md` |
 | growth of films, sputtering | `Deposit` | processor, GPU; not LAMMPS | `simulation/deposition.md` |
 | spins and lattice | `SpinHamiltonian` with `SpinLangevin` | processor, GPU; one process, not LAMMPS | `simulation/spin-lattice.md` |
-| structures of a glass from measured S(q) or G(r) (hybrid reverse Monte Carlo) | `refine_structure`, `StructureRefinementResult`; `MeasuredScattering` with `ScatteringData` in an `Overlay` | processor; not LAMMPS | `simulation/structure-refinement.md` |
+| structures of a glass from measured S(q) or G(r) (hybrid reverse Monte Carlo) | `refine_structure`, `StructureRefinementResult`; `MeasuredScattering` with `ScatteringData` in an `Overlay` | processor, GPU; one process, not LAMMPS | `simulation/structure-refinement.md` |
 | switch between two potentials (free energy) | `Switch` | processor, GPU; not LAMMPS | `simulation/switching.md` |
 | shocks: piston; Hugoniostat; MSST | `Wall`; `ensemble="nphug"`; `ensemble="msst"` | processor, GPU, LAMMPS | `simulation/shock.md` |
 

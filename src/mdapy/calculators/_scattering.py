@@ -14,6 +14,7 @@ numbers of pairs shared between the knots of B-splines, so that the forces are
 those of pair potentials on the same knots (src/cpp/calculators/scattering.h)."""
 
 import math
+import threading
 import warnings
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -22,6 +23,7 @@ from typing import Any
 import numpy as np
 
 from mdapy import _core
+from mdapy.calculators import _gpu
 from mdapy.calculators._base import (
     Calculator,
     CalculatorResult,
@@ -30,7 +32,7 @@ from mdapy.calculators._base import (
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.elements import SYMBOLS
-from mdapy.errors import CalculationFailed, InvalidParameter, MissingProperty
+from mdapy.errors import InvalidParameter, MissingProperty
 from mdapy.neighbor import NeighborList
 
 _native = _core.calculators
@@ -46,6 +48,9 @@ _PDF_STEP = 0.05
 # G(r), which is compared below it only
 _PDF_MARGIN = 1.0
 _LEAST_POINTS = 10
+# it finds its pairs itself on the GPU too, where the list, which sorts the
+# atoms, needs no more than this, in Å
+_DEVICE_LIST = 1.0
 # a fitted scale this far from 1 is no error of a normalization
 _SCALE_TOLERANCE = 0.05
 # S(q) that changes by more than this part of its range over the first
@@ -355,7 +360,6 @@ class _Set:
                 f"only {int(self.used.sum())} points of {data!r} can be compared "
                 f"with a cutoff of {cutoff:g} Å"
             )
-        self.__ones = np.ones((int(self.used.sum()), 1))
         # what a pair at each knot adds to S(q), on knots beyond both ends,
         # where the function goes on
         margin = 24
@@ -375,6 +379,18 @@ class _Set:
             * _debye_kernel(self.q, r, _window(data, r, cutoff))
             @ _simpson(points, r[1])
         )
+        # all that turns the sums over pairs at each q into the energy
+        self.curve = (
+            repr(data),
+            np.ascontiguousarray(self.uniform),
+            np.flatnonzero(self.used).astype(np.int64),
+            None if self.transform is None else np.ascontiguousarray(self.transform),
+            np.ascontiguousarray(self.target[self.used]),
+            np.ascontiguousarray(data.error[self.used]),
+            data.scale,
+            data.offset,
+        )
+        self.native = _native.ScatteringCurve(*self.curve)
         self.__weights: dict[str, np.ndarray] = {}
 
     def __leave_out_start(self, cutoff: float) -> None:
@@ -392,71 +408,39 @@ class _Set:
             stacklevel=4,
         )
 
+    def weight_of(self, element: str) -> np.ndarray:
+        """What an atom of an element weighs at each q."""
+        from mdapy.analysis._scattering import _scattering_weight
+
+        if element not in self.__weights:
+            self.__weights[element] = np.broadcast_to(
+                _scattering_weight(
+                    element, self.q, self.data.radiation, self.data.weights
+                ),
+                self.q.shape,
+            )
+        return self.__weights[element]
+
     def pair_weights(self, elements: Sequence[str], counts: np.ndarray) -> np.ndarray:
         """What a pair of each two elements weighs in S(q) at each q, both its
         orders counted: (len(q), channels)."""
-        from mdapy.analysis._scattering import _scattering_weight
+        each = np.stack([self.weight_of(e) for e in elements], axis=1)
+        return _native.scattering_pair_weights(each, counts)
 
-        for e in elements:
-            if e not in self.__weights:
-                self.__weights[e] = np.broadcast_to(
-                    _scattering_weight(
-                        e, self.q, self.data.radiation, self.data.weights
-                    ),
-                    self.q.shape,
-                )
-        each = [self.__weights[e] for e in elements]
-        total = sum(c * w for c, w in zip(counts, each))
-        if (total == 0).any():
-            raise InvalidParameter("the mean weight of the atoms is zero")
-        norm = 2.0 * counts.sum() / total**2
-        return np.stack(
-            [norm * a * b for i, a in enumerate(each) for b in each[i:]], axis=1
-        )
-
-    def model(
-        self, weights: np.ndarray, pairs: np.ndarray, density: float
-    ) -> np.ndarray:
-        """The S(q) of the pairs, or their G(r), at the points that count."""
-        less = _native.project(self.kernel, weights, pairs) - density * self.uniform
+    def model(self, pairs: np.ndarray, density: float) -> np.ndarray:
+        """The S(q), or the G(r), at the points that count, from what the
+        pairs add to S at each q."""
+        less = pairs - density * self.uniform
         if self.transform is None:
             return 1.0 + less[self.used]
-        return _native.project(self.transform, self.__ones, less[None, :])
-
-    def by_q(self, slope: np.ndarray) -> np.ndarray:
-        """The derivatives of a sum with S at each q, from those with the
-        model at the points that count."""
-        if self.transform is None:
-            out = np.zeros(len(self.q))
-            out[self.used] = slope
-            return out
-        return _native.project_back(self.transform, self.__ones, slope)[0]
+        ones = np.ones((len(self.transform), 1))
+        return _native.project(self.transform, ones, less[None, :])
 
     def fit(self, model: np.ndarray) -> tuple[float, float, np.ndarray]:
         """The factor and the constant that bring the model, at the points that
         count, nearest to the data, and what then is left, in errors."""
-        error = self.data.error[self.used]
-        target = self.target[self.used]
-        a, b = 1.0, 0.0
-        if self.data.scale and self.data.offset:
-            w = 1.0 / error**2
-            w = w / w.sum()
-            mx, my = w @ model, w @ target
-            spread = w @ (model - mx) ** 2
-            a = float(w @ ((model - mx) * (target - my)) / spread) if spread else 0.0
-            b = float(my - a * mx)
-        elif self.data.scale:
-            x = model / error
-            a = float(x @ (target / error) / (x @ x)) if x.any() else 0.0
-        elif self.data.offset:
-            w = 1.0 / error**2
-            b = float(w @ (target - model) / w.sum())
-        if self.data.scale and not a > 0.0:
-            raise CalculationFailed(
-                f"the fitted scale of {self.data!r} is {a:.3g}: the structure has "
-                "nothing in common with the measurement; leave the scale out until "
-                "it has"
-            )
+        a, b = _native.fit_scattering(self.native, model)
+        target, error = self.curve[4], self.curve[5]
         return a, b, (a * model + b - target) / error
 
 
@@ -548,6 +532,12 @@ class MeasuredScattering(Calculator):
     cutoff : float64, optional
         The longest distance in Å of the pairs that count, at most half the
         box across each pair of its faces. Default 15.
+    device : {"cpu", "cuda"}, optional
+        Where to compute: on the processor or on a GPU, NVIDIA or AMD. An
+        ``Overlay`` needs its potential there too. Default "cpu".
+    precision : {"mixed", "double"}, optional
+        On the GPU, "mixed" computes each pair in single precision and adds in
+        double. Default "mixed" on the GPU, "double" on the processor.
 
     Attributes
     ----------
@@ -559,19 +549,27 @@ class MeasuredScattering(Calculator):
         The cutoff given in Å.
     cutoff : float64
         0: it finds its pairs itself and takes no neighbor list.
+    device, precision : str
+        As given.
     """
 
     implemented = frozenset({"energy", "forces", "virial"})
     _concurrent = True
     # it uses no list, so the potential beside it gets the one it takes
     _takes_wider_lists = True
+    # in an Overlay on the GPU it counts the atoms by the species of the other
+    _any_species = True
 
     def __init__(
         self,
         data: ScatteringData | Sequence[ScatteringData],
         weight: float,
         cutoff: float = 15.0,
+        *,
+        device: str = "cpu",
+        precision: str | None = None,
     ):
+        self.device, self.precision = _gpu.resolve(device, precision)
         given = (data,) if isinstance(data, ScatteringData) else data
         sets = tuple(given) if isinstance(given, Iterable) else (given,)
         if not all(isinstance(d, ScatteringData) for d in sets):
@@ -598,16 +596,80 @@ class MeasuredScattering(Calculator):
         self.__intervals = math.ceil(self.pair_cutoff * largest / _KNOTS_PER_Q)
         self.__sets = tuple(_Set(d, self.pair_cutoff, self.__intervals) for d in sets)
         self.__points = sum(int(s.used.sum()) for s in self.__sets)
+        # the sets have their rows of q one after the other
+        ends = np.cumsum([len(s.q) for s in self.__sets])
+        self.__rows = [slice(e - len(s.q), e) for s, e in zip(self.__sets, ends)]
+        self.__lock = threading.Lock()
+        self.__devices: dict[tuple[str, ...], _gpu.OnDevice] = {}
+        self.__double: MeasuredScattering | None = None
+        if self.device == "cuda":
+            _gpu.cuda()  # raises now where there is none
 
     def __repr__(self) -> str:
         return (
             f"MeasuredScattering({list(self.data)!r}, weight={self.weight!r}, "
-            f"cutoff={self.pair_cutoff!r})"
+            f"cutoff={self.pair_cutoff!r}"
+            + (
+                f", device='cuda', precision={self.precision!r})"
+                if self.device == "cuda"
+                else ")"
+            )
         )
 
-    def __pairs(self, system: System) -> tuple[Any, np.ndarray, list[np.ndarray]]:
-        """The search of the pairs of a system, their numbers at each knot, and
-        what they weigh in each curve."""
+    def _in_double(self) -> "MeasuredScattering":
+        if self.precision == "double":
+            return self
+        if self.__double is None:
+            self.__double = MeasuredScattering(
+                self.data, self.weight, self.pair_cutoff, device=self.device,
+                precision="double",
+            )  # fmt: skip
+        return self.__double
+
+    def _for_elements(self, elements: tuple[str, ...]) -> _gpu.OnDevice:
+        """This calculator on the GPU for atoms whose species count these
+        elements, in their order."""
+        with self.__lock:
+            if elements not in self.__devices:
+
+                def weight(s: _Set, element: str) -> np.ndarray:
+                    try:
+                        return s.weight_of(element)
+                    except (InvalidParameter, MissingProperty):
+                        # refused when there are atoms of it
+                        return np.full(len(s.q), np.nan)
+
+                made = _gpu.cuda().make_scattering(
+                    list(elements),
+                    np.ascontiguousarray(
+                        np.concatenate([s.kernel for s in self.__sets])
+                    ),
+                    np.concatenate(
+                        [
+                            np.stack([weight(s, e) for e in elements], axis=1)
+                            for s in self.__sets
+                        ]
+                    ),
+                    [s.curve for s in self.__sets],
+                    self.pair_cutoff,
+                    self.weight / self.__points,
+                    self.precision,
+                )
+                self.__devices[elements] = _gpu.OnDevice(made, _DEVICE_LIST)
+            return self.__devices[elements]
+
+    @property
+    def _on_device(self) -> _gpu.OnDevice | None:
+        """This calculator alone on the GPU, the species the atomic numbers."""
+        return None if self.device == "cpu" else self._for_elements(SYMBOLS)
+
+    def _species(self, system: System) -> np.ndarray:
+        """On the GPU, the atomic number of each atom."""
+        return _element_indices(system, SYMBOLS, "measured scattering")
+
+    def __check(self, system: System) -> tuple[tuple[str, ...], np.ndarray]:
+        """Refuses a system whose scattering cannot be compared; its elements
+        and the numbers of their atoms."""
         if not len(system):
             raise InvalidParameter("a system without atoms scatters nothing")
         box = system.box
@@ -628,7 +690,18 @@ class MeasuredScattering(Calculator):
         )
         present = np.flatnonzero(numbers)
         elements = tuple(SYMBOLS[z] for z in present)
-        weights = [s.pair_weights(elements, numbers[present]) for s in self.__sets]
+        for s in self.__sets:
+            for e in elements:
+                s.weight_of(e)  # raises for one that has none
+        return elements, numbers[present]
+
+    def __pairs(
+        self, system: System, elements: tuple[str, ...], numbers: np.ndarray
+    ) -> tuple[Any, np.ndarray, list[np.ndarray]]:
+        """The search of the pairs of a system, what they add to S at each q,
+        set after set, and what they weigh in each."""
+        box = system.box
+        weights = [s.pair_weights(elements, numbers) for s in self.__sets]
         pairs = _native.scattering_pairs(
             np.ascontiguousarray(system["positions"]),
             _element_indices(system, elements, "measured scattering"),
@@ -639,7 +712,11 @@ class MeasuredScattering(Calculator):
             self.__intervals,
         )
         counts, unit = pairs.histogram()
-        return pairs, counts * unit, weights
+        shared = counts * unit
+        each = [
+            _native.project(s.kernel, w, shared) for s, w in zip(self.__sets, weights)
+        ]
+        return pairs, np.concatenate(each), weights
 
     def compute(
         self,
@@ -671,26 +748,26 @@ class MeasuredScattering(Calculator):
             When a fitted scale is not positive.
         """
         wanted = self._check_properties(properties)
-        pairs, numbers, weights = self.__pairs(system)
+        present = self.__check(system)
+        if self.device == "cuda":
+            on = self._on_device
+            return on.compute(system, self._species(system), wanted)
+        pairs, by_pairs, weights = self.__pairs(system, *present)
         volume = float(system.box.volume)
-        density = len(system) / volume
-        each = self.weight * len(system) / self.__points
-        energy, pressure = 0.0, 0.0
-        splines = np.zeros_like(numbers)
-        for s, w in zip(self.__sets, weights):
-            a, _, left = s.fit(s.model(w, numbers, density))
-            energy += 0.5 * each * float(left @ left)
-            # the factor and the constant make the energy least, so that it
-            # does not change with them to first order
-            slope = each * a * left / s.data.error[s.used]
-            by_q = s.by_q(slope)
-            splines += _native.project_back(s.kernel, w, by_q)
-            # the uniform part is as the inverse of the volume
-            pressure -= density * float(by_q @ s.uniform)
+        energy, uniform, by_q = _native.scattering_energy(
+            [s.native for s in self.__sets],
+            by_pairs,
+            len(system) / volume,
+            self.weight * len(system) / self.__points,
+        )
         forces = virial = None
         if wanted & {"forces", "virial"}:
+            splines = sum(
+                _native.project_back(s.kernel, w, by_q[rows])
+                for s, w, rows in zip(self.__sets, weights, self.__rows)
+            )
             forces, virial = pairs.forces(splines, len(system))
-            virial = virial + pressure * np.eye(3)
+            virial = virial + uniform * np.eye(3)
         return CalculatorResult(
             energy=energy, forces=forces, virial=virial, volume=volume
         )
@@ -698,11 +775,18 @@ class MeasuredScattering(Calculator):
     def __evaluate(self, system: System) -> tuple[list[np.ndarray], list[float], float]:
         """The curves of a system at the points that count, their sums of
         squared differences in errors, and the energy."""
-        _, numbers, weights = self.__pairs(system)
+        present = self.__check(system)
+        if self.device == "cuda":
+            on = self._on_device
+            with self.__lock:  # the sums are those of the last computation
+                on.compute(system, self._species(system), {"energy"})
+                by_pairs = on.potential.sums()
+        else:
+            by_pairs = self.__pairs(system, *present)[1]
         density = len(system) / float(system.box.volume)
         curves, sums = [], []
-        for s, w in zip(self.__sets, weights):
-            curves.append(s.model(w, numbers, density))
+        for s, rows in zip(self.__sets, self.__rows):
+            curves.append(s.model(by_pairs[rows], density))
             left = s.fit(curves[-1])[2]
             sums.append(float(left @ left))
         each = self.weight * len(system) / self.__points

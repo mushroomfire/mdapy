@@ -6,8 +6,10 @@
 #include "calculators/scattering.h"
 
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <cmath>
+#include <cstdio>
 #include <memory>
 #include <mutex>
 #include <numeric>
@@ -81,16 +83,14 @@ std::vector<std::int64_t> channel_table(int types) {
     return table;
 }
 
-// The number of binary digits after the point that terms up to largest, count
-// of them at most, may have in sums of whole numbers.
-int digits(double largest, std::int64_t count) {
+}  // namespace
+
+int scattering_digits(double largest, std::int64_t count) {
     int exponent = 0;  // largest < 2^exponent
     std::frexp(largest, &exponent);
     const int terms = std::bit_width(static_cast<std::uint64_t>(count));  // count < 2^terms
     return std::min(kFinestBits, kSumBits - 1 - terms) - exponent;
 }
-
-}  // namespace
 
 // Up to kPairs pairs of an atom with the atoms of a row of cells: their slots,
 // the vectors to them and the squared lengths.
@@ -120,7 +120,7 @@ ScatteringPairs::ScatteringPairs(std::span<const double> positions,
     for (int d = 0; d < 3; ++d) {
         const double thickness = frame_.thickness[d];
         if (thickness < 2.0 * cutoff * (1.0 - 1e-12)) {
-            throw std::invalid_argument("the box is thinner than twice the cutoff");
+            throw NotScattering("the box is thinner than twice the cutoff");
         }
         // no more cells than atoms along a direction: an empty box of any
         // size has few
@@ -289,7 +289,7 @@ PairCounts ScatteringPairs::histogram(const Control& control) const {
     const std::int64_t width = knots();
     const double inverse = intervals_ / cutoff_;
     // the four weights of a pair sum to 1, none above 2/3
-    const int bits = digits(1.0, most_pairs_);
+    const int bits = scattering_digits(1.0, most_pairs_);
     const double scale = std::ldexp(1.0, bits);
     Sums sums(static_cast<std::size_t>(channels() * width));
     parallel_for(
@@ -351,7 +351,7 @@ void ScatteringPairs::forces(std::span<const double> splines, std::span<double> 
         }
     }
     if (!std::isfinite(largest)) throw std::invalid_argument("the pair potentials are not finite");
-    const int bits = digits(largest, most_pairs_);
+    const int bits = scattering_digits(largest, most_pairs_);
     const double scale = std::ldexp(1.0, bits), unit = std::ldexp(1.0, -bits);
     // the force on each slot, and that across each image of the box
     const auto n = static_cast<std::size_t>(atoms_);
@@ -509,6 +509,114 @@ void project_back(std::span<const double> kernel, std::span<const double> weight
             }
         },
         control);
+}
+
+ScatteringFit fit_scattering(const ScatteringCurve& curve, std::span<const double> model) {
+    const auto points = static_cast<std::size_t>(curve.points());
+    if (model.size() != points || curve.error.size() != points) {
+        throw std::invalid_argument("inconsistent sizes of a scattering fit");
+    }
+    ScatteringFit fit;
+    if (!curve.scale && !curve.offset) return fit;
+    // the sums over the points, each weighed by 1 / error²
+    double total = 0.0, mx = 0.0, my = 0.0;
+    for (std::size_t i = 0; i < points; ++i) {
+        const double w = 1.0 / (curve.error[i] * curve.error[i]);
+        total += w;
+        mx += w * model[i];
+        my += w * curve.target[i];
+    }
+    mx /= total;
+    my /= total;
+    if (curve.scale) {
+        // without a constant, about zero instead of the means
+        const double x0 = curve.offset ? mx : 0.0, y0 = curve.offset ? my : 0.0;
+        double xx = 0.0, xy = 0.0;
+        for (std::size_t i = 0; i < points; ++i) {
+            const double w = 1.0 / (curve.error[i] * curve.error[i]);
+            xx += w * (model[i] - x0) * (model[i] - x0);
+            xy += w * (model[i] - x0) * (curve.target[i] - y0);
+        }
+        fit.scale = xx > 0.0 ? xy / xx : 0.0;
+        if (!(fit.scale > 0.0)) {
+            std::array<char, 32> number{};
+            std::snprintf(number.data(), number.size(), "%.3g", fit.scale);
+            throw NothingInCommon("the fitted scale of " + curve.name + " is " + number.data() +
+                                  ": the structure has nothing in common with the measurement; "
+                                  "leave the scale out until it has");
+        }
+    }
+    if (curve.offset) fit.offset = my - fit.scale * mx;
+    return fit;
+}
+
+ScatteringEnergy scattering_energy(std::span<const ScatteringCurve> curves,
+                                   std::span<const double> pairs, double density, double each,
+                                   std::span<double> by_q) {
+    std::size_t rows = 0;
+    for (const ScatteringCurve& curve : curves) rows += curve.uniform.size();
+    if (pairs.size() != rows || by_q.size() != rows) {
+        throw std::invalid_argument("inconsistent sizes of a scattering energy");
+    }
+    std::ranges::fill(by_q, 0.0);
+    ScatteringEnergy out;
+    for (const ScatteringCurve& curve : curves) {
+        const std::size_t width = curve.uniform.size();
+        const auto points = static_cast<std::size_t>(curve.points());
+        const std::span<const double> own = pairs.first(width);
+        const std::span<double> slopes = by_q.first(width);
+        pairs = pairs.subspan(width);
+        by_q = by_q.subspan(width);
+        std::vector<double> less(width), model(points);
+        for (std::size_t q = 0; q < width; ++q) less[q] = own[q] - density * curve.uniform[q];
+        const bool transformed = !curve.transform.empty();
+        for (std::size_t i = 0; i < points; ++i) {
+            model[i] = transformed
+                           ? std::inner_product(less.begin(), less.end(),
+                                                curve.transform.data() + i * width, 0.0)
+                           : 1.0 + less[static_cast<std::size_t>(curve.used[i])];
+        }
+        const ScatteringFit fit = fit_scattering(curve, model);
+        for (std::size_t i = 0; i < points; ++i) {
+            const double left =
+                (fit.scale * model[i] + fit.offset - curve.target[i]) / curve.error[i];
+            out.energy += 0.5 * each * left * left;
+            // the factor and the constant make the energy least, so that it
+            // does not change with them to first order
+            const double slope = each * fit.scale * left / curve.error[i];
+            if (transformed) {
+                const double* row = curve.transform.data() + i * width;
+                for (std::size_t q = 0; q < width; ++q) slopes[q] += slope * row[q];
+            } else {
+                slopes[static_cast<std::size_t>(curve.used[i])] = slope;
+            }
+        }
+        // the uniform part is as the inverse of the volume
+        out.uniform -= density * std::inner_product(slopes.begin(), slopes.end(),
+                                                    curve.uniform.begin(), 0.0);
+    }
+    return out;
+}
+
+void scattering_pair_weights(std::span<const double> elements,
+                             std::span<const std::int64_t> numbers, std::span<double> out) {
+    const std::size_t count = numbers.size(), channels = count * (count + 1) / 2;
+    const std::size_t rows = count > 0 ? elements.size() / count : 0;
+    if (count == 0 || elements.size() != rows * count || out.size() != rows * channels) {
+        throw std::invalid_argument("inconsistent sizes of the weights of pairs");
+    }
+    const auto atoms = static_cast<double>(std::reduce(numbers.begin(), numbers.end()));
+    for (std::size_t i = 0; i < rows; ++i) {
+        const std::span<const double> w = elements.subspan(i * count, count);
+        double total = 0.0;
+        for (std::size_t a = 0; a < count; ++a) total += static_cast<double>(numbers[a]) * w[a];
+        if (total == 0.0) throw NotScattering("the mean weight of the atoms is zero");
+        const double norm = 2.0 * atoms / (total * total);
+        double* to = out.data() + i * channels;
+        for (std::size_t a = 0; a < count; ++a) {
+            for (std::size_t b = a; b < count; ++b) *to++ = norm * w[a] * w[b];
+        }
+    }
 }
 
 }  // namespace mdapy::calculators

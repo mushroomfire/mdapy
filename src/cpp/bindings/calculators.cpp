@@ -28,6 +28,7 @@
 #include <vector>
 
 #include "bindings/control.h"
+#include "bindings/scattering.h"
 #include "bindings/spins.h"
 #include "bindings/frames.h"
 #include "calculators/adp.h"
@@ -849,6 +850,34 @@ nb::tuple scattering_forces(const calculators::ScatteringPairs& pairs, Table spl
     return nb::make_tuple(f, w);
 }
 
+nb::tuple fit_scattering(const calculators::ScatteringCurve& curve, Flat model) {
+    const calculators::ScatteringFit fit =
+        calculators::fit_scattering(curve, {model.data(), model.size()});
+    return nb::make_tuple(fit.scale, fit.offset);
+}
+
+// The energy, its uniform part (ScatteringEnergy) and its derivatives by q.
+nb::tuple scattering_energy(const std::vector<calculators::ScatteringCurve>& curves, Flat pairs,
+                            double density, double each) {
+    double* by_q;
+    const std::size_t shape[1] = {pairs.size()};
+    nb::object slopes = new_array(1, shape, by_q);
+    const calculators::ScatteringEnergy found = calculators::scattering_energy(
+        curves, {pairs.data(), pairs.size()}, density, each, {by_q, pairs.size()});
+    return nb::make_tuple(found.energy, found.uniform, slopes);
+}
+
+nb::object scattering_pair_weights(Table elements, Offsets numbers) {
+    const std::size_t count = numbers.size();
+    if (elements.shape(1) != count) throw std::invalid_argument("a number for each element");
+    double* out;
+    const std::size_t shape[2] = {elements.shape(0), count * (count + 1) / 2};
+    nb::object result = new_array(2, shape, out);
+    calculators::scattering_pair_weights({elements.data(), elements.size()},
+                                         {numbers.data(), count}, {out, shape[0] * shape[1]});
+    return result;
+}
+
 nb::object project(Table kernel, Table weights, Table values) {
     double* out;
     const std::size_t shape[1] = {kernel.shape(0)};
@@ -1652,6 +1681,23 @@ void bind_calculators(nb::module_& m) {
         .def_prop_ro("most_pairs", &calculators::ScatteringPairs::most_pairs)
         .def("histogram", &scattering_histogram)
         .def("forces", &scattering_forces, nb::arg("splines"), nb::arg("atoms"));
+    translate_scattering_errors();
+    nb::class_<calculators::ScatteringCurve>(m, "ScatteringCurve")
+        .def(
+            "__init__",
+            [](calculators::ScatteringCurve* self, const std::string& name, Flat uniform,
+               Offsets used,
+               std::optional<Table> transform, Flat target, Flat error, bool scale, bool offset) {
+                new (self) calculators::ScatteringCurve(
+                    scattering_curve(name, uniform, used, transform, target, error, scale, offset));
+            },
+            nb::arg("name"), nb::arg("uniform"), nb::arg("used"), nb::arg("transform").none(),
+            nb::arg("target"), nb::arg("error"), nb::arg("scale"), nb::arg("offset"));
+    m.def("fit_scattering", &fit_scattering, nb::arg("curve"), nb::arg("model"));
+    m.def("scattering_energy", &scattering_energy, nb::arg("curves"), nb::arg("pairs"),
+          nb::arg("density"), nb::arg("each"));
+    m.def("scattering_pair_weights", &scattering_pair_weights, nb::arg("elements"),
+          nb::arg("numbers"));
     m.def("scattering_pairs", &make_scattering_pairs, nb::arg("positions"), nb::arg("species"),
           nb::arg("types"), nb::arg("matrix"), nb::arg("origin"), nb::arg("cutoff"),
           nb::arg("intervals"));

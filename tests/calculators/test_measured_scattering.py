@@ -755,3 +755,97 @@ def test_the_mean_and_the_scatter_of_frames():
     left = (both.sets[0].model - both.sets[0].smoothed) / 0.02
     assert both.misfit == pytest.approx(np.mean(left**2), rel=1e-12)
     assert not each[0].sets[0].scatter.any()
+
+
+# -- on the GPU, by the stand-in; tests/cuda has the kernels themselves --
+
+
+@pytest.fixture
+def device(monkeypatch):
+    from mdapy.calculators import _gpu
+
+    from .gpu_stand_in import stand_in
+
+    module = stand_in()
+    monkeypatch.setattr(_gpu, "cuda", lambda: module)
+    return module
+
+
+def test_on_the_gpu_as_on_the_processor(device):
+    system = sample(seed=7)
+    data = [near(system, r, 5.5) for r in ("xray", "neutron")]
+    here = MeasuredScattering(data, 0.05, 5.5)
+    there = MeasuredScattering(data, 0.05, 5.5, device="cuda")
+    assert (there.device, there.precision) == ("cuda", "mixed")
+    assert repr(there).endswith("cutoff=5.5, device='cuda', precision='mixed')")
+    names = ("energy", "forces", "virial")
+    a, b = here.compute(system, names), there.compute(system, names)
+    for name in names:
+        np.testing.assert_allclose(getattr(a, name), getattr(b, name), rtol=1e-11,
+                                   atol=1e-11)  # fmt: skip
+    np.testing.assert_allclose(here._misfits(system)[0], there._misfits(system)[0])
+    curves = [c.compare([system, sample(seed=8)]).sets[1].model for c in (here, there)]
+    np.testing.assert_allclose(*curves, rtol=1e-11)
+    double = there._in_double()
+    assert double.precision == "double" and double._in_double() is double
+    assert there._in_double() is double
+    with pytest.raises(InvalidParameter, match="less than twice"):
+        MeasuredScattering(data, 0.05, 15.0, device="cuda").compute(system)
+    with pytest.raises(InvalidParameter, match="scattering length"):
+        there.compute(system.with_columns(element=["Tc"] * len(system)))
+
+
+def test_beside_a_potential_on_the_gpu(device):
+    """The species are those of the potential, in its order."""
+    system = alloy()
+    data = near(system, "xray", 5.5)
+    names = ("energy", "forces", "virial")
+
+    def both(device, *more):
+        # elements in another order than the atomic numbers, one without atoms
+        potential = EAM.zhou(["Zr", "Fe", "Al", "Cu"], device=device)
+        measured = MeasuredScattering(data, 0.05, 5.5, device=device)
+        return Overlay([*more, measured, potential])
+
+    here, there = both("cpu"), both("cuda")
+    a, b = here.compute(system, names), there.compute(system, names)
+    for name in names:
+        np.testing.assert_allclose(getattr(a, name), getattr(b, name), rtol=1e-9,
+                                   atol=1e-9)  # fmt: skip
+    found = []
+    for calculator in (here, there):
+        md = MolecularDynamics(system, calculator, timestep=0.001)
+        md.velocities(300.0, seed=1)
+        md.run(5)
+        found.append(md.system["positions"])
+    np.testing.assert_allclose(*found, atol=1e-9)
+    assert there._in_double().precision == "double"
+    # two curves alone, by the atomic numbers
+    alone = Overlay([there.calculators[0]] * 2).compute(system, names)
+    once = there.calculators[0].compute(system, names)
+    np.testing.assert_allclose(alone.forces, 2 * once.forces, atol=1e-12)
+    nameless = LennardJones((0.1, 2.55), 5.0, device="cuda")
+    with pytest.raises(InvalidParameter, match="names its elements"):
+        Overlay([nameless, there.calculators[0]])
+    with pytest.raises(InvalidParameter, match="all be on the processor or all"):
+        Overlay([EAM.zhou(["Cu"]), there.calculators[0]])
+    neutron = near(system, "neutron", 5.5)
+    lacking = Overlay(
+        [
+            LennardJones({e: (0.1, 2.55) for e in ("Cu", "Tc")}, 5.0, device="cuda"),
+            MeasuredScattering(neutron, 0.05, 5.5, device="cuda"),
+        ]
+    )
+    with pytest.raises(InvalidParameter, match="no weight"):
+        lacking.compute(system.with_columns(element=["Tc"] * len(system)))
+
+
+@pytest.mark.parametrize("where", ["cpu", "cuda"])
+def test_several_processes_are_refused(device, where):
+    from mdapy.simulation._domain import _reach
+
+    measured = MeasuredScattering(near(alloy(), "xray", 5.5), 0.05, 5.5, device=where)
+    both = Overlay([EAM.zhou(["Zr", "Cu", "Al"], device=where), measured])
+    for calculator in (measured, both):
+        with pytest.raises(InvalidParameter, match="does not split measured"):
+            _reach(calculator)

@@ -14,6 +14,7 @@ from mdapy import _core, units
 from mdapy.calculators import SpinHamiltonian
 from mdapy.core.box import Box
 from mdapy.core.system import System
+from mdapy.errors import InvalidParameter
 from mdapy.neighbor import NeighborList
 
 
@@ -1037,6 +1038,46 @@ class OwnPairs(Potential):
         self.compute(atoms, neighbors, h, lo, pbc, True, True, True)
 
 
+class Scattering(Potential):
+    """Measured scattering of the tables given to the device, by the kernels of
+    the processor, for the species there are."""
+
+    cutoff = 0.0
+
+    def __init__(self, elements, kernel, weights, curves, cutoff, each, precision):
+        self.asked, self.reach, self.each = [], cutoff, each
+        self.elements, self.kernel, self.weights = elements, kernel, weights
+        self.curves = [_core.calculators.ScatteringCurve(*c) for c in curves]
+
+    def sums(self):
+        return self.by_pairs
+
+    def compute(self, atoms, neighbors, h, lo, pbc, energy, virial, atomic, heat=False):
+        native, n = _core.calculators, atoms.size
+        self.asked.append((energy, virial, atomic))
+        present, kinds = np.unique(atoms.species, return_inverse=True)
+        each = np.ascontiguousarray(self.weights[:, present])
+        if np.isnan(each).any():
+            raise InvalidParameter("no weight of an element")
+        weights = native.scattering_pair_weights(
+            each, np.bincount(kinds).astype(np.int64)
+        )
+        pairs = native.scattering_pairs(
+            np.ascontiguousarray(atoms.x), kinds.astype(np.int32), len(present), h, lo,
+            self.reach, self.kernel.shape[1] - 3,
+        )  # fmt: skip
+        counts, unit = pairs.histogram()
+        self.by_pairs = native.project(self.kernel, weights, counts * unit)
+        volume = abs(np.linalg.det(h))
+        u, uniform, by_q = native.scattering_energy(
+            self.curves, self.by_pairs, n / volume, self.each * n
+        )
+        forces, w = pairs.forces(native.project_back(self.kernel, weights, by_q), n)
+        atoms.each = False
+        w = (w + uniform * np.eye(3)) / n
+        atoms.result = np.full(n, u / n), forces, np.broadcast_to(w, (n, 3, 3))
+
+
 class SpinModel:
     """The magnetic moments of the stand-in: the SpinHamiltonian of the
     processor on the moments the atoms hold, and the sweeps of the processor
@@ -1406,7 +1447,7 @@ def stand_in(found=True):
         make_eam=make_eam,
         make_overlay=Overlay,
         make_pair=make_pair,
-        make_d3=make_d3,
+        make_d3=make_d3, make_scattering=Scattering,
         make_adp=make_adp, make_stillinger_weber=make_stillinger_weber,
         make_tersoff=make_tersoff, make_meam=make_meam, make_nep=make_nep,
         MirapFile=native.read_mirap, make_mirap=make_mirap, make_spin=SpinModel,

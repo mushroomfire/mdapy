@@ -6,7 +6,8 @@
   in `mdapy.simulation` finds structures of a glass or a liquid that agree with measured X-ray and
   neutron data, an S(q) or a G(r), and have a low energy of a potential, as hybrid reverse Monte Carlo
   does, and returns a `StructureRefinementResult`. The new calculator `MeasuredScattering` adds the
-  measured `ScatteringData` to any potential on the processor, with forces and virial.
+  measured `ScatteringData` to a potential, with forces and virial, on the processor and on NVIDIA and AMD
+  GPUs.
   `plot.scattering_fit` draws the comparison.
 - New: [more crystal structures](../structures/build/crystals.md). `build_crystal` also builds
   L1<sub>0</sub>, D0<sub>3</sub>, L2<sub>1</sub>, D0<sub>19</sub>, D0<sub>22</sub>, A15, the Laves

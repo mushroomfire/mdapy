@@ -254,8 +254,8 @@ A warning appears when more than 0.5 % of the clusters have a negative number. T
 - **Solutes, helium and stress.** You can change a barrier to describe traps, but there is no second
   element.
 - **Crowded voids.** When voids are dense, each one absorbs a little more than it would alone. In the
-  example at 100 dpa this lowers the density of voids by at most 26 %, raises their diameter by at
-  most 8 % and lowers the swelling by at most 6 %. Below 0.1 dpa the effect is smaller than 5 %.
+  example at 100 dpa this lowers the density of voids by at most about 27 %, raises their diameter by
+  at most about 9 % and lowers the swelling by at most about 7 %. Below 0.1 dpa the effect is smaller than 5 %.
 
 ## The method
 

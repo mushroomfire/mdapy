@@ -2299,7 +2299,7 @@
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">))</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">))</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">structure</span><span class="o">.</span><span class="n">energies</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>  <span class="c1"># X 处相对费米能级的 eV</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">structure</span><span class="o">.</span><span class="n">energies</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># X 处相对费米能级的 eV</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># Γ–X–U|K–Γ–L–W–X</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">dos</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">dos</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># 晶胞每 eV 的态数，14 × 14 × 14 个波矢</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
@@ -2319,9 +2319,9 @@
 <ul>
 <li><code>"auto"</code>：用 <a href="https://seekpath.readthedocs.io">seekpath</a> 根据晶体的对称性确定标准路径，适用于任何晶体。</li>
 <li><code>"sc"</code>、<code>"fcc"</code>、<code>"bcc"</code> 或 <code>"hexagonal"</code>：使用这种晶格的标准路径。晶体的取向必须与 <code>build_crystal</code> 建出的一致，晶胞是不是原胞都可以。</li>
-<li>由若干段组成的列表：自己指定路径，例如 <code>[[("Γ", (0, 0, 0)), ("X", (0.5, 0.5, 0.5))], ...]</code>，每个波矢以你所用晶胞的倒格矢为单位。</li>
+<li>由若干段组成的列表：自己指定路径，例如 <code>[[("Γ", (0, 0, 0)), ("X", (0.5, 0, 0))], ...]</code>，每个波矢以你所用晶胞的倒格矢为单位。</li>
 </ul>
-<p>如果从文献的表格中抄录路径，要特别小心，因为这些数值与晶胞的取法有关。在 <code>primitive_cell</code> 得到的 fcc 原胞中，X 点是 (0.5, 0.5, 0.5)，而不是教科书中的 (0.5, 0, 0.5)，因为教科书使用另一组基矢。<code>points</code> 是每条线段上的波矢数，包括两个端点。</p>
+<p>如果从文献的表格中抄录路径，要特别小心，因为这些数值与晶胞的取法有关。在 <code>primitive_cell</code> 得到的 fcc 原胞中，从 Γ 到 X 的直线终点是 (0.5, 0, 0)，而不是教科书中的 (0.5, 0, 0.5)，因为教科书使用另一组基矢。<code>points</code> 是每条线段上的波矢数，包括两个端点。</p>
 <table>
 <thead>
 <tr>
@@ -2466,7 +2466,7 @@ S = -k \int g \left[f \ln f + (1 - f) \ln (1 - f)\right] dE, \qquad
 F = U - TS, \qquad C_V = \frac{dU}{dT},
 \]</div>
 <p>MDAPY 用梯形法计算这些积分，范围是 <span class="arithmatex">\(E_F\)</span> 和 <span class="arithmatex">\(\mu\)</span> 两侧各 20 <span class="arithmatex">\(kT\)</span>。积分步长为 <span class="arithmatex">\(kT\)</span> 的百分之一，且不超过 1 meV。态密度每隔 2 meV 计算一个点，点与点之间用插值。</p>
-<!-- translated from ab03f03a3198 -->
+<!-- translated from f5695b69a51f -->
 
 
 

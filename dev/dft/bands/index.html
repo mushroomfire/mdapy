@@ -2303,7 +2303,7 @@ the density of states. This example plots the last two for silicon:</p>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">))</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">))</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">structure</span><span class="o">.</span><span class="n">energies</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>  <span class="c1"># eV relative to the Fermi level, at X</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">structure</span><span class="o">.</span><span class="n">energies</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># eV relative to the Fermi level, at X</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># Γ–X–U|K–Γ–L–W–X</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">dos</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">dos</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># states per eV of the cell, 14 × 14 × 14 wave vectors</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
@@ -2329,12 +2329,12 @@ and the bands of tungsten with spin-orbit coupling.</p>
   crystal must have the orientation that <code>build_crystal</code> gives it, but the cell may be
   primitive or not.</li>
 <li>A list of sections is a path of your own, such as
-  <code>[[("Γ", (0, 0, 0)), ("X", (0.5, 0.5, 0.5))], ...]</code>, with each wave vector in units of the
+  <code>[[("Γ", (0, 0, 0)), ("X", (0.5, 0, 0))], ...]</code>, with each wave vector in units of the
   reciprocal vectors of your cell.</li>
 </ul>
 <p>Be careful when you copy a path of your own from a table, because the numbers depend on
-the cell. In the primitive cell of an fcc lattice from <code>primitive_cell</code>, X is (0.5, 0.5,
-0.5) and not the (0.5, 0, 0.5) of textbooks, whose primitive vectors are different.
+the cell. In the primitive cell of an fcc lattice from <code>primitive_cell</code>, the line from Γ to X
+ends at (0.5, 0, 0) and not at the (0.5, 0, 0.5) of textbooks, whose primitive vectors are different.
 <code>points</code> is the number of wave vectors on each line, including both ends.</p>
 <table>
 <thead>

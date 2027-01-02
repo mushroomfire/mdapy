@@ -2279,7 +2279,7 @@
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>  <span class="c1"># eV, 1/Å</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">structure</span><span class="o">.</span><span class="n">energies</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>  <span class="c1"># 相对费米能级的 eV，X 处</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">structure</span><span class="o">.</span><span class="n">energies</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># 相对费米能级的 eV，X 处</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># Γ–X–U|K–Γ–L–W–X</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">dos</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">dos</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># 晶胞每 eV 的态数，14 × 14 × 14 个波矢</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
@@ -2617,7 +2617,7 @@
 <li><strong><a href="../constraints/">约束磁矩</a>。</strong> 目前还不能计算能带，因为在固定密度下求解能带时，会漏掉约束磁矩的那个场。因此 <code>energies</code>、<code>band_structure</code>、<code>dos</code> 和其他需要能带的方法都不能用。网格上的标量场、<code>bader</code>、<code>hyperfine</code> 和 <code>work_function</code> 仍然可用。</li>
 <li><strong><a href="../functionals/#hse06-bands">HSE06</a>。</strong> <code>mesh_error</code>、<code>magnetic_anisotropy</code>、<code>dielectric</code>、<code>dielectric_function</code>、<code>phonons</code>、<code>hessian</code>、<code>electron_phonon</code>、<code>stm</code> 和 <code>rpa</code> 都不能用。如果自洽计算的进程数超过 k 点数乘以自旋数，以致几个进程分担了同一个 k 点的能带，那么所有需要计算能带的方法也都不能用。</li>
 </ul>
-<!-- translated from 056f91336172 -->
+<!-- translated from c924ea92a92d -->
 
 
 

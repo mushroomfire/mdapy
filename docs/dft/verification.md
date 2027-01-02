@@ -2182,6 +2182,10 @@ The largest differences that the tests find or allow are:
 | silicon with and without its symmetry | each other | 2e-6 eV |
 | silicon without spin and with two equal spins | each other | 1e-4 eV |
 | silicon as 2 atoms with a mesh of 2 and as 16 atoms with Γ alone | each other | 2e-3 eV |
+| silicon at wave vectors of the mesh, computed as if the mesh did not contain them | the usual way | 2e-6 eV |
+| silicon at a wave vector off the mesh, with and without the symmetry | each other | 2e-6 eV |
+| random potentials, at wave vectors between those of the mesh | NumPy: all poles, as above | 1e-9 and 1e-6 hartree |
+| Γ alone in real arithmetic: response, screened interaction and elements for random potentials; the energies of silicon | complex arithmetic | 1e-9 hartree, 1e-7 eV |
 | silicon stretched along one axis, with a mesh of 2 × 2 × 1, and the same crystal turned in space | each other | 1e-3 eV |
 
 **ABINIT** computed silicon by the same method, contour deformation, with the same pseudopotential, LDA, a lattice constant of
@@ -2252,6 +2256,20 @@ self-energy in eV, with ABINIT's broadening of the real frequencies, 0.1 eV, in 
 
 So `errors` shows the size of the uncertainty, but the true change can be larger: up to three times for the gaps, and four times for the
 highest occupied state of MgO, 0.066 eV against 0.016 eV.
+
+**Wave vectors off the mesh** converge smoothly with the mesh, whether it contains them or not. The corrections of the gap in silicon in eV, from
+the highest occupied to the lowest empty band at each wave vector, with `encut` 200 eV, are:
+
+| `mesh` | Γ | X = (0.5, 0, 0) | (0.42, 0, 0) | (0.1, 0.05, 0.2) | (0.15, 0.4, −0.3) |
+|---:|---:|---:|---:|---:|---:|
+| 3 | 0.724 | 0.641 | 0.623 | 0.584 | 0.527 |
+| 4 | 0.722 | 0.644 | 0.624 | 0.607 | 0.582 |
+| 5 | 0.722 | 0.653 | 0.644 | 0.625 | 0.615 |
+| 6 | 0.722 | 0.657 | 0.646 | 0.637 | 0.634 |
+| 7 | 0.723 | 0.659 | 0.650 | 0.644 | 0.641 |
+| 8 | 0.723 | 0.661 | 0.650 | 0.648 | 0.644 |
+
+X belongs to the meshes of 4, 6 and 8 and not to the others. No step between the two is seen.
 
 **Published values.** [Klimeš, Kaltak and Kresse (2014)](../reference/references.md#klimes2014) computed the same approximation with PAW
 potentials made for GW, the limit of the cutoff and a mesh of 6. The [page of `gw`](gw.md#how-good-the-energies-are) lists the gaps. The

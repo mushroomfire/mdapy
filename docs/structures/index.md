@@ -107,6 +107,9 @@ teach the same step by step.
   cubic and hexagonal crystals and build them. `coincidence_boundaries`, `build_bicrystal`
 - **[Graphene on grain boundaries](build/graphene.md)** Put sheets of graphene along the
   boundaries of a polycrystal. `add_graphene`
+- **[Nanoparticles and nanowires](build/nanoparticles.md)** Cut particles of the Wulff shape
+  and wires out of a crystal, or build icosahedra. `WulffShape`, `build_nanowire`,
+  `build_icosahedron`
 
 </div>
 

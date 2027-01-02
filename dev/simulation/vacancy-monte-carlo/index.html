@@ -1920,6 +1920,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#hcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Alloys with an hcp lattice
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#fitting" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2511,6 +2522,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#hcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Alloys with an hcp lattice
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#fitting" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2774,10 +2796,82 @@ scattering</a>.</p>
   of all pairs that the atom and the vacancy have before the jump.</li>
 <li>With <code>barriers</code>, the barrier is a constant of the element plus half of the change of the energy.</li>
 </ul>
+<h2 id="hcp">Alloys with an hcp lattice<a class="headerlink" href="#hcp" title="Permanent link">&para;</a></h2>
+<p>Alloys of magnesium, titanium, zirconium or cobalt work in the same way. An atom then has two kinds of
+nearest neighbors: six in its basal plane and six out of it. The jumps of the two kinds have different
+barriers, so the model gives two numbers for each element:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"hcp"</span><span class="p">,</span> <span class="mf">2.93</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">4.78</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ti"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">titanium</span> <span class="o">=</span> <span class="n">random_alloy</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="p">{</span><span class="s2">"Ti"</span><span class="p">:</span> <span class="mf">0.85</span><span class="p">,</span> <span class="s2">"Al"</span><span class="p">:</span> <span class="mf">0.15</span><span class="p">},</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">hexagonal</span> <span class="o">=</span> <span class="n">fit_vacancy_jumps</span><span class="p">(</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">titanium</span><span class="p">,</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Ti"</span><span class="p">,</span> <span class="s2">"Al"</span><span class="p">]),</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">jumps</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">parallel</span><span class="o">=</span><span class="mi">2</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="p">)</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">hexagonal</span><span class="o">.</span><span class="n">fit</span><span class="o">.</span><span class="n">error</span>  <span class="c1"># 0.030 eV</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">hexagonal</span><span class="o">.</span><span class="n">barriers</span>  <span class="c1"># in the plane and out of it: Ti 0.76 and 0.80 eV, Al 0.45 and 0.46 eV</span>
+</code></pre></div>
+<p>The ratio c/a is taken from <code>alloy</code>. It may be between 1.5 and 1.95, which includes zinc and cadmium.</p>
+<p>The shells of neighbors need a definition here, because their distances depend on c/a. A shell holds the
+neighbors that are alike by symmetry, so it keeps its number and its meaning at every c/a. The
+distances in this table are those of the ideal c/a of 1.633:</p>
+<table>
+<thead>
+<tr>
+<th>Shell</th>
+<th>Neighbors</th>
+<th>Where</th>
+<th>Distance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>6</td>
+<td>in the basal plane</td>
+<td><em>a</em></td>
+</tr>
+<tr>
+<td>2</td>
+<td>6</td>
+<td>in the two next planes</td>
+<td><em>a</em></td>
+</tr>
+<tr>
+<td>3</td>
+<td>6</td>
+<td>in the two next planes</td>
+<td>1.41 <em>a</em></td>
+</tr>
+<tr>
+<td>4</td>
+<td>2</td>
+<td>along c</td>
+<td>1.63 <em>a</em></td>
+</tr>
+<tr>
+<td>5</td>
+<td>6</td>
+<td>in the basal plane</td>
+<td>1.73 <em>a</em></td>
+</tr>
+<tr>
+<td>6</td>
+<td>12</td>
+<td>in the two next planes</td>
+<td>1.73 <em>a</em></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">A good fit does not make the potential right</p>
+<p>With this potential, aluminum atoms gather in titanium, both in the walk of the vacancy and in <a href="../swap-monte-carlo/">swaps
+with the potential itself</a>. Real alloys of titanium and aluminum order to
+Ti<sub>3</sub>Al instead, where aluminum atoms avoid each other. Check the order that your
+potential gives before you look at times.</p>
+</div>
 <h2 id="fitting">Fitting a model<a class="headerlink" href="#fitting" title="Permanent link">&para;</a></h2>
 <p>Three things decide how good a fit is:</p>
 <ul>
-<li><strong>The alloy.</strong> Pass an alloy with the composition and the volume of the runs to come. The jumps are
+<li><strong>The alloy.</strong> Pass an alloy with the composition and the volume of the runs to come, in hcp also with
+  their c/a. The jumps are
   computed in crystals between the pure main element and twice the content of the others, so the model
   also serves for the regions that become richer or poorer. It is not made for alloys outside
   this range or for another volume.</li>
@@ -2787,7 +2881,7 @@ scattering</a>.</p>
 <li><strong>The error.</strong> Always look at <code>model.fit.error</code>. An error of 0.03 eV changes one rate by a factor of 1.6
   at 773 K and of 3.2 at 300 K.</li>
 </ul>
-<p>The table shows what to expect from 300 jumps and three shells. The potentials are <code>EAM.zhou</code>,
+<p>The table shows what to expect from 300 jumps and the default shells. The potentials are <code>EAM.zhou</code>,
 except for Al-Cu and Ni-Al, whose EAM files come with LAMMPS.</p>
 <table>
 <thead>
@@ -2809,9 +2903,19 @@ except for Al-Cu and Ni-Al, whose EAM files come with LAMMPS.</p>
 <td>19 meV</td>
 </tr>
 <tr>
+<td>Ti with 15 % Al, hcp</td>
+<td>177 meV</td>
+<td>18 meV</td>
+</tr>
+<tr>
 <td>Fe with 15 % Cr, bcc</td>
 <td>83 meV</td>
 <td>23 meV</td>
+</tr>
+<tr>
+<td>Ti with 10 % Al and 10 % Zr, hcp</td>
+<td>186 meV</td>
+<td>48 meV</td>
 </tr>
 <tr>
 <td>Ni with 15 % Al</td>
@@ -2829,24 +2933,29 @@ except for Al-Cu and Ni-Al, whose EAM files come with LAMMPS.</p>
 <td>92 meV</td>
 </tr>
 <tr>
+<td>Mg with 10 % Al, hcp</td>
+<td>160 meV</td>
+<td>76 meV</td>
+</tr>
+<tr>
 <td>W with 30 % Ta, bcc</td>
 <td>309 meV</td>
 <td>99 meV</td>
 </tr>
 </tbody>
 </table>
-<p>These fits took one to two minutes each on an Apple M5, with <code>parallel=2</code>. Elements of very
+<p>These fits took half a minute to two minutes each on an Apple M5, with <code>parallel=2</code>. Elements of very
 different size make larger errors. If the error is too large for your question, more jumps help little. Restrict the
 run to a narrower range of compositions, or use the <a href="../kinetic-monte-carlo/">off-lattice
 method</a>.</p>
 <p>Write the model to a file and read it back, so that you fit only once:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">model</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"cuni.json"</span><span class="p">)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VacancyJumpModel</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">"cuni.json"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">model</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"cuni.json"</span><span class="p">)</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VacancyJumpModel</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">"cuni.json"</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="long-runs">Long runs<a class="headerlink" href="#long-runs" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Duration.</strong> In dilute alloys the walk makes 10 to 30 million jumps a second on an Apple M5, in
-  concentrated alloys 3 to 6 million. A larger box is only a little slower. One vacancy makes one
+  concentrated alloys 3 to 6 million. In hcp with six shells it is about half as fast. A larger box is only a little slower. One vacancy makes one
   jump after the other, so neither more threads nor a GPU would speed up a walk. For better
   statistics, start several runs with different seeds side by side.</li>
 <li><strong>Interrupted runs.</strong> With <code>restart="run.restart"</code> the state is written at every record. Continue
@@ -2869,7 +2978,8 @@ method</a>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Times have not been compared with experiments</p>
 <p>The walk was checked against exact solutions: the correlation factors of pure crystals, the closed
-form for a solute that changes the jumps next to it, and the averages of Metropolis sampling.
+form for a solute that changes the jumps next to it, a solute in an hcp crystal, and the averages of
+Metropolis sampling.
 No measured or published kinetics has been reproduced yet. With the energies of Clouet et
 al. above, the self-diffusion of aluminum agrees with the value in the paper within 1 %. The diffusion coefficients of scandium and zirconium come out 1.8 to 2.1 times as large as
 those to which the paper fitted the energies. We do not know the reason.</p>
@@ -2892,7 +3002,7 @@ those to which the paper fitted the energies. We do not know the reason.</p>
 <td><code>System</code> or <code>VacancyMonteCarloResult</code></td>
 <td></td>
 <td></td>
-<td>an fcc or bcc crystal with an <code>element</code> column and exactly one vacant site, which <a href="../../structures/build/defects/"><code>add_vacancies</code></a> makes. It is periodic in all directions and may be turned or relaxed. Or the result of a run, which then goes on</td>
+<td>an fcc, bcc or hcp crystal with an <code>element</code> column and exactly one vacant site, which <a href="../../structures/build/defects/"><code>add_vacancies</code></a> makes. It is periodic in all directions and may be turned or relaxed. Or the result of a run, which then goes on</td>
 </tr>
 <tr>
 <td><code>model</code></td>
@@ -2997,7 +3107,7 @@ those to which the paper fitted the energies. We do not know the reason.</p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>an fcc or bcc crystal of the alloy, periodic in all directions. Its elements, composition and volume count, not its size</td>
+<td>an fcc, bcc or hcp crystal of the alloy, periodic in all directions. Its elements, composition, volume and c/a count, not its size</td>
 </tr>
 <tr>
 <td><code>calculator</code></td>
@@ -3016,9 +3126,9 @@ those to which the paper fitted the energies. We do not know the reason.</p>
 <tr>
 <td><code>shells</code></td>
 <td>int32</td>
-<td>3</td>
+<td><code>None</code></td>
 <td></td>
-<td>shells of neighbors whose atoms count, 1 to 5</td>
+<td>shells of neighbors whose atoms count: 1 to 5, by default 3; in hcp 2 to 6 <a href="#hcp">of its own</a>, by default 6</td>
 </tr>
 <tr>
 <td><code>jumps</code></td>
@@ -3032,7 +3142,7 @@ those to which the paper fitted the energies. We do not know the reason.</p>
 <td>float64 or dict</td>
 <td>10.0</td>
 <td>THz</td>
-<td>attempt frequency, one or one for each element</td>
+<td>attempt frequency, one or one for each element; in hcp also two for each</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
@@ -3071,7 +3181,7 @@ those to which the paper fitted the energies. We do not know the reason.</p>
 <tbody>
 <tr>
 <td><code>lattice</code></td>
-<td><code>"fcc"</code> or <code>"bcc"</code></td>
+<td><code>"fcc"</code>, <code>"bcc"</code> or <code>"hcp"</code></td>
 <td></td>
 <td></td>
 <td>the lattice</td>
@@ -3088,7 +3198,7 @@ those to which the paper fitted the energies. We do not know the reason.</p>
 <td>dict of (str, str) to (S,) float64</td>
 <td></td>
 <td>eV</td>
-<td>energy of a pair of atoms in each of 1 to 5 shells, negative for a bond; for every two elements and for each with itself</td>
+<td>energy of a pair of atoms in each of 1 to 5 shells, in hcp 2 to 6 <a href="#hcp">of its own</a>, negative for a bond; for every two elements and for each with itself</td>
 </tr>
 <tr>
 <td><code>vacancy_pairs</code></td>
@@ -3102,21 +3212,21 @@ those to which the paper fitted the energies. We do not know the reason.</p>
 <td>dict of str to float64</td>
 <td><code>None</code></td>
 <td>eV</td>
-<td>energy of each element between two sites</td>
+<td>energy of each element between two sites; in hcp one number or two, in the plane and out of it</td>
 </tr>
 <tr>
 <td><code>barriers</code></td>
 <td>dict of str to float64</td>
 <td><code>None</code></td>
 <td>eV</td>
-<td>instead of <code>saddles</code>: the barrier of a jump that does not change the energy</td>
+<td>instead of <code>saddles</code>: the barrier of a jump that does not change the energy; in hcp one number or two</td>
 </tr>
 <tr>
 <td><code>prefactors</code></td>
 <td>float64 or dict</td>
 <td>10.0</td>
 <td>THz</td>
-<td>attempt frequency, one or one for each element</td>
+<td>attempt frequency, one or one for each element; in hcp also two for each</td>
 </tr>
 </tbody>
 </table>
@@ -3150,7 +3260,7 @@ those to which the paper fitted the energies. We do not know the reason.</p>
 <td><code>records</code></td>
 <td><code>polars.DataFrame</code></td>
 <td></td>
-<td><code>jumps</code> (int64), <code>time_s</code> (float64, s), <code>energy</code> (float64, eV, of the pairs, 0 at the start), with <code>matrix</code> also <code>matrix_share</code> (float64, the share of the time with only atoms of the matrix around the vacancy), and <code>jumps_Cu</code> and so on (int64), the jumps of each element</td>
+<td><code>jumps</code> (int64), <code>time_s</code> (float64, s), <code>energy</code> (float64, eV, of the pairs, 0 at the start), with <code>matrix</code> also <code>matrix_share</code> (float64, the share of the time with only atoms of the matrix around the vacancy), and <code>jumps_Cu</code> and so on (float64), the number of jumps of each element</td>
 </tr>
 <tr>
 <td><code>jumps</code></td>
@@ -3219,11 +3329,12 @@ those to which the paper fitted the energies. We do not know the reason.</p>
 <p><code>vacancy_monte_carlo</code> and <code>model.barrier</code> raise <code>InvalidParameter</code> when</p>
 <ul>
 <li>an option is out of range;</li>
-<li>the atoms are not one whole fcc or bcc crystal, for example because of a free surface, an
+<li>the atoms are not one whole crystal of the lattice, for example because of a free surface, an
   interstitial atom, or an atom farther than a quarter of the distance of neighbors from its site;</li>
 <li>there is no vacant site, or more than one;</li>
 <li>the box is so small that a jump would meet its own periodic image. With three shells an fcc box
-  needs 4 cubic cells along each edge;</li>
+  needs 4 cubic cells along each edge, and an hcp box needs 6 × 6 × 4 cells with six shells;</li>
+<li>c/a of an hcp crystal is below 1.5 or above 1.95;</li>
 <li>the alloy has an element that the model does not have;</li>
 <li>no site has only atoms of the <code>matrix</code> around it. Then leave <code>matrix</code> out.</li>
 </ul>
@@ -3236,7 +3347,7 @@ those to which the paper fitted the energies. We do not know the reason.</p>
 <p><span class="arithmatex">\(\Delta E\)</span> is the change of the energy of all pairs, with energies for each shell of neighbors. The
 second term describes how the atoms around the jump raise or lower the saddle point.
 <span class="arithmatex">\(n_\beta^{o}\)</span> is the number of atoms of element <span class="arithmatex">\(\beta\)</span> on the sites that have the same pair of shells to
-the two ends of the jump, in either order. The first two terms are therefore the same for the jump and
+the two ends of the jump, in either order. In hcp, <span class="arithmatex">\(Q\)</span> and <span class="arithmatex">\(u\)</span> differ for jumps in the plane and out of it. The first two terms are therefore the same for the jump and
 the jump back, and only <span class="arithmatex">\(\Delta E\)</span> changes its sign. With one attempt frequency for each element,
 both rates then have the ratio that the energies of the two states demand. The walk keeps detailed
 balance exactly and leads to the equilibrium of these pairs.</p>

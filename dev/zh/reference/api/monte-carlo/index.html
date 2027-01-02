@@ -5279,7 +5279,7 @@ with one vacancy: how the arrangement of the elements changes with time.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The crystal, fcc or bcc, in any orientation, periodic in all directions, with
+                <p>The crystal, fcc, bcc or hcp, in any orientation, periodic in all directions, with
 an <code>element</code> column and exactly one vacant site, relaxed or not; or the
 result of a run, which goes on.</p>
               </div>
@@ -5654,8 +5654,8 @@ forces and atomic energies are left out.</p>
 <code>time_s</code> (float64, in seconds), <code>energy</code> (float64, eV, of the pairs of the
 model, against the start), with <code>matrix</code> also <code>matrix_share</code> (float64,
 the part of the time since the row before in which the vacancy had only atoms
-of the matrix around it), and for every element <code>jumps_Cu</code> and so on (int64,
-the jumps of its atoms).</p>
+of the matrix around it), and for every element <code>jumps_Cu</code> and so on
+(float64), the number of jumps of its atoms.</p>
               </div>
             </td>
           </tr>
@@ -5890,7 +5890,7 @@ gave one below 0.02 eV, for it or for the jump back.</p>
 
 
 <a href="#mdapy.simulation.monte_carlo.fit_vacancy_jumps" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">fit_vacancy_jumps</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">shells</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">jumps</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">prefactor</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">parallel</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">fit_vacancy_jumps</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">shells</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">jumps</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">prefactor</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">parallel</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -5919,9 +5919,10 @@ barriers that a potential gives with nudged elastic bands.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>A crystal of the alloy, fcc or bcc, periodic in all directions, with an
-<code>element</code> column of two elements or more. Its elements, its composition and
-its volume count, not the arrangement of its atoms or its size. The jumps are
+                <p>A crystal of the alloy, fcc, bcc or hcp, periodic in all directions, with an
+<code>element</code> column of two elements or more. Its elements, its composition, its
+volume and in hcp its c / a count, not the arrangement of its atoms or its
+size. The jumps are
 taken in small crystals at the same volume, whose compositions lie between the
 pure most frequent element and twice the part of the others, at least a tenth.</p>
               </div>
@@ -5974,11 +5975,12 @@ alloys.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Shells of neighbors whose atoms count, 1 to 5. Default 3.</p>
+                <p>Shells of neighbors whose atoms count, 1 to 5, in hcp 2 to 6 of those that
+<code>VacancyJumpModel</code> lists. Default None, 3 in fcc and bcc and 6 in hcp.</p>
               </div>
             </td>
             <td>
-                  <code>3</code>
+                  <code>None</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -6003,11 +6005,12 @@ one.</p>
                 <code>prefactor</code>
             </td>
             <td>
-                  <code>float64 or mapping of str to float64</code>
+                  <code>float64 or mapping of str to float64 or array_like</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The attempt frequency in THz, one or one for every element. Default 10.</p>
+                <p>The attempt frequency in THz, one or one for every element, in hcp one or two
+for each, in the plane and out of it. Default 10.</p>
               </div>
             </td>
             <td>
@@ -6155,7 +6158,7 @@ stream. Default None, writing none.</p>
 
 
 
-        <p>The barriers of the jumps of a vacancy on an fcc or bcc lattice, for
+        <p>The barriers of the jumps of a vacancy on an fcc, bcc or hcp lattice, for
 <code>vacancy_monte_carlo</code>, from given energies. <code>fit_vacancy_jumps</code> makes one
 from a potential.</p>
 
@@ -6176,7 +6179,7 @@ from a potential.</p>
                 <code>lattice</code>
             </td>
             <td>
-                  <code>(&#39;fcc&#39;, &#39;bcc&#39;)</code>
+                  <code>(&#39;fcc&#39;, &#39;bcc&#39;, &#39;hcp&#39;)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -6213,8 +6216,11 @@ from a potential.</p>
             <td>
               <div class="doc-md-description">
                 <p>For every two elements, and each with itself, the energy in eV of a pair of
-their atoms in each shell of neighbors, (S,) float64, S from 1 to 5,
-negative for a bond.</p>
+their atoms in each shell of neighbors, (S,) float64, negative for a bond. S
+is from 1 to 5, in hcp from 2 to 6. There the shells are the neighbors that
+are alike by symmetry, at any c / a: 6 in the basal plane, 6 nearest out of
+it, 6 at 1.41 a, 2 along c, 6 in the plane at 1.73 a and 12 out of it (the
+distances are those of the ideal c / a).</p>
               </div>
             </td>
             <td>
@@ -6243,11 +6249,12 @@ each shell, (S,) float64.</p>
                 <code>saddles</code>
             </td>
             <td>
-                  <code>mapping of str to float64</code>
+                  <code>mapping of str to float64 or array_like</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>For every element the energy in eV of its atom between two sites. The
+                <p>For every element the energy in eV of its atom between two sites. In hcp one
+number, or two, (2,) float64, for a jump in the plane and one out of it. The
 barrier is this energy less that of all pairs of the atom and of the
 vacancy in the state before the jump, their own pair counted once.</p>
               </div>
@@ -6261,12 +6268,12 @@ vacancy in the state before the jump, their own pair counted once.</p>
                 <code>barriers</code>
             </td>
             <td>
-                  <code>mapping of str to float64</code>
+                  <code>mapping of str to float64 or array_like</code>
             </td>
             <td>
               <div class="doc-md-description">
                 <p>Instead of <code>saddles</code>, for every element the barrier in eV of a jump that
-does not change the energy of the pairs.</p>
+does not change the energy of the pairs, in hcp one or two as well.</p>
               </div>
             </td>
             <td>
@@ -6278,11 +6285,12 @@ does not change the energy of the pairs.</p>
                 <code>prefactors</code>
             </td>
             <td>
-                  <code>float64 or mapping of str to float64</code>
+                  <code>float64 or mapping of str to float64 or array_like</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The attempt frequency in THz, one or one for every element. Default 10.</p>
+                <p>The attempt frequency in THz, one or one for every element, in hcp one or two
+for each. Default 10.</p>
               </div>
             </td>
             <td>
@@ -6362,23 +6370,24 @@ matter: in a fitted model all pairs of its first element are zero.</p>
           <tr class="doc-section-item">
             <td><code><span title="mdapy.simulation.monte_carlo.VacancyJumpModel.barriers">barriers</span></code></td>
             <td>
-                  <code>dict of str to float64</code>
+                  <code>dict of str to float64 or numpy.ndarray</code>
             </td>
             <td>
               <div class="doc-md-description">
                 <p>For each element the barrier in eV of a jump that does not change the
-energy, in the first element; with <code>saddles</code> among no atoms at all.</p>
+energy, in the first element; with <code>saddles</code> among no atoms at all. In hcp
+(2,) float64, for a jump in the plane and one out of it.</p>
               </div>
             </td>
           </tr>
           <tr class="doc-section-item">
             <td><code><span title="mdapy.simulation.monte_carlo.VacancyJumpModel.prefactors">prefactors</span></code></td>
             <td>
-                  <code>dict of str to float64</code>
+                  <code>dict of str to float64 or numpy.ndarray</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The attempt frequencies in THz.</p>
+                <p>The attempt frequencies in THz, in hcp (2,) float64.</p>
               </div>
             </td>
           </tr>

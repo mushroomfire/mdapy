@@ -1922,6 +1922,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#hcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        hcp 晶格的合金
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#fitting" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2513,6 +2524,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#hcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        hcp 晶格的合金
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#fitting" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2742,14 +2764,78 @@
 <li>用 <code>saddles</code> 时，势垒等于跳跃原子在两个格点之间的能量，减去跳跃之前这个原子和空位参与的所有原子对的能量。</li>
 <li>用 <code>barriers</code> 时，势垒等于该元素的一个常数，加上能量变化的一半。</li>
 </ul>
+<h2 id="hcp">hcp 晶格的合金<a class="headerlink" href="#hcp" title="Permanent link">&para;</a></h2>
+<p>镁、钛、锆、钴的合金用法相同。这时一个原子有两种最近邻：六个在它的基面内，六个在基面外。两种跳跃的势垒不同，所以模型对每种元素给出两个数：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"hcp"</span><span class="p">,</span> <span class="mf">2.93</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">4.78</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ti"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">titanium</span> <span class="o">=</span> <span class="n">random_alloy</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="p">{</span><span class="s2">"Ti"</span><span class="p">:</span> <span class="mf">0.85</span><span class="p">,</span> <span class="s2">"Al"</span><span class="p">:</span> <span class="mf">0.15</span><span class="p">},</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">hexagonal</span> <span class="o">=</span> <span class="n">fit_vacancy_jumps</span><span class="p">(</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">titanium</span><span class="p">,</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Ti"</span><span class="p">,</span> <span class="s2">"Al"</span><span class="p">]),</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">jumps</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">parallel</span><span class="o">=</span><span class="mi">2</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="p">)</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">hexagonal</span><span class="o">.</span><span class="n">fit</span><span class="o">.</span><span class="n">error</span>  <span class="c1"># 0.030 eV</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">hexagonal</span><span class="o">.</span><span class="n">barriers</span>  <span class="c1"># 基面内和基面外：Ti 0.76 和 0.80 eV，Al 0.45 和 0.46 eV</span>
+</code></pre></div>
+<p>c/a 取自 <code>alloy</code>，可以在 1.5 到 1.95 之间，锌和镉也在这个范围内。</p>
+<p>近邻间距随 c/a 改变，所以这里的近邻壳层需要另外定义：一个壳层由对称性相同的近邻组成。这样，无论 c/a 是多少，壳层的编号和含义都不变。表中的距离是理想 c/a（1.633）时的数值：</p>
+<table>
+<thead>
+<tr>
+<th>壳层</th>
+<th>近邻数</th>
+<th>位置</th>
+<th>距离</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>6</td>
+<td>基面内</td>
+<td><em>a</em></td>
+</tr>
+<tr>
+<td>2</td>
+<td>6</td>
+<td>上下相邻的两层</td>
+<td><em>a</em></td>
+</tr>
+<tr>
+<td>3</td>
+<td>6</td>
+<td>上下相邻的两层</td>
+<td>1.41 <em>a</em></td>
+</tr>
+<tr>
+<td>4</td>
+<td>2</td>
+<td>沿 c 方向</td>
+<td>1.63 <em>a</em></td>
+</tr>
+<tr>
+<td>5</td>
+<td>6</td>
+<td>基面内</td>
+<td>1.73 <em>a</em></td>
+</tr>
+<tr>
+<td>6</td>
+<td>12</td>
+<td>上下相邻的两层</td>
+<td>1.73 <em>a</em></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">拟合得好，不等于势函数正确</p>
+<p>用这个势函数时，钛中的铝原子会聚在一起，空位的行走是这样，<a href="../swap-monte-carlo/">直接用势函数交换原子</a>也是这样。真实的钛铝合金却会形成有序的 Ti<sub>3</sub>Al，其中铝原子彼此避开。研究时间之前，先检查势函数给出的有序结构对不对。</p>
+</div>
 <h2 id="fitting">拟合模型<a class="headerlink" href="#fitting" title="Permanent link">&para;</a></h2>
 <p>拟合得好不好，取决于三件事：</p>
 <ul>
-<li><strong>合金。</strong> 传入的合金，成分和体积要与之后的模拟一致。势垒在一批小晶体里计算，它们的成分从纯的主要元素到其他元素含量加倍，所以模型也适用于溶质变多或变少的区域。超出这个范围的合金，或者另一个体积，模型都不适用。</li>
+<li><strong>合金。</strong> 传入的合金，成分和体积要与之后的模拟一致，hcp 合金的 c/a 也要一致。势垒在一批小晶体里计算，它们的成分从纯的主要元素到其他元素含量加倍，所以模型也适用于溶质变多或变少的区域。超出这个范围的合金，或者另一个体积，模型都不适用。</li>
 <li><strong>温度。</strong> 每两次跳跃中有一次，是在先用<a href="../swap-monte-carlo/">蒙特卡洛交换原子</a>达到 <code>temperature</code> 下有序程度的晶体里计算的。这需要 EAM、NEP 或 MIRAP。用其他计算器时，所有晶体都是随机的。</li>
 <li><strong>误差。</strong> 一定要看 <code>model.fit.error</code>。0.03 eV 的误差会让一个速率在 773 K 差 1.6 倍，在 300 K 差 3.2 倍。</li>
 </ul>
-<p>下表列出用 300 次跳跃和三个近邻壳层能达到的误差。势函数都是 <code>EAM.zhou</code>，只有 Al-Cu 和 Ni-Al 用的是 LAMMPS 自带的 EAM 文件。</p>
+<p>下表列出用 300 次跳跃和默认的近邻壳层能达到的误差。势函数都是 <code>EAM.zhou</code>，只有 Al-Cu 和 Ni-Al 用的是 LAMMPS 自带的 EAM 文件。</p>
 <table>
 <thead>
 <tr>
@@ -2770,9 +2856,19 @@
 <td>19 meV</td>
 </tr>
 <tr>
+<td>Ti，含 15 % Al，hcp</td>
+<td>177 meV</td>
+<td>18 meV</td>
+</tr>
+<tr>
 <td>Fe，含 15 % Cr，bcc</td>
 <td>83 meV</td>
 <td>23 meV</td>
+</tr>
+<tr>
+<td>Ti，含 10 % Al 和 10 % Zr，hcp</td>
+<td>186 meV</td>
+<td>48 meV</td>
 </tr>
 <tr>
 <td>Ni，含 15 % Al</td>
@@ -2790,20 +2886,25 @@
 <td>92 meV</td>
 </tr>
 <tr>
+<td>Mg，含 10 % Al，hcp</td>
+<td>160 meV</td>
+<td>76 meV</td>
+</tr>
+<tr>
 <td>W，含 30 % Ta，bcc</td>
 <td>309 meV</td>
 <td>99 meV</td>
 </tr>
 </tbody>
 </table>
-<p>在 Apple M5 上设 <code>parallel=2</code> 时，每个拟合用了一到两分钟。元素的原子大小相差越大，误差越大。如果误差对你的问题来说太大，增加跳跃次数帮助不大。可以缩小成分范围，或者改用<a href="../kinetic-monte-carlo/">不限于晶格的方法</a>。</p>
+<p>在 Apple M5 上设 <code>parallel=2</code> 时，每个拟合用了半分钟到两分钟。元素的原子大小相差越大，误差越大。如果误差对你的问题来说太大，增加跳跃次数帮助不大。可以缩小成分范围，或者改用<a href="../kinetic-monte-carlo/">不限于晶格的方法</a>。</p>
 <p>把模型写入文件，以后再读回来，就只需要拟合一次：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">model</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"cuni.json"</span><span class="p">)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VacancyJumpModel</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">"cuni.json"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">model</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"cuni.json"</span><span class="p">)</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VacancyJumpModel</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">"cuni.json"</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="long-runs">长时间的模拟<a class="headerlink" href="#long-runs" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>用时。</strong> 在 Apple M5 上，稀合金每秒走 1000 万到 3000 万次跳跃，浓合金每秒 300 万到 600 万次。盒子变大时只会稍慢一点。一个空位只能一次接一次地跳，所以更多线程或 GPU 都不能让行走变快。想改善统计，可以用不同的种子同时运行几个模拟。</li>
+<li><strong>用时。</strong> 在 Apple M5 上，稀合金每秒走 1000 万到 3000 万次跳跃，浓合金每秒 300 万到 600 万次。hcp 用六个壳层时，速度约为一半。盒子变大时只会稍慢一点。一个空位只能一次接一次地跳，所以更多线程或 GPU 都不能让行走变快。想改善统计，可以用不同的种子同时运行几个模拟。</li>
 <li><strong>中断的模拟。</strong> 设 <code>restart="run.restart"</code> 后，每次记录时都会保存当时的状态。续算时用 <code>vacancy_monte_carlo(VacancyMonteCarloResult.read("run.restart"), model, ...)</code>。</li>
 <li><strong>种子。</strong> 用同一个 <code>seed</code> 接着走，得到的跳跃与一次走完的长模拟相同。</li>
 </ul>
@@ -2816,7 +2917,7 @@
 </ul>
 <div class="admonition warning">
 <p class="admonition-title">时间还没有与实验比较过</p>
-<p>行走已经与精确解比较过：纯晶体的关联因子、溶质只改变近旁跳跃时的解析公式，以及 Metropolis 抽样的平均值。实验测得的或文献发表的动力学过程，还没有重现过任何一个。用上面 Clouet 等的能量，铝的自扩散系数与论文中的数值相差不到 1 %，钪和锆的扩散系数却是论文拟合这些能量时所用数值的 1.8 到 2.1 倍，原因还不清楚。</p>
+<p>行走已经与精确解比较过：纯晶体的关联因子、溶质只改变近旁跳跃时的解析公式、hcp 晶体中的一个溶质，以及 Metropolis 抽样的平均值。实验测得的或文献发表的动力学过程，还没有重现过任何一个。用上面 Clouet 等的能量，铝的自扩散系数与论文中的数值相差不到 1 %，钪和锆的扩散系数却是论文拟合这些能量时所用数值的 1.8 到 2.1 倍，原因还不清楚。</p>
 </div>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>vacancy_monte_carlo(system, model, *, temperature, jumps, vacancy_concentration, matrix=None, record_every=None, save_every=None, seed=0, restart=None, log=None, progress=None, cancel=None)</code>：</p>
@@ -2836,7 +2937,7 @@
 <td><code>System</code> 或 <code>VacancyMonteCarloResult</code></td>
 <td></td>
 <td></td>
-<td>fcc 或 bcc 晶体，有 <code>element</code> 列，恰好有一个空的格点，可以用 <a href="../../structures/build/defects/"><code>add_vacancies</code></a> 得到。晶体在所有方向上都是周期性的，可以转动过，也可以弛豫过。也可以传入一次模拟的结果，从那里接着走</td>
+<td>fcc、bcc 或 hcp 晶体，有 <code>element</code> 列，恰好有一个空的格点，可以用 <a href="../../structures/build/defects/"><code>add_vacancies</code></a> 得到。晶体在所有方向上都是周期性的，可以转动过，也可以弛豫过。也可以传入一次模拟的结果，从那里接着走</td>
 </tr>
 <tr>
 <td><code>model</code></td>
@@ -2941,7 +3042,7 @@
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>合金的 fcc 或 bcc 晶体，在所有方向上都是周期性的。起作用的是元素、成分和体积，与大小无关</td>
+<td>合金的 fcc、bcc 或 hcp 晶体，在所有方向上都是周期性的。起作用的是元素、成分、体积和 c/a，与大小无关</td>
 </tr>
 <tr>
 <td><code>calculator</code></td>
@@ -2960,9 +3061,9 @@
 <tr>
 <td><code>shells</code></td>
 <td>int32</td>
-<td>3</td>
+<td><code>None</code></td>
 <td></td>
-<td>计入原子的近邻壳层数，1 到 5</td>
+<td>计入原子的近邻壳层数：1 到 5，默认 3；hcp 有<a href="#hcp">自己的壳层</a>，2 到 6，默认 6</td>
 </tr>
 <tr>
 <td><code>jumps</code></td>
@@ -2976,7 +3077,7 @@
 <td>float64 或 dict</td>
 <td>10.0</td>
 <td>THz</td>
-<td>尝试频率，可以共用一个，也可以每种元素一个</td>
+<td>尝试频率，可以共用一个，也可以每种元素一个；hcp 还可以每种元素两个</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
@@ -3015,7 +3116,7 @@
 <tbody>
 <tr>
 <td><code>lattice</code></td>
-<td><code>"fcc"</code> 或 <code>"bcc"</code></td>
+<td><code>"fcc"</code>、<code>"bcc"</code> 或 <code>"hcp"</code></td>
 <td></td>
 <td></td>
 <td>晶格</td>
@@ -3032,7 +3133,7 @@
 <td>(str, str) 到 (S,) float64 的 dict</td>
 <td></td>
 <td>eV</td>
-<td>一对原子在 1 到 5 个近邻壳层中的能量，成键时为负；每两种元素都要给，每种元素与自身也要给</td>
+<td>一对原子在 1 到 5 个近邻壳层中的能量，hcp 是<a href="#hcp">自己的</a> 2 到 6 个壳层，成键时为负；每两种元素都要给，每种元素与自身也要给</td>
 </tr>
 <tr>
 <td><code>vacancy_pairs</code></td>
@@ -3046,21 +3147,21 @@
 <td>str 到 float64 的 dict</td>
 <td><code>None</code></td>
 <td>eV</td>
-<td>每种元素的原子在两个格点之间时的能量</td>
+<td>每种元素的原子在两个格点之间时的能量；hcp 给一个数，或者基面内和基面外两个数</td>
 </tr>
 <tr>
 <td><code>barriers</code></td>
 <td>str 到 float64 的 dict</td>
 <td><code>None</code></td>
 <td>eV</td>
-<td>代替 <code>saddles</code>：能量不变时跳跃的势垒</td>
+<td>代替 <code>saddles</code>：能量不变时跳跃的势垒；hcp 给一个数或两个数</td>
 </tr>
 <tr>
 <td><code>prefactors</code></td>
 <td>float64 或 dict</td>
 <td>10.0</td>
 <td>THz</td>
-<td>尝试频率，可以共用一个，也可以每种元素一个</td>
+<td>尝试频率，可以共用一个，也可以每种元素一个；hcp 还可以每种元素两个</td>
 </tr>
 </tbody>
 </table>
@@ -3093,7 +3194,7 @@
 <td><code>records</code></td>
 <td><code>polars.DataFrame</code></td>
 <td></td>
-<td><code>jumps</code>（int64）、<code>time_s</code>（float64，s）、<code>energy</code>（float64，eV，原子对的能量，开始时为 0），设了 <code>matrix</code> 时还有 <code>matrix_share</code>（float64，空位周围只有基体原子的时间所占的比例），以及 <code>jumps_Cu</code> 等（int64），即每种元素的跳跃次数</td>
+<td><code>jumps</code>（int64）、<code>time_s</code>（float64，s）、<code>energy</code>（float64，eV，原子对的能量，开始时为 0），设了 <code>matrix</code> 时还有 <code>matrix_share</code>（float64，空位周围只有基体原子的时间所占的比例），以及 <code>jumps_Cu</code> 等（float64），即每种元素的跳跃次数</td>
 </tr>
 <tr>
 <td><code>jumps</code></td>
@@ -3162,9 +3263,10 @@
 <p>遇到下面几种情况，<code>vacancy_monte_carlo</code> 和 <code>model.barrier</code> 会抛出 <code>InvalidParameter</code>：</p>
 <ul>
 <li>参数超出范围；</li>
-<li>原子不是一整块 fcc 或 bcc 晶体，例如有自由表面、有间隙原子，或者某个原子离格点的距离超过近邻间距的四分之一；</li>
+<li>原子不是一整块该晶格的晶体，例如有自由表面、有间隙原子，或者某个原子离格点的距离超过近邻间距的四分之一；</li>
 <li>没有空的格点，或者不止一个；</li>
-<li>盒子太小，一次跳跃会碰到自己的周期镜像。用三个近邻壳层时，fcc 盒子每条边至少要有 4 个立方晶胞；</li>
+<li>盒子太小，一次跳跃会碰到自己的周期镜像。用三个近邻壳层时，fcc 盒子每条边至少要有 4 个立方晶胞；用六个壳层时，hcp 盒子要有 6 × 6 × 4 个晶胞；</li>
+<li>hcp 晶体的 c/a 小于 1.5 或大于 1.95；</li>
 <li>合金中有模型里没有的元素；</li>
 <li>没有一个格点的周围只有 <code>matrix</code> 的原子。这时不要设 <code>matrix</code>。</li>
 </ul>
@@ -3172,7 +3274,7 @@
 <h2 id="the-method">方法<a class="headerlink" href="#the-method" title="Permanent link">&para;</a></h2>
 <p><strong>跳跃的势垒。</strong> 元素 <span class="arithmatex">\(\alpha\)</span> 的原子跳跃时，越过的势垒是</p>
 <div class="arithmatex">\[E = Q_\alpha + \sum_{o, \beta} u_{\alpha\beta}^{o}\, n_\beta^{o} + \tfrac{1}{2} \Delta E.\]</div>
-<p><span class="arithmatex">\(\Delta E\)</span> 是所有原子对能量的变化，每个近邻壳层有各自的能量。第二项描述跳跃周围的原子怎样抬高或降低鞍点。<span class="arithmatex">\(n_\beta^{o}\)</span> 是一组格点上元素 <span class="arithmatex">\(\beta\)</span> 的原子数，同一组的格点到跳跃两端的近邻壳层相同，不分先后。因此，前两项对正向和反向的跳跃相同，只有 <span class="arithmatex">\(\Delta E\)</span> 改变符号。每种元素用一个尝试频率，两个速率之比就正好符合两个状态的能量。这样的行走严格满足细致平衡，会到达这些原子对能量所决定的平衡态。</p>
+<p><span class="arithmatex">\(\Delta E\)</span> 是所有原子对能量的变化，每个近邻壳层有各自的能量。第二项描述跳跃周围的原子怎样抬高或降低鞍点。<span class="arithmatex">\(n_\beta^{o}\)</span> 是一组格点上元素 <span class="arithmatex">\(\beta\)</span> 的原子数，同一组的格点到跳跃两端的近邻壳层相同，不分先后。在 hcp 中，基面内和基面外的跳跃有各自的 <span class="arithmatex">\(Q\)</span> 和 <span class="arithmatex">\(u\)</span>。因此，前两项对正向和反向的跳跃相同，只有 <span class="arithmatex">\(\Delta E\)</span> 改变符号。每种元素用一个尝试频率，两个速率之比就正好符合两个状态的能量。这样的行走严格满足细致平衡，会到达这些原子对能量所决定的平衡态。</p>
 <p>如果一次跳跃或它的反向跳跃的势垒会低于 0.02 eV，就把两者提高同样的数值。<code>raised</code> 表示这种情况有多常见。</p>
 <p><strong>拟合。</strong> 每次跳跃的两端都在固定体积下弛豫，再用带爬坡像点的弹性带找鞍点。在 bcc 晶体中，路径中间常常有一个浅的极小值，所以用 6 个像点不收敛的弹性带，会用 15 个像点重新计算。原子对的能量由两端的能量差得到，其余的数由鞍点得到。估计误差时，留出五分之一的跳跃，预测它们再作比较，这样轮流做五次。这些原子对的能量只是势垒模型的一部分，不能用来计算相图。</p>
 <p><strong>行走。</strong> 设所有近邻的速率为 <span class="arithmatex">\(k_d\)</span>，MDAPY 以概率 <span class="arithmatex">\(k_d / \sum k\)</span> 抽取一次跳跃，再抽取平均值为 <span class="arithmatex">\(1 / \sum k\)</span> 的等待时间，做法与 <a href="../../reference/references/#bortz1975">Bortz 等 (1975)</a> 相同。空位在主要元素的原子之间移动时，任何格点的周围都不变。MDAPY 保存这些格点的速率，空位回来时就接着用。</p>
@@ -3181,7 +3283,7 @@
 <p class="admonition-title">请引用</p>
 <p><a href="../../reference/references/#bortz1975">Bortz 等 (1975)</a>；用到稀合金的时间时，再引用 <a href="../../reference/references/#clouet2004">Clouet 等 (2004)</a>。</p>
 </div>
-<!-- translated from d6dcc3565e0d -->
+<!-- translated from b65cf83a7701 -->
 
 
 

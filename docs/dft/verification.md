@@ -2134,9 +2134,35 @@ aluminum with 500 eV, the cubic lattice constant in Å is, before the extrapolat
 | 10 × 10 × 10 | 0.1 eV | 4.0031 | 4.0036 | 4.0027 |
 
 Leaving the long waves out changes the energy by 35, 15 and 7.5 meV on the three meshes. An
-`encut` of 800 eV moves the lattice constant by less than 0.0001 Å. The published lattice constant is
-4.037 Å ([Harl, Schimka and Kresse 2010](../reference/references.md#harl2010)), and the cause of
-the difference is not known.
+`encut` of 800 eV moves the lattice constant by less than 0.0001 Å.
+
+**The 2s and 2p electrons of aluminum** explain why this is shorter than the published 4.037 Å
+([Harl, Schimka and Kresse 2010](../reference/references.md#harl2010)). The same calculation was
+made with a pseudopotential of SG15 that has them in the valence, with 1600 eV, a response
+up to 800 eV, and the same mesh, smearing and volumes. The lattice constants in Å, extrapolated to no smearing, are:
+
+| | 3 electrons | 11 electrons |
+|---|---:|---:|
+| PBE | 4.036 | 4.043 |
+| exact exchange alone, 6 × 6 × 6 | 4.072 | 4.163 |
+| exact exchange alone, 8 × 8 × 8 | 4.072 | 4.155 |
+| exact exchange and RPA, 6 × 6 × 6 | 4.001 | 4.034 |
+| published, PAW, exact exchange and RPA | 4.037 | 4.033 |
+
+The value of PBE with 11 electrons is the same from 1100 to 1900 eV. The cutoff of the response leaves an
+uncertainty of 0.19 eV in the correlation energy, but it changes by only 1 meV over the volumes:
+the largest cutoff without the extrapolation gives 4.036 Å.
+
+With 11 electrons the exchange can be divided into that of the 2s2p states, that of the valence
+electrons and that between the two. If only the part between the two is exact and the rest is PBE,
+the lattice constant becomes 0.005 to 0.007 Å shorter, so this part does not cause the
+difference. If only the part of the valence electrons is exact, it is 4.162 and 4.155 Å on the two
+meshes, which is nearly all of the change. For these rows, the field was made self-consistent on the mesh of the
+exchange. Exact
+exchange alone is then longer than the published 4.104 Å, and the cause of that is not known.
+Silicon was not tested in this way.
+
+The tests of `rpa` pass on an NVIDIA V100 and on an AMD MI250X.
 
 ## STM images
 

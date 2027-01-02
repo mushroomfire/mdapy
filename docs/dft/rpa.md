@@ -65,10 +65,14 @@ still falls by 0.01 Å from a mesh of 6 to one of 10, so it is left out:
 | Si | 5.469 | 5.462 | 5.482 | **5.405** | 5.432 | 5.421 |
 | LiF | 4.061 | 4.006 | 3.991 | **3.998** | 3.998 | 3.972 |
 | Al | 4.036 | – | 4.104 | **4.002** | 4.037 | 4.018 |
+| Al with 2s2p | 4.043 | – | – | **4.034** | 4.033 | 4.018 |
 
-The lattice constants of silicon and aluminum come out 0.5 % and 0.9 % shorter than the
-published ones. The cause of the difference is not known. The [energies agree with ABINIT](verification.md#exact-exchange-and-rpa-energies)
-for the same pseudopotential and settings.
+The last row, with a mesh of 6, has the 2s and 2p electrons of aluminum in the valence too, 11
+electrons instead of 3. With them the lattice constant agrees with the published one; without them it is 0.9 %
+too short. So the missing states in the pseudopotential cause this difference, and not the method:
+the [energies agree with ABINIT](verification.md#exact-exchange-and-rpa-energies) for the same
+pseudopotential and settings. Silicon comes out 0.5 % shorter than published. Its core has
+the same 2s and 2p states, which suggests the same cause, but this was not tested. See [Core electrons](#core-electrons).
 
 The atoms do not get forces or a stress from RPA. Relax them with the functional of the
 self-consistent field, and compare the energies of a few volumes or distances.
@@ -130,8 +134,17 @@ lattice constant of aluminum changes by 0.003 Å with it and by 0.010 Å without
 
 A pseudopotential contains only the valence electrons, so exact exchange and RPA act on these.
 What the functional gives for the overlap of valence and core electrons stays in the energy.
-Semicore electrons in the pseudopotential are treated like valence electrons, but need a
-much larger `encut` and `cutoff`. Look at `error` then.
+This is less accurate for elements whose filled shells lie close to the valence electrons. For
+aluminum, a pseudopotential with the 2s and 2p states makes the lattice constant with RPA 0.033 Å
+longer, and only 0.007 Å with PBE. So for the third row, and for other elements
+with such shells, compare with a pseudopotential that contains these semicore states, such as
+`Al_ONCV_PBE-1.0.upf` of SG15, and give it with `pseudopotentials`.
+
+These states are costly. Aluminum with 11 electrons needed an `encut` of 1600 eV and
+about 20 minutes for each volume on one V100 with a mesh of 6, where 3 electrons and 500 eV take 10 s. Their correlation
+energy is not converged with the cutoff: `error` is 0.19 eV. This hardly changes with the
+volume, by 1 meV here, as long as `encut` and `cutoff` are the same in eV for all of them.
+Do not scale them with the volume.
 
 ## Cost
 

@@ -4,6 +4,8 @@
 
 ::: mdapy.build.build_crystal
 
+::: mdapy.build.build_from_space_group
+
 ::: mdapy.build.STRUCTURES
     options:
       show_attribute_values: false
@@ -61,6 +63,18 @@ accept these names, and `list(DISLOCATIONS)` lists them.
 
 ::: mdapy.build.add_graphene
 
+## Nanoparticles and nanowires
+
+::: mdapy.build.WulffShape
+
+::: mdapy.build.build_nanowire
+
+::: mdapy.build.build_icosahedron
+
+## Nanotubes
+
+::: mdapy.build.build_nanotube
+
 ## Grain boundaries
 
 ::: mdapy.build.GrainBoundary
@@ -92,6 +106,10 @@ accept these names, and `list(DISLOCATIONS)` lists them.
 ::: mdapy.transform.orthogonal_cell
 
 ::: mdapy.transform.affine
+
+::: mdapy.transform.bend
+
+::: mdapy.transform.twist
 
 ::: mdapy.transform.combine
 

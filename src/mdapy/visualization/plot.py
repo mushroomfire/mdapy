@@ -1327,34 +1327,93 @@ def electronic_bands(result: Any, *, ax: Any = None, color: str | None = None) -
         The axes.
     """
     ax = _axes(ax)
-    # a line for each straight piece, so that breaks of the path stay open
-    distances = result.distances
-    breaks = np.flatnonzero(np.diff(distances) == 0) + 1
     spins = len(result.energies)
     for s, energies in enumerate(result.energies):
-        options = {
-            "color": color or COLORS[3 if s else 0],
-            "lw": 0.8,
-            "ls": "--" if s else "-",
-        }
-        label = ("up", "down")[s] if spins == 2 else None
-        for band in energies.T:
-            for piece_d, piece_e in zip(
-                np.split(distances, breaks), np.split(band, breaks)
-            ):
-                ax.plot(piece_d, piece_e, label=label, **options)
-                label = None
-    for x, _ in result.labels:
-        ax.axvline(x, color="0.75", lw=0.5, zorder=0)
-    ax.axhline(0.0, color="0.5", lw=0.5, ls=":", zorder=0)
-    ax.set_xticks([x for x, _ in result.labels], [name for _, name in result.labels])
-    ax.set_xlim(distances[0], distances[-1])
+        _along_path(
+            ax, result.distances, energies, ("up", "down")[s] if spins == 2 else None,
+            color=color or COLORS[3 if s else 0], lw=0.8, ls="--" if s else "-",
+        )  # fmt: skip
+    _special_points(ax, result)
     ax.set_ylabel("$E - E_F$ (eV)")
     if spins == 2:
         # above the axes, clear of the bands
         ax.legend(
             loc="lower right", bbox_to_anchor=(1.0, 1.0), ncols=2, borderaxespad=0.2
         )
+    return ax
+
+
+def _along_path(
+    ax: Any, distances: np.ndarray, energies: np.ndarray, label: str | None, **options
+) -> None:
+    """The bands of energies (P, B), a line for each straight piece of the path,
+    so that its breaks stay open; the label is of the first."""
+    breaks = np.flatnonzero(np.diff(distances) == 0) + 1
+    for band in energies.T:
+        for piece_d, piece_e in zip(
+            np.split(distances, breaks), np.split(band, breaks)
+        ):
+            ax.plot(piece_d, piece_e, label=label, **options)
+            label = None
+
+
+def _special_points(ax: Any, result: Any) -> None:
+    """The special points of the path of a result and the zero of the energies."""
+    for x, _ in result.labels:
+        ax.axvline(x, color="0.75", lw=0.5, zorder=0)
+    ax.axhline(0.0, color="0.5", lw=0.5, ls=":", zorder=0)
+    ax.set_xticks([x for x, _ in result.labels], [name for _, name in result.labels])
+    ax.set_xlim(result.distances[0], result.distances[-1])
+
+
+def quasiparticle_bands(
+    result: Any, *, ax: Any = None, color: str | None = None
+) -> Any:
+    """The quasiparticle energies of a
+    ``mdapy.properties.electronic.QuasiparticleBandStructure`` along its path,
+    over the bands of the functional in gray, each relative to its own highest
+    occupied energy on the path; with spin, up in solid lines and down in
+    dashed ones.
+
+    Parameters
+    ----------
+    result : QuasiparticleBandStructure
+        The energies along a path, some of occupied bands.
+    ax : matplotlib.axes.Axes, optional
+        The axes.
+    color : str, optional
+        One color for every quasiparticle band; by default blue, and orange-red
+        for the spin down.
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes.
+
+    Raises
+    ------
+    InvalidParameter
+        If no band of ``result`` is occupied.
+    """
+    top = result.highest_occupied()
+    if not np.isfinite(top):
+        raise InvalidParameter("quasiparticle_bands needs an occupied band in result")
+    ax = _axes(ax)
+    spins = len(result.energies)
+    for s in range(spins):
+        ls, spin = "--" if s else "-", (" up", " down")[s] if spins == 2 else ""
+        _along_path(
+            ax, result.distances, result.kohn_sham[s] - result.highest_occupied(kohn_sham=True),
+            None if s else "functional", color="0.65", lw=0.8, ls=ls, zorder=1,
+        )  # fmt: skip
+        _along_path(
+            ax, result.distances, result.energies[s] - top, "GW" + spin,
+            color=color or COLORS[3 if s else 0], lw=0.8, ls=ls,
+        )  # fmt: skip
+    _special_points(ax, result)
+    ax.set_ylabel("$E - E_\\mathrm{VBM}$ (eV)")
+    # above the axes, clear of the bands
+    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 1.0), ncols=3, borderaxespad=0.2)
     return ax
 
 

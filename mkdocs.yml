@@ -137,11 +137,14 @@ plugins:
             Polycrystals and twins: 多晶与孪晶
             Grain boundaries: 晶界
             Graphene on grain boundaries: 晶界上的石墨烯
+            Nanoparticles and nanowires: 纳米颗粒与纳米线
+            Nanotubes: 纳米管
             Interfaces and twisted layers: 界面与扭转层
             Transforming: 变换
             Periodic copies and images: 周期复制与镜像
             Orthogonal cells: 正交胞
             Affine transformation: 仿射变换
+            Bending and twisting: 弯曲与扭转
             Slices: 切片
             Combining systems: 合并原子体系
             Creating bonds: 创建化学键
@@ -746,11 +749,14 @@ nav:
           - Polycrystals and twins: structures/build/polycrystals.md
           - Grain boundaries: structures/build/grain-boundaries.md
           - Graphene on grain boundaries: structures/build/graphene.md
+          - Nanoparticles and nanowires: structures/build/nanoparticles.md
+          - Nanotubes: structures/build/nanotubes.md
           - Interfaces and twisted layers: structures/build/matched-interfaces.md
       - Transforming:
           - Periodic copies and images: structures/build/transform.md
           - Orthogonal cells: structures/build/orthogonal-cell.md
           - Affine transformation: structures/build/affine.md
+          - Bending and twisting: structures/build/bending.md
           - Slices: structures/build/slice.md
           - Combining systems: structures/build/combine.md
           - Creating bonds: structures/build/bonds.md

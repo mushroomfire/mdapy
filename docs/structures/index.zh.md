@@ -83,6 +83,8 @@ hide:
 - **[多晶与孪晶](build/polycrystals.md)** 用晶粒填满周期盒子，或者搭建孪晶片层。`build_polycrystal`、`twin_lamellae`
 - **[晶界](build/grain-boundaries.md)** 列出立方和六方晶体的重合位置晶界，并把它们搭建出来。`coincidence_boundaries`、`build_bicrystal`
 - **[晶界上的石墨烯](build/graphene.md)** 沿多晶的晶界铺上石墨烯片。`add_graphene`
+- **[纳米颗粒与纳米线](build/nanoparticles.md)** 从晶体中切出 Wulff 形状的颗粒和纳米线，或构建二十面体。`WulffShape`、`build_nanowire`、`build_icosahedron`
+- **[纳米管](build/nanotubes.md)** 按手性指数把石墨烯或氮化硼卷成单壁纳米管。`build_nanotube`
 - **[界面与扭转层](build/matched-interfaces.md)** 找出两种晶体，或者相互转过一个角度的两层材料都能放进去的公共晶胞，并搭建出来。`match_lattices`、`commensurate_twists`、`build_interface`
 
 </div>
@@ -94,6 +96,7 @@ hide:
 - **[周期复制与镜像](build/transform.md)** 复制盒子，把原子卷回盒内，或者还原原子穿过盒子边界的运动。`replicate`、`wrap`、`unwrap`
 - **[正交胞](build/orthogonal-cell.md)** 把同一个晶体改用直角盒子来描述。`orthogonal_cell`
 - **[仿射变换](build/affine.md)** 平移、旋转、剪切或缩放体系。`affine`
+- **[弯曲与扭转](build/bending.md)** 把薄片弯到圆柱上，或者扭转纳米管和纳米线。`bend`、`twist`
 - **[切片](build/slice.md)** 保留平面某一侧的原子，或者平面附近一层的原子。`slice`
 - **[合并原子体系](build/combine.md)** 把一个体系的原子加到另一个体系里。`combine`
 - **[创建化学键](build/bonds.md)** 按截断半径或共价半径，在相距很近的原子之间成键。`create_bonds`
@@ -146,4 +149,4 @@ flowchart LR
 
 把体系交给[计算器](../simulation/potentials/calculators.md)或 [DFT](../dft/index.md)，可以计算它的能量和力；从它出发，可以做[能量最小化](../simulation/minimize.md)或[分子动力学](../simulation/index.md)模拟。还可以[分析](../analysis/index.md)它，画出它的[图片](../analysis/visualization/rendering.md)，或者写成其他程序能读的文件。
 
-<!-- translated from 8b48aeca7bd9 -->
+<!-- translated from 5cb483a82109 -->

@@ -34,6 +34,8 @@ the top of the page finds any name.
 | mask | (N,) bool, true for the atoms of a selection; `System.where` gives the mask of conditions, and analyses take one as `atoms`. |
 | overlapping atoms | Atoms closer than a distance to another, such as the copies of an atom or the atoms where structures put together clash; `find_overlapping` selects them. |
 | orthogonal cell | A box of the same crystal whose lattice vectors lie along x, y and z: along each, the shortest combination of the lattice vectors of the box that lies along it; `orthogonal_cell` makes one. |
+| Wulff shape | The shape of least surface energy at a given volume: each face is at a distance from the center proportional to its surface energy; `WulffShape`. See [Nanoparticles and nanowires](../structures/build/nanoparticles.md). |
+| Mackay icosahedron | An atom with closed icosahedral shells around it, of 13, 55, 147, … atoms; `build_icosahedron`. |
 | primitive cell | the smallest periodic cell of a crystal, from `primitive_cell` |
 | copy | One of the systems `replicate` places side by side; copy (i, j, l) of (n<sub>a</sub>, n<sub>b</sub>, n<sub>c</sub>) is number i + n<sub>a</sub>(j + n<sub>b</sub> l). |
 | combined system | The atoms of two systems in one, in the box of the first, as `combine` makes it; OVITO calls it combining datasets. |

@@ -28,6 +28,7 @@ from mdapy.build._grain_boundary import (
     coincidence_boundaries,
 )
 from mdapy.build._graphene import add_graphene
+from mdapy.build._nanoparticle import WulffShape, build_icosahedron, build_nanowire
 from mdapy.build._nanotube import build_nanotube
 from mdapy.build._polycrystal import (
     build_polycrystal,
@@ -36,6 +37,7 @@ from mdapy.build._polycrystal import (
     rotations_about,
     twin_lamellae,
 )
+from mdapy.build._space_group import build_from_space_group
 from mdapy.build._sqs import sqs_alloy
 
 __all__ = [
@@ -44,13 +46,17 @@ __all__ = [
     "GrainBoundary",
     "STRUCTURES",
     "TwinBoundary",
+    "WulffShape",
     "add_graphene",
     "add_interstitials",
     "add_vacancies",
     "add_vacuum",
     "build_bicrystal",
     "build_crystal",
+    "build_from_space_group",
+    "build_icosahedron",
     "build_nanotube",
+    "build_nanowire",
     "build_polycrystal",
     "coincidence_boundaries",
     "dislocation_cylinder",

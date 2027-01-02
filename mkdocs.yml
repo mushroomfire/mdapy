@@ -137,6 +137,7 @@ plugins:
             Polycrystals and twins: 多晶与孪晶
             Grain boundaries: 晶界
             Graphene on grain boundaries: 晶界上的石墨烯
+            Nanoparticles and nanowires: 纳米颗粒与纳米线
             Nanotubes: 纳米管
             Transforming: 变换
             Periodic copies and images: 周期复制与镜像
@@ -747,6 +748,7 @@ nav:
           - Polycrystals and twins: structures/build/polycrystals.md
           - Grain boundaries: structures/build/grain-boundaries.md
           - Graphene on grain boundaries: structures/build/graphene.md
+          - Nanoparticles and nanowires: structures/build/nanoparticles.md
           - Nanotubes: structures/build/nanotubes.md
       - Transforming:
           - Periodic copies and images: structures/build/transform.md

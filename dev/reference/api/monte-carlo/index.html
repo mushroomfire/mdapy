@@ -5243,7 +5243,7 @@ the last of <code>times</code>.</p>
 
 
 <a href="#mdapy.simulation.monte_carlo.vacancy_monte_carlo" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">vacancy_monte_carlo</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">jumps</span><span class="p">,</span> <span class="n">vacancy_concentration</span><span class="p">,</span> <span class="n">matrix</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">record_every</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">restart</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">vacancy_monte_carlo</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">jumps</span><span class="p">,</span> <span class="n">vacancy_concentration</span><span class="p">,</span> <span class="n">matrix</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">record_every</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">basins</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">restart</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -5327,7 +5327,7 @@ result of a run, which goes on.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Number of jumps of the vacancy.</p>
+                <p>Number of jumps of the vacancy, with <code>basins</code> of steps.</p>
               </div>
             </td>
             <td>
@@ -5399,6 +5399,25 @@ Default None, all of the time counts.</p>
             </td>
             <td>
                   <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>basins</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Takes a stay in up to eight states, between which the vacancy goes back and
+forth, and the jump that ends it in one step. Default False. The chances of the
+ways out are exact, and so are the means of the time and of the numbers of
+jumps; how the time scatters about its mean within one stay is not.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -5648,12 +5667,14 @@ forces and atomic energies are left out.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The start and then one row every <code>record_every</code> jumps: <code>jumps</code> (int64),
+                <p>The start and then one row every <code>record_every</code> jumps: <code>jumps</code> (int64, with
+basins of steps),
 <code>time_s</code> (float64, in seconds), <code>energy</code> (float64, eV, of the pairs of the
 model, against the start), with <code>matrix</code> also <code>matrix_share</code> (float64,
 the part of the time since the row before in which the vacancy had only atoms
 of the matrix around it), and for every element <code>jumps_Cu</code> and so on
-(float64), the number of jumps of its atoms.</p>
+(float64), counts of the jumps of its atoms, with basins the expected number of
+the skipped ones.</p>
               </div>
             </td>
           </tr>
@@ -5664,7 +5685,8 @@ of the matrix around it), and for every element <code>jumps_Cu</code> and so on
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Number of jumps, those of the runs it went on from included.</p>
+                <p>Number of jumps, with basins of steps, those of the runs it went on from
+included.</p>
               </div>
             </td>
           </tr>

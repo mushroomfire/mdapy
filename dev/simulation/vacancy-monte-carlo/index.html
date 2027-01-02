@@ -1953,6 +1953,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#basins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When the vacancy jumps back and forth
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#limits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2555,6 +2566,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#basins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When the vacancy jumps back and forth
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#limits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2962,6 +2984,82 @@ method</a>.</p>
   with <code>vacancy_monte_carlo(VacancyMonteCarloResult.read("run.restart"), model, ...)</code>.</li>
 <li><strong>Seeds.</strong> A run that continues with the same <code>seed</code> makes the same jumps as one long run.</li>
 </ul>
+<h2 id="basins">When the vacancy jumps back and forth<a class="headerlink" href="#basins" title="Permanent link">&para;</a></h2>
+<p>At low temperatures the vacancy can be caught between a few sites. In nickel with aluminum, for example,
+it changes places with the same aluminum atom millions of times before anything else happens. With
+<code>basins=True</code> a whole stay of this kind is one step:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.55</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ni"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">))</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">nickel</span> <span class="o">=</span> <span class="n">random_alloy</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="p">{</span><span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">0.85</span><span class="p">,</span> <span class="s2">"Al"</span><span class="p">:</span> <span class="mf">0.15</span><span class="p">},</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">trapping</span> <span class="o">=</span> <span class="n">fit_vacancy_jumps</span><span class="p">(</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="n">nickel</span><span class="p">,</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Ni"</span><span class="p">,</span> <span class="s2">"Al"</span><span class="p">]),</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">400.0</span><span class="p">,</span> <span class="n">jumps</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">parallel</span><span class="o">=</span><span class="mi">2</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="p">)</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">skipping</span> <span class="o">=</span> <span class="n">vacancy_monte_carlo</span><span class="p">(</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    <span class="n">add_vacancies</span><span class="p">(</span><span class="n">nickel</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    <span class="n">trapping</span><span class="p">,</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="n">temperature</span><span class="o">=</span><span class="mf">400.0</span><span class="p">,</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="n">jumps</span><span class="o">=</span><span class="mi">200_000</span><span class="p">,</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>    <span class="n">vacancy_concentration</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">,</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    <span class="n">basins</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="p">)</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="n">made</span> <span class="o">=</span> <span class="n">skipping</span><span class="o">.</span><span class="n">records</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"jumps_Ni"</span><span class="p">,</span> <span class="s2">"jumps_Al"</span><span class="p">)</span><span class="o">.</span><span class="n">row</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="nb">sum</span><span class="p">(</span><span class="n">made</span><span class="p">)</span>  <span class="c1"># 47 million jumps in 200 000 steps, computed in 0.7 s</span>
+</code></pre></div>
+<p><code>jumps</code> now counts steps. A step is an ordinary jump, or a stay among up to eight states together with the
+jump that ends it. <code>jumps_Ni</code> and <code>jumps_Al</code> count all jumps, with the expected number of those that
+were skipped.</p>
+<p>It does not always pay. The table shows how much faster the walk makes its jumps, for Ni-Al in the
+first ten million of them, on an Apple M5:</p>
+<table>
+<thead>
+<tr>
+<th>Alloy, random at the start</th>
+<th>300 K</th>
+<th>400 K</th>
+<th>500 K</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ni with 15 % Al</td>
+<td>10<sup>5</sup> to 10<sup>7</sup> times</td>
+<td>850 to 60 000 times</td>
+<td>2 to 1300 times</td>
+</tr>
+<tr>
+<td>Al with 3 % Sc</td>
+<td>3 to 5 times</td>
+<td>0.8 times</td>
+<td>0.6 times</td>
+</tr>
+<tr>
+<td>Al with 0.5 % Sc, Cu with 25 % Ni, Fe with 15 % Cr</td>
+<td>0.5 to 0.8 times</td>
+<td>0.5 to 0.9 times</td>
+<td>0.7 to 0.9 times</td>
+</tr>
+<tr>
+<td>Al with 2 % Cu</td>
+<td>1.0 times</td>
+<td>1.0 times</td>
+<td>1.0 times</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Use it</strong> when the run without it makes many jumps but the time and the energy hardly change. In the
+  first million jumps of Ni-Al this is the rule.</li>
+<li><strong>Leave it out</strong> for ordinary diffusion. A step that only replaces a few jumps costs more than these
+  jumps. Where no jump takes half of the total rate, nothing is skipped and nothing is lost.</li>
+<li><strong>Order removes many traps.</strong> The gain in Ni-Al therefore falls during a run. After 500 000 steps with
+  basins it was 34 times at 300 K, 8 times at 400 K and 3 times at 500 K, the mean of six crystals. After 80 million
+  jumps at 500 K it was only 1.3 to 1.5 times in half of the crystals. If you do not need the history from the random alloy, let the alloy age at a higher
+  temperature first, or start from <a href="../swap-monte-carlo/">Monte Carlo swaps</a>.</li>
+</ul>
+<p>The chance of every way out of a stay is exact. So are the mean time and the mean numbers of jumps for
+each way out. Only the scatter of the time within a single stay is approximate, which does not
+change averages over many stays. The states and energies of the result are those after a step, so they do
+not show the vacancy inside a trap. Compare a run with basins and one without at the same time, not at the
+same number of jumps: the expected number of jumps in a stay is not the number of a single walk.</p>
 <h2 id="limits">What the lattice leaves out<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
 <ul>
 <li>There are vacancies only. Interstitial atoms, pairs of vacancies and sinks of vacancies such as
@@ -2972,8 +3070,8 @@ method</a>.</p>
   copper, for example, the early clusters can be followed, but not the plates of θ′.</li>
 <li>The attempt frequencies are constants. Every time is inversely proportional to them. The default of 10 THz is a
   common value for metals, and <a href="../transition-rates/"><code>vineyard_rate</code></a> computes one for your potential.</li>
-<li>At low temperatures the vacancy jumps back and forth between a few sites, and the walk gains
-  little time. Look at how far the time advances before you plan a long run.</li>
+<li>At low temperatures the walk may gain little time. Look at how far the time advances before you plan a
+  long run, and try <a href="#basins"><code>basins=True</code></a>.</li>
 </ul>
 <div class="admonition warning">
 <p class="admonition-title">Times have not been compared with experiments</p>
@@ -2985,7 +3083,7 @@ al. above, the self-diffusion of aluminum agrees with the value in the paper wit
 those to which the paper fitted the energies. We do not know the reason.</p>
 </div>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>vacancy_monte_carlo(system, model, *, temperature, jumps, vacancy_concentration, matrix=None, record_every=None, save_every=None, seed=0, restart=None, log=None, progress=None, cancel=None)</code>:</p>
+<p><code>vacancy_monte_carlo(system, model, *, temperature, jumps, vacancy_concentration, matrix=None, record_every=None, save_every=None, basins=False, seed=0, restart=None, log=None, progress=None, cancel=None)</code>:</p>
 <table>
 <thead>
 <tr>
@@ -3023,7 +3121,7 @@ those to which the paper fitted the energies. We do not know the reason.</p>
 <td>int64</td>
 <td></td>
 <td></td>
-<td>number of jumps of the vacancy</td>
+<td>number of jumps of the vacancy, with <code>basins</code> of steps</td>
 </tr>
 <tr>
 <td><code>vacancy_concentration</code></td>
@@ -3052,6 +3150,13 @@ those to which the paper fitted the energies. We do not know the reason.</p>
 <td><code>None</code></td>
 <td></td>
 <td>jumps between two of the <code>states</code> that are kept; by default none are</td>
+</tr>
+<tr>
+<td><code>basins</code></td>
+<td>bool</td>
+<td><code>False</code></td>
+<td></td>
+<td>takes a stay in which the vacancy <a href="#basins">goes back and forth</a> in one step</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
@@ -3260,13 +3365,13 @@ those to which the paper fitted the energies. We do not know the reason.</p>
 <td><code>records</code></td>
 <td><code>polars.DataFrame</code></td>
 <td></td>
-<td><code>jumps</code> (int64), <code>time_s</code> (float64, s), <code>energy</code> (float64, eV, of the pairs, 0 at the start), with <code>matrix</code> also <code>matrix_share</code> (float64, the share of the time with only atoms of the matrix around the vacancy), and <code>jumps_Cu</code> and so on (float64), the number of jumps of each element</td>
+<td><code>jumps</code> (int64), <code>time_s</code> (float64, s), <code>energy</code> (float64, eV, of the pairs, 0 at the start), with <code>matrix</code> also <code>matrix_share</code> (float64, the share of the time with only atoms of the matrix around the vacancy), and <code>jumps_Cu</code> and so on (float64): counts of the jumps of each element, with <code>basins</code> the expected number of the skipped ones</td>
 </tr>
 <tr>
 <td><code>jumps</code></td>
 <td>int64</td>
 <td></td>
-<td>number of jumps, including earlier runs</td>
+<td>number of jumps, with <code>basins</code> of steps, including earlier runs</td>
 </tr>
 <tr>
 <td><code>time</code></td>
@@ -3364,6 +3469,14 @@ k\)</span> and a waiting time with the mean <span class="arithmatex">\(1 / \sum 
 (1975)</a> do. Where the vacancy moves among atoms of the main
 element, the surroundings of no site change. MDAPY keeps the rates of these sites and uses them again when the
 vacancy comes back.</p>
+<p><strong>Basins.</strong> With <code>basins=True</code>, a state in which one jump takes at least half of the total rate starts a
+set. The state behind the most probable way out joins the set as long as this way takes at least half of
+all escapes, up to eight states. The jumps between them form a tree, and the walk on it is an
+absorbing Markov chain. Its equations are solved exactly with sums, products and quotients of positive
+numbers, so the result stays accurate when the rates are thirty orders of magnitude apart. One random number
+draws the way out. The time in each state is its mean for this way out, and all of them are multiplied by
+the same <span class="arithmatex">\(-\ln u\)</span>, where <span class="arithmatex">\(u\)</span> is a second random number between 0 and 1. The <a href="../kinetic-monte-carlo/#basins">off-lattice
+walk</a> treats its basins with the same kind of chain.</p>
 <p><strong>The time.</strong> While the vacancy spends the time <span class="arithmatex">\(\Delta t\)</span> at sites of the matrix, and there are
 <span class="arithmatex">\(N_A\)</span> such sites, the alloy ages by <span class="arithmatex">\(\Delta t / (N_A c_A)\)</span>, where <span class="arithmatex">\(c_A\)</span> is the concentration in
 the pure matrix. Clouet et al. (2004) count the time in the same way, with the first shell only.

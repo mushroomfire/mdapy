@@ -1955,6 +1955,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#basins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        空位来回跳的时候
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#limits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2557,6 +2568,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#basins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        空位来回跳的时候
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#limits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2908,19 +2930,81 @@
 <li><strong>中断的模拟。</strong> 设 <code>restart="run.restart"</code> 后，每次记录时都会保存当时的状态。续算时用 <code>vacancy_monte_carlo(VacancyMonteCarloResult.read("run.restart"), model, ...)</code>。</li>
 <li><strong>种子。</strong> 用同一个 <code>seed</code> 接着走，得到的跳跃与一次走完的长模拟相同。</li>
 </ul>
+<h2 id="basins">空位来回跳的时候<a class="headerlink" href="#basins" title="Permanent link">&para;</a></h2>
+<p>温度低时，空位可能被困在几个格点之间。例如在含铝的镍中，空位会与同一个铝原子交换位置几百万次，其间什么也没有发生。设 <code>basins=True</code> 后，这样的一整段停留只算一步：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.55</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ni"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">))</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">nickel</span> <span class="o">=</span> <span class="n">random_alloy</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="p">{</span><span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">0.85</span><span class="p">,</span> <span class="s2">"Al"</span><span class="p">:</span> <span class="mf">0.15</span><span class="p">},</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">trapping</span> <span class="o">=</span> <span class="n">fit_vacancy_jumps</span><span class="p">(</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="n">nickel</span><span class="p">,</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Ni"</span><span class="p">,</span> <span class="s2">"Al"</span><span class="p">]),</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">400.0</span><span class="p">,</span> <span class="n">jumps</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">parallel</span><span class="o">=</span><span class="mi">2</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="p">)</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">skipping</span> <span class="o">=</span> <span class="n">vacancy_monte_carlo</span><span class="p">(</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    <span class="n">add_vacancies</span><span class="p">(</span><span class="n">nickel</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    <span class="n">trapping</span><span class="p">,</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="n">temperature</span><span class="o">=</span><span class="mf">400.0</span><span class="p">,</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="n">jumps</span><span class="o">=</span><span class="mi">200_000</span><span class="p">,</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>    <span class="n">vacancy_concentration</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">,</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    <span class="n">basins</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="p">)</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="n">made</span> <span class="o">=</span> <span class="n">skipping</span><span class="o">.</span><span class="n">records</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"jumps_Ni"</span><span class="p">,</span> <span class="s2">"jumps_Al"</span><span class="p">)</span><span class="o">.</span><span class="n">row</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="nb">sum</span><span class="p">(</span><span class="n">made</span><span class="p">)</span>  <span class="c1"># 200 000 步中有 4700 万次跳跃，计算用时 0.7 s</span>
+</code></pre></div>
+<p>这时 <code>jumps</code> 计的是步数。一步可以是一次普通的跳跃，也可以是在至多八个状态之间的一段停留，再加上结束它的那次跳跃。<code>jumps_Ni</code> 和 <code>jumps_Al</code> 计入所有跳跃，其中跳过的部分取期望值。</p>
+<p>这样做不一定更快。下表是在 Apple M5 上跳跃的速度变为原来的多少倍，其中 Ni-Al 取最初的一千万次跳跃：</p>
+<table>
+<thead>
+<tr>
+<th>合金，开始时随机分布</th>
+<th>300 K</th>
+<th>400 K</th>
+<th>500 K</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ni，15 % Al</td>
+<td>10<sup>5</sup> 到 10<sup>7</sup> 倍</td>
+<td>850 到 60 000 倍</td>
+<td>2 到 1300 倍</td>
+</tr>
+<tr>
+<td>Al，3 % Sc</td>
+<td>3 到 5 倍</td>
+<td>0.8 倍</td>
+<td>0.6 倍</td>
+</tr>
+<tr>
+<td>Al，0.5 % Sc；Cu，25 % Ni；Fe，15 % Cr</td>
+<td>0.5 到 0.8 倍</td>
+<td>0.5 到 0.9 倍</td>
+<td>0.7 到 0.9 倍</td>
+</tr>
+<tr>
+<td>Al，2 % Cu</td>
+<td>1.0 倍</td>
+<td>1.0 倍</td>
+<td>1.0 倍</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>适合使用的情况。</strong> 不设它时跳跃很多，时间和能量却几乎不变。Ni-Al 的前一百万次跳跃往往就是这样。</li>
+<li><strong>不必使用的情况。</strong> 普通的扩散。如果一步只代替几次跳跃，它的计算量比这几次跳跃还大。如果没有哪次跳跃占到总速率的一半，就什么也不跳过，速度也不受影响。</li>
+<li><strong>有序化会消除许多陷阱。</strong> 所以 Ni-Al 的加速会在模拟中逐渐变小。走过 50 万步之后，300 K 时快 34 倍，400 K 时快 8 倍，500 K 时快 3 倍，这是六个晶体的平均。在 500 K 下经过 8000 万次跳跃后，一半的晶体中只快 1.3 到 1.5 倍。如果不需要从随机合金开始的历史，可以先让合金在较高的温度下时效，或者从<a href="../swap-monte-carlo/">蒙特卡洛交换</a>得到的结构开始。</li>
+</ul>
+<p>每条出路的概率是精确的，对于每条出路，平均时间和平均跳跃次数也是精确的。只有单次停留的时间涨落是近似的，它不影响对许多次停留的平均。结果中的状态和能量都取自一步结束之后，所以看不到空位在陷阱里面时的样子。比较打开和不打开这个选项的两次模拟时，要取相同的时间，而不是相同的跳跃次数，因为停留中跳过的跳跃是按期望值计入的，不是某一次行走的实际次数。</p>
 <h2 id="limits">晶格没有包含什么<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
 <ul>
 <li>只有空位。间隙原子、空位对，以及晶界这样的空位阱都不存在。对于辐照，这只是一半的图像。辐照产生的空洞和位错环可以用<a href="../cluster-dynamics/">团簇动力学</a>计算。</li>
 <li>晶格是刚性的。拟合的能量包含了原子周围的弛豫，但不包含析出相在较远处引起的应变，也不包含晶体结构的改变。例如含铜的铝，可以模拟早期的团簇，但不能模拟片状的 θ′ 相。</li>
 <li>尝试频率是常数，所有时间都与它成反比。默认的 10 THz 是金属中常见的数值，<a href="../transition-rates/"><code>vineyard_rate</code></a> 可以用你的势函数算出来。</li>
-<li>温度低时，空位会在几个格点之间来回跳，时间前进得很慢。安排长模拟之前，先看看时间走了多远。</li>
+<li>温度低时，时间可能前进得很慢。安排长模拟之前，先看看时间走了多远，并试一试 <a href="#basins"><code>basins=True</code></a>。</li>
 </ul>
 <div class="admonition warning">
 <p class="admonition-title">时间还没有与实验比较过</p>
 <p>行走已经与精确解比较过：纯晶体的关联因子、溶质只改变近旁跳跃时的解析公式、hcp 晶体中的一个溶质，以及 Metropolis 抽样的平均值。实验测得的或文献发表的动力学过程，还没有重现过任何一个。用上面 Clouet 等的能量，铝的自扩散系数与论文中的数值相差不到 1 %，钪和锆的扩散系数却是论文拟合这些能量时所用数值的 1.8 到 2.1 倍，原因还不清楚。</p>
 </div>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>vacancy_monte_carlo(system, model, *, temperature, jumps, vacancy_concentration, matrix=None, record_every=None, save_every=None, seed=0, restart=None, log=None, progress=None, cancel=None)</code>：</p>
+<p><code>vacancy_monte_carlo(system, model, *, temperature, jumps, vacancy_concentration, matrix=None, record_every=None, save_every=None, basins=False, seed=0, restart=None, log=None, progress=None, cancel=None)</code>：</p>
 <table>
 <thead>
 <tr>
@@ -2958,7 +3042,7 @@
 <td>int64</td>
 <td></td>
 <td></td>
-<td>空位跳跃的次数</td>
+<td>空位跳跃的次数，设了 <code>basins</code> 时是步数</td>
 </tr>
 <tr>
 <td><code>vacancy_concentration</code></td>
@@ -2987,6 +3071,13 @@
 <td><code>None</code></td>
 <td></td>
 <td>在 <code>states</code> 中保存的两个状态之间的跳跃次数，默认不保存</td>
+</tr>
+<tr>
+<td><code>basins</code></td>
+<td>bool</td>
+<td><code>False</code></td>
+<td></td>
+<td>空位<a href="#basins">来回跳</a>的整段停留只算一步</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
@@ -3194,13 +3285,13 @@
 <td><code>records</code></td>
 <td><code>polars.DataFrame</code></td>
 <td></td>
-<td><code>jumps</code>（int64）、<code>time_s</code>（float64，s）、<code>energy</code>（float64，eV，原子对的能量，开始时为 0），设了 <code>matrix</code> 时还有 <code>matrix_share</code>（float64，空位周围只有基体原子的时间所占的比例），以及 <code>jumps_Cu</code> 等（float64），即每种元素的跳跃次数</td>
+<td><code>jumps</code>（int64）、<code>time_s</code>（float64，s）、<code>energy</code>（float64，eV，原子对的能量，开始时为 0），设了 <code>matrix</code> 时还有 <code>matrix_share</code>（float64，空位周围只有基体原子的时间所占的比例），以及 <code>jumps_Cu</code> 等（float64），即每种元素的跳跃次数，设了 <code>basins</code> 时，跳过的部分取期望值</td>
 </tr>
 <tr>
 <td><code>jumps</code></td>
 <td>int64</td>
 <td></td>
-<td>跳跃次数，包括之前的模拟</td>
+<td>跳跃次数，设了 <code>basins</code> 时是步数，包括之前的模拟</td>
 </tr>
 <tr>
 <td><code>time</code></td>
@@ -3278,12 +3369,13 @@
 <p>如果一次跳跃或它的反向跳跃的势垒会低于 0.02 eV，就把两者提高同样的数值。<code>raised</code> 表示这种情况有多常见。</p>
 <p><strong>拟合。</strong> 每次跳跃的两端都在固定体积下弛豫，再用带爬坡像点的弹性带找鞍点。在 bcc 晶体中，路径中间常常有一个浅的极小值，所以用 6 个像点不收敛的弹性带，会用 15 个像点重新计算。原子对的能量由两端的能量差得到，其余的数由鞍点得到。估计误差时，留出五分之一的跳跃，预测它们再作比较，这样轮流做五次。这些原子对的能量只是势垒模型的一部分，不能用来计算相图。</p>
 <p><strong>行走。</strong> 设所有近邻的速率为 <span class="arithmatex">\(k_d\)</span>，MDAPY 以概率 <span class="arithmatex">\(k_d / \sum k\)</span> 抽取一次跳跃，再抽取平均值为 <span class="arithmatex">\(1 / \sum k\)</span> 的等待时间，做法与 <a href="../../reference/references/#bortz1975">Bortz 等 (1975)</a> 相同。空位在主要元素的原子之间移动时，任何格点的周围都不变。MDAPY 保存这些格点的速率，空位回来时就接着用。</p>
+<p><strong>盆地。</strong> 设 <code>basins=True</code> 时，如果某个状态中有一次跳跃的速率至少占总速率的一半，就从这个状态开始建立一个集合。只要最可能的出路至少占全部离开概率的一半，它通向的状态就加入集合，最多八个状态。这些状态之间的跳跃构成一棵树，树上的行走是一条吸收马尔可夫链。求解它的方程只用到正数的加、乘、除，所以速率相差三十个数量级时，结果仍然准确。一个随机数决定出路。对于这条出路，每个状态的停留时间取平均值，再一起乘以同一个 <span class="arithmatex">\(-\ln u\)</span>，其中 <span class="arithmatex">\(u\)</span> 是另一个 0 到 1 之间的随机数。<a href="../kinetic-monte-carlo/#basins">不用晶格的行走</a>也用这一类马尔可夫链处理盆地。</p>
 <p><strong>时间。</strong> 设空位在基体格点上停留了 <span class="arithmatex">\(\Delta t\)</span>，这样的格点有 <span class="arithmatex">\(N_A\)</span> 个，那么合金的时间前进 <span class="arithmatex">\(\Delta t / (N_A c_A)\)</span>，其中 <span class="arithmatex">\(c_A\)</span> 是纯基体中的空位浓度。Clouet 等 (2004) 用同样的方法计时，但只看第一近邻壳层。MDAPY 计入模型的所有近邻壳层，并且在每次跳跃时更新 <span class="arithmatex">\(N_A\)</span>。不设 <code>matrix</code> 时，<span class="arithmatex">\(N\)</span> 个格点的合金前进 <span class="arithmatex">\(\Delta t / (N c)\)</span>。</p>
 <div class="admonition quote">
 <p class="admonition-title">请引用</p>
 <p><a href="../../reference/references/#bortz1975">Bortz 等 (1975)</a>；用到稀合金的时间时，再引用 <a href="../../reference/references/#clouet2004">Clouet 等 (2004)</a>。</p>
 </div>
-<!-- translated from b65cf83a7701 -->
+<!-- translated from cf34ceb45fbb -->
 
 
 

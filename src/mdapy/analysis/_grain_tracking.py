@@ -32,7 +32,7 @@ _LOW_OVERLAP = 0.7
 # vacuum, in units of the median nearest neighbor distance: points farther
 # from every atom than _EMPTY stand for it where a point farther than _DEEP
 # is within _REACH, which is not so anywhere inside a solid
-_EMPTY = 0.85
+_EMPTY = 0.8
 _DEEP = 1.5
 _REACH = 1.2
 _FARTHEST = 2.5
@@ -272,9 +272,10 @@ class GrainTrackingResult(Result):
         its atoms, -1 for none), atoms int64.
     frames : polars.DataFrame
         frame int64, time float64 (ps), grains int64, crystalline float64 (the
-        fraction of atoms that polyhedral template matching recognizes).
+        fraction of atoms that polyhedral template matching recognizes),
+        threshold float64 (the threshold of the segmentation of the frame).
     threshold : float64
-        The threshold of the segmentation, the same in every frame.
+        The threshold of the segmentation of the first frame.
     atom_grains : numpy.ndarray or None
         (T, N) int32 number of the grain of each atom in each frame, the atoms
         in the order of the first frame, -1 for none; with ``atom_grains=True``.
@@ -298,8 +299,9 @@ class GrainTracking:
     ----------
     segmentation : GrainSegmentation, optional
         How the grains of each frame are found, with ``adopt_orphans=True``.
-        Default ``GrainSegmentation()``. Without a ``threshold``, the one it
-        chooses for the first frame is used for all frames.
+        Default ``GrainSegmentation()``. Without a ``threshold``, each frame
+        takes the one chosen for it, but never less than that of the first
+        frame.
     max_rotation : float64, optional
         A grain whose orientation changes by more than this angle in degrees
         from one frame to the next is another grain; above 0 and below 30.
@@ -411,7 +413,8 @@ class _Run:
         self.__by_id: np.ndarray | None = None
         self.__segmentation = tracking.segmentation
         self.__ptm: PolyhedralTemplateMatching | None = None
-        self.__threshold = 0.0
+        self.__threshold = 0.0  # of the first frame
+        self.__thresholds: list[float] = []  # of each frame read
         self.__tracks: list[_Track] = []
         self.__held: dict[int, _Frame] = {}
         self.__lag = 2 * (tracking.min_frames - 1)
@@ -460,17 +463,25 @@ class _Run:
             )
         ptm = self.__ptm.compute(system, cancel=self.__cancel)
         found = segmentation.compute(system, ptm=ptm, cancel=self.__cancel)
-        if self.__count == 0:
-            self.__threshold = found.threshold
-            if segmentation.threshold is None:
-                self.__segmentation = GrainSegmentation(
-                    found.threshold,
+        if segmentation.threshold is None:
+            # The threshold chosen from the merges rises as grains grow, so one
+            # of an early frame cuts a grown crystal apart; that of a single
+            # frame may be low and does the same. Take the larger of the two.
+            if self.__count == 0:
+                self.__threshold = found.threshold
+            elif found.threshold < self.__threshold:
+                found = GrainSegmentation(
+                    self.__threshold,
                     method=segmentation.method,
                     min_grain_size=segmentation.min_grain_size,
                     stacking_faults=segmentation.stacking_faults,
+                    adopt_orphans=segmentation.adopt_orphans,
                     structures=segmentation.structures,
                     rmsd_cutoff=segmentation.rmsd_cutoff,
-                )
+                ).compute(system, ptm=ptm, cancel=self.__cancel)
+        elif self.__count == 0:
+            self.__threshold = found.threshold
+        self.__thresholds.append(found.threshold)
         # the structure of most atoms of each grain: that of GrainResult is of
         # one atom, which may lie on a stacking fault
         kinds = np.asarray(ptm.structure, dtype=np.int64)
@@ -692,7 +703,9 @@ class _Run:
         sizes = {self.__tracks[k].number: tracks[k][0] for k in tracks}
         orientations = {self.__tracks[k].number: tracks[k][2] for k in tracks}
         self.__events(t, time, numbers, sizes, orientations, fresh)
-        self.__rows["frames"].append((t, time, len(tracks), record.crystalline))
+        self.__rows["frames"].append(
+            (t, time, len(tracks), record.crystalline, self.__thresholds[t])
+        )
         if self.__tracking.atom_grains:
             kept = numbers.astype(np.int32)
             if self.__by_id is not None:
@@ -834,7 +847,8 @@ class _Run:
             | dict.fromkeys(("angle", "axis_1", "axis_2", "axis_3", "area"), float64),
             "events": head
             | {"kind": pl.String, "grain": int64, "other": int64, "atoms": int64},
-            "frames": head | {"grains": int64, "crystalline": float64},
+            "frames": head
+            | {"grains": int64, "crystalline": float64, "threshold": float64},
         }
         tables = {
             name: pl.DataFrame(self.__rows[name], schema=schema, orient="row")

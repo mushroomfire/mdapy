@@ -31,9 +31,9 @@ struct BoundaryBox {
 };
 
 // Writes for each face the dot product of its vector with the unit vector
-// along the sum of the vectors of the faces of the same pair whose midpoints
-// are within radius, itself included: its area on the surface smoothed over
-// that radius. Throws std::invalid_argument for a radius that is not
+// along the mean of the vectors of the faces of the same pair whose midpoints
+// are within radius, itself included, weighted by 1 - (distance / radius)^2: its
+// area on the surface smoothed over that radius. Throws std::invalid_argument for a radius that is not
 // positive or a singular box. The results do not depend on the number of
 // threads.
 void projected_areas(const BoundaryFaces& faces, const BoundaryBox& box, double radius,

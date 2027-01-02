@@ -31,14 +31,17 @@ void projected_areas(const BoundaryFaces& faces, const BoundaryBox& box, double 
                 const std::int64_t i = grid.atom(t);
                 const auto own = vector_of(i);
                 std::array<double, 3> mean{own[0], own[1], own[2]};
-                grid.visit(t, [&](index_t j, const std::int32_t*, double) {
+                grid.visit(t, [&](index_t j, const std::int32_t*, double r2) {
                     if (faces.pairs[static_cast<std::size_t>(j)] !=
                         faces.pairs[static_cast<std::size_t>(i)]) {
                         return;
                     }
+                    // a weight that falls to zero at the radius: faces of a crystal
+                    // sit at a few distances, which a sharp edge would cut unevenly
+                    const double weight = 1.0 - r2 / (radius * radius);
                     const auto other = vector_of(j);
                     for (std::size_t d = 0; d < 3; ++d) {
-                        mean[d] += other[d];
+                        mean[d] += weight * other[d];
                     }
                 });
                 const double length = std::hypot(mean[0], mean[1], mean[2]);

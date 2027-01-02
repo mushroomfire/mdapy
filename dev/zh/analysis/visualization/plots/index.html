@@ -2731,6 +2731,10 @@
 <td>沿路径的电子能量，相对于费米能级，标出特殊点。有自旋时，自旋向上为实线，向下为虚线</td>
 </tr>
 <tr>
+<td><code>quasiparticle_bands(result, *, ax=None, color=None)</code></td>
+<td>沿路径的 <a href="../../../dft/gw/#bands-along-a-path">GW 能量</a>，泛函的能带以灰色画在下面，两者都以各自的最高占据能量为零点</td>
+</tr>
+<tr>
 <td><code>unfolded_bands(result, *, ax=None, color=None, size=4.0)</code></td>
 <td>超胞的能带反折叠到原胞的路径上。每个态是一个点，面积为 <code>size</code> 乘以它的谱权重，权重低于 1 % 的态略去。有自旋时，向上和向下用两种颜色</td>
 </tr>
@@ -2834,7 +2838,7 @@
 <li><code>elastic_surface</code>：matplotlib 不认识色图，或者坐标轴不是三维的；</li>
 <li><code>elastic_section</code>：<code>normal</code> 不是三个有限数，或者为零。</li>
 </ul>
-<!-- translated from b0eb2284a3c3 -->
+<!-- translated from 3bfd3139fb1d -->
 
 
 

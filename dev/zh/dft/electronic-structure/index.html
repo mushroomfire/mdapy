@@ -2568,6 +2568,11 @@
 <td>有带隙的晶体失去和得到一个电子的能量，用 GW 近似计算</td>
 </tr>
 <tr>
+<td><code>gw_band_structure(path, *, points=11, bands=None, mesh=None, cutoff=None)</code></td>
+<td><a href="../gw/#bands-along-a-path"><code>QuasiparticleBandStructure</code></a></td>
+<td>同样的能量，沿布里渊区中的一条路径</td>
+</tr>
+<tr>
 <td><code>mesh_error(fold=2)</code></td>
 <td><code>MeshError</code></td>
 <td>k 点网格引起的能量误差，单位 eV/原子（<a href="../convergence/#the-error-of-the-mesh">详见</a>）</td>
@@ -2659,7 +2664,7 @@
 <li><strong><a href="../constraints/">约束磁矩</a>。</strong> 目前还不能计算能带，因为在固定密度下求解能带时，会漏掉约束磁矩的那个场。因此 <code>energies</code>、<code>band_structure</code>、<code>dos</code> 和其他需要能带的方法都不能用。网格上的标量场、<code>bader</code>、<code>hyperfine</code>、<code>field_gradients</code> 和 <code>work_function</code> 仍然可用。</li>
 <li><strong><a href="../functionals/#hse06-bands">HSE06</a>。</strong> <code>mesh_error</code>、<code>magnetic_anisotropy</code>、<code>dielectric</code>、<code>dielectric_function</code>、<code>phonons</code>、<code>hessian</code>、<code>electron_phonon</code>、<code>stm</code>、<code>rpa</code> 和 <code>gw</code> 都不能用。如果自洽计算的进程数超过 k 点数乘以自旋数，以致几个进程分担了同一个 k 点的能带，那么所有需要计算能带的方法也都不能用。</li>
 </ul>
-<!-- translated from 6883872448f6 -->
+<!-- translated from 24dacba9efc7 -->
 
 
 

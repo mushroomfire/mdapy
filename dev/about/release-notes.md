@@ -10,7 +10,9 @@
 - New: [quasiparticle energies with GW](../dft/gw.md). `ElectronicStructure.gw` computes the band
   gap and the bands of semiconductors and insulators in the one-shot GW approximation, from all bands
   of the plane waves and at the exact frequencies, without a plasmon pole. It takes the limit of the
-  cutoff itself and returns a `QuasiparticleEnergies` with the error of this limit.
+  cutoff itself and returns a `QuasiparticleEnergies` with the error of this limit. Any wave vector can be
+  asked for. `gw_band_structure` computes the bands along a path as a `QuasiparticleBandStructure`, and
+  `plot.quasiparticle_bands` draws them. Cells with Γ alone are computed in real arithmetic.
 - New: [electric field gradients](../dft/field-gradients.md). The method `field_gradients` of
   `ElectronicStructure` computes the gradient at every nucleus with PAW datasets, as a
   `FieldGradients` with the principal values and axes, the asymmetry, the quadrupole coupling

@@ -2744,6 +2744,10 @@ axes. Functions with <code>options</code> pass them to <code>ax.plot</code>, for
 <td>the energies of the electrons along a path relative to the Fermi level, with the special points marked. With spin, up is solid and down is dashed</td>
 </tr>
 <tr>
+<td><code>quasiparticle_bands(result, *, ax=None, color=None)</code></td>
+<td>the <a href="../../../dft/gw/#bands-along-a-path">GW energies</a> along a path over the bands of the functional in gray, each relative to its highest occupied energy</td>
+</tr>
+<tr>
 <td><code>unfolded_bands(result, *, ax=None, color=None, size=4.0)</code></td>
 <td>the bands of a supercell unfolded onto the path of a primitive cell. Each state is a dot whose area is <code>size</code> times its spectral weight, and states with a weight below 1 % are left out. With spin, up and down have two colors</td>
 </tr>

@@ -1389,6 +1389,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#bands-along-a-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        沿路径的能带
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pseudopotentials" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2339,6 +2350,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#bands-along-a-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        沿路径的能带
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pseudopotentials" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2466,47 +2488,54 @@
 <h1 id="quasiparticle-energies-with-gw">GW 准粒子能量<a class="headerlink" href="#quasiparticle-energies-with-gw" title="Permanent link">&para;</a></h1>
 <p class="runs-on"><strong>运行环境</strong> <a href="../../getting-started/installation/#on-a-gpu">GPU</a> · <a href="../verification/#quasiparticle-energies-with-gw">验证方法</a></p>
 <p>LDA 和 GGA 泛函算出的半导体和绝缘体带隙太小：对硅，PBE 得到 0.6 eV，实验值是 1.2 eV。这是因为泛函的能带本来就不等于晶体失去或得到一个电子的能量。<code>gw</code> 计算的正是这种能量，叫做准粒子能量。它把每个态的交换关联势换成自能：一部分是精确交换，另一部分来自其他所有电子对加入或移走的这个电子的响应，晶体本身会屏蔽这种作用。</p>
-<p>这种方法适合计算有带隙的晶体的带隙和能带，晶胞中最多约 16 个轻原子。它不能用于金属，也不适合<a href="#what-it-works-with">分子和平板模型</a>。需要能量、力或结构时，仍然用泛函计算。</p>
-<p>下面的例子计算硅的带隙：</p>
+<p>这种方法适合计算有带隙的晶体的带隙和能带。采用网格时，晶胞中最多约 16 个轻原子；只用 Γ 时，可以计算 64 个硅原子。它不能用于金属，也不适合<a href="#what-it-works-with">分子和平板模型</a>。需要能量、力或结构时，仍然用泛函计算。</p>
+<p>下面的例子计算硅的带隙，以及沿一条路径的能带：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">primitive_cell</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">))</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">400.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">result</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">gw</span><span class="p">()</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">result</span><span class="o">.</span><span class="n">direct_gap</span>  <span class="c1"># 3.267 eV，位于 Γ；PBE 得到 2.553</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">result</span><span class="o">.</span><span class="n">energies</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">result</span><span class="o">.</span><span class="n">kohn_sham</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># Γ 处的修正，eV</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">))</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">400.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">result</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">gw</span><span class="p">()</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">result</span><span class="o">.</span><span class="n">direct_gap</span>  <span class="c1"># 3.267 eV，位于 Γ；PBE 得到 2.553</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">result</span><span class="o">.</span><span class="n">energies</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">result</span><span class="o">.</span><span class="n">kohn_sham</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># Γ 处的修正，eV</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">gw_band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">)</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">plot</span><span class="o">.</span><span class="n">quasiparticle_bands</span><span class="p">(</span><span class="n">bands</span><span class="p">)</span>
 </code></pre></div>
-<p><img alt="硅的能带，线为 PBE，点为准粒子能量" src="../../../dft/images/gw-silicon.png" /></p>
-<p><em>硅从 L 经 Γ 到 X 的能带。线是 PBE，点是 <code>gw</code> 在 6 × 6 × 6 网格的波矢上算出的能量，两者都以各自的最高占据态为零点。GW 把空带上移约 0.7 eV，能带的形状几乎不变。在一块 V100 上计算用了 3 分钟。</em></p>
+<p><img alt="硅沿 fcc 路径的能带，灰色为 PBE，蓝色为 GW" src="../../../dft/images/gw-bands.png" /></p>
+<p><em>硅的能带，灰色为 PBE，蓝色为 GW，两者都以各自的最高占据态为零点。GW 把空带上移约 0.7 eV，能带的形状几乎不变。在一块 V100 上，<code>gw</code> 用了 3 分钟，路径上的 66 个波矢用了 8 分钟。</em></p>
 <p><code>gw</code> 是 <a href="../electronic-structure/"><code>electronic_structure(system, dft)</code></a> 返回的 <code>ElectronicStructure</code> 的方法。它从自洽计算的能带出发（例子中为 PBE），对每条能带只修正一次，这种做法叫做 G<sub>0</sub>W<sub>0</sub>@PBE。波函数本身不变。</p>
 <h2 id="the-gap-of-a-crystal">晶体的带隙<a class="headerlink" href="#the-gap-of-a-crystal" title="Permanent link">&para;</a></h2>
-<p><code>gw</code> 只在 <code>mesh</code> 的波矢上计算能量，所以 <code>gap</code> 和 <code>direct_gap</code> 是这些波矢中最小的带隙，而带边可能落在它们之间。硅的最低空态就在 Γ 到 X 的 85 % 处。沿着一条能带，修正的变化比能带本身小得多，因此可以从泛函的能带取带边，再加上邻近波矢的修正：</p>
+<p><code>gap</code> 和 <code>direct_gap</code> 是 <code>gw</code> 算过的波矢中最小的带隙。默认只计算 <code>mesh</code> 的波矢，而带边可能落在它们之间。硅的最低空态就在 Γ 到 X 的 84 % 处。请先用泛函的能带找到带边，这一步花费很小，再把带边的波矢交给 <code>gw</code>：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># 这个晶胞中从 Γ 到 X = (0.5, 0, 0) 的直线；最高占据态在 Γ</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">line</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">101</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">energies</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">gap</span> <span class="o">=</span> <span class="n">bands</span><span class="p">[:,</span> <span class="mi">4</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">-</span> <span class="n">bands</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>  <span class="c1"># PBE 为 0.568 eV</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">edge</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="n">bands</span><span class="p">[:,</span> <span class="mi">4</span><span class="p">]</span><span class="o">.</span><span class="n">argmin</span><span class="p">()]</span>  <span class="c1"># (0.42, 0, 0)</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">edges</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">gw</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="n">bands</span><span class="o">=</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">change</span> <span class="o">=</span> <span class="n">edges</span><span class="o">.</span><span class="n">energies</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">edges</span><span class="o">.</span><span class="n">kohn_sham</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># eV，(3, 2)，能带 3 和 4</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">gap</span> <span class="o">+</span> <span class="n">change</span><span class="p">[</span><span class="mi">1</span><span class="p">:,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">change</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 1.238 eV</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">structure</span><span class="o">.</span><span class="n">gw</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">edge</span><span class="p">],</span> <span class="n">bands</span><span class="o">=</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span><span class="o">.</span><span class="n">gap</span>  <span class="c1"># 1.234 eV；PBE 得到 0.568</span>
 </code></pre></div>
+<h2 id="bands-along-a-path">沿路径的能带<a class="headerlink" href="#bands-along-a-path" title="Permanent link">&para;</a></h2>
+<p><code>kpoints</code> 可以是任意波矢。不在 <code>mesh</code> 上的波矢也不做插值：凡是与它相差一个网格波矢的地方，<code>gw</code> 都求解全部能带，只有响应函数取自网格。</p>
+<p><code>gw_band_structure</code> 沿一条路径这样计算，第一个例子就是如此。它接受的路径与 <a href="../bands/"><code>band_structure</code></a> 相同，可以是晶格的名称，也可以是自己给出的直线。路径两次经过同一个波矢时只计算一次。<code>points</code> 是每条直线上的波矢数。默认为 11，这时曲线在能带交叉处会有小的折角。</p>
+<p><code>plot.quasiparticle_bands(result, ax=None, color=None)</code> 画出结果，并在下面画出泛函的能带。</p>
 <h2 id="pseudopotentials">选择赝势<a class="headerlink" href="#pseudopotentials" title="Permanent link">&para;</a></h2>
 <p>GW 仍然用泛函处理芯电子，所以赝势对结果的影响比对其他性质更大。选择赝势文件有两条规则：</p>
 <ul>
-<li><strong>壳层要完整。</strong> 如果赝势包含 d 或 f 电子，就必须同时包含同一壳层的 s 和 p 电子，例如镓的 3s、3p 和 3d。否则会丢掉它们之间很强的交换作用，d 态朝错误的方向移动。用 PseudoDojo 的 <em>standard</em> 文件，GaAs 的 3d 态上移 2.7 eV；壳层完整时则下移 1.9 eV。MDAPY 拒绝壳层不完整的文件。Ga、Ge、As、Se、In、Sn、Sb、Te、Tl、Pb、Bi 和 Po 的 <em>standard</em> 文件都有这个问题，请改用 <a href="http://www.pseudo-dojo.org">PseudoDojo</a> 的 <em>stringent</em> 赝势表。对 Ga 和 As，这些文件需要约 1600 eV 的 <code>encut</code>。Br、I、Hf 和 Ta 在两个表中的壳层都不完整。</li>
+<li><strong>壳层要完整。</strong> 如果赝势包含 d 或 f 电子，就必须同时包含同一壳层的 s 和 p 电子，例如镓的 3s、3p 和 3d。否则会丢掉它们之间很强的交换作用，d 态朝错误的方向移动。用 PseudoDojo 的 <em>standard</em> 文件，GaAs 的 3d 态上移 2.7 eV；壳层完整时则下移 1.9 eV。<a href="../../reference/references/#rohlfing1995">Rohlfing、Krüger 和 Pollmann (1995)</a> 在 CdS 中镉的 4d 态上也发现了这一点：只含 4d 时上移 2.2 eV，同时包含 4s 和 4p 时下移 0.7 eV。MDAPY 拒绝壳层不完整的文件。Ga、Ge、As、Se、In、Sn、Sb、Te、Tl、Pb、Bi 和 Po 的 <em>standard</em> 文件都有这个问题，请改用 <a href="http://www.pseudo-dojo.org">PseudoDojo</a> 的 <em>stringent</em> 赝势表。对 Ga 和 As，这些文件需要约 1600 eV 的 <code>encut</code>。Br、I、Hf 和 Ta 在两个表中的壳层都不完整。</li>
 <li><strong>泛函要相同。</strong> 和其他计算一样，赝势文件应当与 <code>DFT</code> 的泛函一致。</li>
 </ul>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>gw(kpoints=None, bands=None, *, mesh=None, cutoff=None)</code></p>
+<p><code>gw_band_structure(path, *, points=11, bands=None, mesh=None, cutoff=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -2519,7 +2548,17 @@
 <tr>
 <td><code>kpoints</code></td>
 <td><code>mesh</code> 中不能由对称性互相得到的所有波矢</td>
-<td>(K, 3) 或 (3,)，以倒格矢为单位的分数坐标，必须属于 <code>mesh</code></td>
+<td>(K, 3) 或 (3,)，以倒格矢为单位的分数坐标，可以不在 <code>mesh</code> 上</td>
+</tr>
+<tr>
+<td><code>path</code></td>
+<td></td>
+<td>晶格的名称，例如 <code>"fcc"</code>，或由特殊点构成的直线，与 <a href="../bands/"><code>band_structure</code></a> 相同</td>
+</tr>
+<tr>
+<td><code>points</code></td>
+<td>11</td>
+<td>路径中每条直线上的波矢数，包括两端</td>
 </tr>
 <tr>
 <td><code>bands</code></td>
@@ -2538,8 +2577,8 @@
 </tr>
 </tbody>
 </table>
-<p>求和用多少条能带、频率怎样取，都不需要选择。<code>gw</code> 总是使用平面波能给出的全部能带，因为能带数和截断必须一起增加。如果能带太少，能量看起来已经随截断收敛，实际上仍是错的。</p>
-<p><strong>网格。</strong> 晶胞含两个原子时，可以先用 4 × 4 × 4。改用 6 以后，硅的直接带隙变化 0.004 eV，金刚石变化 0.06 eV。晶胞越大，需要的波矢按比例越少。有些晶体需要更密的网格：氧化锌在 Γ 的带隙修正，网格为 4 时是 0.58 eV，为 6 时是 0.88 eV。<code>renormalization</code> 偏小就是网格不够的迹象，见<a href="#doubtful-energies">下文</a>。这种晶体的自能在稀网格上的行为，见 <a href="../../reference/references/#rangel2020">Rangel 等 (2020)</a>。</p>
+<p>求和用多少条能带、频率怎样取，都不需要选择。<code>gw</code> 总是使用平面波能给出的全部能带，因为能带数和截断必须一起增加。如果能带太少，能量看起来已经随截断收敛，实际上仍是错的。<a href="../../reference/references/#shih2010">Shih 等 (2010)</a> 用氧化锌说明了这一点：以前的计算用约 200 条能带，实际需要约 3000 条。</p>
+<p><strong>网格。</strong> 晶胞含两个原子时，可以先用 4 × 4 × 4。改用 6 以后，硅的直接带隙变化 0.004 eV，金刚石变化 0.06 eV。离开 Γ 时，硅需要更密的网格：在一般的波矢上，带隙的修正从 4 到 6 变化 0.05 eV，再到 8 变化 0.01 eV。晶胞越大，需要的波矢按比例越少。有些晶体需要更密的网格：氧化锌在 Γ 的带隙修正，网格为 4 时是 0.58 eV，为 6 时是 0.88 eV。<code>renormalization</code> 偏小就是网格不够的迹象，见<a href="#doubtful-energies">下文</a>。这种晶体的自能在稀网格上的行为，见 <a href="../../reference/references/#rangel2020">Rangel 等 (2020)</a>。</p>
 <p><strong>截断。</strong> 能量随 <code>cutoff</code> 收敛得很慢。因此 <code>gw</code> 用 <code>cutoff</code> 的 65 % 到 100 % 之间的八个截断分别计算，再取极限。<code>errors</code> 是只用其中较高的一半截断时极限值的变化量。要检验计算，请提高 <code>encut</code>，<code>cutoff</code> 的默认值也会随之提高。Γ 处的带隙，硅从 300 到 600 eV 变化 0.017 eV，金刚石从 800 到 1600 eV 变化 0.008 eV，MgO 在同一范围变化 0.025 eV，含 3d 电子的 GaAs 从 1200 到 2000 eV 变化 0.05 eV。这些<a href="../verification/#quasiparticle-energies-with-gw">变化</a>最多是 <code>errors</code> 的三倍。单个态的变化可能更大，在 MgO 中达到 0.07 eV，是其 <code>errors</code> 的四倍。</p>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p><code>gw</code> 返回 <code>QuasiparticleEnergies</code>。S 是自旋数，K 是波矢数，B 是计算的能带数，能量的单位是 eV：</p>
@@ -2625,6 +2664,28 @@
 </tbody>
 </table>
 <p><code>self_energy(kpoint, band, spin=0)</code> 返回一个态的自能的关联部分，共两个数组：能量和对应的值，范围是能带能量上下至少 4 eV。<code>kpoint</code> 是在 <code>kpoints</code> 中的索引，<code>band</code> 是能带的编号，与 <code>bands</code> 一样从 0 开始。</p>
+<p><code>gw_band_structure</code> 返回 <code>QuasiparticleBandStructure</code>，除上述内容外还有：</p>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>distances</code></td>
+<td>(K,) float64</td>
+<td>沿路径的距离，单位 1/Å</td>
+</tr>
+<tr>
+<td><code>labels</code></td>
+<td>(float64, str) 的元组</td>
+<td>每个特殊点的距离和名称</td>
+</tr>
+</tbody>
+</table>
 <p><strong>能量零点。</strong> 同一晶体中各态之间、两种自旋之间的能量差有意义。没有表面的晶体无法确定能量到真空的距离。</p>
 <h3 id="doubtful-energies">可疑的能量<a class="headerlink" href="#doubtful-energies" title="Permanent link">&para;</a></h3>
 <p>准粒子能量就是电子的能量与自能相符的那个能量。通常只有一个这样的能量，<code>renormalization</code> 约为 0.75。遇到下面三种情况，<code>gw</code> 把能量标为 <code>doubtful</code>：<code>renormalization</code> 低于 0.6；有几个能量都满足方程；在 <code>self_energy</code> 的范围内没有解。有几个解时，取 <code>renormalization</code> 最大的一个；没有解时，把自能沿直线延长。如果可疑的是带隙两侧的能带，或者方程没有解，还会发出警告。</p>
@@ -2683,7 +2744,7 @@
 </tbody>
 </table>
 <p>多数值的差别在 0.1 eV 以内，最大的是 MgO 在 Γ 处的 0.22 eV。赝势和设置都相同时，带隙附近的态 MDAPY 与 <a href="../verification/#quasiparticle-energies-with-gw">ABINIT</a> 相差 0.01 到 0.02 eV。文献的计算采用不同的赝势，外推截断极限的方法也不同，还不清楚差别来自哪一个。</p>
-<p>GW 的带隙依赖于出发点的泛函。从 PBE 出发时，对由 s 和 p 电子成键的晶体，带隙与实验值大多相差零点几 eV；氧化锌等含有平坦 d 带的晶体，带隙偏小得更多。结果不包含三种效应：原子的运动，它使金刚石的实验带隙减小约 0.4 eV（<a href="../../reference/references/#klimes2014">Klimeš、Kaltak 和 Kresse 2014</a>）；激子，它使光吸收从低于带隙的能量开始；以及自旋轨道耦合。<a href="../../reference/references/#golze2019">Golze、Dvorak 和 Rinke (2019)</a> 介绍了这种方法和它的各种变体。</p>
+<p>GW 的带隙依赖于出发点的泛函。从 PBE 出发时，对由 s 和 p 电子成键的晶体，带隙与实验值大多相差零点几 eV；氧化锌等含有平坦 d 带的晶体，带隙偏小得更多。<a href="../../reference/references/#vansetten2017">van Setten 等 (2017)</a> 计算了 75 种不同类型的晶体，带隙比室温下的实验值平均低 0.18 eV，标准差为 0.63 eV。他们同样从 PBE 出发，但用等离激元极点模型处理频率。GW 的带隙不包含三种效应：原子的运动，它使金刚石的实验带隙减小约 0.4 eV（<a href="../../reference/references/#klimes2014">Klimeš、Kaltak 和 Kresse 2014</a>）；激子，它使光吸收从低于带隙的能量开始；以及自旋轨道耦合。<a href="../../reference/references/#golze2019">Golze、Dvorak 和 Rinke (2019)</a> 介绍了这种方法和它的各种变体。</p>
 <h2 id="cost">花费<a class="headerlink" href="#cost" title="Permanent link">&para;</a></h2>
 <p>时间与原子数的四次方成正比，也正比于 <code>mesh</code> 的波矢数与对称性约化后波矢数的乘积，并随所计算的态的数目增加。采用默认的能带和对称性约化后的全部波矢时：</p>
 <table>
@@ -2740,6 +2801,42 @@
 </tr>
 </tbody>
 </table>
+<p><strong>只用 Γ。</strong> 晶胞很大时，在 <code>DFT</code> 中取 <code>kpoints=(1, 1, 1)</code>，或取 <code>mesh=1</code>，可能就够了。网格和 <code>kpoints</code> 都只有 Γ 时，能带是实函数，<code>gw</code> 就用实数计算：显存减半，在 V100 上用时不到一半，能量不变。硅取最高的两条占据带和最低的两条空带时需要：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">原子数</th>
+<th style="text-align: right;"><code>encut</code>，eV</th>
+<th style="text-align: right;">V100</th>
+<th style="text-align: right;">MI250X 的一半</th>
+<th style="text-align: right;">显存</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">9 s</td>
+<td style="text-align: right;">6 s</td>
+<td style="text-align: right;">2.7 GB</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">1.5 分钟</td>
+<td style="text-align: right;">50 s</td>
+<td style="text-align: right;">9.3 GB</td>
+</tr>
+<tr>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">3.6 分钟</td>
+<td style="text-align: right;">2 分钟</td>
+<td style="text-align: right;">11 GB</td>
+</tr>
+</tbody>
+</table>
+<p><strong>不在网格上的波矢</strong>需要求解更多的能带。硅取 300 eV 和 4 的网格时，在 V100 上，30 个波矢的路径用 30 s，66 个波矢的用 60 s。如果显存放不下全部能带，<code>gw</code> 每次用到时重新求解，用时更长。</p>
 <p>含 3d 态的晶体贵得多，因为需要很高的截断能，电子也多。两个原子的 GaAs 用 1600 eV 和 2 的网格需要 18 GB 显存，16 个原子的 GaAs 则无法计算。</p>
 <p>如果晶胞放不进 GPU 的显存，<code>gw</code> 会在开始之前报错。计算器带有 <a href="../gpus/#many-gpus"><code>comm</code></a> 时，各进程分担波矢。</p>
 <h2 id="what-it-works-with">适用范围<a class="headerlink" href="#what-it-works-with" title="Permanent link">&para;</a></h2>
@@ -2763,7 +2860,7 @@
 <tbody>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td><code>kpoints</code> 不是 <code>mesh</code> 中的 (K, 3) 波矢；<code>bands</code> 不是 0 到平面波数之间的两个数；<code>mesh</code> 或 <code>cutoff</code> 不是正数；<code>cutoff</code> 超过 <code>encut</code> 的三分之二</td>
+<td><code>kpoints</code> 不是 (K, 3) 的波矢；路径不是 <a href="../bands/"><code>band_structure</code></a> 接受的路径，或 <code>points</code> 小于 2；<code>bands</code> 不是 0 到平面波数之间的两个数；<code>mesh</code> 或 <code>cutoff</code> 不是正数；<code>cutoff</code> 超过 <code>encut</code> 的三分之二</td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
@@ -2771,7 +2868,7 @@
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td>能带在 <code>mesh</code> 上没有带隙</td>
+<td>能带在 <code>mesh</code> 上，或在网格与 <code>kpoints</code> 相连的波矢上，没有带隙</td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
@@ -2801,7 +2898,7 @@ M_m(z) = \frac{1}{N_k\Omega}\, w^\dagger\left[\epsilon^{-1}(\mathbf q, z) - 1\ri
 <p><strong>频率。</strong> 积分用 16 个点。对更深的态，还要在实轴上方紧邻处计算 <span class="arithmatex">\(\epsilon\)</span>，间隔从 0.25 eV 开始。</p>
 <p><strong>长波极限。</strong> 在 <span class="arithmatex">\(\mathbf q = 0\)</span> 处库仑相互作用发散。MDAPY 计算对 <span class="arithmatex">\(\mathbf q\)</span> 的积分与网格求和之差，做法与求点电荷晶格能量的 Ewald 求和相同，并以介电张量作为空间的度规。<span class="arithmatex">\(\mathbf q = 0\)</span> 处响应的其余部分对 <span class="arithmatex">\(\mathbf q\)</span> 的方向取平均（<a href="../../reference/references/#freysoldt2007">Freysoldt 等 2007</a>）。因此各向异性的晶体不论取向如何，能量都是对的。</p>
 <p><strong>截断的极限。</strong> 只要包含全部能带，能量与极限的差就与响应的平面波数成反比（<a href="../../reference/references/#klimes2014">Klimeš、Kaltak 和 Kresse 2014</a>）。MDAPY 采用与 <a href="../rpa/#definition"><code>rpa</code></a> 相同的拟合，它的极限相同。</p>
-<!-- translated from d5cefec657d2 -->
+<!-- translated from 20c5b99c2603 -->
 
 
 

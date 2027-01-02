@@ -1387,6 +1387,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#bands-along-a-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bands along a path
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pseudopotentials" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2337,6 +2348,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#bands-along-a-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bands along a path
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pseudopotentials" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2469,51 +2491,59 @@ meant to be the energies at which a crystal gives up or takes an electron. <code
 energies, the quasiparticle energies. It replaces the exchange and correlation potential in each
 state by a self-energy: the exact exchange, and the response of all other electrons to the electron
 that was added or removed, screened by the crystal itself.</p>
-<p>Use it for the gap and the bands of a crystal with a gap, with up to about 16 light atoms in the cell. It
-does not work for metals, and it is not meant for
+<p>Use it for the gap and the bands of a crystal with a gap. Cells of up to about 16 light atoms are practical with a mesh, and of
+64 atoms of silicon with Γ alone. It does not work for metals, and it is not meant for
 <a href="#what-it-works-with">molecules and slabs</a>. If you need energies, forces or structures, stay with the
 functional.</p>
-<p>The example computes the gap of silicon:</p>
+<p>The example computes the gap of silicon and its bands along a path:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">primitive_cell</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">))</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">400.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">result</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">gw</span><span class="p">()</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">result</span><span class="o">.</span><span class="n">direct_gap</span>  <span class="c1"># 3.267 eV, at Γ; PBE gives 2.553</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">result</span><span class="o">.</span><span class="n">energies</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">result</span><span class="o">.</span><span class="n">kohn_sham</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># the corrections at Γ, eV</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">))</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">400.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">result</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">gw</span><span class="p">()</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">result</span><span class="o">.</span><span class="n">direct_gap</span>  <span class="c1"># 3.267 eV, at Γ; PBE gives 2.553</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">result</span><span class="o">.</span><span class="n">energies</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">result</span><span class="o">.</span><span class="n">kohn_sham</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># the corrections at Γ, eV</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">gw_band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">)</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">plot</span><span class="o">.</span><span class="n">quasiparticle_bands</span><span class="p">(</span><span class="n">bands</span><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Bands of silicon with PBE as lines and quasiparticle energies as points" src="../images/gw-silicon.png" /></p>
-<p><em>Bands of silicon from L over Γ to X. Lines: PBE. Points: <code>gw</code> at the wave vectors of a 6 × 6 × 6
-mesh. Both are relative to their highest occupied state. GW moves the empty bands up by about
-0.7 eV and hardly changes their shape. The calculation took 3 minutes on one V100.</em></p>
+<p><img alt="Bands of silicon with PBE in gray and with GW in blue along the path of the fcc lattice" src="../images/gw-bands.png" /></p>
+<p><em>Bands of silicon with PBE (gray) and with GW (blue), each relative to its highest occupied state. GW moves the
+empty bands up by about 0.7 eV and hardly changes their shape. On one V100, <code>gw</code> took 3 minutes and the
+66 wave vectors of the path 8 minutes.</em></p>
 <p><code>gw</code> is a method of the <code>ElectronicStructure</code> that
 <a href="../electronic-structure/"><code>electronic_structure(system, dft)</code></a> returns. It starts from the bands of
 the self-consistent field, PBE in the example, and corrects each of them once. This is called
 G<sub>0</sub>W<sub>0</sub>@PBE. The states themselves do not change.</p>
 <h2 id="the-gap-of-a-crystal">The gap of a crystal<a class="headerlink" href="#the-gap-of-a-crystal" title="Permanent link">&para;</a></h2>
-<p><code>gw</code> computes the energies at the wave vectors of <code>mesh</code>. <code>gap</code> and <code>direct_gap</code> are therefore the
-smallest gaps among these, and the edge of a band may lie between them. In silicon the lowest empty
-state is at 85 % of the way from Γ to X. The correction changes much less along a band than the band
-itself, so take the edge from the bands of the functional and add the correction of the nearest
-wave vectors:</p>
+<p><code>gap</code> and <code>direct_gap</code> are the smallest gaps among the wave vectors that <code>gw</code> computed. By default these are the ones of
+<code>mesh</code>, and the edge of a band may lie between them. In silicon the lowest empty
+state is at 84 % of the way from Γ to X. Find the edges with the bands of the functional, which cost little, and
+give them to <code>gw</code>:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># the line from Γ to X = (0.5, 0, 0) in this cell; the highest occupied state is at Γ</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">line</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">101</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">energies</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">gap</span> <span class="o">=</span> <span class="n">bands</span><span class="p">[:,</span> <span class="mi">4</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">-</span> <span class="n">bands</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>  <span class="c1"># 0.568 eV with PBE</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">edge</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="n">bands</span><span class="p">[:,</span> <span class="mi">4</span><span class="p">]</span><span class="o">.</span><span class="n">argmin</span><span class="p">()]</span>  <span class="c1"># (0.42, 0, 0)</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">edges</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">gw</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="n">bands</span><span class="o">=</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">change</span> <span class="o">=</span> <span class="n">edges</span><span class="o">.</span><span class="n">energies</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">edges</span><span class="o">.</span><span class="n">kohn_sham</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># eV, (3, 2), of bands 3 and 4</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">gap</span> <span class="o">+</span> <span class="n">change</span><span class="p">[</span><span class="mi">1</span><span class="p">:,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">change</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 1.238 eV</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">structure</span><span class="o">.</span><span class="n">gw</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">edge</span><span class="p">],</span> <span class="n">bands</span><span class="o">=</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span><span class="o">.</span><span class="n">gap</span>  <span class="c1"># 1.234 eV; PBE gives 0.568</span>
 </code></pre></div>
+<h2 id="bands-along-a-path">Bands along a path<a class="headerlink" href="#bands-along-a-path" title="Permanent link">&para;</a></h2>
+<p><code>kpoints</code> can be any wave vectors. Those that are not on <code>mesh</code> are not interpolated. <code>gw</code> solves for all bands at each
+wave vector that the mesh connects with them, and takes only the response from the mesh.</p>
+<p><code>gw_band_structure</code> does this along a path, as in the first example. It takes the same paths as
+<a href="../bands/"><code>band_structure</code></a>, a lattice by name or your own lines, and computes a wave vector only once if
+the path meets it twice. <code>points</code> is the number of wave vectors on each line. With the default of 11 the curves have small corners where bands cross.</p>
+<p><code>plot.quasiparticle_bands(result, ax=None, color=None)</code> draws the result over the bands of the functional.</p>
 <h2 id="pseudopotentials">Which files to use<a class="headerlink" href="#pseudopotentials" title="Permanent link">&para;</a></h2>
 <p>The pseudopotential matters more than for other properties, because GW treats the electrons of the
 core with the functional. Two rules help you to choose the files:</p>
@@ -2521,7 +2551,9 @@ core with the functional. Two rules help you to choose the files:</p>
 <li><strong>Complete shells.</strong> If a pseudopotential has d or f electrons, it must also have the s and p
   electrons of the same shell, for example 3s, 3p and 3d of gallium. Otherwise the large exchange
   between them is lost and the d states move in the wrong direction. With the <em>standard</em> files of PseudoDojo, the 3d states
-  of GaAs move up by 2.7 eV, and with complete shells they move down by 1.9 eV. MDAPY refuses a file
+  of GaAs move up by 2.7 eV, and with complete shells they move down by 1.9 eV.
+  <a href="../../reference/references/#rohlfing1995">Rohlfing, Krüger and Pollmann (1995)</a> found the same for the 4d states of cadmium in CdS: up by 2.2 eV
+  with 4d alone, and down by 0.7 eV with 4s and 4p as well. MDAPY refuses a file
   with an incomplete shell. This concerns the <em>standard</em> files of Ga, Ge, As, Se, In, Sn, Sb, Te, Tl, Pb, Bi and Po. Take those of the <em>stringent</em> table of
   <a href="http://www.pseudo-dojo.org">PseudoDojo</a> instead. They need an <code>encut</code> of about 1600 eV for Ga and As. For Br, I, Hf and Ta both tables
   have incomplete shells.</li>
@@ -2529,6 +2561,7 @@ core with the functional. Two rules help you to choose the files:</p>
 </ul>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>gw(kpoints=None, bands=None, *, mesh=None, cutoff=None)</code></p>
+<p><code>gw_band_structure(path, *, points=11, bands=None, mesh=None, cutoff=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -2541,7 +2574,17 @@ core with the functional. Two rules help you to choose the files:</p>
 <tr>
 <td><code>kpoints</code></td>
 <td>all wave vectors of <code>mesh</code> that symmetry does not relate</td>
-<td>(K, 3) or (3,), fractions of the reciprocal lattice vectors. They must belong to <code>mesh</code></td>
+<td>(K, 3) or (3,), fractions of the reciprocal lattice vectors, on <code>mesh</code> or not</td>
+</tr>
+<tr>
+<td><code>path</code></td>
+<td></td>
+<td>a lattice by name, such as <code>"fcc"</code>, or lines of special points, as in <a href="../bands/"><code>band_structure</code></a></td>
+</tr>
+<tr>
+<td><code>points</code></td>
+<td>11</td>
+<td>the number of wave vectors on each line of the path, with its ends</td>
 </tr>
 <tr>
 <td><code>bands</code></td>
@@ -2562,9 +2605,11 @@ core with the functional. Two rules help you to choose the files:</p>
 </table>
 <p>There is no number of bands for the sums and no frequency mesh to choose. <code>gw</code> always uses all bands that the plane
 waves have, as the two must grow together. With too few bands, the energies seem to converge with the cutoff although
-they are still wrong.</p>
+they are still wrong. <a href="../../reference/references/#shih2010">Shih et al. (2010)</a> showed this for zinc oxide, where earlier calculations had used
+about 200 bands and about 3000 were needed.</p>
 <p><strong>The mesh.</strong> A mesh of 4 × 4 × 4 is a good start for a cell with two atoms. With one of 6 the direct gap of silicon changes by 0.004 eV and
-that of diamond by 0.06 eV. Larger cells need proportionally fewer wave vectors. Some crystals need more: in zinc oxide, the
+that of diamond by 0.06 eV. Away from Γ silicon needs more: at a general wave vector the correction of the gap changes
+by 0.05 eV from a mesh of 4 to one of 6, and by 0.01 eV from there to 8. Larger cells need proportionally fewer wave vectors. Some crystals need more: in zinc oxide, the
 correction of the gap at Γ is 0.58 eV with a mesh of 4 and 0.88 eV with one of 6. A small <code>renormalization</code> is a sign of this, see
 <a href="#doubtful-energies">below</a>. <a href="../../reference/references/#rangel2020">Rangel et al. (2020)</a> describe how the self-energy of this crystal behaves on a coarse mesh.</p>
 <p><strong>The cutoffs.</strong> The energies converge very slowly with <code>cutoff</code>. Therefore <code>gw</code> computes them with eight
@@ -2661,6 +2706,28 @@ of the bands computed. Energies are in eV:</p>
 <p><code>self_energy(kpoint, band, spin=0)</code> returns the correlation part of a state as two arrays, energies and values,
 from at least 4 eV below the energy of its band to at least 4 eV above it. <code>kpoint</code> is an index among
 <code>kpoints</code>, and <code>band</code> is the number of the band, counted from 0, as in <code>bands</code>.</p>
+<p><code>gw_band_structure</code> returns a <code>QuasiparticleBandStructure</code>. It has all of this and also</p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>distances</code></td>
+<td>(K,) float64</td>
+<td>the distance along the path in 1/Å</td>
+</tr>
+<tr>
+<td><code>labels</code></td>
+<td>tuple of (float64, str)</td>
+<td>the distance and the label of each special point</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Zero of the energies.</strong> Differences between states have a meaning, in one crystal and between spins. The distance to the
 vacuum is not known in a crystal without a surface.</p>
 <h3 id="doubtful-energies">Doubtful energies<a class="headerlink" href="#doubtful-energies" title="Permanent link">&para;</a></h3>
@@ -2733,7 +2800,9 @@ of 6 as well:</p>
 <a href="../verification/#quasiparticle-energies-with-gw">with ABINIT</a> when both use the same pseudopotential and settings. The published calculation used other
 pseudopotentials and another way to the limit of the cutoff. Which of them causes the differences is not known.</p>
 <p>GW gaps depend on the functional of the bands. Starting from PBE, they are mostly within a few tenths of an eV of the measured ones
-for crystals bound by s and p electrons, and too small by more than that for zinc oxide and others with flat d bands. They do not contain three
+for crystals bound by s and p electrons, and too small by more than that for zinc oxide and others with flat d bands. For 75 crystals of many kinds,
+<a href="../../reference/references/#vansetten2017">van Setten et al. (2017)</a> found gaps that are on average 0.18 eV below those measured at room temperature, with a
+standard deviation of 0.63 eV. They also started from PBE, but used a plasmon-pole model for the frequencies. GW gaps do not contain three
 effects: the motion of the atoms, which makes the measured gap of diamond about 0.4 eV smaller
 (<a href="../../reference/references/#klimes2014">Klimeš, Kaltak and Kresse 2014</a>), excitons, which let the absorption of light begin below the gap, and
 spin-orbit coupling. <a href="../../reference/references/#golze2019">Golze, Dvorak and Rinke (2019)</a> explain the method and its
@@ -2796,6 +2865,46 @@ With the default bands and all wave vectors that symmetry leaves:</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Γ alone.</strong> In a large cell, <code>kpoints=(1, 1, 1)</code> in <code>DFT</code> or <code>mesh=1</code> may be enough. If the mesh and <code>kpoints</code> are Γ alone,
+the bands are real functions. <code>gw</code> then computes in real arithmetic, in half of the memory and, on a V100,
+in less than half of the time, with the same energies. Silicon with the two highest occupied and the two lowest empty bands needs:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">atoms</th>
+<th style="text-align: right;"><code>encut</code>, eV</th>
+<th style="text-align: right;">V100</th>
+<th style="text-align: right;">MI250X, one of its two halves</th>
+<th style="text-align: right;">memory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">9 s</td>
+<td style="text-align: right;">6 s</td>
+<td style="text-align: right;">2.7 GB</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">1.5 min</td>
+<td style="text-align: right;">50 s</td>
+<td style="text-align: right;">9.3 GB</td>
+</tr>
+<tr>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">3.6 min</td>
+<td style="text-align: right;">2 min</td>
+<td style="text-align: right;">11 GB</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Wave vectors off the mesh</strong> need more bands, and these must be solved. For silicon with 300 eV and a mesh of 4, a path
+of 30 wave vectors takes 30 s on a V100 and one of 66 takes 60 s. If the bands do not all fit in the memory, <code>gw</code> solves them again whenever it
+needs them, which takes longer.</p>
 <p>Crystals with 3d states are much more expensive, because they need a high cutoff and have many electrons. GaAs with two atoms, 1600 eV and a mesh of 2 needs
 18 GB of GPU memory, and a cell with 16 atoms is out of reach.</p>
 <p>If a cell does not fit in the memory of the GPU, <code>gw</code> says so before it starts. With a calculator that
@@ -2825,7 +2934,7 @@ repeated images screen each other. Do not use <code>gw</code> for them.</p>
 <tbody>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td><code>kpoints</code> are not (K, 3) wave vectors of <code>mesh</code>; <code>bands</code> are not two numbers between 0 and the number of plane waves; <code>mesh</code> or <code>cutoff</code> is not positive; <code>cutoff</code> is above two thirds of <code>encut</code></td>
+<td><code>kpoints</code> are not (K, 3) wave vectors; the path is not one that <a href="../bands/"><code>band_structure</code></a> takes, or <code>points</code> is below 2; <code>bands</code> are not two numbers between 0 and the number of plane waves; <code>mesh</code> or <code>cutoff</code> is not positive; <code>cutoff</code> is above two thirds of <code>encut</code></td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
@@ -2833,7 +2942,7 @@ repeated images screen each other. Do not use <code>gw</code> for them.</p>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td>the bands have no gap on <code>mesh</code></td>
+<td>the bands have no gap on <code>mesh</code> or at the wave vectors that it connects with <code>kpoints</code></td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>

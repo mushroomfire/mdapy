@@ -87,6 +87,64 @@ def ewald(cell: np.ndarray, positions: np.ndarray, charges: np.ndarray, forces=F
     return out if len(out) > 1 else total
 
 
+def field_gradients(
+    cell: np.ndarray, positions: np.ndarray, charges: np.ndarray
+) -> np.ndarray:
+    """(N, 3, 3) the second derivatives in hartree / (e bohr^2) of the
+    potential at each of the charges at the positions (bohr) in the cell of rows
+    (bohr), of all the others and of its own images in the uniform background,
+    less a third of the trace: the sum of Z_J (3 R_a R_b - delta_ab R^2) / R^5."""
+    cell = np.asarray(cell, dtype=float)
+    x = np.asarray(positions, dtype=float)
+    z = np.asarray(charges, dtype=float)
+    n, volume = len(z), abs(np.linalg.det(cell))
+    recip = 2 * math.pi * np.linalg.inv(cell).T
+    # the split grows with the number of charges, for two sums of the same length
+    root = math.sqrt(math.pi) * (n / volume**2) ** (1 / 6)
+    eta = root * root
+    rmax, gmax = 6.1 / root, 2 * root * 6.1
+    # reciprocal space: -(4 pi / Omega) sum_G G_a G_b exp(-G^2 / 4 eta) / G^2
+    # Re[exp(iG.x_i) conj(S)], one of each pair of G and -G counted twice
+    span = [
+        int(math.ceil(gmax * np.linalg.norm(cell[i]) / (2 * math.pi))) for i in range(3)
+    ]
+    m = np.array(list(itertools.product(*(range(-s, s + 1) for s in span))))
+    m = m[len(m) // 2 + 1 :]  # m and -m lie opposite about the middle, 0
+    g = m @ recip
+    g2 = (g * g).sum(axis=1)
+    keep = g2 <= gmax * gmax
+    g, g2 = g[keep], g2[keep]
+    out = np.zeros((n, 3, 3))
+    for block in np.array_split(np.arange(len(g)), 1 + len(g) * n // 4_000_000):
+        k, k2 = g[block], g2[block]
+        phase = np.exp(1j * (x @ k.T))  # (atoms, G)
+        weight = (phase * (z @ phase).conj()).real * np.exp(-k2 / (4 * eta)) / k2
+        products = (k[:, :, None] * k[:, None, :]).reshape(-1, 9)
+        out -= 8 * math.pi / volume * (weight @ products).reshape(n, 3, 3)
+    # real space: the second derivatives of erfc(root r) / r, without the part
+    # that is a multiple of delta_ab
+    span = [
+        int(math.ceil(rmax * np.linalg.norm(recip[i]) / (2 * math.pi))) + 1
+        for i in range(3)
+    ]
+    images = np.array(list(itertools.product(*(range(-s, s + 1) for s in span)))) @ cell
+    for i in range(n):
+        d = x - x[i]
+        d -= np.round(d @ np.linalg.inv(cell)) @ cell
+        for part in range(0, n, 64):  # 64 charges with their images at a time
+            dk = (d[part : part + 64, None] + images).reshape(-1, 3)
+            zk = np.repeat(z[part : part + 64], len(images))
+            r2 = (dk * dk).sum(axis=1)
+            keep = (r2 > 1e-20) & (r2 < rmax * rmax)
+            dk, zk, rk = dk[keep], zk[keep], np.sqrt(r2[keep])
+            erfc = np.vectorize(math.erfc, otypes=[float])(root * rk)
+            gauss = 2 * root / math.sqrt(math.pi) * np.exp(-eta * rk * rk)
+            along = 3 * erfc / rk**3 + gauss * (3 / rk**2 + 2 * eta)
+            out[i] += (dk.T * (zk * along / rk**2)) @ dk
+    out = (out + np.swapaxes(out, 1, 2)) / 2
+    return out - np.trace(out, axis1=1, axis2=2)[:, None, None] * np.eye(3) / 3
+
+
 def dynamical(
     cell: np.ndarray, positions: np.ndarray, charges: np.ndarray, q: np.ndarray
 ) -> np.ndarray:

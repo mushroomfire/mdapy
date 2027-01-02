@@ -55,6 +55,9 @@ molecular dynamics does not cross, and for radiation damage over years. Overview
   of a dilute alloy. Look at `model.fit.error` first, and at `raised`, which must stay near 0. Fit
   at the composition, volume and c/a of the run. In hcp, barriers and prefactors are two numbers an
   element, for jumps in the basal plane and out of it. Pass a result in place of the system to go on.
+  When the time and the energy hardly change over many jumps, as in Ni-Al below 600 K, give
+  `basins=True`. `jumps` then counts steps and `jumps_Ni` and so on all jumps. Ordinary diffusion is
+  slower with it.
 - Parallel tempering needs more replicas as the system grows: tens to thousands of atoms.
 
 ```python

@@ -45,7 +45,7 @@ void make_walk(VacancyWalk* self, const Row<std::int64_t>& box, const Row<std::i
                const Row<double>& half, const Row<double>& barriers,
                const Row<double>& prefactors, bool alternate, double beta,
                const Row<std::uint8_t>& occupants, std::int64_t vacancy, std::int64_t host,
-               bool keep, std::uint64_t seed, std::int64_t first) {
+               bool keep, bool basins, std::uint64_t seed, std::int64_t first) {
     if (box.size() != 9) throw std::invalid_argument("the box has 9 numbers");
     const std::int64_t* h = box.data();
     const monte_carlo::SiteBox sites({{{h[0], h[1], h[2]}, {h[3], h[4], h[5]}, {h[6], h[7], h[8]}}});
@@ -70,18 +70,53 @@ void make_walk(VacancyWalk* self, const Row<std::int64_t>& box, const Row<std::i
     }
     nb::gil_scoped_release release;
     new (self) VacancyWalk(sites, table, beta, view(occupants), vacancy,
-                           static_cast<std::uint8_t>(host), keep, seed, first);
+                           static_cast<std::uint8_t>(host), keep, basins, seed, first);
+}
+
+// The tree of jumps alone, for what is checked about it: for each node its parent, the
+// jump that led to it and the one that leads back, and the rates.
+nb::object leave_tree(const Row<std::int32_t>& parents, const Row<std::int32_t>& jumps,
+                      const Row<std::int32_t>& backs, const Row<double>& rates, int node,
+                      int jump) {
+    const std::size_t n = parents.size(), z = n == 0 ? 0 : rates.size() / n;
+    if (n == 0 || z == 0 || z > monte_carlo::JumpTree::kMostJumps || rates.size() != n * z ||
+        jumps.size() != n || backs.size() != n || node < 0 || static_cast<std::size_t>(node) >= n ||
+        jump < 0 || static_cast<std::size_t>(jump) >= z) {
+        throw std::invalid_argument("the numbers of the tree do not fit together");
+    }
+    monte_carlo::JumpTree tree;
+    for (std::size_t i = 0; i < n; ++i) {
+        tree.add(parents.data()[i], jumps.data()[i], backs.data()[i],
+                 view(rates).subspan(i * z, z));
+    }
+    tree.solve();
+    const double share = tree[node].time * tree[node].rates[static_cast<std::size_t>(jump)];
+    tree.given({node, jump, share});
+    std::vector<double> times, given, down, up;
+    for (const auto& t : tree.nodes()) {
+        times.push_back(t.time);
+        given.push_back(t.given_time);
+        down.push_back(t.down);
+        up.push_back(t.up);
+    }
+    const auto out = [](const std::vector<double>& v) {
+        return copied(std::span<const double>(v));
+    };
+    return nb::make_tuple(share, out(times), out(given), out(down), out(up));
 }
 
 }  // namespace
 
 void bind_vacancy(nb::module_& m) {
+    m.def("leave_tree", &leave_tree, nb::arg("parents"), nb::arg("jumps"), nb::arg("backs"),
+          nb::arg("rates"), nb::arg("node"), nb::arg("jump"));
     nb::class_<VacancyWalk>(m, "VacancyWalk")
         .def("__init__", &make_walk, nb::kw_only(), nb::arg("box"), nb::arg("offsets"),
              nb::arg("shells"), nb::arg("saddle"), nb::arg("half"), nb::arg("barriers"),
              nb::arg("prefactors"), nb::arg("alternate"), nb::arg("beta"), nb::arg("occupants"),
              nb::arg("vacancy"),
-             nb::arg("host"), nb::arg("keep"), nb::arg("seed"), nb::arg("first"))
+             nb::arg("host"), nb::arg("keep"), nb::arg("basins"), nb::arg("seed"),
+             nb::arg("first"))
         .def(
             "run",
             [](VacancyWalk& walk, std::int64_t jumps, const nb::object& progress,

@@ -20,6 +20,7 @@ constexpr std::size_t kMostJumps = 12, kMostSites = 256;
 constexpr std::int64_t kBlock = 1 << 16;      // jumps between two looks at what was kept
 constexpr std::int64_t kPlain = 64 * kBlock;  // jumps without keeping, when it does not pay
 constexpr double kPays = 0.8;  // keeping costs about a fifth of computing the rates
+constexpr std::uint32_t kDominant = 1u << 31;  // beside the raised jumps: one has kShare
 
 std::int64_t floor_div(std::int64_t a, std::int64_t b) {
     return a / b - static_cast<std::int64_t>(a % b < 0);
@@ -65,7 +66,8 @@ void SiteBox::wrap(Site& x) const {
 
 VacancyWalk::VacancyWalk(const SiteBox& box, const JumpTable& table, double beta,
                          std::span<const std::uint8_t> occupants, std::int64_t vacancy,
-                         std::uint8_t host, bool keep, std::uint64_t seed, std::int64_t first)
+                         std::uint8_t host, bool keep, bool basins, std::uint64_t seed,
+                         std::int64_t first)
     : box_(box),
       elements_(table.elements),
       z_(table.jumps()),
@@ -76,12 +78,13 @@ VacancyWalk::VacancyWalk(const SiteBox& box, const JumpTable& table, double beta
       beta_(beta),
       host_(host),
       occupants_(occupants.begin(), occupants.end()),
-      made_(index_of(table.elements), 0),
+      made_(index_of(table.elements), 0.0),
       here_(vacancy),
       x_(box.at(vacancy)),
       seed_(seed),
       number_(first),
-      keep_(keep) {
+      keep_(keep),
+      basins_(basins) {
     if (index_of(z_) > kMostJumps || index_of(s_) > kMostSites) {
         throw std::invalid_argument("too many jumps or sites near them");
     }
@@ -106,6 +109,15 @@ VacancyWalk::VacancyWalk(const SiteBox& box, const JumpTable& table, double beta
     std::ranges::sort(images);
     if (std::ranges::adjacent_find(images) != images.end()) {
         throw std::invalid_argument("the box is too small: a jump would meet its own image");
+    }
+    for (std::int64_t d = 0; d < z_; ++d) {
+        // from the other kind of layer the offset itself leads back, as it is inverted
+        const Site& o = offsets_[index_of(d)];
+        const bool same = alternate_ && (o[2] & 1) != 0;
+        const Site back = same ? o : Site{-o[0], -o[1], -o[2]};
+        const auto found = std::ranges::find(offsets_, back) - offsets_.begin();
+        if (found >= z_) throw std::invalid_argument("a jump has none that undoes it");
+        reverse_.push_back(static_cast<std::size_t>(found));
     }
     // the host at every site is the base, the others differ from it: fewer to sum
     const std::int64_t row = s_ * elements_;
@@ -137,6 +149,7 @@ VacancyWalk::VacancyWalk(const SiteBox& box, const JumpTable& table, double beta
     }
     for (std::int64_t i = 0; i < box_.size(); ++i) matrix_sites_ += counts(i);
     summed_.assign(index_of(2 * z_), 0.0);
+    if (basins_) single_ = summed_;
     raised_.assign(2, 0);
     std::ranges::fill(sites, here_);  // where nothing but the host is noted
     rates(0, sites);
@@ -202,7 +215,7 @@ void VacancyWalk::rates(std::int64_t slot, std::span<const std::int64_t> sites) 
     std::array<double, kMostJumps> q, h;
     energies(sites, q, h);
     double* sum = &summed_[index_of(slot * z_)];
-    double total = 0.0;
+    double total = 0.0, largest = 0.0;
     std::uint32_t raised = 0;
     for (std::size_t d = 0; d < index_of(z_); ++d) {
         const double least = std::abs(h[d]) + kLeast;
@@ -211,9 +224,13 @@ void VacancyWalk::rates(std::int64_t slot, std::span<const std::int64_t> sites) 
             raised |= 1u << d;
         }
         const std::size_t k = occupants_[index_of(sites[d])] * index_of(z_) + d;
-        total += prefactors_[k] * std::exp(-beta_ * (q[d] + h[d]));
+        const double rate = prefactors_[k] * std::exp(-beta_ * (q[d] + h[d]));
+        total += rate;
         sum[d] = total;
+        largest = std::max(largest, rate);
+        if (basins_) single_[index_of(slot * z_) + d] = rate;
     }
+    if (basins_ && largest >= kShare * total) raised |= kDominant;
     raised_[index_of(slot)] = raised;
     ++sums_.computed;
 }
@@ -238,6 +255,7 @@ std::int64_t VacancyWalk::slot_of(bool keep) {
         free_.push_back(static_cast<std::int32_t>(raised_.size()));
         raised_.push_back(0);
         summed_.resize(summed_.size() + index_of(z_));
+        if (basins_) single_.resize(summed_.size());
     }
     slot = free_.back();
     free_.pop_back();
@@ -276,16 +294,105 @@ void VacancyWalk::other_moves(std::int64_t to, const Site& target, std::uint8_t 
     if (kept) forget();
 }
 
-// Makes jumps; returns how often the rates were computed.
+// The atom at the end of a jump and the vacancy change places; returns its element.
+inline std::uint8_t VacancyWalk::move(std::size_t jump, bool kept) {
+    const std::int64_t way = sign(x_);
+    const Site o{way * offsets_[jump][0], way * offsets_[jump][1], way * offsets_[jump][2]};
+    Site x{x_[0] + o[0], x_[1] + o[1], x_[2] + o[2]};
+    std::int64_t to = here_ + way * strides_[jump];
+    if (!box_.inside(x_, 1)) {
+        box_.wrap(x);
+        to = box_.index(x);
+    }
+    const std::uint8_t element = occupants_[index_of(to)];
+    if (element != host_) other_moves(to, x, element, kept);
+    std::swap(origins_[index_of(here_)], origins_[index_of(to)]);
+    std::int32_t* moved = &moved_[3 * index_of(origins_[index_of(here_)])];
+    for (std::size_t c = 0; c < 3; ++c) moved[c] -= static_cast<std::int32_t>(o[c]);
+    here_ = to;
+    x_ = x;
+    return element;
+}
+
+// Joins the state of now, which a jump of a node of the basin has led to.
+void VacancyWalk::join(int parent, std::size_t jump, std::uint8_t element, std::int64_t slot) {
+    const bool first = parent == JumpTree::kNone;
+    states_.push_back({.matrix = near_[index_of(here_)] == 0,
+                       .matrix_sites = matrix_sites_,
+                       .raised = raised_[index_of(slot)],
+                       .element = element});
+    node_ = tree_.add(parent, static_cast<int>(jump),
+                      first ? JumpTree::kNone : static_cast<int>(reverse_[jump]),
+                      std::span<const double>(single_).subspan(index_of(slot * z_), index_of(z_)));
+}
+
+// Along the jumps of the basin, from the node where the vacancy is to another.
+void VacancyWalk::walk_to(int node, bool keep) {
+    std::array<std::size_t, kMostStates> down;
+    std::size_t count = 0;
+    for (int from = node_, to = node; from != to;) {
+        if (tree_[from].depth >= tree_[to].depth) {
+            move(static_cast<std::size_t>(tree_[from].back), keep);
+            from = tree_[from].parent;
+        } else {
+            down[count++] = static_cast<std::size_t>(tree_[to].jump);
+            to = tree_[to].parent;
+        }
+    }
+    while (count > 0) move(down[--count], keep);
+    node_ = node;
+}
+
+void VacancyWalk::leave_basin(std::int64_t slot, const std::uint64_t* words, bool keep) {
+    tree_.clear();
+    states_.clear();
+    join(JumpTree::kNone, 0, host_, slot);
+    tree_.solve();
+    while (tree_.size() < kMostStates) {
+        const JumpTree::Exit way = tree_.largest_exit();
+        if (!(way.share >= kShare)) break;
+        walk_to(way.node, keep);
+        const std::uint8_t element = move(static_cast<std::size_t>(way.jump), keep);
+        join(way.node, static_cast<std::size_t>(way.jump), element, slot_of(keep));
+        tree_.solve();
+    }
+    asked_ += static_cast<std::int64_t>(tree_.size()) - 1;
+    const JumpTree::Exit exit = tree_.exit_at(random::open_uniform(words[0]));
+    tree_.given(exit);
+    const double scatter = -std::log(random::open_uniform(words[1]));
+    for (std::size_t i = 0; i < tree_.size(); ++i) {
+        const JumpTree::Node& n = tree_[static_cast<int>(i)];
+        const State& s = states_[i];
+        const double time = n.given_time * scatter;
+        sums_.time += time;
+        if (s.matrix) {
+            sums_.matrix_time += time;
+            sums_.time_per_site += time / static_cast<double>(s.matrix_sites);
+        }
+        if (n.parent == JumpTree::kNone) continue;
+        made_[s.element] += n.down + n.up;
+        const std::uint32_t above = states_[static_cast<std::size_t>(n.parent)].raised;
+        sums_.raised += n.down * ((above >> n.jump) & 1u) + n.up * ((s.raised >> n.back) & 1u);
+    }
+    walk_to(exit.node, keep);
+    sums_.raised += (states_[static_cast<std::size_t>(exit.node)].raised >> exit.jump) & 1u;
+    made_[move(static_cast<std::size_t>(exit.jump), keep)] += 1.0;
+}
+
 template <bool Keep>
-std::int64_t VacancyWalk::steps(std::int64_t count) {
+bool VacancyWalk::steps(std::int64_t count) {
     Draws draws(seed_);
     const std::int64_t before = sums_.computed;
+    asked_ = count;
     const std::size_t last = index_of(z_ - 1);
     for (std::int64_t n = 0; n < count; ++n) {
         const std::size_t slot = index_of(slot_of(Keep));
-        const double* sum = &summed_[slot * index_of(z_)];
         const std::uint64_t* words = draws.of(number_++);
+        if (raised_[slot] & kDominant) [[unlikely]] {
+            leave_basin(static_cast<std::int64_t>(slot), words, Keep);
+            continue;
+        }
+        const double* sum = &summed_[slot * index_of(z_)];
         const double target = random::open_uniform(words[0]) * sum[last];
         std::size_t d = 0;
         for (std::size_t k = 0; k < last; ++k) d += static_cast<std::size_t>(target >= sum[k]);
@@ -296,24 +403,9 @@ std::int64_t VacancyWalk::steps(std::int64_t count) {
             sums_.time_per_site += time / static_cast<double>(matrix_sites_);
         }
         sums_.raised += (raised_[slot] >> d) & 1u;
-        const std::int64_t way = sign(x_);
-        const Site o{way * offsets_[d][0], way * offsets_[d][1], way * offsets_[d][2]};
-        Site x{x_[0] + o[0], x_[1] + o[1], x_[2] + o[2]};
-        std::int64_t to = here_ + way * strides_[d];
-        if (!box_.inside(x_, 1)) {
-            box_.wrap(x);
-            to = box_.index(x);
-        }
-        const std::uint8_t element = occupants_[index_of(to)];
-        ++made_[element];
-        if (element != host_) other_moves(to, x, element, Keep);
-        std::swap(origins_[index_of(here_)], origins_[index_of(to)]);
-        std::int32_t* moved = &moved_[3 * index_of(origins_[index_of(here_)])];
-        for (std::size_t c = 0; c < 3; ++c) moved[c] -= static_cast<std::int32_t>(o[c]);
-        here_ = to;
-        x_ = x;
+        made_[move(d, Keep)] += 1.0;
     }
-    return sums_.computed - before;
+    return static_cast<double>(sums_.computed - before) <= kPays * static_cast<double>(asked_);
 }
 
 void VacancyWalk::run(std::int64_t jumps, const Control& control) {
@@ -325,12 +417,13 @@ void VacancyWalk::run(std::int64_t jumps, const Control& control) {
         const std::int64_t count = std::min(jumps - done, kBlock);
         if (keep_ && plain_left_ <= 0) {
             if (slots_.empty()) slots_.assign(occupants_.size(), -1);
-            if (static_cast<double>(steps<true>(count)) > kPays * static_cast<double>(count)) {
+            if (!steps<true>(count)) {
                 plain_left_ = kPlain;
                 slots_.clear();
                 free_.clear();
                 raised_.resize(2);
                 summed_.resize(index_of(2 * z_));
+                if (basins_) single_.resize(summed_.size());
             }
         } else {
             steps<false>(count);

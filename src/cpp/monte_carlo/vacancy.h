@@ -25,6 +25,15 @@
 // rates of a site are kept until another atom moves within their range. Where the
 // walk meets few it knows, it computes them all for a while. Kept or not, the
 // rates are the same numbers, and so are the jumps.
+//
+// With basins, a step from a state with one jump that takes half of the rate or more
+// leaves a set of states at once (jump_tree.h). The state behind the largest exit
+// joins as long as that takes half of all escapes, up to kMostStates: the rule looks
+// at the present state alone. Each state is made by its jump, so that what is around
+// the vacancy there is known as in any step. The exit is drawn from the exact shares
+// with the first random number of the step; the time is the mean in each state, given
+// the exit, times the -ln(u) of the second, which keeps the means exact and makes a
+// set of one state an ordinary step.
 
 #pragma once
 
@@ -35,11 +44,14 @@
 #include <vector>
 
 #include "core/parallel.h"
+#include "monte_carlo/jump_tree.h"
 
 namespace mdapy::monte_carlo {
 
 inline constexpr std::uint64_t kVacancyStream = 14;  // of the random numbers
 inline constexpr double kLeast = 0.02;               // eV, the lowest barrier
+inline constexpr std::size_t kMostStates = 8;        // of a basin
+inline constexpr double kShare = 0.5;  // of the escapes, for the state behind to join
 
 using Site = std::array<std::int64_t, 3>;  // along the vectors of the cell
 
@@ -84,7 +96,7 @@ struct WalkSums {
     double time = 0.0;           // s, of this one vacancy in the box
     double matrix_time = 0.0;    // s, while only atoms of the host were in its shells
     double time_per_site = 0.0;  // s, the same, each step over the number of such sites then
-    std::int64_t raised = 0;     // jumps with a raised barrier
+    double raised = 0.0;         // jumps with a raised barrier
     std::int64_t computed = 0;   // times the rates were computed
 };
 
@@ -95,9 +107,10 @@ public:
     // std::invalid_argument where two sites near a jump are one in this box.
     VacancyWalk(const SiteBox& box, const JumpTable& table, double beta,
                 std::span<const std::uint8_t> occupants, std::int64_t vacancy, std::uint8_t host,
-                bool keep, std::uint64_t seed, std::int64_t first);
+                bool keep, bool basins, std::uint64_t seed, std::int64_t first);
 
-    void run(std::int64_t jumps, const Control& control);
+    // Steps: each a jump, or with basins a stay in a set of states and the jump out.
+    void run(std::int64_t steps, const Control& control);
 
     // The barriers of the Z jumps now, in eV, and those of the jumps back.
     void barriers(std::span<double> forward, std::span<double> back) const;
@@ -111,7 +124,8 @@ public:
     const WalkSums& sums() const { return sums_; }
     std::int64_t matrix_sites() const { return matrix_sites_; }
     std::int64_t vacancy() const { return here_; }
-    std::span<const std::int64_t> jumps() const { return made_; }  // of each element
+    // Of each element; those within basins by their mean number.
+    std::span<const double> jumps() const { return made_; }
     // The site an atom was at first, for the atom now at each, and by that first site
     // how far the atom has moved, in the vectors of the cell.
     std::span<const std::int32_t> origins() const { return origins_; }
@@ -126,7 +140,11 @@ private:
     void rates(std::int64_t slot, std::span<const std::int64_t> sites);
     std::int64_t slot_of(bool keep);
     template <bool Keep>
-    std::int64_t steps(std::int64_t count);
+    bool steps(std::int64_t count);  // whether keeping the rates pays
+    std::uint8_t move(std::size_t jump, bool kept);
+    void join(int parent, std::size_t jump, std::uint8_t element, std::int64_t slot);
+    void walk_to(int node, bool keep);
+    void leave_basin(std::int64_t slot, const std::uint64_t* words, bool keep);
     void other_moves(std::int64_t to, const Site& target, std::uint8_t element, bool kept);
     bool counts(std::int64_t site) const { return near_[index_of(site)] == 0 && occupants_[index_of(site)] == host_; }
     static std::size_t index_of(std::int64_t i) { return static_cast<std::size_t>(i); }
@@ -144,13 +162,13 @@ private:
     std::uint8_t host_;
     std::vector<std::uint8_t> occupants_, near_;  // near: atoms not of the host in the shells
     std::vector<std::int32_t> origins_, moved_;
-    std::vector<std::int64_t> made_;
+    std::vector<double> made_;
     std::int64_t here_, matrix_sites_ = 0;
     Site x_;
     std::uint64_t seed_;
     std::int64_t number_;
-    bool keep_;
-    std::int64_t plain_left_ = 0;
+    bool keep_, basins_;
+    std::int64_t plain_left_ = 0, asked_ = 0;  // asked: how often rates were needed
     WalkSums sums_;
     // the rates kept: of each site the number of its slot, -1 for none; of each slot the
     // rates summed up, and which jumps have a raised barrier. Slot 0 is the one of every
@@ -158,6 +176,19 @@ private:
     std::vector<std::int32_t> slots_, free_;
     std::vector<double> summed_;
     std::vector<std::uint32_t> raised_;
+    // with basins: of each slot the rates one by one, as the differences of the sums
+    // lose those that are small beside the largest; and the set of the present step
+    std::vector<double> single_;
+    std::vector<std::size_t> reverse_;  // of each jump the one that undoes it
+    struct State {
+        bool matrix;
+        std::int64_t matrix_sites;
+        std::uint32_t raised;
+        std::uint8_t element;  // of the atom that jumped
+    };
+    JumpTree tree_;
+    std::vector<State> states_;
+    int node_ = 0;  // where the vacancy is in the set
 };
 
 }  // namespace mdapy::monte_carlo

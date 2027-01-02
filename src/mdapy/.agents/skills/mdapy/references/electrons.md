@@ -58,6 +58,7 @@ steps, far longer than a ground state: run a small cell first and use `restart=`
 | band gap and bands of semiconductors and insulators, better than PBE or LDA | `.gw()`: `QuasiparticleEnergies` with `gap`, `direct_gap`, `energies`, `errors`, `doubtful`, at the wave vectors of `mesh` only; no metals, slabs or molecules; norm-conserving pseudopotentials with complete d shells (stringent PseudoDojo for Ga, Ge, As, In, Sn and others) | `dft/gw.md` |
 | electron-phonon coupling | `.electron_phonon`: `ElectronPhononCoupling` | `dft/electron-phonon.md` |
 | defect spins | `.hyperfine`, `.zero_field_splitting`: `HyperfineTensors`, `ZeroFieldSplitting` | `dft/hyperfine.md`, `dft/zero-field-splitting.md` |
+| quadrupole couplings (NMR, NQR), Mössbauer splitting | `.field_gradients`: `FieldGradients` with `coupling` (MHz), `asymmetry`, `splitting` (mm/s); PAW datasets only, whose choice often limits the accuracy | `dft/field-gradients.md` |
 | magnetic anisotropy | `.magnetic_anisotropy`: `MagneticAnisotropy` | `dft/magnetic-anisotropy.md` |
 | error of the k-mesh | `.mesh_error`: `MeshError` | `dft/convergence.md` |
 

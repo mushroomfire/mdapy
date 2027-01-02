@@ -28,6 +28,8 @@
 
 ::: mdapy.properties.electronic.HyperfineTensors
 
+::: mdapy.properties.electronic.FieldGradients
+
 ::: mdapy.properties.electronic.ZeroFieldSplitting
 
 ::: mdapy.properties.electronic.MagneticAnisotropy

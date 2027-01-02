@@ -544,6 +544,12 @@ density-functional perturbation theory, *Phys. Rev. B* **51**, 6773 (1995).
 [doi:10.1103/PhysRevB.51.6773](https://doi.org/10.1103/PhysRevB.51.6773)
 { #degironcoli1995 }
 
+**Derevianko et al. (2026).** A. Derevianko, U. C. Perera, M. Krośnicki, K. Nalikowski,
+H. W. T. Morgan and V. Veryazov, Electric field gradients in multiconfigurational
+embedded-cluster calculations of solids, *Croat. Chem. Acta* **99** (3) (2026).
+[doi:10.5562/cca4382](https://doi.org/10.5562/cca4382)
+{ #derevianko2026 }
+
 **Deringer et al. (2011).** V. L. Deringer, A. L. Tchougréeff and R. Dronskowski,
 Crystal orbital Hamilton population (COHP) analysis as projected from plane-wave basis
 sets, *J. Phys. Chem. A* **115**, 5461 (2011).
@@ -566,6 +572,12 @@ Second-nearest-neighbor correlations from connection of atomic packing motifs in
 metallic glasses and liquids, *Sci. Rep.* **5**, 17429 (2015).
 [doi:10.1038/srep17429](https://doi.org/10.1038/srep17429)
 { #ding2015 }
+
+**Doumont et al. (2022).** J. Doumont, F. Tran and P. Blaha, Implementation of
+self-consistent MGGA functionals in augmented plane wave based methods, *Phys. Rev. B*
+**105**, 195138 (2022).
+[doi:10.1103/PhysRevB.105.195138](https://doi.org/10.1103/PhysRevB.105.195138)
+{ #doumont2022 }
 
 **Dronskowski and Blöchl (1993).** R. Dronskowski and P. E. Blöchl, Crystal orbital
 Hamilton populations (COHP): energy-resolved visualization of chemical bonding in
@@ -1779,6 +1791,17 @@ A* **20**, 586 (1979).
 [doi:10.1103/PhysRevA.20.586](https://doi.org/10.1103/PhysRevA.20.586)
 { #perrot1979 }
 
+**Petrilli et al. (1998).** H. M. Petrilli, P. E. Blöchl, P. Blaha and K. Schwarz,
+Electric-field-gradient calculations using the projector augmented wave method, *Phys.
+Rev. B* **57**, 14690 (1998).
+[doi:10.1103/PhysRevB.57.14690](https://doi.org/10.1103/PhysRevB.57.14690)
+{ #petrilli1998 }
+
+**Pfender et al. (2017).** M. Pfender, N. Aslam, P. Simon et al., Protecting a diamond
+quantum memory by charge state control, *Nano Lett.* **17**, 5931 (2017).
+[doi:10.1021/acs.nanolett.7b01796](https://doi.org/10.1021/acs.nanolett.7b01796)
+{ #pfender2017 }
+
 **Piaggi and Parrinello (2017).** P. M. Piaggi and M. Parrinello, Entropy
 based fingerprint for local crystalline order, *J. Chem. Phys.* **147**,
 114112 (2017).
@@ -2094,6 +2117,11 @@ simulation of local order in condensed phases of silicon, *Phys. Rev. B* **31**,
 [doi:10.1103/PhysRevB.31.5262](https://doi.org/10.1103/PhysRevB.31.5262)
 { #stillinger1985 }
 
+**Stone (2021).** N. J. Stone, Table of nuclear electric quadrupole moments,
+INDC(NDS)-0833 (International Atomic Energy Agency, Vienna, 2021).
+[doi:10.61092/iaea.a6te-dg7q](https://doi.org/10.61092/iaea.a6te-dg7q)
+{ #stone2021 }
+
 **Stone (2025).** N. J. Stone, Table of recommended nuclear magnetic dipole moments,
 INDC(NDS)-0915 (International Atomic Energy Agency, Vienna, 2025).
 [doi:10.61092/iaea.qs1q-27sa](https://doi.org/10.61092/iaea.qs1q-27sa)
@@ -2232,6 +2260,12 @@ spin-orbit coupling in solids using relativistic fully separable ab initio
 pseudopotentials, *Phys. Rev. B* **64**, 073106 (2001).
 [doi:10.1103/PhysRevB.64.073106](https://doi.org/10.1103/PhysRevB.64.073106)
 { #theurich2001 }
+
+**Thiering and Gali (2025).** G. Thiering and A. Gali, Nuclear-spin relaxation in
+solid-state-defect quantum bits via electron-phonon coupling in the optically excited
+state, *Phys. Rev. Applied* **24**, 044027 (2025).
+[doi:10.1103/1q3f-7zvl](https://doi.org/10.1103/1q3f-7zvl)
+{ #thiering2025 }
 
 **Thompson (1968).** M. W. Thompson, II. The energy spectrum of ejected atoms during the
 high energy sputtering of gold, *Philos. Mag.* **18**, 377 (1968).
@@ -2517,6 +2551,12 @@ Resolving complex atomic-scale spin structures by spin-polarized scanning tunnel
 microscopy, *Phys. Rev. Lett.* **86**, 4132 (2001).
 [doi:10.1103/PhysRevLett.86.4132](https://doi.org/10.1103/PhysRevLett.86.4132)
 { #wortmann2001 }
+
+**Wright et al. (2016).** E. Wright, J. Coutinho, V. J. B. Torres and S. Öberg,
+Mössbauer parameters of Fe-related defects in group-IV semiconductors: First principles
+calculations, *J. Appl. Phys.* **119**, 181509 (2016).
+[doi:10.1063/1.4948243](https://doi.org/10.1063/1.4948243)
+{ #wright2016 }
 
 **Wu and Shao (2023).** Y.-C. Wu and J.-L. Shao, mdapy: A flexible and
 efficient analysis software for molecular dynamics simulations, *Comput.

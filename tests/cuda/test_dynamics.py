@@ -460,10 +460,11 @@ def test_heat_baths(precision):
 
 def test_deformation_as_on_the_processor():
     """A box stretched, compressed and sheared on the GPU, then with a
-    barostat on the lengths left: the runs of the processor."""
-    from mdapy.simulation.controls import Deform
+    barostat on the lengths left, atoms held in both: the runs of the
+    processor."""
+    from mdapy.simulation.controls import Deform, Hold
 
-    system, *_ = walls()
+    system, bottom, *_ = walls()
     out = []
     for potential in (
         EAM.zhou(["Cu", "Ni"], device="cuda", precision="double"),
@@ -476,7 +477,7 @@ def test_deformation_as_on_the_processor():
                 ensemble="nvt",
                 temperature=300,
                 thermo=50,
-                controls=Deform(xx=0.2, zz=-0.1, xy=0.3),
+                controls=[Hold(bottom), Deform(xx=0.2, zz=-0.1, xy=0.3)],
             )
             md.run(
                 100,
@@ -484,7 +485,10 @@ def test_deformation_as_on_the_processor():
                 temperature=300,
                 pressure=0.0,
                 barostat="aniso",
-                controls=Deform(yy=0.2, kind="true"),
+                controls=[
+                    Hold(bottom, directions="z"),
+                    Deform(yy=0.2, kind="true"),
+                ],
             )
             out.append((md.system, md.thermo))
     (a, ta), (b, tb) = out

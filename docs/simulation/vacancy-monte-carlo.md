@@ -281,6 +281,59 @@ model = VacancyJumpModel.read("cuni.json")
   with `vacancy_monte_carlo(VacancyMonteCarloResult.read("run.restart"), model, ...)`.
 - **Seeds.** A run that continues with the same `seed` makes the same jumps as one long run.
 
+## When the vacancy jumps back and forth { #basins }
+
+At low temperatures the vacancy can be caught between a few sites. In nickel with aluminum, for example,
+it changes places with the same aluminum atom millions of times before anything else happens. With
+`basins=True` a whole stay of this kind is one step:
+
+```python
+crystal = build_crystal("fcc", 3.55, elements="Ni", repeat=(12, 12, 12))
+nickel = random_alloy(crystal, {"Ni": 0.85, "Al": 0.15}, seed=1)
+trapping = fit_vacancy_jumps(
+    nickel, EAM.zhou(["Ni", "Al"]), temperature=400.0, jumps=60, parallel=2
+)
+skipping = vacancy_monte_carlo(
+    add_vacancies(nickel, atoms=[0]),
+    trapping,
+    temperature=400.0,
+    jumps=200_000,
+    vacancy_concentration=1e-8,
+    basins=True,
+)
+made = skipping.records.select("jumps_Ni", "jumps_Al").row(-1)
+sum(made)  # 47 million jumps in 200 000 steps, computed in 0.7 s
+```
+
+`jumps` now counts steps. A step is an ordinary jump, or a stay among up to eight states together with the
+jump that ends it. `jumps_Ni` and `jumps_Al` count all jumps, with the expected number of those that
+were skipped.
+
+It does not always pay. The table shows how much faster the walk makes its jumps, for Ni-Al in the
+first ten million of them, on an Apple M5:
+
+| Alloy, random at the start | 300 K | 400 K | 500 K |
+|---|---|---|---|
+| Ni with 15 % Al | 10<sup>5</sup> to 10<sup>7</sup> times | 850 to 60 000 times | 2 to 1300 times |
+| Al with 3 % Sc | 3 to 5 times | 0.8 times | 0.6 times |
+| Al with 0.5 % Sc, Cu with 25 % Ni, Fe with 15 % Cr | 0.5 to 0.8 times | 0.5 to 0.9 times | 0.7 to 0.9 times |
+| Al with 2 % Cu | 1.0 times | 1.0 times | 1.0 times |
+
+- **Use it** when the run without it makes many jumps but the time and the energy hardly change. In the
+  first million jumps of Ni-Al this is the rule.
+- **Leave it out** for ordinary diffusion. A step that only replaces a few jumps costs more than these
+  jumps. Where no jump takes half of the total rate, nothing is skipped and nothing is lost.
+- **Order removes many traps.** The gain in Ni-Al therefore falls during a run. After 500 000 steps with
+  basins it was 34 times at 300 K, 8 times at 400 K and 3 times at 500 K, the mean of six crystals. After 80 million
+  jumps at 500 K it was only 1.3 to 1.5 times in half of the crystals. If you do not need the history from the random alloy, let the alloy age at a higher
+  temperature first, or start from [Monte Carlo swaps](swap-monte-carlo.md).
+
+The chance of every way out of a stay is exact. So are the mean time and the mean numbers of jumps for
+each way out. Only the scatter of the time within a single stay is approximate, which does not
+change averages over many stays. The states and energies of the result are those after a step, so they do
+not show the vacancy inside a trap. Compare a run with basins and one without at the same time, not at the
+same number of jumps: the expected number of jumps in a stay is not the number of a single walk.
+
 ## What the lattice leaves out { #limits }
 
 - There are vacancies only. Interstitial atoms, pairs of vacancies and sinks of vacancies such as
@@ -291,8 +344,8 @@ model = VacancyJumpModel.read("cuni.json")
   copper, for example, the early clusters can be followed, but not the plates of θ′.
 - The attempt frequencies are constants. Every time is inversely proportional to them. The default of 10 THz is a
   common value for metals, and [`vineyard_rate`](transition-rates.md) computes one for your potential.
-- At low temperatures the vacancy jumps back and forth between a few sites, and the walk gains
-  little time. Look at how far the time advances before you plan a long run.
+- At low temperatures the walk may gain little time. Look at how far the time advances before you plan a
+  long run, and try [`basins=True`](#basins).
 
 !!! warning "Times have not been compared with experiments"
     The walk was checked against exact solutions: the correlation factors of pure crystals, the closed
@@ -304,18 +357,19 @@ model = VacancyJumpModel.read("cuni.json")
 
 ## Parameters
 
-`vacancy_monte_carlo(system, model, *, temperature, jumps, vacancy_concentration, matrix=None, record_every=None, save_every=None, seed=0, restart=None, log=None, progress=None, cancel=None)`:
+`vacancy_monte_carlo(system, model, *, temperature, jumps, vacancy_concentration, matrix=None, record_every=None, save_every=None, basins=False, seed=0, restart=None, log=None, progress=None, cancel=None)`:
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `system` | `System` or `VacancyMonteCarloResult` | | | an fcc, bcc or hcp crystal with an `element` column and exactly one vacant site, which [`add_vacancies`](../structures/build/defects.md) makes. It is periodic in all directions and may be turned or relaxed. Or the result of a run, which then goes on |
 | `model` | `VacancyJumpModel` | | | the barriers |
 | `temperature` | float64 | | K | the temperature, positive |
-| `jumps` | int64 | | | number of jumps of the vacancy |
+| `jumps` | int64 | | | number of jumps of the vacancy, with `basins` of steps |
 | `vacancy_concentration` | float64 | | | vacancies per site, between 0 and 1: [of the matrix or of the alloy](#time) |
 | `matrix` | str | `None` | | the main element of a dilute alloy |
 | `record_every` | int64 | `None` | | jumps between two records, by default a hundredth of `jumps` |
 | `save_every` | int64 | `None` | | jumps between two of the `states` that are kept; by default none are |
+| `basins` | bool | `False` | | takes a stay in which the vacancy [goes back and forth](#basins) in one step |
 | `seed` | int64 | 0 | | seed of the random numbers, not negative |
 | `restart` | str or path | `None` | | file to which the run is written at every record |
 | `log` | str, path or stream | `None` | | file or stream to which each record is written; a file is overwritten |
@@ -359,8 +413,8 @@ Its methods are `barrier(system)`, which returns the barriers of all neighbors o
 |---|---|---|---|
 | `system` | `System` | | the atoms at the end, in their order at the start. The column `displacements`, (N, 3) float64 in Å, tells how far each has moved, not wrapped into the box |
 | `states` | tuple of `System` | | the atoms after every `save_every` jumps |
-| `records` | `polars.DataFrame` | | `jumps` (int64), `time_s` (float64, s), `energy` (float64, eV, of the pairs, 0 at the start), with `matrix` also `matrix_share` (float64, the share of the time with only atoms of the matrix around the vacancy), and `jumps_Cu` and so on (float64), the number of jumps of each element |
-| `jumps` | int64 | | number of jumps, including earlier runs |
+| `records` | `polars.DataFrame` | | `jumps` (int64), `time_s` (float64, s), `energy` (float64, eV, of the pairs, 0 at the start), with `matrix` also `matrix_share` (float64, the share of the time with only atoms of the matrix around the vacancy), and `jumps_Cu` and so on (float64): counts of the jumps of each element, with `basins` the expected number of the skipped ones |
+| `jumps` | int64 | | number of jumps, with `basins` of steps, including earlier runs |
 | `time` | float64 | s | the time, including earlier runs |
 | `raised` | float64 | | share of the jumps whose barrier was raised to at least 0.02 eV. If it is more than a few percent, as with the Cu-Au potential above, do not rely on the times |
 
@@ -421,6 +475,15 @@ k$ and a waiting time with the mean $1 / \sum k$, as [Bortz et al.
 (1975)](../reference/references.md#bortz1975) do. Where the vacancy moves among atoms of the main
 element, the surroundings of no site change. MDAPY keeps the rates of these sites and uses them again when the
 vacancy comes back.
+
+**Basins.** With `basins=True`, a state in which one jump takes at least half of the total rate starts a
+set. The state behind the most probable way out joins the set as long as this way takes at least half of
+all escapes, up to eight states. The jumps between them form a tree, and the walk on it is an
+absorbing Markov chain. Its equations are solved exactly with sums, products and quotients of positive
+numbers, so the result stays accurate when the rates are thirty orders of magnitude apart. One random number
+draws the way out. The time in each state is its mean for this way out, and all of them are multiplied by
+the same $-\ln u$, where $u$ is a second random number between 0 and 1. The [off-lattice
+walk](kinetic-monte-carlo.md#basins) treats its basins with the same kind of chain.
 
 **The time.** While the vacancy spends the time $\Delta t$ at sites of the matrix, and there are
 $N_A$ such sites, the alloy ages by $\Delta t / (N_A c_A)$, where $c_A$ is the concentration in

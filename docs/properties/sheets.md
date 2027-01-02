@@ -328,7 +328,7 @@ hot.constants, hot.errors  # (3, 3) N/m
 **Why fluctuations.** Crystals use strains by default, but a sheet that is compressed forms
 wrinkles instead of getting shorter, and resists less than a stretched one.
 `method="strain"` averages over strains of +1 % and −1 % and mixes the two. For 16 × 16
-cells of graphene at 100 K, it gives C11 of 298 N/m along x and 247 N/m along y, although
+cells of graphene at 100 K, it gives C11 of about 300 N/m along x and 250 N/m along y, although
 the symmetry makes them equal. The fluctuations give 349 N/m for both. Near 0 K, where
 graphene hardly ripples, the strains still work.
 

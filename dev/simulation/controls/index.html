@@ -2543,8 +2543,9 @@ to the box, so they move when the box changes. The pressure is that of all atoms
 kinetic part counts only the directions along which atoms can move. A barostat does not work
 with <code>Move</code>, because the changing box would carry the wall with it, and in LAMMPS not with
 <code>Hold</code> either.</p>
-<p><strong>With a <code>Deform</code>.</strong> Atoms held by a <code>movable</code> column are carried with the box like all the
-others, and their velocities stay zero. <code>Hold</code> and <code>Move</code> do not work with a <code>Deform</code>.</p>
+<p><strong>With a <code>Deform</code>.</strong> Atoms held by <code>Hold</code> or by a <code>movable</code> column are carried with the box
+like all the others. Held along x, y and z, they stay at the same fractions of the box
+vectors, and their velocities stay zero. <code>Move</code> does not work with a <code>Deform</code>.</p>
 <p><strong>Temperature.</strong> The temperature in <code>thermo</code>, which the thermostat also controls, counts
 only the directions along which atoms can move, without those that a control or a <code>movable</code>
 column holds or moves. As the total momentum is not conserved in such a run, no three
@@ -2602,8 +2603,8 @@ same <code>seed</code> also draws the same random numbers on both.</p>
 <li>an atom that is both held and moved, is moved by two controls, is in two baths, or is
   moved and in a bath;</li>
 <li>two controls with the same name;</li>
-<li>atoms moved by <code>Move</code> with a barostat, in LAMMPS also held atoms with a barostat, and held
-  or moved atoms with a <code>Deform</code>;</li>
+<li>atoms moved by <code>Move</code> with a barostat or a <code>Deform</code>, in LAMMPS also held atoms with a
+  barostat;</li>
 <li>a <code>Langevin</code> bath with <code>"nvt"</code>, <code>"npt"</code> or <code>"nphug"</code>, and any control with <code>"msst"</code>;</li>
 <li>on the GPU, more than 31 groups in one run, counting those of <code>Move</code>, of <code>Langevin</code> and
   the <code>mask</code> of an <code>ElectronicStopping</code> or a <code>TwoTemperature</code>;</li>

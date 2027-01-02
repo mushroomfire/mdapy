@@ -2539,6 +2539,7 @@
 <h2 id="how-it-acts">怎样起作用<a class="headerlink" href="#how-it-acts" title="Permanent link">&para;</a></h2>
 <ul>
 <li>每一步结束时，盒子的长度和倾斜量按应变率更新，长度以盒子的中点为中心变化。原子随盒子一起移动，以盒子矢量为单位的坐标不变。这个控制项不直接改变原子的速度，盒子的运动只通过力影响速度。</li>
+<li>由 <a href="../controls/"><code>Hold</code></a> 固定的原子同样随盒子移动。沿 x、y、z 都固定的原子严格按应变移动，不振动：例如，在面内拉伸盒子时固定薄膜底部的几层，它们就相当于一块受应变的刚性衬底。只沿某些轴固定的原子，沿这些轴没有自己的速度，但仍会被盒子带着移动。</li>
 <li>应变率只在传入它的那段模拟中起作用。下一段模拟从变形后的盒子开始，如果没有 <code>Deform</code>，盒子就保持这个形状。</li>
 <li>恒压器，也就是设了 <code>barostat="iso"</code> 或 <code>"aniso"</code> 的 <code>"npt"</code> 或 <code>"nph"</code>，控制变形没有涉及的那些长度方向上的压强。例如沿 x 拉伸时，<code>"iso"</code> 让 y 和 z 一起变化，<code>"aniso"</code> 则分别控制它们。</li>
 <li>在 LAMMPS 中，<code>Deform</code> 对应 <code>fix deform 1</code>，使用 <code>erate</code> 或 <code>trate</code>、<code>remap x</code> 和 <code>flip no</code>，恒压器作用在其余的长度上。得到的模拟与 MDAPY 逐步一致。</li>
@@ -2548,13 +2549,13 @@
 <p><code>run</code> 和 <code>iterate</code> 在下面几种情况会抛出该异常：</p>
 <ul>
 <li>一段模拟用了两个 <code>Deform</code>；</li>
-<li>有其他控制项固定或移动原子，或者同时用了 <a href="../walls/"><code>Wall</code></a>、<a href="../indentation/"><code>Indenter</code></a>、<a href="../adaptive-timestep/"><code>AdaptiveTimestep</code></a>、<a href="../two-temperature/"><code>TwoTemperature</code></a>、<a href="../deposition/"><code>Deposit</code></a> 或热场；</li>
+<li>用 <a href="../controls/"><code>Move</code></a> 移动原子，或者同时用了 <a href="../walls/"><code>Wall</code></a>、<a href="../indentation/"><code>Indenter</code></a>、<a href="../adaptive-timestep/"><code>AdaptiveTimestep</code></a>、<a href="../two-temperature/"><code>TwoTemperature</code></a>、<a href="../deposition/"><code>Deposit</code></a> 或热场；</li>
 <li><code>kind="true"</code> 时给倾斜量设了应变率；</li>
 <li>要改变的长度不是周期的，或者要改变的倾斜量跨过不是周期的方向（yz 和 xz 跨过 z，xy 跨过 y）；</li>
 <li>盒子的第一个矢量不沿 x，或者第二个不在 xy 平面内；</li>
 <li>用了恒压器，而它不是 <code>"iso"</code> 或 <code>"aniso"</code>，或者盒子被剪切、三个长度都在变形、体系是二维薄片。</li>
 </ul>
-<!-- translated from f6c9110288d7 -->
+<!-- translated from 78918b37fd5a -->
 
 
 

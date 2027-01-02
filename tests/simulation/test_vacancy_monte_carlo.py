@@ -193,6 +193,37 @@ def test_sites_near_a_jump(lattice, numbers):
                     assert near.orbits[d, s] == -1
 
 
+@pytest.mark.parametrize("lattice", ["fcc", "bcc", "hcp"])
+def test_sites_reach_all_that_depend_on_them(lattice):
+    """The walk forgets the kept rates of the sites near one that changed: these must
+    be all the sites near whose jumps it lies, found here from distances alone."""
+    sites = box_of(lattice, 12)
+    every = np.array([sites.place(k) for k in range(sites.count)])
+    where = sites.positions(every)
+    size = sites.box @ sites.cell
+
+    def lengths(x):
+        f = x @ np.linalg.inv(size)
+        return np.linalg.norm((f - np.rint(f)) @ size, axis=1)
+
+    close = RADII[lattice] * A
+    for shells in range(1 + (lattice == "hcp"), len(close) + 1):
+        near = surroundings(lattice, shells)
+        for changed in (0, 1):  # in hcp one in each kind of layer
+            r = lengths(where - where[changed])
+            # a site depends on those in its shells and in those of its neighbors
+            inside = (np.abs(r[:, None] - close[:shells]) < 0.01).any(1)
+            depends = set(np.flatnonzero(inside))
+            for k in np.flatnonzero(inside):
+                beside = lengths(where - where[k])
+                first = close[:2] if lattice == "hcp" else close[:1]
+                depends |= set(
+                    np.flatnonzero((np.abs(beside[:, None] - first) < 0.01).any(1))
+                )
+            found = sites.index(near.places(every[changed], sites.alternate))
+            assert depends - {changed} <= set(found)
+
+
 def check_hcp_orbits(near):
     assert near.kinds.tolist() == [0] * 6 + [1] * 6
     for d in range(12):
@@ -580,12 +611,15 @@ def rate_sum(walk, model, nu, beta):
     return (nu[walk.neighbors] * np.exp(-beta * forward)).sum()
 
 
-def test_kept_rates_change_nothing():
+@pytest.mark.parametrize(
+    ("lattice", "shells"), [("fcc", 3), ("bcc", 3), *(("hcp", s) for s in range(2, 7))]
+)
+def test_kept_rates_change_nothing(lattice, shells):
     """Bit by bit, in a dilute alloy, where they are kept, and in one where the walk
     stops keeping them."""
     for shares, jumps in (({"Cu": 0.98, "Ni": 0.02}, 200_000), (None, 200_000)):
-        system = alloy(shares=shares, repeat=8)
-        model = some_model()
+        system = alloy(lattice, shares=shares, repeat=8)
+        model = some_model(lattice, shells=shells)
         walks = [
             walk_of(model, system, 900.0, seed=4, keep=keep) for keep in (True, False)
         ]

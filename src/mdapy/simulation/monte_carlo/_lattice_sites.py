@@ -106,6 +106,14 @@ def surroundings(lattice: str, shells: int) -> Surroundings:
         first |= keys == radii[1]
     near = (shell(points) > 0) | (shell(points[:, None] - points[first]) > 0).any(1)
     near &= keys > 0
+    if lattice == "hcp":
+        # Where an atom changes, the walk forgets the rates of the sites at these
+        # offsets. That reaches every site whose rates depend on it only if the set
+        # holds the inverse of each offset within one kind of layer (to the other kind
+        # the sign changes, and the offset itself leads back). With 3 to 5 shells six
+        # have none: they are added, of no shell and no orbit, and count nothing.
+        even = near & (grid[:, 2] % 2 == 0)
+        near |= (grid[:, None] == -grid[even]).all(-1).any(1)
     order = np.lexsort((*grid[near].T, keys[near]))  # the neighbors come first
     offsets, points = grid[near][order], points[near][order]
     z = int(first.sum())

@@ -114,7 +114,7 @@ with plot.style():
 
 如果截断能刚好高于某一壳层平面波的能量，沿路径的能带会有自己的小误差，因为从一个 k 点到下一个 k 点时，这个壳层会从基组中消失。在 700 eV 的金刚石中，沿路径的最高点比 Γ 处高 6 meV。在 720 eV 时，最高点就在 Γ。
 
-**能量**就是计算得到的能量，所用的晶胞、截断能、k 点和泛函都相同。化学势也要用同一标度，例如某元素晶体中每个原子的能量。
+**能量**就是计算得到的能量，所用的晶胞、截断能、k 点和泛函都相同。化学势也要用同一标度，例如某元素晶体中每个原子的能量。对于化合物，可以用 [`phase_stability`](phase-stability.md) 求出它稳定时的化学势。
 
 ## 参数 { #parameters }
 
@@ -245,4 +245,4 @@ $$
 
     修正请引用 [Kumagai 和 Oba (2014)](../reference/references.md#kumagai2014) 和 [Freysoldt 等 (2009)](../reference/references.md#freysoldt2009)。[Komsa 等 (2012)](../reference/references.md#komsa2012) 和 [Freysoldt 等 (2011)](../reference/references.md#freysoldt2011) 解释并比较了这类方法。
 
-<!-- translated from b167816e669c -->
+<!-- translated from 0ecf4f5b8285 -->

@@ -131,17 +131,24 @@ plugins:
             Crystals: 晶体
             Random alloys: 随机合金
             Special quasirandom structures: 特殊准随机结构
+            Ordered structures and magnetic orders: 有序结构与磁序
             Point defects, stacking faults and surfaces: 点缺陷、层错与表面
             Surfaces and slip systems: 表面与滑移系
             Dislocations: 位错
+            Dislocation loops, voids and precipitates: 位错环、空洞与析出相
             Polycrystals and twins: 多晶与孪晶
             Grain boundaries: 晶界
             Graphene on grain boundaries: 晶界上的石墨烯
             Nanoparticles and nanowires: 纳米颗粒与纳米线
+            Nanotubes: 纳米管
+            Interfaces and twisted layers: 界面与扭转层
+            Packing molecules: 填充分子
+            Nanoporous structures: 纳米多孔结构
             Transforming: 变换
             Periodic copies and images: 周期复制与镜像
             Orthogonal cells: 正交胞
             Affine transformation: 仿射变换
+            Bending and twisting: 弯曲与扭转
             Slices: 切片
             Combining systems: 合并原子体系
             Creating bonds: 创建化学键
@@ -314,6 +321,7 @@ plugins:
             Hugoniot of a shock: 冲击的 Hugoniot 曲线
             Phase diagrams of two elements: 二元相图
             Pressure-temperature diagrams: 压强–温度相图
+            Stability of phases at 0 K: 0 K 下的相稳定性
             Analysis: 分析
             Structure identification: 结构识别
             Common neighbor analysis: 共近邻分析
@@ -358,6 +366,7 @@ plugins:
             Dislocation analysis: 位错分析
             Dislocation cores: 位错芯
             Wigner–Seitz analysis: Wigner–Seitz 分析
+            Atomic jumps: 原子跳跃
             Atomic displacement: 原子位移
             Atomic strain: 原子应变
             Elastic strain: 弹性应变
@@ -479,6 +488,8 @@ plugins:
             POS and ePOS: POS 和 ePOS
             VASP OUTCAR: VASP OUTCAR
             VASP POSCAR: VASP POSCAR
+            VASP vasprun.xml: VASP vasprun.xml
+            VASP XDATCAR: VASP XDATCAR
             MDAPY files: MDAPY 文件
             About: 关于
             Release notes: 发布说明
@@ -741,17 +752,24 @@ nav:
           - Crystals: structures/build/crystals.md
           - Random alloys: structures/build/alloys.md
           - Special quasirandom structures: structures/build/sqs.md
+          - Ordered structures and magnetic orders: structures/build/enumerate.md
           - Point defects, stacking faults and surfaces: structures/build/defects.md
           - Surfaces and slip systems: structures/build/slip-systems.md
           - Dislocations: structures/build/dislocations.md
+          - Dislocation loops, voids and precipitates: structures/build/loops-and-precipitates.md
           - Polycrystals and twins: structures/build/polycrystals.md
           - Grain boundaries: structures/build/grain-boundaries.md
           - Graphene on grain boundaries: structures/build/graphene.md
           - Nanoparticles and nanowires: structures/build/nanoparticles.md
+          - Nanotubes: structures/build/nanotubes.md
+          - Interfaces and twisted layers: structures/build/matched-interfaces.md
+          - Packing molecules: structures/build/molecules.md
+          - Nanoporous structures: structures/build/porous.md
       - Transforming:
           - Periodic copies and images: structures/build/transform.md
           - Orthogonal cells: structures/build/orthogonal-cell.md
           - Affine transformation: structures/build/affine.md
+          - Bending and twisting: structures/build/bending.md
           - Slices: structures/build/slice.md
           - Combining systems: structures/build/combine.md
           - Creating bonds: structures/build/bonds.md
@@ -949,6 +967,7 @@ nav:
           - Hugoniot of a shock: properties/shock-hugoniot.md
           - Phase diagrams of two elements: properties/phase-diagram.md
           - Pressure-temperature diagrams: properties/pressure-temperature.md
+          - Stability of phases at 0 K: properties/phase-stability.md
   - Analysis:
       - analysis/index.md
       - Structure identification:
@@ -993,6 +1012,7 @@ nav:
           - Dislocation analysis: analysis/dislocations.md
           - Dislocation cores: analysis/dislocation-cores.md
           - Wigner–Seitz analysis: analysis/wigner-seitz.md
+          - Atomic jumps: analysis/jumps.md
           - Atomic displacement: analysis/displacement.md
           - Atomic strain: analysis/atomic-strain.md
           - Elastic strain: analysis/elastic-strain.md
@@ -1120,6 +1140,8 @@ nav:
           - POS and ePOS: reference/formats/pos.md
           - VASP OUTCAR: reference/formats/outcar.md
           - VASP POSCAR: reference/formats/poscar.md
+          - VASP vasprun.xml: reference/formats/vasprun.md
+          - VASP XDATCAR: reference/formats/xdatcar.md
           - MDAPY files: reference/formats/mdapy.md
   - About:
       - Release notes: about/release-notes.md

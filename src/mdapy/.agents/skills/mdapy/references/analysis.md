@@ -126,4 +126,6 @@ Scattering, microscope images, atom probe: [experiments.md](experiments.md). Pic
 - Columns: `SpatialBinning`, `SpatialCorrelation`, `Histogram`, `reduce` (pages
   `analysis/spatial-binning.md`, `analysis/histogram.md`); `OPERATIONS`, `REDUCTIONS`,
   `LATTICES` list the choices.
+- Jumps between sites: `AtomicJumps(perfect_crystal).compute(frames)` gives jumps, rates per
+  element and correlation factors; no self-interstitials. Page `analysis/jumps.md`.
 - A result is returned by its analysis, as `WignerSeitzResult` by `WignerSeitz`.

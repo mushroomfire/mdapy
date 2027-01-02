@@ -159,6 +159,8 @@ hide:
 - **[冲击的 Hugoniot 曲线](shock-hugoniot.md)** 由已经完成的定容分子动力学运行得到。`shock_hugoniot`
 - **[二元相图](phase-diagram.md)** 由几种成分下的自由能得到。`binary_phase_diagram`
 - **[压强–温度相图](pressure-temperature.md)** 单一元素的相图，由各相的自由能得到。`pressure_temperature_diagram`
+- **[0 K 下的相稳定性](phase-stability.md)** 任意多种元素的化合物里哪些稳定，在什么化学势下稳定。
+  `phase_stability`
 
 </div>
 
@@ -170,4 +172,4 @@ hide:
 
 下面的示例把几项性质放在一起计算：[弹性各向异性](../examples/elastic-anisotropy.md)、[缺陷能量](../examples/defect-energies.md)和[从 DFT 得到势函数](../examples/dft-potential.md)。
 
-<!-- translated from 4a0574953150 -->
+<!-- translated from be2d6988cd43 -->

@@ -9,6 +9,7 @@
 from mdapy.io import (  # noqa: F401
     _cif,
     _extxyz,
+    _lammps_binary,
     _lammps_data,
     _lammps_dump,
     _native,
@@ -16,6 +17,8 @@ from mdapy.io import (  # noqa: F401
     _pdb,
     _pos,
     _poscar,
+    _vasprun,
+    _xdatcar,
 )
 from mdapy.io._registry import detect_format, formats, read, write
 from mdapy.io._trajectory import Mapped, Trajectory, read_trajectory

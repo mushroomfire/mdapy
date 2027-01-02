@@ -283,15 +283,19 @@ jobs:
   rocm:
     name: build — ROCm 6
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
+      # the server of AMD stalls at times: give up and try again
       - name: ROCm 6.3
+        timeout-minutes: 20
         run: |
+          printf 'Acquire::Retries "3";\nAcquire::https::Timeout "60";\n' | sudo tee /etc/apt/apt.conf.d/80-stalls
           sudo mkdir -p /etc/apt/keyrings
-          wget -q -O - https://repo.radeon.com/rocm/rocm.gpg.key | gpg --dearmor | sudo tee /etc/apt/keyrings/rocm.gpg > /dev/null
+          wget -q --timeout=60 --tries=3 -O - https://repo.radeon.com/rocm/rocm.gpg.key | gpg --dearmor | sudo tee /etc/apt/keyrings/rocm.gpg > /dev/null
           echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] https://repo.radeon.com/rocm/apt/6.3.4 noble main" \
             | sudo tee /etc/apt/sources.list.d/rocm.list
           # AMD's packages before Ubuntu's older ROCm of the same names

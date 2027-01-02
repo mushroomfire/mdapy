@@ -130,9 +130,9 @@ line through its last five points. A free energy given at a single temperature i
 constant. A phase out there has usually already lost to another, for example a crystal far
 above its melting point.
 
-For a phase diagram at 0 K with any number of elements, from formation energies, use the
-`PhaseDiagram` of [pymatgen](https://pymatgen.org). You can also give it free energies at
-one temperature as the energies of its entries.
+For the stable phases of any number of elements at 0 K, use
+[`phase_stability`](phase-stability.md). You can also give it free energies at one
+temperature as the energies of its entries.
 
 ## Results
 

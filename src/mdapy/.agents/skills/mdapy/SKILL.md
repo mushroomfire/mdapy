@@ -99,7 +99,7 @@ marked with a file, read that file first: it holds what goes wrong there.
 | read, write a file | `mdapy.io.read`, `mdapy.io.write` | `structures/io.md` |
 | many frames | `mdapy.io.read_trajectory` | `structures/trajectory.md` |
 | crystal, any orientation or space group | `mdapy.build.build_crystal`, `build_from_space_group` | `structures/build/crystals.md` |
-| random alloy, SQS | `mdapy.build.random_alloy`, `mdapy.build.sqs_alloy` | `structures/build/alloys.md` |
+| random alloy, SQS, all orderings | `mdapy.build.random_alloy`, `sqs_alloy`, `ordered_structures` | `structures/build/alloys.md` |
 | polycrystal, twins | `mdapy.build.build_polycrystal` | `structures/build/polycrystals.md` |
 | dislocation | `mdapy.build.insert_dislocation`, `mdapy.build.dislocation_quadrupole` | `structures/build/dislocations.md` |
 | vacancies, slab | `mdapy.build.add_vacancies`, `mdapy.build.add_vacuum` | `structures/build/defects.md` |
@@ -141,7 +141,7 @@ marked with a file, read that file first: it holds what goes wrong there.
 | grains; stacking faults | `mdapy.identify.GrainSegmentation`, `mdapy.identify.PlanarFaults` | `analysis/grain-segmentation.md` |
 | dislocation lines | `mdapy.analysis.DislocationAnalysis` | `analysis/dislocations.md` |
 | g(r); S(q) | `mdapy.analysis.RadialDistributionFunction`, `mdapy.analysis.StructureFactor` | `analysis/rdf.md` |
-| diffusion | `mdapy.analysis.MeanSquaredDisplacement` | `analysis/msd.md` |
+| diffusion; atomic jumps | `mdapy.analysis.MeanSquaredDisplacement`, `mdapy.analysis.AtomicJumps` | `analysis/msd.md`, `analysis/jumps.md` |
 | Voronoi volumes | `mdapy.analysis.VoronoiAnalysis` | `analysis/voronoi.md` |
 | short-range order | `mdapy.analysis.WarrenCowley` | `analysis/warren-cowley.md` |
 | atomic strain; vacancies of a cascade | `mdapy.analysis.AtomicStrain`, `mdapy.analysis.WignerSeitz` | `analysis/atomic-strain.md` |

@@ -1449,6 +1449,11 @@ published online in 2026.
 [doi:10.1107/S2053273326012635](https://doi.org/10.1107/S2053273326012635)
 { #lobato2026 }
 
+**Lopes dos Santos et al. (2012).** J. M. B. Lopes dos Santos, N. M. R. Peres and A. H. Castro
+Neto, Continuum model of the twisted graphene bilayer, *Phys. Rev. B* **86**, 155449 (2012).
+[doi:10.1103/PhysRevB.86.155449](https://doi.org/10.1103/PhysRevB.86.155449)
+{ #lopesdossantos2012 }
+
 **Lorch (1969).** E. Lorch, Neutron diffraction by germania, silica and
 radiation-damaged silica glasses, *J. Phys. C: Solid State Phys.* **2**, 229 (1969).
 [doi:10.1088/0022-3719/2/2/305](https://doi.org/10.1088/0022-3719/2/2/305)
@@ -1510,6 +1515,11 @@ first-principles calculations of zero-field splitting tensors, *J. Open Source S
 modeling of twinning disconnections in zirconium, *Phys. Rev. B* **95**, 134102 (2017).
 [doi:10.1103/PhysRevB.95.134102](https://doi.org/10.1103/PhysRevB.95.134102)
 { #mackain2017 }
+
+**Mackay (1962).** A. L. Mackay, A dense non-crystallographic packing of equal spheres,
+*Acta Cryst.* **15**, 916–918 (1962).
+[doi:10.1107/S0365110X6200239X](https://doi.org/10.1107/S0365110X6200239X)
+{ #mackay1962 }
 
 **Maintz et al. (2013).** S. Maintz, V. L. Deringer, A. L. Tchougréeff and
 R. Dronskowski, Analytic projection from plane-wave and PAW wavefunctions and
@@ -1953,6 +1963,11 @@ solids from structural indicators, *Phys. Rev. Mater.* **4**, 113609 (2020).
 [doi:10.1103/PhysRevMaterials.4.113609](https://doi.org/10.1103/PhysRevMaterials.4.113609)
 { #richard2020 }
 
+**Rohlfing, Krüger and Pollmann (1995).** M. Rohlfing, P. Krüger and J. Pollmann, Quasiparticle band structure of
+CdS, *Phys. Rev. Lett.* **75**, 3489 (1995).
+[doi:10.1103/PhysRevLett.75.3489](https://doi.org/10.1103/PhysRevLett.75.3489)
+{ #rohlfing1995 }
+
 **Rolland et al. (2015).** N. Rolland, F. Vurpillot, S. Duguay and D. Blavette, A meshless
 algorithm to model field evaporation in atom probe tomography, *Microsc. Microanal.*
 **21**, 1649 (2015).
@@ -1987,6 +2002,11 @@ efficient and object-oriented platform for orbital-free DFT simulations, *WIREs 
 Mol. Sci.* **11**, e1482 (2020).
 [doi:10.1002/wcms.1482](https://doi.org/10.1002/wcms.1482)
 { #shao2020 }
+
+**Shih et al. (2010).** B.-C. Shih, Y. Xue, P. Zhang, M. L. Cohen and S. G. Louie, Quasiparticle band
+gap of ZnO: high accuracy from the conventional G<sub>0</sub>W<sub>0</sub> approach, *Phys. Rev. Lett.* **105**, 146401 (2010).
+[doi:10.1103/PhysRevLett.105.146401](https://doi.org/10.1103/PhysRevLett.105.146401)
+{ #shih2010 }
 
 **Siegfried et al. (2017).** S.-A. Siegfried, A. S. Sukhanov, E. V. Altynbaev,
 D. Honecker, A. Heinemann, A. V. Tsvyashchenko and S. V. Grigoriev, Spin-wave dynamics in
@@ -2433,6 +2453,12 @@ self-consistent ab-initio lattice dynamics, *Comput. Phys. Commun.* **263**, 107
 [doi:10.1016/j.cpc.2021.107945](https://doi.org/10.1016/j.cpc.2021.107945)
 { #vanroekeghem2021 }
 
+**van Setten et al. (2017).** M. J. van Setten, M. Giantomassi, X. Gonze, G.-M. Rignanese and
+G. Hautier, Automation methodologies and large-scale validation for GW: towards high-throughput GW
+calculations, *Phys. Rev. B* **96**, 155207 (2017).
+[doi:10.1103/PhysRevB.96.155207](https://doi.org/10.1103/PhysRevB.96.155207)
+{ #vansetten2017 }
+
 **van Setten et al. (2018).** M. J. van Setten, M. Giantomassi, E. Bousquet,
 M. J. Verstraete, D. R. Hamann, X. Gonze and G.-M. Rignanese, The PseudoDojo:
 training and grading a 85 element optimized norm-conserving pseudopotential
@@ -2639,6 +2665,11 @@ ultra-efficient and accurate training of neuroevolution potentials (2026).
 [arXiv:2606.19557](https://arxiv.org/abs/2606.19557)
 { #wu2026torchnep }
 
+**Wulff (1901).** G. Wulff, XXV. Zur Frage der Geschwindigkeit des Wachsthums und der
+Auflösung der Krystallflächen, *Z. Kristallogr.* **34**, 449–530 (1901).
+[doi:10.1524/zkri.1901.34.1.449](https://doi.org/10.1524/zkri.1901.34.1.449)
+{ #wulff1901 }
+
 **Xu and Henkelman (2008).** L. Xu and G. Henkelman, Adaptive kinetic Monte Carlo for
 first-principles accelerated dynamics, *J. Chem. Phys.* **129**, 114104 (2008).
 [doi:10.1063/1.2976010](https://doi.org/10.1063/1.2976010)
@@ -2735,6 +2766,11 @@ Bernard, Special quasirandom structures, *Phys. Rev. Lett.* **65**, 353
 **Ziegler et al. (1985).** J. F. Ziegler, J. P. Biersack and U. Littmark,
 *The Stopping and Range of Ions in Solids* (Pergamon, New York, 1985).
 { #ziegler1985 }
+
+**Zur and McGill (1984).** A. Zur and T. C. McGill, Lattice match: An application to
+heteroepitaxy, *J. Appl. Phys.* **55**, 378 (1984).
+[doi:10.1063/1.333084](https://doi.org/10.1063/1.333084)
+{ #zur1984 }
 
 **Zwanzig (1965).** R. Zwanzig, Time-correlation functions and transport coefficients in
 statistical mechanics, *Annu. Rev. Phys. Chem.* **16**, 67 (1965).

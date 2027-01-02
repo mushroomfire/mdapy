@@ -24,6 +24,9 @@ All bands of the plane waves take part. The cutoff of the response is taken to
 infinity as that of the energy is (rpa.lattice_tail), from sums over the cutoffs of
 1/eps - 1, which the GPU makes once.
 
+A state at a wave vector k that the mesh does not hold takes the same q and W, with
+the bands at k + q solved for: nothing is interpolated.
+
 At q = 0 the component G = 0 of n = m is the sum over the lattice: what 4 pi / q^2
 integrated gives beyond its sum over the other wave vectors, in the metric of the
 dielectric tensor at each frequency."""
@@ -34,6 +37,7 @@ from typing import Any
 import numpy as np
 
 from . import energy_loss, loader, rpa
+from . import symmetry as symmetries
 
 # the imaginary frequencies and the scale of their mesh, and the one in place of 0
 _COUNT = 16
@@ -60,6 +64,10 @@ _SPLIT = {
     54: (56, "5d", "5s and 5p"),
     68: (70, "5d", "5s and 5p"),
 }
+# how far a wave vector may be from one of the mesh, in its steps
+_ON_MESH = 1e-5
+# the part of the free memory that bands beyond the mesh may take
+_ROOM = 0.8
 # bands this close are one level
 _LEVEL = 1e-6
 # below this share of a quasiparticle the energy is doubtful
@@ -229,8 +237,9 @@ class _State:
     """The states of one k-point and spin: the levels, a table of S_c of each, and
     what the exchange gives."""
 
-    def __init__(self, spin, place, energies, held, first, last, edges):
-        self.spin, self.place, self.held = spin, place, held
+    def __init__(self, spin, place, energies, held, first, last, edges, row=None):
+        """place: the index of k on the GPU; row: of k among those beyond the mesh."""
+        self.spin, self.place, self.held, self.row = spin, place, held, row
         self.levels = _levels(energies, first, last)
         self.first, self.end = int(self.levels[0]), int(self.levels[-1])
         self.energies = energies[self.levels[:-1]]
@@ -246,6 +255,8 @@ class _State:
         # the lowest and highest energies at which S_c is asked for
         self.low = min(e + x[0] for e, x in zip(self.energies, self.offsets))
         self.high = max(e + x[-1] for e, x in zip(self.energies, self.offsets))
+        # the largest distance of these from a pole
+        self.deepest = max(below - self.low, self.high - above)
 
     def mean(self, x):
         """(..., levels) the mean over the states of each level of x (..., states)."""
@@ -254,13 +265,125 @@ class _State:
         return sums / np.diff(starts)
 
 
+class _Beyond:
+    """Wave vectors k (K, 3) that the mesh of the response does not hold, and the
+    bands at k + q of the q of the mesh: those of few are solved for, and the
+    others are images of these."""
+
+    def __init__(self, k: np.ndarray, wave: rpa.Mesh, operations: Any, spins: int):
+        k = k - np.floor(k)
+        self.k, self.spins, self.wave = k, spins, wave
+        # of each k the q that the operations keeping it do not relate, and how
+        # many each stands for
+        self.stars = [
+            energy_loss.group_of(x, wave, operations.rotations)[1:] for x in k
+        ]
+        rows = np.repeat(np.arange(len(k)), [len(q) for q, _ in self.stars])
+        q = np.concatenate([q for q, _ in self.stars])
+        total = k[rows] + wave.k[q]
+        inside = total - np.floor(total + 1e-9)
+        _, first, place = np.unique(
+            np.rint(inside * 1e6).astype(np.int64),
+            axis=0, return_index=True, return_inverse=True,
+        )  # fmt: skip
+        self.points = inside[first]
+        shifts = np.rint(total - self.points[place.ravel()]).astype(np.int32)
+        self.__at = {
+            pair: (int(p), shift)
+            for pair, p, shift in zip(zip(rows.tolist(), q.tolist()), place.ravel(), shifts)
+        }  # fmt: skip
+        owner, self.__operation, self.__sign = symmetries.star_operations(
+            self.points, operations.k_rotations(), True
+        )
+        self.first, self.owner = np.unique(owner, return_inverse=True)
+
+    def slots(self, kept: bool) -> int:
+        """The slots that each spin needs: with kept all bands stay there, else
+        those of one wave vector."""
+        self.kept = kept
+        return (len(self.first) if kept else 1) + len(self.k)
+
+    def solve(self, response: rpa.Response, held: np.ndarray, bands: tuple[int, int]):
+        """The energies of all, and of k the bands up to the last of bands.
+        ``edges`` are the highest energy held and the lowest that is not."""
+        self.__response, self.__held = response, held
+        calls, base = response.calls, len(self.wave.first)
+        comm = response.comm
+        self.rank, self.size = (0, 1) if comm is None else (comm.Get_rank(), comm.Get_size())  # fmt: skip
+        self.__in_slot = [-1] * self.spins
+        own = base + np.arange(len(self.first)) * self.kept
+        self.__index = [
+            response.add(x, int(own[u]), self.points[self.first[u]], op, sign)
+            for x, u, op, sign in zip(self.points, self.owner, self.__operation, self.__sign)
+        ]  # fmt: skip
+        slots = base + (len(self.first) if self.kept else 1) + np.arange(len(self.k))
+        self.index = [response.add(x, int(s)) for x, s in zip(self.k, slots)]  # fmt: skip
+        self.energies, self.of_k = [], []
+        for s in range(self.spins):
+            mine = [
+                self.__solve(s, u, -1 if self.kept else 0) if u % self.size == self.rank else None
+                for u in range(len(self.first))
+            ]  # fmt: skip
+            counts = np.array([0 if e is None else len(e) for e in mine], dtype=float)
+            ends = np.cumsum(response.sum(counts)).astype(int)
+            whole = np.zeros(ends[-1])
+            for e, end in zip(mine, ends):
+                if e is not None:
+                    whole[end - len(e) : end] = e
+            self.energies.append(np.split(response.sum(whole), ends[:-1]))
+            rows = []
+            for x, slot in zip(self.k, slots):
+                slot = int(s * response.slots + slot)
+                keep = bands[1] + 1
+                e = calls.solve(slot, s, x.tolist(), keep)
+                if bands[1] >= len(e):
+                    raise ValueError(
+                        f"bands lie between 0 and {len(e) - 1}, not {bands}"
+                    )
+                end = int(_levels(e, *bands)[-1])
+                if end > keep:  # the level of the last is taken whole
+                    e = calls.solve(slot, s, x.tolist(), end)
+                calls.occupy(slot, np.ones(min(int(held[s]), max(end, keep))))
+                rows.append(e)
+            self.of_k.append(rows)
+        every = [(e, n) for of_spin, n in zip(self.energies, held) for e in of_spin]
+        self.edges = (
+            max([float(e[n - 1]) for e, n in every if n], default=-math.inf),
+            min(float(e[n]) for e, n in every),
+        )
+
+    def __solve(self, spin: int, u: int, keep: int) -> np.ndarray:
+        """The energies at one of the wave vectors that are solved for, its bands
+        in their slot."""
+        response = self.__response
+        slot = spin * response.slots + len(self.wave.first) + u * self.kept
+        e = response.calls.solve(slot, spin, self.points[self.first[u]].tolist(), keep)
+        if keep != 0:
+            response.calls.occupy(slot, (np.arange(len(e)) < self.__held[spin]) * 1.0)
+            self.__in_slot[spin] = u
+        return e
+
+    def owner_of(self, row: int, q: int) -> int:
+        """The one among first whose bands those at k + q are."""
+        return int(self.owner[self.__at[row, q][0]])
+
+    def joined(self, spin: int, row: int, q: int) -> tuple[tuple[int, list], np.ndarray]:  # fmt: skip
+        """The index of k + q, whose bands are then on the GPU, with the
+        reciprocal vector by which k + q is beyond it, and its energies."""
+        place, shift = self.__at[row, q]
+        u = int(self.owner[place])
+        if not self.kept and self.__in_slot[spin] != u:
+            self.__solve(spin, u, -1)
+        return (self.__index[place], shift.tolist()), self.energies[spin][u]
+
+
 def quasiparticles(
     ground: dict[str, Any], functional: str, cutoff: float, mesh: np.ndarray,
     kpoints: np.ndarray | None, bands: tuple[int, int] | None,
     response_cutoff: float | None = None, comm: Any = None, kernels: str = "mdapy",
 ) -> dict[str, Any]:  # fmt: skip
     """The quasiparticle energies of the field ground (DFT._fixed_density), in
-    hartree, of kpoints (K, 3) of the mesh, those it does not relate by default, and
+    hartree, of kpoints (K, 3), those of the mesh that nothing relates by default, and
     of the bands from the first to the last of bands. A ValueError says what does
     not go."""
     gpu = loader.module()
@@ -271,23 +394,31 @@ def quasiparticles(
     largest = cutoff / 2 if response_cutoff is None else response_cutoff
     cutoffs = largest * rpa.SHARES
     mesh = np.asarray(mesh, dtype=np.int64)
-    response = crystal.bands(mesh)
-    wave = response.mesh
-    points = len(wave.points)
-    if kpoints is None:
-        wanted = wave.first
-    else:
-        steps = np.asarray(kpoints, dtype=float) * mesh
-        inside = np.rint(steps).astype(np.int64)
-        if np.abs(steps - inside).max() > 1e-5:
-            raise ValueError(
-                f"kpoints are those of the mesh {tuple(mesh.tolist())}: another mesh "
-                "holds others"
-            )
-        wanted = np.ravel_multi_index(tuple((inside % mesh).T), tuple(mesh))
+    wave = rpa.Mesh.of(mesh, operations)
+    points, solved = len(wave.points), spins * len(wave.first)
+    kpoints = (
+        wave.k[wave.first] if kpoints is None else np.asarray(kpoints, dtype=float)
+    )
+    steps = kpoints * mesh
+    inside = np.rint(steps).astype(np.int64)
+    off = np.abs(steps - inside).max(axis=1) > _ON_MESH
+    wanted = np.ravel_multi_index(tuple((inside % mesh).T), tuple(mesh))
+    beyond = _Beyond(kpoints[off], wave, operations, spins) if off.any() else None
+    more = 0
+    if beyond is not None:
+        size = 1 if comm is None else comm.Get_size()
+        whole = spins * math.ceil(len(beyond.first) / size)
+        need, free, _ = rpa._memory(
+            gpu, volume, cutoff, largest, solved + whole, 3 * 40
+        )
+        kept = need < _ROOM * free
+        more, solved = beyond.slots(kept), solved + (whole if kept else spins)
+    # the bands of Γ alone are real functions
+    real_bands = points == 1 and beyond is None
+    response = crystal.bands(mesh, spare=more, real=real_bands)
 
     # the bands, all of them
-    rpa._check_memory(gpu, volume, cutoff, largest, spins * len(wave.first), 3 * 40)
+    rpa._check_memory(gpu, volume, cutoff, largest, solved, 3 * 40, real=real_bands)
     e = response.solve()
     try:
         f = rpa._occupied(e, wave.weights, crystal.electrons, full, "fixed", 0.0)[0]
@@ -304,18 +435,28 @@ def quasiparticles(
     first, last = bands
     if not 0 <= first <= last < e.shape[2]:
         raise ValueError(f"bands lie between 0 and {e.shape[2] - 1}, not {bands}")
+    if beyond is not None:
+        beyond.solve(response, held, bands)
+        if min(bottom, beyond.edges[1]) <= max(top, beyond.edges[0]):
+            raise ValueError(
+                "the bands have a gap on the mesh, but not at the wave vectors that join "
+                "it with kpoints: metals are not taken"
+            )
+    row = np.cumsum(off) - 1
     states = [
-        _State(s, k, e[s, wave.owner[k]], held[s], first, last, (top, bottom))
-        for s in range(spins) for k in wanted
+        _State(s, beyond.index[row[n]], beyond.of_k[s][row[n]], held[s], first, last, beyond.edges, int(row[n]))
+        if off[n]
+        else _State(s, k, e[s, wave.owner[k]], held[s], first, last, (top, bottom))
+        for s in range(spins) for n, k in enumerate(wanted)
     ]  # fmt: skip
 
     w, weights = rpa.frequencies(_COUNT, _SCALE)
     w, weights = np.append(_STILL, w), np.append(0.0, weights)
-    deepest = max(max(top - x.low, x.high - bottom) for x in states)
-    real = real_frequencies(deepest, bottom - top)
-    rpa._check_memory(
-        gpu, volume, cutoff, largest, spins * len(wave.first), 3 * (len(w) + len(real))
-    )
+    real = real_frequencies(max(x.deepest for x in states), bottom - top)
+    # the bands are there already; of real functions W is real at every frequency,
+    # the response at a complex one is not
+    matrices = 3 * len(w) + (4 if real_bands else 3) * len(real)
+    rpa._check_memory(gpu, volume, cutoff, largest, 0, matrices, real=real_bands)
     around = directions()
     combinations = fits(rpa.lattice_tail(cell, mesh, cutoffs))
     scale = 2 * full / (points * volume)
@@ -324,7 +465,7 @@ def quasiparticles(
     # of each k the wave vectors that the operations keeping it do not relate
     stars = {
         int(k): energy_loss.group_of(wave.k[k], wave, operations.rotations)[1:]
-        for k in wanted
+        for k in wanted[~off]
     }
     shape = response.calls.exchange_grid
     axes = [np.rint(np.fft.fftfreq(n, 1 / n)) for n in shape]
@@ -362,13 +503,20 @@ def quasiparticles(
                 "kc,cf->fk", combinations, head(tensors, cell, mesh, around)[0].real
             )
         for point in np.flatnonzero(wave.owner == i):
-            tasks = [
-                (x, stars[int(x.place)][1][stars[int(x.place)][0] == point])
-                for x in states
-            ]
-            tasks = [(x, float(star[0])) for x, star in tasks if len(star)]
-            mine = [t for n, t in enumerate(tasks, turn) if n % size == rank]
-            turn += len(tasks)
+            mine = []
+            for x in states:
+                q_of, counts_of = (
+                    stars[int(x.place)] if x.row is None else beyond.stars[x.row]
+                )
+                star = counts_of[q_of == point]
+                if len(star) == 0:
+                    continue
+                if x.row is None:
+                    share, turn = turn, turn + 1
+                else:  # who holds the bands
+                    share = beyond.owner_of(x.row, int(point))
+                if share % size == rank:
+                    mine.append((x, float(star[0])))
             if not mine:
                 continue
             # the components of this image of q in the order of the others
@@ -380,11 +528,13 @@ def quasiparticles(
             v = rpa.coulomb(np.square((box + wave.k[point]) @ response.reciprocal).sum(-1))  # fmt: skip
             second, shift = wave.moved(point)
             for x, star in mine:
+                if x.row is None:
+                    there = response.energies[x.spin][wave.owner[second[x.place]]]
+                    joined = int(second[x.place]), shift[x.place].tolist()
+                else:
+                    joined, there = beyond.joined(x.spin, x.row, int(point))
                 _add(
-                    response.calls, x, star,
-                    response.energies[x.spin][wave.owner[second[x.place]]],
-                    (int(second[x.place]), shift[x.place].tolist()),
-                    (g, phase, conjugate), v.ravel(), w, weights, real.real,
+                    response.calls, x, star, there, joined, (g, phase, conjugate), v.ravel(), w, weights, real.real,
                     1 / (points * volume), alone if zero else None,
                 )  # fmt: skip
 
@@ -412,7 +562,7 @@ def quasiparticles(
         tables[place[0]].append([of_levels["tables"][a] for a in at])
         told += [(*place, first + b) for b, a in enumerate(at) if of_levels["told"][a]]
     return {
-        **out, "kpoints": wave.k[wanted], "bands": np.array([first, last], dtype=np.int32),
+        **out, "kpoints": kpoints, "bands": np.array([first, last], dtype=np.int32),
         "mesh": mesh.astype(np.int32), "cutoffs": cutoffs, "dielectric": dielectric,
         "held": held.astype(np.int32), "told": told, "tables": tables,
     }  # fmt: skip

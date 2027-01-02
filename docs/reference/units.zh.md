@@ -29,7 +29,7 @@ MDAPY 处处使用同一套单位：函数的参数和结果、体系的各列�
 
 在 LAMMPS 的 `metal` 单位制中，长度、能量、时间、质量、温度、电荷、速度和力的单位与上表相同，应力和压强则不同，LAMMPS 用的是 bar。GPUMD 使用 fs 和 Å/fs，MDAPY 读写它的文件时会自动换算。
 
-[团簇动力学](../simulation/cluster-dynamics.md)的时间单位是个例外。它计算辐照损伤多年里的发展，所以时间以秒为单位，剂量以每个原子的平均离位次数（dpa）为单位。
+[团簇动力学](../simulation/cluster-dynamics.md)和[对象动力学蒙特卡洛](../simulation/object-monte-carlo.md)的时间单位是例外。它们计算辐照损伤在长达数年里的发展，所以时间以秒为单位，剂量以每个原子的平均离位次数（dpa）为单位。
 
 ## 类型 { #types }
 
@@ -85,4 +85,4 @@ stress_gpa = stress_ev_per_a3 * units.EV_PER_A3_TO_GPA  # 1.602 GPa
 
 在 AMD GPU 上使用 `DFT(..., kernels="vendor")` 时，MDAPY 依次在 `LD_LIBRARY_PATH`、`$ROCM_PATH/lib` 和 `/opt/rocm/lib` 中查找 ROCm 的库。在 Windows 上使用 NVIDIA GPU 时，MDAPY 先在 `mdapy[cuda12-vendor]` 安装的包中查找，再在 `%CUDA_PATH%\bin` 中查找。`CUDA_PATH` 由 CUDA 工具包的安装程序设置。
 
-<!-- translated from d62f3cb215cd -->
+<!-- translated from 9ce96792b4d9 -->

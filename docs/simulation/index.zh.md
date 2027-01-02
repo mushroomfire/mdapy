@@ -175,6 +175,7 @@ MDAPY 有自己的分子动力学（MD）引擎，它是为材料写的，适用
 - **[电子阻止](electronic-stopping.md)** 考虑电子的摩擦，让快原子减速。`ElectronicStopping` · *CPU · GPU · LAMMPS*
 - **[双温模型](two-temperature.md)** 让电子有自己的温度，用于激光或级联碰撞加热的金属。`TwoTemperature` · *CPU · GPU · LAMMPS*
 - **[团簇动力学](cluster-dynamics.md)** 计算辐照产生的空洞和位错环在几小时到几年里怎样长大，不用原子模型。`cluster_dynamics` · *CPU*
+- **[对象动力学蒙特卡洛](object-monte-carlo.md)** 跟踪级联碰撞或薄膜中每个空位、间隙原子和团簇的位置，时间跨度为几秒到几小时。`object_monte_carlo` · *CPU*
 
 </div>
 
@@ -266,4 +267,4 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 
 `md.thermo` 是一张 polars 表，每次记录占一行。`md.frames`、`md.iterate` 和 `md.system` 返回 `System` 对象，和从文件读入的结构一样，可以用于所有[分析](../analysis/index.md)和[画图](../analysis/visualization/rendering.md)。有三个例子演示了完整的研究：[铜团簇熔化](../examples/cluster-melting.md)、[钨和 MoNbTaVW 的辐照损伤](../examples/radiation-cascade.md)以及[铜的冲击与层裂](../examples/shock.md)。
 
-<!-- translated from 2ef3828a9e63 -->
+<!-- translated from f707c873ef6f -->

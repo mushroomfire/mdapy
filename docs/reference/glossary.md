@@ -117,6 +117,8 @@ the top of the page finds any name.
 | BZP barostat | the Langevin barostat of Bussi, Zykova-Timan and Parrinello: the rate of the box, of a mass set by `barostat_damping`, pushed by the pressure and damped with noise; with beads it scales the centroids and the box by the centroid-virial pressure, as LAMMPS's `fix pimd/langevin` with `barostat BZP` |
 | centroid-virial estimator | the kinetic energy of quantum nuclei from the forces on the beads and their distances from the centroids, 3Nk_BT/2 − Σ(q−q_c)·F/2P; `kinetic_energy` of path integrals |
 | primary knock-on atom, PKA | the atom a neutron or an ion strikes first, which starts a cascade of collisions in the crystal; `set_pka` gives one atom its energy |
+| object kinetic Monte Carlo | vacancies, interstitials and their clusters as objects with a place each, which diffuse, meet, emit and are absorbed at random times drawn from their rates, without atoms; `object_monte_carlo` |
+| first-passage method | of a diffusing object: the time at which it leaves the empty space around it, and the place, are drawn from the exact solution of the diffusion equation, so that one step crosses this space; `object_monte_carlo` |
 | cluster dynamics, rate theory | of `cluster_dynamics`: the equations for how many clusters of each number of vacancies or interstitials a crystal contains, in time, without the places of the clusters |
 | dpa, displacements per atom | the dose of an irradiation: how often each atom was knocked off its site on average; `dose_rate` of a `Stage` is the dpa in a second |
 | swelling | of `RateTheoryResult`: the volume of the voids over the volume of the crystal |

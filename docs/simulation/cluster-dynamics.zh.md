@@ -107,7 +107,7 @@ after.density("vacancies", 2)[-1], 2 * after.mean_radius("vacancies")[-1]
 | 势垒 | [微动弹性带](neb.md)或[二聚体方法](dimer.md) |
 | 扩散系数的前因子 | [均方位移](../analysis/msd.md)；或者用 [`vineyard_rate`](transition-rates.md) 算出跳跃速率，乘以跳跃距离的平方，再乘以近邻数，除以 6 |
 | 位错密度 | [位错分析](../analysis/dislocations.md)，位错线总长除以体积 |
-| 每个离位原子留下的团簇 | 对[级联碰撞](../examples/radiation-cascade.md)做 [Wigner–Seitz 分析](../analysis/wigner-seitz.md) |
+| 每个离位原子留下的团簇 | 对[级联碰撞](../examples/radiation-cascade.md)做 [Wigner–Seitz 分析](../analysis/wigner-seitz.md)，再做[退火](object-monte-carlo.md#from-a-cascade-to-cluster-dynamics) |
 
 如果已知的是结合能，那么团簇的能量等于其中各单个缺陷的能量之和，减去直到这个大小为止的所有结合能：`F = n * F1 - np.cumsum([0, E2, E3, ...])`，`n` 从 1 开始。
 
@@ -205,8 +205,8 @@ after.density("vacancies", 2)[-1], 2 * after.mean_radius("vacancies")[-1]
 
 ## 这种方法没有考虑什么 { #what-the-method-leaves-out }
 
-- **位置。** 每个团簇遇到的都是其他团簇的平均浓度。电子辐照产生的近距离缺陷对，以及级联碰撞中心密集的缺陷，实际的复合比这样算出的多。请先用分子动力学或[动力学蒙特卡洛](kinetic-monte-carlo.md)对级联碰撞做退火，再输入剩下的团簇。模型中的浓度也不随离表面的深度变化。
-- **小体积。** 算出的数目都是平均值。如果所考虑的体积中平均不到一个团簇左右，结果就由偶然性决定，这时要用动力学蒙特卡洛。
+- **位置。** 每个团簇遇到的都是其他团簇的平均浓度。电子辐照产生的近距离缺陷对，以及级联碰撞中心密集的缺陷，实际的复合比这样算出的多。请先用[对象动力学蒙特卡洛](object-monte-carlo.md#from-a-cascade-to-cluster-dynamics)对级联碰撞做退火，再输入剩下的团簇。模型中的浓度也不随离表面的深度变化。
+- **小体积。** 算出的数目都是平均值。如果所考虑的体积中平均不到一个团簇左右，结果就由偶然性决定，这时要用[对象动力学蒙特卡洛](object-monte-carlo.md)。
 - **滑移的位错环。** 所有能移动的团簇都做三维扩散。沿一条直线滑移的位错环，反应速率与此不同。
 - **大团簇相遇。** 两个不移动的空洞或位错环不会合并，位错密度也不变。
 - **溶质、氦和应力。** 可以改变势垒来描述陷阱，但不能加入第二种元素。溶质怎样借助空位形成有序结构和析出相，可以用[空位的动力学蒙特卡洛](vacancy-monte-carlo.md)计算。
@@ -261,4 +261,4 @@ MDAPY 的测试把反应速率与一个逐个写出每个反应的程序比较�
 - [Golubov 等 (2001)](../reference/references.md#golubov2001)，每组有两个未知数的分组方法
 - [Jourdan 等 (2014)](../reference/references.md#jourdan2014)，有移动团簇时的高效求解
 
-<!-- translated from c4a59246bf77 -->
+<!-- translated from 280a2b021685 -->

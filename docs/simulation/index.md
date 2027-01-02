@@ -235,6 +235,9 @@ The page of each feature says more, for example whether it runs on many processe
   LAMMPS*
 - **[Cluster dynamics](cluster-dynamics.md)** Follow the voids and loops that radiation makes
   over hours and years, without atoms. `cluster_dynamics` · *processor*
+- **[Object kinetic Monte Carlo](object-monte-carlo.md)** Follow each vacancy, interstitial and
+  cluster of a cascade or a film at its place, for seconds to hours. `object_monte_carlo` ·
+  *processor*
 
 </div>
 

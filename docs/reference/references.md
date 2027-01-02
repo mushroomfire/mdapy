@@ -610,6 +610,12 @@ metallic glasses and liquids, *Sci. Rep.* **5**, 17429 (2015).
 [doi:10.1038/srep17429](https://doi.org/10.1038/srep17429)
 { #ding2015 }
 
+**Donev et al. (2010).** A. Donev, V. V. Bulatov, T. Oppelstrup, G. H. Gilmer, B. Sadigh and
+M. H. Kalos, A first-passage kinetic Monte Carlo algorithm for complex diffusion-reaction
+systems, *J. Comput. Phys.* **229**, 3214 (2010).
+[doi:10.1016/j.jcp.2009.12.038](https://doi.org/10.1016/j.jcp.2009.12.038)
+{ #donev2010 }
+
 **Doumont et al. (2022).** J. Doumont, F. Tran and P. Blaha, Implementation of
 self-consistent MGGA functionals in augmented plane wave based methods, *Phys. Rev. B*
 **105**, 195138 (2022).
@@ -1590,6 +1596,12 @@ on Si(001), *Comput. Phys. Commun.* **205**, 13 (2016).
 California Press, Berkeley, 1980).
 { #marsh1980 }
 
+**Martin-Bragado et al. (2013).** I. Martin-Bragado, A. Rivera, G. Valles, J. L. Gomez-Selles
+and M. J. Caturla, MMonCa: An object kinetic Monte Carlo simulator for damage irradiation
+evolution and defect diffusion, *Comput. Phys. Commun.* **184**, 2703 (2013).
+[doi:10.1016/j.cpc.2013.07.011](https://doi.org/10.1016/j.cpc.2013.07.011)
+{ #martin-bragado2013 }
+
 **Martínez and Martínez (2003).** J. M. Martínez and L. Martínez, Packing optimization for
 automated generation of complex system's initial configurations for molecular dynamics and docking,
 *J. Comput. Chem.* **24**, 819 (2003). [doi:10.1002/jcc.10216](https://doi.org/10.1002/jcc.10216)
@@ -1821,6 +1833,12 @@ structure, *Phys. Rev. B* **57**, 6427 (1998).
 phase diagram from first principles calculations, *Chem. Mater.* **20**, 1798 (2008).
 [doi:10.1021/cm702327g](https://doi.org/10.1021/cm702327g)
 { #ong2008 }
+
+**Oppelstrup et al. (2006).** T. Oppelstrup, V. V. Bulatov, G. H. Gilmer, M. H. Kalos and
+B. Sadigh, First-passage Monte Carlo algorithm: diffusion without all the hops,
+*Phys. Rev. Lett.* **97**, 230602 (2006).
+[doi:10.1103/PhysRevLett.97.230602](https://doi.org/10.1103/PhysRevLett.97.230602)
+{ #oppelstrup2006 }
 
 **Pajda et al. (2001).** M. Pajda, J. Kudrnovský, I. Turek, V. Drchal and P. Bruno,
 Ab initio calculations of exchange interactions, spin-wave stiffness constants, and

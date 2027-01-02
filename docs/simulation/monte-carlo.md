@@ -19,15 +19,16 @@ ordering of an alloy by diffusion or a jump over a high barrier.
 | How does a film relax between the atoms that arrive? | `ForceBias` | [Between the steps of molecular dynamics](force-bias.md#between-the-steps-of-molecular-dynamics) |
 | Which rare jumps happen, and after how long? | `find_events`, `kinetic_monte_carlo` | [Kinetic Monte Carlo](kinetic-monte-carlo.md) |
 | How does an alloy order, or how do precipitates grow, with time? | `fit_vacancy_jumps`, `vacancy_monte_carlo` | [Kinetic Monte Carlo of a vacancy](vacancy-monte-carlo.md) |
+| Which defects of a cascade are left after seconds or hours, and where? | `object_monte_carlo` | [Object kinetic Monte Carlo](object-monte-carlo.md) |
 | What does a small system do when barriers separate its states? | `ParallelTempering`, `temperature_ladder` | [Parallel tempering](parallel-tempering.md) |
 
 `swap_monte_carlo`, `semi_grand_monte_carlo`, `grand_canonical_monte_carlo`, `spin_monte_carlo`,
-`force_bias_monte_carlo`, `find_events`, `kinetic_monte_carlo`, `fit_vacancy_jumps` and
-`vacancy_monte_carlo` are in `mdapy.simulation.monte_carlo`. `SwapAtoms`, `ChangeElements`, `ExchangeAtoms` and `ForceBias` are
+`force_bias_monte_carlo`, `find_events`, `kinetic_monte_carlo`, `fit_vacancy_jumps`,
+`vacancy_monte_carlo` and `object_monte_carlo` are in `mdapy.simulation.monte_carlo`. `SwapAtoms`, `ChangeElements`, `ExchangeAtoms` and `ForceBias` are
 [controls](controls.md) of molecular dynamics, in `mdapy.simulation.controls`, and
 `ParallelTempering` and `temperature_ladder` are in `mdapy.simulation`.
 
-Of these methods, only the two kinds of kinetic Monte Carlo give a time, because they draw each event
+Of these methods, only the three kinds of kinetic Monte Carlo give a time, because they draw each event
 according to its rate. Swaps of atoms, also those of neighbors, changes of element, atoms that come and go,
 moves of magnetic moments and the moves of force-bias Monte Carlo lead to equilibrium on a way that
 is not a path in time. In parallel tempering the replicas change their temperatures, so their

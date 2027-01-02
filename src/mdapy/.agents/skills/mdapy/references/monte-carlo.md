@@ -23,11 +23,11 @@ molecular dynamics does not cross, and for radiation damage over years. Overview
 | path between two states | `mdapy.simulation.neb` | any calculator | `simulation/neb.md` |
 | rate of an event (harmonic) | `mdapy.properties.transport.vineyard_rate` | any calculator | `simulation/transition-rates.md` |
 | voids and loops under irradiation or annealing, hours to years, without atoms | `mdapy.simulation.rate_theory.cluster_dynamics` | processor, no calculator | `simulation/cluster-dynamics.md` |
+| the same with a place for each defect: annealing of cascades, thin films, seconds to hours | `mdapy.simulation.monte_carlo.object_monte_carlo`, events as `DamageEvents` | processor, one thread per run; no calculator | `simulation/object-monte-carlo.md` |
 
 - Only kinetic Monte Carlo gives a time. Swaps, also between neighbors (`max_distance`), reach
   equilibrium on a way that is no path in time: never read swaps or moves as seconds.
-- `swaps` counts swaps drawn; in large systems some are dropped, and `attempted` is the number
-  computed.
+- `swaps` counts swaps drawn; in large systems some are dropped, and `attempted` is the number computed.
 - `chemical_potentials` are whole ones with the masses, as `free_energy` gives them; LAMMPS leaves
   the masses out. With `fractions` and `stiffness`, `measured_chemical_potentials` belongs to the
   fraction found, `fractions` of the result, not to the target.
@@ -45,10 +45,9 @@ molecular dynamics does not cross, and for radiation damage over years. Overview
   few hundred moves and keep the largest whose `sampled_temperature` is acceptable. In copper at
   300 K, 0.05 Å gives 316 K and 0.15 Å 470 K. During a relaxation the value means nothing.
 - `kinetic_monte_carlo` may miss an event that searches rarely find, whatever its confidence.
-- When a walk jumps back and forth over a low barrier, give `basins=5`: groups of such states are
-  left in one step, exactly. Then `states[i]` is not the state that step i left: use
-  `walk.catalogs[walk.left[i]].events[int(walk.events[i])]`, and average over time with
-  `walk.occupation`.
+- When a walk jumps back and forth over a low barrier, give `basins=5`: groups of such states are left in one
+  step, exactly. Then `states[i]` is not the state that step i left: use
+  `walk.catalogs[walk.left[i]].events[int(walk.events[i])]`, and average over time with `walk.occupation`.
 - `vacancy_monte_carlo` needs a whole periodic crystal with exactly one vacant site
   (`add_vacancies(alloy, atoms=[0])`). Its `time` is in seconds and inversely proportional to
   `vacancy_concentration`, vacancies per site of the alloy, or with `matrix="Al"` of the pure matrix
@@ -120,8 +119,8 @@ and phase boundaries of an alloy use `alloy_free_energy` and `follow_phase_bound
 elements during molecular dynamics; `chemical_potential_difference` reads equilibrium
 configurations: [properties.md](properties.md).
 
-`cluster_dynamics` needs energies and barriers, not a potential. Time is in **seconds**, dose in dpa,
-prefactors in Å²/ps, dislocation density in 1/Å² (1e14 m⁻² is 1e-6):
+`cluster_dynamics` and `object_monte_carlo` need energies and barriers, not a potential. Time is in
+**seconds**, dose in dpa, prefactors in Å²/ps, dislocation density in 1/Å² (1e14 m⁻² is 1e-6):
 
 ```python
 from mdapy.simulation.rate_theory import (
@@ -142,7 +141,9 @@ damage = cluster_dynamics(
 damage.density("vacancies", 2)[-1], damage.swelling()[-1]  # voids per Å³; 0.01 is 1 %
 ```
 
-- Sizes are signed in `initial` and in `smallest` of the `RateTheoryResult`: −n is n vacancies.
-- `energies` are formation energies, not binding energies. Loops: `shape="loop"`, `burgers`, and
-  `mdapy.simulation.rate_theory.loop_law`. Vary uncertain energies: results depend exponentially on them.
-- Voids grow only if dislocations prefer interstitials: the second `dislocation_efficiency` larger.
+- Sizes are signed: −n is n vacancies. `energies` are formation energies, not binding energies; results depend
+  exponentially on them. Loops: `shape="loop"`, `burgers`, `mdapy.simulation.rate_theory.loop_law`. Voids grow only
+  if dislocations prefer interstitials: the second `dislocation_efficiency` larger.
+- `object_monte_carlo` takes the same clusters, stages and keywords, with `box=(Lx, Ly, Lz)` in Å or `thickness=`.
+  `source=DamageEvents([(places, sizes)], displacements=20.0)` irradiates; `initial=(places, sizes)` and no dose anneal
+  one cascade, and `ObjectMonteCarloResult.production` of it is the `production` for `cluster_dynamics`. Give sinks.

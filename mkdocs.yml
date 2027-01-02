@@ -215,6 +215,7 @@ plugins:
             Electronic stopping: 电子阻止
             Two-temperature model: 双温模型
             Cluster dynamics: 团簇动力学
+            Object kinetic Monte Carlo: 对象动力学蒙特卡洛
             Rate theory: 速率理论
             Spins and quantum nuclei: 自旋与量子原子核
             Spin-lattice MD: 自旋-晶格 MD
@@ -904,6 +905,7 @@ nav:
           - Electronic stopping: simulation/electronic-stopping.md
           - Two-temperature model: simulation/two-temperature.md
           - Cluster dynamics: simulation/cluster-dynamics.md
+          - Object kinetic Monte Carlo: simulation/object-monte-carlo.md
       - Spins and quantum nuclei:
           - Spin-lattice MD: simulation/spin-lattice.md
           - Path integrals: simulation/pimd.md

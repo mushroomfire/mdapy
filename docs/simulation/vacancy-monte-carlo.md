@@ -323,8 +323,9 @@ first ten million of them, on an Apple M5:
   first million jumps of Ni-Al this is the rule.
 - **Leave it out** for ordinary diffusion. A step that only replaces a few jumps costs more than these
   jumps. Where no jump takes half of the total rate, nothing is skipped and nothing is lost.
-- **Order removes many traps.** After 80 million jumps at 500 K, the gain in Ni-Al had fallen to 1.3 to 1.5 in half of
-  the crystals. If you do not need the history from the random alloy, let the alloy age at a higher
+- **Order removes many traps.** The gain in Ni-Al therefore falls during a run. After 500 000 steps with
+  basins it was 34 times at 300 K, 8 times at 400 K and 3 times at 500 K, the mean of six crystals. After 80 million
+  jumps at 500 K it was only 1.3 to 1.5 times in half of the crystals. If you do not need the history from the random alloy, let the alloy age at a higher
   temperature first, or start from [Monte Carlo swaps](swap-monte-carlo.md).
 
 The chance of every way out of a stay is exact. So are the mean time and the mean numbers of jumps for

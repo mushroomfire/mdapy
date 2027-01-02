@@ -191,6 +191,8 @@ all analyses are [used in the same way](#how-an-analysis-is-used).
   the Nye tensor and the disregistry of a core.
 - **[Wigner–Seitz analysis](wigner-seitz.md)** Finds vacancies and interstitials by
   comparing with a reference lattice.
+- **[Atomic jumps](jumps.md)** Follows each atom from site to site through a trajectory and
+  computes jump rates and correlation factors.
 - **[Atomic displacement](displacement.md)** Computes how far each atom moved from a
   reference.
 - **[Atomic strain](atomic-strain.md)** Computes the shear and volumetric strain of each

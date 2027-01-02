@@ -69,6 +69,7 @@ from mdapy.analysis._dynamics import (
 from mdapy.analysis._elastic_strain import ElasticStrain, ElasticStrainResult
 from mdapy.analysis._entropy import EntropyFingerprint, EntropyResult
 from mdapy.analysis._isosurface import isosurface
+from mdapy.analysis._jumps import AtomicJumps, AtomicJumpsResult
 from mdapy.analysis._nye_tensor import NyeTensor, NyeTensorResult
 from mdapy.analysis._polyhedra import (
     CoordinationPolyhedra,
@@ -124,6 +125,8 @@ __all__ = [
     "REDUCTIONS",
     "AtomicDisplacement",
     "AtomicDisplacementResult",
+    "AtomicJumps",
+    "AtomicJumpsResult",
     "SpatialBinning",
     "SpatialBinningResult",
     "SpatialCorrelation",

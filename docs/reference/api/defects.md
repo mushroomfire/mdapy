@@ -32,6 +32,12 @@
 
 ::: mdapy.analysis.WignerSeitzResult
 
+## Atomic jumps
+
+::: mdapy.analysis.AtomicJumps
+
+::: mdapy.analysis.AtomicJumpsResult
+
 ## Cluster analysis
 
 ::: mdapy.analysis.ClusterAnalysis

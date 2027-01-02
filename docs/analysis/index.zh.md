@@ -148,6 +148,7 @@ hide:
 - **[位错分析](dislocations.md)** 找出位错线、它们的 Burgers 矢量和结点。
 - **[位错芯](dislocation-cores.md)** 计算位错芯的微分位移、Nye 张量和错排量。
 - **[Wigner–Seitz 分析](wigner-seitz.md)** 与参考晶格比较，找出空位和间隙原子。
+- **[原子跳跃](jumps.md)** 在轨迹中追踪每个原子从一个格点到另一个格点，计算跳跃速率和关联因子。
 - **[原子位移](displacement.md)** 计算每个原子离开参考构型多远。
 - **[原子应变](atomic-strain.md)** 计算每个原子相对参考构型的剪应变和体应变。
 - **[弹性应变](elastic-strain.md)** 不用参考构型，计算每个原子处晶格的应变。
@@ -285,4 +286,4 @@ rdf = RadialDistributionFunction(cutoff=6.0).compute(system, neighbors=nl)
 - 体系缺少分析需要的列时，抛出 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)；
 - 取消计算时，抛出 [`Cancelled`](../reference/api/utilities.md#mdapy.errors.Cancelled)。
 
-<!-- translated from d20e4e37af6b -->
+<!-- translated from 6d49c31ad78d -->

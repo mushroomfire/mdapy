@@ -19,6 +19,9 @@
   and `stability_region` returns the chemical potentials of a stable phase as a `StabilityRegion`, for
   example for the formation energies of defects. `plot.convex_hull` and `plot.stability_region` draw
   them.
+- New: [atomic jumps](../analysis/jumps.md). `AtomicJumps` in `mdapy.analysis` follows the atoms of
+  a trajectory from site to site and returns the jumps, their mechanisms, the jump rates and the
+  correlation factors, as an `AtomicJumpsResult`.
 - New: [more crystal structures](../structures/build/crystals.md). `build_crystal` also builds
   L1<sub>0</sub>, D0<sub>3</sub>, L2<sub>1</sub>, D0<sub>19</sub>, D0<sub>22</sub>, A15, the Laves
   phases C14, C15 and C36, spinel, body-centered tetragonal, omega and NiAs. The new function

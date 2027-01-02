@@ -84,6 +84,7 @@ hide:
 - **[晶界](build/grain-boundaries.md)** 列出立方和六方晶体的重合位置晶界，并把它们搭建出来。`coincidence_boundaries`、`build_bicrystal`
 - **[晶界上的石墨烯](build/graphene.md)** 沿多晶的晶界铺上石墨烯片。`add_graphene`
 - **[填充分子](build/molecules.md)** 用水或其他分子填满盒子或盒子的一部分，也可以填在表面或溶质周围。`pack_molecules`
+- **[冰](build/ice.md)** 搭建氢原子无序、净偶极矩为零的六方冰或立方冰。`build_ice`
 
 </div>
 
@@ -146,4 +147,4 @@ flowchart LR
 
 把体系交给[计算器](../simulation/potentials/calculators.md)或 [DFT](../dft/index.md)，可以计算它的能量和力；从它出发，可以做[能量最小化](../simulation/minimize.md)或[分子动力学](../simulation/index.md)模拟。还可以[分析](../analysis/index.md)它，画出它的[图片](../analysis/visualization/rendering.md)，或者写成其他程序能读的文件。
 
-<!-- translated from 5a54b01671c2 -->
+<!-- translated from d81dd4c1e3b5 -->

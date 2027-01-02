@@ -28,6 +28,7 @@ from mdapy.build._grain_boundary import (
     coincidence_boundaries,
 )
 from mdapy.build._graphene import add_graphene
+from mdapy.build._ice import build_ice
 from mdapy.build._molecules import MOLECULES, build_molecule
 from mdapy.build._packing import Block, Cylinder, Sphere, pack_molecules
 from mdapy.build._polycrystal import (
@@ -55,6 +56,7 @@ __all__ = [
     "add_vacuum",
     "build_bicrystal",
     "build_crystal",
+    "build_ice",
     "build_molecule",
     "build_polycrystal",
     "coincidence_boundaries",

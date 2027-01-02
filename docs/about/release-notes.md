@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- New: [ice](../structures/build/ice.md). `build_ice` in `mdapy.build` builds hexagonal (Ih) or cubic (Ic)
+  ice with disordered hydrogen atoms that obey the ice rules and with no net dipole, as rigid water,
+  SPC/E or TIP3P molecules with bonds, angles and charges.
 - New: [packing molecules](../structures/build/molecules.md). `pack_molecules` in `mdapy.build` fills a
   box, or a `Sphere`, `Cylinder` or `Block` in it, with water, mixtures or your own molecules without
   overlaps, by number or by density, also around a surface or a solute. `build_molecule` makes eleven

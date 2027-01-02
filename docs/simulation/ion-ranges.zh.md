@@ -1,6 +1,6 @@
 # 离子射程与沟道效应 { #ranges-of-ions-and-channeling }
 
-<p class="runs-on" markdown>**运行环境** CPU，多线程</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md)</p>
 
 给半导体掺杂、在金刚石中制造色心、有意让金属产生辐照损伤，都要把快速离子射入晶体。想知道离子能走多深，用 `ion_ranges`。它把离子一个一个射入靶材，跟踪每个离子，直到它停下或者离开。结果包括每个离子的深度、它在不同深度把多少能量给了原子和电子，以及它撞到了哪些原子。
 
@@ -87,7 +87,7 @@ table = (energies, 1.6 * density * area * speeds / v0)
 formula = ion_ranges(silicon, "B", 80e3, 600, stopping="lindhard-scharff", **beam)
 stronger = ion_ranges(silicon, "B", 80e3, 600, stopping={"B": table}, **beam)
 formula.mean_depth, stronger.mean_depth
-# 3343 和 2553 Å，误差各约 1 %
+# 3355 和 2517 Å，误差各约 1 %
 ```
 
 测得的平均深度是 2579 Å（[Nordlund 等 2025](../reference/references.md#nordlund2025)）。用公式时，硼的深度偏大 30 %。所以只要有可能，就提供一张表。如果你有测得的深度分布，也可以找出能与它符合的系数。在这里，同一个系数 1.6 对另一个能量也适用：15 keV 的硼停在 632 Å，测得的深度是 638 Å。
@@ -122,17 +122,13 @@ for local in (None, 2 / 3):
 
 ```python
 tilts, twists = np.arange(0.0, 31.0, 2.5), np.arange(0.0, 46.0, 7.5)
-depths = np.array(
-    [
-        [
-            ion_ranges(
-                diamond, "N", 4000.0, 100, direction=(t, p), **options
-            ).mean_depth
-            for p in twists
-        ]
-        for t in tilts
-    ]
-)
+beams = np.stack(np.meshgrid(tilts, twists, indexing="ij"), axis=-1).reshape(-1, 2)
+each = np.repeat(beams, 100, axis=0)  # the tilt and the twist of every ion
+run = ion_ranges(diamond, "N", 4000.0, len(each), direction=each, **options)
+
+stopped = run.ions["fate"].to_numpy() == "stopped"
+depths = np.where(stopped, run.ions["depth"], np.nan)
+depths = np.nanmean(depths.reshape(len(tilts), len(twists), 100), axis=2)
 with plot.style():
     fig, ax = plot.figure("single", 62)
     image = ax.pcolormesh(tilts, twists, depths.T, shading="nearest")
@@ -145,7 +141,7 @@ with plot.style():
 
 *4 keV 氮在金刚石 (001) 中的平均深度。左边的亮条是 ⟨001⟩ 沟道。转角为 45° 时，束流始终位于 {110} 面内，在大多数倾角下离子都走得更深。*
 
-转角让束流绕表面法线转动，从盒子的第一个矢量算起。在这样低的能量下，⟨001⟩ 沟道很宽。倾斜 7° 还没有完全离开它，倾角大于 10°、转角小于 30° 更好。只要不改变 `seed`，每次调用使用同样的随机数。
+转角让束流绕表面法线转动，从盒子的第一个矢量算起。在这样低的能量下，⟨001⟩ 沟道很宽。倾斜 7° 还没有完全离开它，倾角大于 10°、转角小于 30° 更好。`direction` 可以给每个离子一对角度，所以整张图只需调用一次。只要不改变 `seed`，每次调用使用同样的随机数。
 
 ## 描述靶材 { #target }
 
@@ -190,9 +186,33 @@ run.ions.select("nuclear", "electronic").mean()  # 3263 eV 给原子，735 eV �
 
 MDAPY 不把反冲原子换算成离位原子数。请对 `energy` 列使用你信任的公式。
 
+## 在 GPU 上计算大量离子 { #gpu }
+
+稀少的事件需要很多离子，例如沿沟道走得最深的那几个。用 `device="cuda"` 可以让离子在 GPU 上飞行，NVIDIA 和 AMD 的都可以，需要先安装 [MDAPY 的 GPU 部分](../getting-started/installation.md#on-a-gpu)：
+
+<!-- skip-test -->
+```python
+many = ion_ranges(diamond, "N", 4000.0, 1_000_000, device="cuda", **options)
+```
+
+下表是每秒能算多少个离子：
+
+| 离子 | 32 个 CPU 核 | NVIDIA V100 | AMD MI250X 的一半 |
+|---|---|---|---|
+| 4 keV 的 N 射入金刚石，倾斜 7° | 18 300 | 58 700 | 41 700 |
+| 10 keV 的 Si 射入硅，倾斜 20° | 17 500 | 41 900 | 31 300 |
+| 15 keV 的 B 射入硅，倾斜 7° | 4 000 | 9 200 | 6 600 |
+| 50 keV 的 W 射入钨，沿 ⟨001⟩ | 5 600 | 16 500 | 12 200 |
+
+*GPU 上用 25 万到 200 万个离子测量，CPU 上用 20 万或 80 万个，CPU 是 AMD EPYC 7713。*
+
+一次调用有几千个以上的离子，用 GPU 才划算。因此画沟道图时，应像上面那样把所有方向放进一次调用。在 V100 上，这张图一次调用需要 0.4 秒，分成 91 次调用需要 10 秒。
+
+`seed` 相同时，每个离子在 CPU 和 GPU 上都从同一位置出发，遇到的原子位移也相同。两者都用双精度，但每次碰撞都会放大舍入误差。碰撞次数多了，离子就会走上不同的路径。4 keV 的氮离子射入金刚石，99.7% 停下的位置相差不到 0.001 Å；10 keV 的硅离子射入硅，这个比例是 38%；15 keV 的硼离子飞得更远，几乎没有一个停在同一位置。对大量离子取平均，两者在统计误差内一致。在同一设备上重复同样的调用，得到的离子完全相同。
+
 ## 参数 { #parameters }
 
-`mdapy.simulation.ion_ranges.ion_ranges(target, ion, energy, count, *, stopping, displacements, direction=(0.0, 0.0), divergence=0.0, local=None, repulsion=None, mass=None, recoil_threshold=10.0, seed=0, log=None, progress=None, cancel=None)`
+`mdapy.simulation.ion_ranges.ion_ranges(target, ion, energy, count, *, stopping, displacements, direction=(0.0, 0.0), divergence=0.0, local=None, repulsion=None, mass=None, recoil_threshold=10.0, seed=0, device="cpu", log=None, progress=None, cancel=None)`
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
@@ -202,14 +222,15 @@ MDAPY 不把反冲原子换算成离位原子数。请对 `energy` 列使用你�
 | `count` | int64 | | | 离子数 |
 | `stopping` | 字典、`ElectronicStopping` 或 `"lindhard-scharff"` | | eV、eV/Å | 电子阻止本领，见[上文](#stopping) |
 | `displacements` | 字典或 `None` | | Å 或 Å² | 靶材中每种元素沿一个坐标轴的位移，或沿体系坐标轴的位移乘积平均值，(3, 3) float64 矩阵。`None` 表示没有位移 |
-| `direction` | (float64, float64) | (0, 0) | ° | 束流偏离表面法线的倾角，以及绕法线的转角 |
+| `direction` | (float64, float64) 或 (C, 2) float64 | (0, 0) | ° | 束流偏离表面法线的倾角，以及绕法线的转角；也可以给每个离子各一对 |
 | `divergence` | float64 | 0.0 | ° | 离子偏离束流的角度沿两个方向各自的标准差 |
 | `local` | float64、两个数组或 `None` | `None` | 1/Å³ | 阻止本领怎样随电子密度变化，见[上文](#local) |
 | `repulsion` | 字典或 `None` | `None` | eV、Å | 某些元素对的其他排斥势，见[下文](#repulsion) |
 | `mass` | float64 或 `None` | `None` | amu | 离子的质量，用于同位素。`None` 表示该元素的质量 |
 | `recoil_threshold` | float64 | 10.0 | eV | `recoils` 中原子的最小能量。离子多、能量高时把它调大，可以节省内存 |
 | `seed` | int64 | 0 | | 随机数种子 |
-| `log` | str、路径、流或 `None` | `None` | | 每批离子写一行到这里，每批至少 1000 个 |
+| `device` | `"cpu"` 或 `"cuda"` | `"cpu"` | | 在 CPU 还是 [GPU](#gpu) 上计算 |
+| `log` | str、路径、流或 `None` | `None` | | 每批离子写一行到这里，CPU 上每批至少 1000 个，GPU 上至少一百万个 |
 | `progress` | 可调用对象或 `None` | `None` | | 以 `progress(done, total)` 的形式调用，参数是离子数 |
 | `cancel` | `CancelToken` 或 `None` | `None` | | 取消计算，见[并行](../structures/parallelism.md) |
 
@@ -260,7 +281,8 @@ MDAPY 不把反冲原子换算成离位原子数。请对 `energy` 列使用你�
 - `stopping` 中没有这种离子的表，表的能量上限低于离子的能量，或者离子太快，不能用 `"lindhard-scharff"`；
 - `displacements` 缺少靶材中的某种元素；
 - 薄膜只有一个原子面。此时厚度未知，请改用周期结构并给出厚度；
-- `repulsion` 中有不会出现的元素对。
+- `repulsion` 中有不会出现的元素对；
+- `device` 是 `"cuda"`，但没有 GPU，或者没有安装 MDAPY 的 GPU 部分。
 
 原子没有 `element` 列时，抛出 `MissingProperty`。能量低于 1000 eV 时会发出警告。
 
@@ -283,4 +305,4 @@ MDAPY 不把反冲原子换算成离位原子数。请对 `energy` 列使用你�
 
 我们用三种方式检验了这个方法。一次碰撞中原子得到的能量，与严格的散射积分相差不到 0.45 %。让离子穿过硅薄膜，并在 LAMMPS 中只保留离子与原子之间的力，两者撞到的原子相同，给这些原子的能量相差不到 1.5 %。离子、原子和电子的能量之和等于起始能量：10 keV 的硅在硅中、50 keV 的钨在钨中，平均误差低于 0.01 %，最大误差低于 0.05 %。
 
-<!-- translated from d718124212a9 -->
+<!-- translated from f51dfca611cd -->

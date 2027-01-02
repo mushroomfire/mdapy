@@ -231,7 +231,7 @@ The page of each feature says more, for example whether it runs on many processe
 - **[Electronic stopping](electronic-stopping.md)** Slow fast atoms by the friction of the
   electrons. `ElectronicStopping` · *processor · GPU · LAMMPS*
 - **[Ranges of ions](ion-ranges.md)** Shoot ions of keV and more into a crystal and see how deep
-  they go, along channels and off them. `ion_ranges` · *processor*
+  they go, along channels and off them. `ion_ranges` · *processor · GPU*
 - **[Two-temperature model](two-temperature.md)** Give the electrons a temperature of their
   own, for a metal heated by a laser or a cascade. `TwoTemperature` · *processor · GPU ·
   LAMMPS*

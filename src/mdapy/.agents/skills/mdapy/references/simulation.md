@@ -129,7 +129,7 @@ Controls go in `controls=[...]` of `md.run`, from `mdapy.simulation.controls`.
 | quantum nuclei (path integrals) | `MolecularDynamics(..., beads=P)` | processor, processes; forces on GPU | `simulation/pimd.md` |
 | time step by the fastest atom | `AdaptiveTimestep` | processor, GPU, LAMMPS | `simulation/adaptive-timestep.md` |
 | radiation damage: first atom; friction of electrons | `mdapy.simulation.set_pka`; `ElectronicStopping` | processor, GPU, LAMMPS | `simulation/running.md`, `simulation/electronic-stopping.md` |
-| depths of implanted ions, channeling, recoils | `mdapy.simulation.ion_ranges.ion_ranges` | processor, no calculator | `simulation/ion-ranges.md` |
+| depths of implanted ions, channeling, recoils | `mdapy.simulation.ion_ranges.ion_ranges` | processor, GPU; no calculator | `simulation/ion-ranges.md` |
 | two-temperature model (laser, cascades) | `TwoTemperature` | processor, GPU; LAMMPS with limits | `simulation/two-temperature.md` |
 | growth of films, sputtering | `Deposit` | processor, GPU; not LAMMPS | `simulation/deposition.md` |
 | spins and lattice | `SpinHamiltonian` with `SpinLangevin` | processor, GPU; one process, not LAMMPS | `simulation/spin-lattice.md` |

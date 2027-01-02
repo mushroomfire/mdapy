@@ -30,7 +30,8 @@
 - New: [ranges of ions and channeling](../simulation/ion-ranges.md) in `mdapy.simulation.ion_ranges`.
   `ion_ranges` shoots fast ions into a crystal, a stack of `Layer` or an amorphous structure and
   returns their depths, the energy given to atoms and electrons along the depth, and the recoils, as
-  `IonRanges`. `debye_displacement` computes the thermal displacements. It runs on the processor.
+  `IonRanges`. `debye_displacement` computes the thermal displacements. The ions fly on the processor
+  or, by the million, on an NVIDIA or AMD GPU.
 - The random numbers of Monte Carlo and of the thermostats on the processor are drawn faster, with the
   same values.
 - [`Hold`](../simulation/controls.md) works with a [`Deform`](../simulation/deformation.md), in MDAPY

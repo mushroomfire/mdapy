@@ -1,6 +1,6 @@
 # Ranges of ions and channeling
 
-<p class="runs-on" markdown>**Runs on** the processor, on many threads</p>
+<p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md)</p>
 
 Fast ions are shot into a crystal to dope a semiconductor, to make color centers in diamond or to
 damage a metal on purpose. To know how deep they go, use `ion_ranges`. It shoots ions into a target
@@ -107,7 +107,7 @@ table = (energies, 1.6 * density * area * speeds / v0)
 formula = ion_ranges(silicon, "B", 80e3, 600, stopping="lindhard-scharff", **beam)
 stronger = ion_ranges(silicon, "B", 80e3, 600, stopping={"B": table}, **beam)
 formula.mean_depth, stronger.mean_depth
-# 3343 and 2553 Å, each ± 1 %
+# 3355 and 2517 Å, each ± 1 %
 ```
 
 The measured mean depth is 2579 Å ([Nordlund et al.
@@ -161,17 +161,13 @@ ions for each direction are enough for a map:
 
 ```python
 tilts, twists = np.arange(0.0, 31.0, 2.5), np.arange(0.0, 46.0, 7.5)
-depths = np.array(
-    [
-        [
-            ion_ranges(
-                diamond, "N", 4000.0, 100, direction=(t, p), **options
-            ).mean_depth
-            for p in twists
-        ]
-        for t in tilts
-    ]
-)
+beams = np.stack(np.meshgrid(tilts, twists, indexing="ij"), axis=-1).reshape(-1, 2)
+each = np.repeat(beams, 100, axis=0)  # the tilt and the twist of every ion
+run = ion_ranges(diamond, "N", 4000.0, len(each), direction=each, **options)
+
+stopped = run.ions["fate"].to_numpy() == "stopped"
+depths = np.where(stopped, run.ions["depth"], np.nan)
+depths = np.nanmean(depths.reshape(len(tilts), len(twists), 100), axis=2)
 with plot.style():
     fig, ax = plot.figure("single", 62)
     image = ax.pcolormesh(tilts, twists, depths.T, shading="nearest")
@@ -187,7 +183,8 @@ channel. At a twist of 45° the beam stays in a {110} plane, and the ions go dee
 
 The twist turns the beam about the normal of the surface, starting from the first box vector. At
 this low energy the ⟨001⟩ channel is wide. A tilt of 7° does not quite leave it, and a tilt above 10°
-with a twist below 30° is better. Each call uses the same random numbers unless you change `seed`.
+with a twist below 30° is better. `direction` takes one pair of angles for each ion, so the whole
+map is one call. Each call uses the same random numbers unless you change `seed`.
 
 ## Describe the target { #target }
 
@@ -246,9 +243,41 @@ run.ions.select("nuclear", "electronic").mean()  # 3263 eV to atoms, 735 eV to e
 MDAPY does not turn the recoils into a number of displaced atoms. Apply the formula that you trust
 to the column `energy`.
 
+## Many ions on the GPU { #gpu }
+
+A rare event needs many ions, such as the few that go deepest along a channel. Use `device="cuda"`
+to let them fly on a GPU, NVIDIA's or AMD's, with the
+[GPU part of MDAPY](../getting-started/installation.md#on-a-gpu):
+
+<!-- skip-test -->
+```python
+many = ion_ranges(diamond, "N", 4000.0, 1_000_000, device="cuda", **options)
+```
+
+The table shows how many ions fly in a second:
+
+| Ions | 32 processor cores | NVIDIA V100 | AMD MI250X, one of its two halves |
+|---|---|---|---|
+| N of 4 keV in diamond, tilt 7° | 18 300 | 58 700 | 41 700 |
+| Si of 10 keV in silicon, tilt 20° | 17 500 | 41 900 | 31 300 |
+| B of 15 keV in silicon, tilt 7° | 4 000 | 9 200 | 6 600 |
+| W of 50 keV in tungsten, along ⟨001⟩ | 5 600 | 16 500 | 12 200 |
+
+*Measured with 250 000 to two million ions on the GPUs and 200 000 or 800 000 on an AMD EPYC 7713.*
+
+The GPU needs some thousands of ions in one call to be worth it. So give the beams of a map in one
+call, as above. On the V100 this map takes 0.4 s in one call and 10 s in 91 calls.
+
+With the same `seed`, every ion starts at the same place and meets the same displaced atoms on
+the processor and on the GPU. Both use double precision, but each collision amplifies the rounding
+errors, and after many collisions an ion takes another way. Of the nitrogen ions of 4 keV in
+diamond, 99.7 % stop within 0.001 Å of the same place. Of the silicon ions of 10 keV in silicon 38 %
+do, and of the boron ions of 15 keV, which fly further, almost none. Averages over many ions agree
+within their statistical errors. On one device, the same call returns the same ions again.
+
 ## Parameters
 
-`mdapy.simulation.ion_ranges.ion_ranges(target, ion, energy, count, *, stopping, displacements, direction=(0.0, 0.0), divergence=0.0, local=None, repulsion=None, mass=None, recoil_threshold=10.0, seed=0, log=None, progress=None, cancel=None)`
+`mdapy.simulation.ion_ranges.ion_ranges(target, ion, energy, count, *, stopping, displacements, direction=(0.0, 0.0), divergence=0.0, local=None, repulsion=None, mass=None, recoil_threshold=10.0, seed=0, device="cpu", log=None, progress=None, cancel=None)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
@@ -258,14 +287,15 @@ to the column `energy`.
 | `count` | int64 | | | the number of ions |
 | `stopping` | dict, `ElectronicStopping` or `"lindhard-scharff"` | | eV, eV/Å | the electronic stopping, see [above](#stopping) |
 | `displacements` | dict or `None` | | Å or Å² | for each element of the target the displacement along one axis, or a (3, 3) float64 matrix of mean products along the axes of the system. `None` for none |
-| `direction` | (float64, float64) | (0, 0) | ° | the tilt of the beam from the normal of the surface and the twist about it |
+| `direction` | (float64, float64) or (C, 2) float64 | (0, 0) | ° | the tilt of the beam from the normal of the surface and the twist about it, or those of each ion |
 | `divergence` | float64 | 0.0 | ° | the standard deviation of the angle of the ions from the beam, along each of two directions |
 | `local` | float64, two arrays or `None` | `None` | 1/Å³ | how the stopping depends on the density of the electrons, see [above](#local) |
 | `repulsion` | dict or `None` | `None` | eV, Å | other repulsions for pairs of elements, see [below](#repulsion) |
 | `mass` | float64 or `None` | `None` | amu | the mass of the ion, for an isotope. `None` means that of the element |
 | `recoil_threshold` | float64 | 10.0 | eV | the least energy of an atom listed in `recoils`. Raise it for many ions of high energy, to save memory |
 | `seed` | int64 | 0 | | the seed of the random numbers |
-| `log` | str, path, stream or `None` | `None` | | where to write a line for each batch of 1000 ions or more |
+| `device` | `"cpu"` or `"cuda"` | `"cpu"` | | the processor or the [GPU](#gpu) |
+| `log` | str, path, stream or `None` | `None` | | where to write a line for each batch of ions, 1000 or more on the processor and a million on the GPU |
 | `progress` | callable or `None` | `None` | | called as `progress(done, total)` with the ions |
 | `cancel` | `CancelToken` or `None` | `None` | | stops the run, see [Parallelism](../structures/parallelism.md) |
 
@@ -327,7 +357,8 @@ subtracted.
 - `displacements` lacks an element of the target;
 - a film is a single plane of atoms. Its thickness is then unknown, so give a periodic structure
   and a thickness;
-- a pair in `repulsion` does not occur.
+- a pair in `repulsion` does not occur;
+- `device` is `"cuda"` and there is no GPU, or MDAPY has no GPU part.
 
 `MissingProperty` is raised when the atoms have no `element` column. A warning appears for energies
 below 1000 eV.

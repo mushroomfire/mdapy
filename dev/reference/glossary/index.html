@@ -2825,6 +2825,18 @@ the top of the page finds any name.</p>
 <td>the isotropic part of a hyperfine tensor, a third of its trace, of the spin density at the nucleus: <code>HyperfineTensors.isotropic</code>, with that of the core, <code>core</code>; the rest is <code>dipolar</code></td>
 </tr>
 <tr>
+<td>electric field gradient</td>
+<td>the second derivatives of the electrostatic potential of the electrons and the other nuclei at a nucleus, V/Å², a symmetric tensor with trace zero whose principal value of the largest size is V<sub>zz</sub>: <code>ElectronicStructure.field_gradients()</code>, for each atom. See <a href="../../dft/field-gradients/">Electric field gradients</a></td>
+</tr>
+<tr>
+<td>asymmetry parameter, η</td>
+<td>of an electric field gradient: (V<sub>xx</sub> − V<sub>yy</sub>)/V<sub>zz</sub>, with |V<sub>xx</sub>| ≤ |V<sub>yy</sub>| ≤ |V<sub>zz</sub>|, between 0 and 1; 0 on an axis of threefold or higher symmetry: <code>FieldGradients.asymmetry</code></td>
+</tr>
+<tr>
+<td>quadrupole coupling constant, C<sub>Q</sub></td>
+<td>eQV<sub>zz</sub>/h, in MHz, of a nucleus with the electric quadrupole moment Q and a spin of 1 or more, which sets how far the field gradient splits its levels: <code>FieldGradients.coupling</code></td>
+</tr>
+<tr>
 <td>zero-field splitting, D, E</td>
 <td>the splitting of the 2S + 1 levels of a spin S ≥ 1 without a magnetic field, of the spin Hamiltonian S · D · S with D a tensor of trace zero: D is 3/2 of its principal value of the largest size, along z, and E half the difference of the other two, zero with an axis of threefold or higher symmetry. <code>ElectronicStructure.zero_field_splitting()</code> gives the part of the magnetic dipolar interaction of the electrons, in MHz (1 cm⁻¹ is 29 979 MHz). See <a href="../../dft/zero-field-splitting/">Zero-field splitting</a></td>
 </tr>

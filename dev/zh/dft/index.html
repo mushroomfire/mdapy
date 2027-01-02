@@ -1172,6 +1172,8 @@
       
         
       
+        
+      
     
     
     
@@ -2120,6 +2122,7 @@
 <li><strong><a href="excited-states/">缺陷的激发态</a></strong> 把一个电子移到另一个能级，计算吸收、发射和零声子线。<code>excitation</code></li>
 <li><strong><a href="zero-field-splitting/">零场分裂</a></strong> 对自旋为 1 或更大的缺陷，由电子之间的磁偶极相互作用计算 D 和 E。<code>zero_field_splitting</code></li>
 <li><strong><a href="hyperfine/">超精细张量</a></strong> 缺陷或自由基的自旋与周围原子核怎样耦合，需要 PAW 数据集。<code>hyperfine</code></li>
+<li><strong><a href="field-gradients/">电场梯度</a></strong> 计算 NMR 中原子核的四极耦合和 穆斯堡尔谱线的分裂，需要 PAW 数据集。<code>field_gradients</code></li>
 <li><strong><a href="../properties/charged-defects/">带电缺陷</a></strong> 在性质部分：计算形成能和跃迁能级，并修正晶胞尺寸带来的误差。<code>finite_size_correction</code>、<code>defect_formation_energy</code></li>
 <li><strong><a href="../properties/luminescence/">缺陷发光</a></strong> 在性质部分：计算包含声子的发光带和吸收带。<code>huang_rhys</code></li>
 </ul>
@@ -2161,7 +2164,7 @@ flowchart TB
 </ul>
 <h2 id="what-comes-out">输出结果<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p>DFT 的结果与势函数的结果形式相同，所以用法也相同，可以用于<a href="../simulation/minimize/">能量最小化</a>、<a href="../simulation/running/">分子动力学</a>、<a href="../properties/">性质计算</a>和<a href="../mlip/">训练集</a>。电子结构的结果有两种：表格和数组可以直接<a href="../analysis/visualization/plots/">画图</a>，<code>VolumetricField</code> 网格数据可以画成<a href="../analysis/isosurface/">等值面</a>，也可以写入文件。<a href="../examples/dft-potential/">从 DFT 得到势函数</a>这个例子从准备结构、标注开始，一直做到训练出势函数。</p>
-<!-- translated from a80d8aad9d24 -->
+<!-- translated from c97ef0aadef5 -->
 
 
 

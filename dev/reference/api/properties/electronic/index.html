@@ -2066,6 +2066,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.field_gradients" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        field_gradients
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.hyperfine" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2394,6 +2405,34 @@
         
           <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.HyperfineTensors.columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        columns
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.FieldGradients" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FieldGradients
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="FieldGradients">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.FieldGradients.columns" class="md-nav__link">
     <span class="md-ellipsis">
       
         columns
@@ -3761,6 +3800,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.field_gradients" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        field_gradients
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.hyperfine" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4089,6 +4139,34 @@
         
           <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.HyperfineTensors.columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        columns
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.FieldGradients" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FieldGradients
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="FieldGradients">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.FieldGradients.columns" class="md-nav__link">
     <span class="md-ellipsis">
       
         columns
@@ -8128,6 +8206,119 @@ with the cores is below 1e-3 e/Å³.</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="mdapy.properties.electronic.ElectronicStructure.field_gradients" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">field_gradients</span>
+
+
+<a href="#mdapy.properties.electronic.ElectronicStructure.field_gradients" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">field_gradients</span><span class="p">(</span><span class="n">isotopes</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The electric field gradients at the nuclei, which split the levels of
+nuclei with a quadrupole moment: what nuclear magnetic and quadrupole
+resonance and Mössbauer spectra measure. They follow from the density of
+the self-consistent field, with the all-electron orbitals of the PAW
+datasets inside the spheres.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>isotopes</code>
+            </td>
+            <td>
+                  <code>mapping of str to str or float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>By element the isotope of its nuclei, such as <code>{"Cu": "65Cu"}</code>, or
+their quadrupole moment in barn. Default the most abundant isotope
+with a quadrupole moment of each element, such as 14N, 17O, 27Al and
+63Cu, and for iron and tin the excited states of the Mössbauer lines
+of 57Fe and 119Sn.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="FieldGradients
+
+
+  
+      dataclass
+   (mdapy.properties._field_gradients.FieldGradients)" href="#mdapy.properties.electronic.FieldGradients">FieldGradients</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The tensor at each nucleus in V/Å², its principal values and axes, the
+asymmetry, the coupling constant C_Q in MHz and the splitting of the
+Mössbauer line in mm/s.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>With a pseudopotential that is no PAW dataset, or for an unknown isotope
+or a moment that is not finite.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="mdapy.properties.electronic.ElectronicStructure.hyperfine" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">hyperfine</span>
 
@@ -11037,6 +11228,198 @@ its g factor was given as a number.</p>
 
         <p><code>hyperfine_iso</code> and the principal values <code>hyperfine_x</code>,
 <code>hyperfine_y</code> and <code>hyperfine_z</code> of each atom in MHz.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.electronic.FieldGradients" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">FieldGradients</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.electronic.FieldGradients" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">FieldGradients</span><span class="p">(</span><span class="n">tensor</span><span class="p">,</span> <span class="n">principal</span><span class="p">,</span> <span class="n">axes</span><span class="p">,</span> <span class="n">asymmetry</span><span class="p">,</span> <span class="n">coupling</span><span class="p">,</span> <span class="n">splitting</span><span class="p">,</span> <span class="n">quadrupole_moments</span><span class="p">,</span> <span class="n">isotopes</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The electric field gradients at the nuclei, and the splitting of the
+levels of their quadrupole moments.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.FieldGradients.tensor">tensor</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N, 3, 3) float64 the second derivatives of the electrostatic potential at
+each nucleus in V/Å², without the potential of the nucleus itself,
+symmetric and of trace zero.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.FieldGradients.principal">principal</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N, 3) float64 the principal values V_xx, V_yy and V_zz in V/Å², V_xx the
+smallest and V_zz the largest in size.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.FieldGradients.axes">axes</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N, 3, 3) float64 the principal axes x, y and z of each nucleus, unit
+vectors in rows, right-handed.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.FieldGradients.asymmetry">asymmetry</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) float64 the asymmetry (V_xx - V_yy) / V_zz, from 0 to 1; zero where
+V_zz is below 1e-3 V/Å².</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.FieldGradients.coupling">coupling</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) float64 the quadrupole coupling constant C_Q = e Q V_zz / h in MHz; NaN
+for an element without a quadrupole moment.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.FieldGradients.splitting">splitting</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) float64 the quadrupole splitting of the Mössbauer line in mm/s of iron
+(57Fe, 14.4 keV) and tin (119Sn, 23.9 keV), with the sign of Q V_zz; NaN for
+other elements.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.FieldGradients.quadrupole_moments">quadrupole_moments</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) float64 the quadrupole moment Q of each nucleus in barn (1e-28 m²), of
+iron and tin that of the excited state; NaN without one.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.FieldGradients.isotopes">isotopes</span></code></td>
+            <td>
+                  <code>tuple of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The isotope of each nucleus, such as <code>"14N"</code>; the element alone where its
+moment was given as a number or where it has none.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.FieldGradients.columns" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">columns</span>
+
+
+<a href="#mdapy.properties.electronic.FieldGradients.columns" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">columns</span><span class="p">()</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p><code>field_gradient</code>, V_zz in V/Å², <code>asymmetry</code> and
+<code>quadrupole_coupling</code> in MHz of each atom.</p>
 
 
     </div>

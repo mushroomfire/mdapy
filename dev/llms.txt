@@ -138,6 +138,7 @@ it first. The links below are the Markdown of the pages.
 - [Excited states of defects](https://mushroomfire.github.io/mdapy/dev/dft/excited-states.md): A color center is a defect that absorbs and emits light: an electron moves between two of its levels in the band gap.
 - [Zero-field splitting](https://mushroomfire.github.io/mdapy/dev/dft/zero-field-splitting.md): The levels of a spin of 1 or more split even without a magnetic field.
 - [Hyperfine tensors](https://mushroomfire.github.io/mdapy/dev/dft/hyperfine.md): The unpaired electrons of a defect or a radical have a spin, and this spin acts on the magnetic moments of the nuclei around it.
+- [Electric field gradients](https://mushroomfire.github.io/mdapy/dev/dft/field-gradients.md): Many nuclei, such as ¹⁴N, ¹⁷O, ²⁷Al and ⁶³Cu, are not spheres.
 
 ## DFT: Hot electrons, lasers and fast atoms
 

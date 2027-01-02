@@ -1482,6 +1482,8 @@
       
         
       
+        
+      
     
     
     
@@ -2490,6 +2492,11 @@ are fixed.</p>
 <td>for a molecule or a defect with a spin, the hyperfine tensors of the nuclei, MHz; needs PAW datasets</td>
 </tr>
 <tr>
+<td><code>field_gradients(isotopes=None)</code></td>
+<td><a href="../field-gradients/#results"><code>FieldGradients</code></a></td>
+<td>the electric field gradient at every nucleus, V/Å², with the quadrupole couplings, MHz; needs PAW datasets</td>
+</tr>
+<tr>
 <td><code>zero_field_splitting()</code></td>
 <td><a href="../zero-field-splitting/#results"><code>ZeroFieldSplitting</code></a></td>
 <td>for a spin of 1 or more, computed at Γ, the zero-field splitting from the dipolar interaction of the electrons, MHz</td>
@@ -2642,6 +2649,7 @@ if the self-consistent field does not converge. Its methods raise:</p>
 <p>The other methods have their errors on their own pages: <a href="../bonding/#errors"><code>cohp</code></a>,
 <a href="../stm/#errors"><code>stm</code> and <code>local_dos</code></a>,
 <a href="../hyperfine/#errors"><code>hyperfine</code></a>,
+<a href="../field-gradients/#errors"><code>field_gradients</code></a>,
 <a href="../zero-field-splitting/#errors"><code>zero_field_splitting</code></a>,
 <a href="../dielectric-function/#errors"><code>dielectric_function</code></a>,
 <a href="../energy-loss/#errors"><code>energy_loss</code></a>,
@@ -2657,7 +2665,8 @@ particular support only some of the methods:</p>
 <li><strong><a href="../constraints/">Constrained moments</a>.</strong> The bands cannot be computed yet, because
   solving for them at the fixed density would leave out the field that holds the moments.
   This rules out <code>energies</code>, <code>band_structure</code>, <code>dos</code> and every other method that needs
-  bands. The fields on the grid, <code>bader</code>, <code>hyperfine</code> and <code>work_function</code> still work.</li>
+  bands. The fields on the grid, <code>bader</code>, <code>hyperfine</code>, <code>field_gradients</code> and
+  <code>work_function</code> still work.</li>
 <li><strong><a href="../functionals/#hse06-bands">HSE06</a>.</strong> <code>mesh_error</code>, <code>magnetic_anisotropy</code>,
   <code>dielectric</code>, <code>dielectric_function</code>, <code>phonons</code>, <code>hessian</code>, <code>electron_phonon</code>, <code>stm</code>
   and <code>rpa</code> never work. No method that computes bands works if the self-consistent field ran on more

@@ -2825,6 +2825,18 @@
 <td>超精细张量的各向同性部分，即其迹的三分之一，来自核处的自旋密度：<code>HyperfineTensors.isotropic</code>，其中芯部分为 <code>core</code>；其余为 <code>dipolar</code></td>
 </tr>
 <tr>
+<td>电场梯度（electric field gradient）</td>
+<td>电子和其他原子核的静电势在一个原子核处的二阶导数，单位 V/Å²，是迹为零的对称张量，绝对值最大的主值记为 V<sub>zz</sub>：<code>ElectronicStructure.field_gradients()</code>，对每个原子给出。见<a href="../../dft/field-gradients/">电场梯度</a></td>
+</tr>
+<tr>
+<td>不对称参数、η（asymmetry parameter, η）</td>
+<td>电场梯度的 (V<sub>xx</sub> − V<sub>yy</sub>)/V<sub>zz</sub>，其中 |V<sub>xx</sub>| ≤ |V<sub>yy</sub>| ≤ |V<sub>zz</sub>|，取值在 0 和 1 之间；原子核位于三重或更高的对称轴上时为 0：<code>FieldGradients.asymmetry</code></td>
+</tr>
+<tr>
+<td>四极耦合常数、C<sub>Q</sub>（quadrupole coupling constant, C<sub>Q</sub>）</td>
+<td>eQV<sub>zz</sub>/h，单位 MHz，用于电四极矩为 Q、自旋不小于 1 的原子核，决定电场梯度使能级分裂多少：<code>FieldGradients.coupling</code></td>
+</tr>
+<tr>
 <td>零场分裂、D、E（zero-field splitting, D, E）</td>
 <td>自旋 S ≥ 1 在无磁场时 2S + 1 个能级的分裂，自旋哈密顿量 S · D · S 中 D 是无迹张量：D 是其绝对值最大的主值（沿 z）的 3/2，E 是另两个主值之差的一半，有三重及以上对称轴时为零。<code>ElectronicStructure.zero_field_splitting()</code> 给出电子磁偶极相互作用部分，单位 MHz（1 cm⁻¹ 为 29 979 MHz）。见<a href="../../dft/zero-field-splitting/">零场分裂</a></td>
 </tr>
@@ -4868,7 +4880,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 6aedeeb82439 -->
+<!-- translated from 7531aa226ebb -->
 
 
 

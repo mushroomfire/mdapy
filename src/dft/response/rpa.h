@@ -17,6 +17,14 @@
 // (n' -k-q, n -k) is the pair (n k, n' k+q) again. Every term is positive.
 // At q = 0 three rows come first, the limits of rho / |q| along x, y and z,
 // <n|v|n'> / D (Hybertsen and Louie, Phys. Rev. B 35, 5585 (1987)).
+//
+// The response at real frequencies comes from its spectrum, in the same pairs,
+//   A_GG'(E) = sum_p W_p rho_p(G) conj(rho_p(G')) delta(E - |D|),
+//   W = scale f_n (1 - f_n') sgn(D),
+// n over the bands that hold electrons: with time reversal
+//   chi0(z) = int dE A(E) [1 / (z - E) - 1 / (z + E)].
+// A pair gives to the two nodes of energy around |D| in the shares that keep
+// its weight and its first moment.
 #pragma once
 
 #include <array>
@@ -30,6 +38,7 @@
 #include "dft/fft/fft.h"
 #include "dft/hamiltonian/hamiltonian.h"
 #include "dft/lapack/lapack.h"
+#include "dft/scf/potentials.h"
 
 namespace mdapy::dft {
 
@@ -95,6 +104,17 @@ public:
     RpaDeterminants determinants(std::span<const int> counts, std::span<const double> windows,
                                  std::span<const int> chosen);
 
+    // The same of the spectrum of the response at q: its components G in any
+    // order, and the nodes of energy, ascending from zero. matrices() is then A
+    // of every node, without the Coulomb interaction.
+    void begin_spectrum(std::vector<Int3> components, std::vector<double> nodes);
+    // A += its sum over the pairs of points of a spin, a scale for each.
+    void add_spectrum(int spin, std::span<const int> first, std::span<const int> second, std::span<const Int3> shifts,
+                      std::span<const double> scales);
+    // sum_j c_fj A(E_j) of each row f of the coefficients (rows, nodes):
+    // (rows, size(), size()).
+    std::vector<Complex> combine(std::span<const Complex> coefficients);
+
     // sum_n f_n <n|d2H/dk_a dk_b|n> of the bands of a slot at k, (3, 3), from
     // differences of the velocity in a vector potential.
     std::array<double, 9> curvature(std::size_t slot, int spin, const Vec3& k);
@@ -120,6 +140,13 @@ private:
     void turned(const Slot& s, const Point& p, int first, int count, Complex* out);
     // and in the boxes of a transform, its plane waves moved by -shift
     void in_boxes(const Slot& s, const Point& p, const Int3& shift, int first, int count, Fft& fft, Complex* boxes);
+    void set_components(std::vector<Int3> components);
+    // visit(point, second point, slot, second slot, bands from, count, bands
+    // of the second from, count, rho) for each block of the pairs of bands of
+    // the points i: rho (components, pairs), the bands of the first the faster
+    template <class Visit>
+    void each_pairs(int spin, std::span<const int> first, std::span<const int> second, std::span<const Int3> shifts,
+                    Visit&& visit);
     static std::vector<std::int64_t> places(const std::vector<Int3>& miller, const Int3& shift, const Int3& grid);
 
     Lattice lattice_;
@@ -147,5 +174,12 @@ private:
     std::array<double, 9> transitions_{};
     DeviceArray<Complex> coefficients_;
 };
+
+// The kernel of exchange and correlation between the components exp(i(q+G).r)
+// of the density, K_(s' G')(s G) = (1 / Omega) int exp(-i(q+G').r) dv_s' / dn_s
+// exp(i(q+G).r), of the functional of potentials at the densities rho (spins x
+// points, on the device): (spins n, spins n) by columns, in hartree bohr^3.
+std::vector<Complex> exchange_correlation_kernel(Potentials& potentials, const double* rho, int spins, const Vec3& q,
+                                                 std::span<const Int3> components);
 
 }  // namespace mdapy::dft

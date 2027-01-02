@@ -2233,6 +2233,12 @@ neighborhood, *Comput. Phys. Commun.* **177**, 518 (2007).
 [doi:10.1016/j.cpc.2007.05.018](https://doi.org/10.1016/j.cpc.2007.05.018)
 { #tsuzuki2007 }
 
+**Timrov et al. (2013).** I. Timrov, N. Vast, R. Gebauer and S. Baroni, Electron energy loss
+and inelastic x-ray scattering cross sections from time-dependent density-functional
+perturbation theory, *Phys. Rev. B* **88**, 064301 (2013).
+[doi:10.1103/PhysRevB.88.064301](https://doi.org/10.1103/PhysRevB.88.064301)
+{ #timrov2013 }
+
 **Tóbik and Dal Corso (2004).** J. Tóbik and A. Dal Corso, Electric fields with ultrasoft
 pseudo-potentials: Applications to benzene and anthracene, *J. Chem. Phys.* **120**, 9934
 (2004). [doi:10.1063/1.1729853](https://doi.org/10.1063/1.1729853)
@@ -2509,6 +2515,12 @@ Time-dependent density functional theory for strong electromagnetic fields in cr
 solids, *Phys. Rev. B* **85**, 045134 (2012).
 [doi:10.1103/PhysRevB.85.045134](https://doi.org/10.1103/PhysRevB.85.045134)
 { #yabana2012 }
+
+**Yan et al. (2011).** J. Yan, J. J. Mortensen, K. W. Jacobsen and K. S. Thygesen, Linear
+density response function in the projector augmented wave method: Applications to solids,
+surfaces, and interfaces, *Phys. Rev. B* **83**, 245122 (2011).
+[doi:10.1103/PhysRevB.83.245122](https://doi.org/10.1103/PhysRevB.83.245122)
+{ #yan2011 }
 
 **Yang et al. (2024).** H. Yang et al., MatterSim: A deep learning atomistic
 model across elements, temperatures and pressures (2024).

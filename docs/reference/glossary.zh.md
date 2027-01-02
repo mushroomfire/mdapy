@@ -338,6 +338,8 @@
 | 红外强度（infrared intensity） | Γ 点某模式的红外强度：晶胞偶极矩沿其简正坐标变化的平方，由 Born 有效电荷得到，e²/amu（`Phonons.infrared_intensities`）。见[声子](../properties/phonons.md#results) |
 | 介电张量、Born 有效电荷（dielectric tensor, Born effective charges） | 用密度泛函微扰理论得到的绝缘体电子对均匀电场的响应：离子固定时的 ε∞，以及单位电场下每个原子所受的力（单位 e）（`DielectricResponse`，来自 `ElectronicStructure.dielectric`）。见[介电响应](../dft/dielectric.md#definition) |
 | 介电函数（dielectric function） | 光频下的介电张量；虚部代表吸收，折射率、反射率和吸收系数由它得到（`DielectricFunction`，来自 `ElectronicStructure.dielectric_function`）。见[光学谱](../dft/dielectric-function.md) |
+| 能量损失、等离激元（energy loss, plasmon） | 快电子或 X 射线光子以动量转移 **q** 把能量交给晶体的价电子：损失函数为 −Im 1/ε(**q**, E)，其中的尖峰是等离激元，即全部电子的集体振荡（`EnergyLoss`，来自 `ElectronicStructure.energy_loss`）。见[有限动量的能量损失](../dft/energy-loss.md) |
+| 电子的动态结构因子（dynamic structure factor of the electrons） | S(**q**, E)，每个晶胞，单位 1/eV，表示晶胞中的电子吸收动量 **q** 和能量 E 的概率；可用 X 射线和快电子测量（`EnergyLoss.structure_factor`）。原子的动态结构因子是 `DynamicStructureFactor` |
 | RPA 能量、精确交换（RPA energy, exact exchange） | 把泛函的交换和关联换成占据能带的精确交换和无规相近似（RPA）关联后的晶胞能量；RPA 关联由独立电子在虚频率下的响应得到，包含范德华吸引；使用 PBE 能带时记作 (EXX+RPA)@PBE（`RPAEnergy`，来自 `ElectronicStructure.rpa`）。见[精确交换与 RPA 能量](../dft/rpa.md) |
 | 自由载流子、等离子体频率、阻尼（free carriers, plasma frequency, damping） | 金属费米面处的电子，受电场加速；ω<sub>p</sub>² 衡量它们的数量和轻重，阻尼 ħ/τ 衡量它们失去动量的快慢。见[光学谱](../dft/dielectric-function.md#the-damping-of-a-metal) |
 | 动力学矩阵（dynamical matrix） | 晶胞能量对两个原子位移的二阶导数，位移随波矢 **q** 在晶胞间变化，即力常数的 Fourier 和；除以质量后其本征值是 **q** 处声子频率的平方 |
@@ -678,4 +680,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from d36c35df9075 -->
+<!-- translated from 8b3bf55d2c85 -->

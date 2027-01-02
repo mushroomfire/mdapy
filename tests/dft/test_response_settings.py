@@ -19,8 +19,15 @@ from mdapy.calculators._dft import loader, scf
 from mdapy.errors import InvalidParameter
 from mdapy.properties.electronic import ElectronicStructure, electronic_structure
 
-EVERY = ("dielectric", "phonons", "electron_phonon", "dielectric_function", "rpa")
-TO_FIRST_ORDER = (*EVERY[:3], "rpa")
+EVERY = (
+    "dielectric",
+    "phonons",
+    "electron_phonon",
+    "dielectric_function",
+    "rpa",
+    "energy_loss",
+)
+TO_FIRST_ORDER = (*EVERY[:3], "rpa", "energy_loss")
 HOT = {"electron_temperature": 5000.0, "sigma": 0.1}
 HELD = {"total_magnetization": 0.0, "smearing": "fixed"}
 # the settings, their names in the message, and the responses that refuse them
@@ -40,9 +47,9 @@ TABLE = [
     ({"magmoms": [[0.0, 0.0, 1.0]]}, "noncollinear magmoms", EVERY),
     ({"magmoms": [[1.0, 0.0, 0.0]], "spin_spiral": (0.0, 0.0, 0.25)}, "spin_spiral", EVERY),
     ({"magmoms": [1.0]}, "magmoms", ("electron_phonon",)),
-    ({"ultrasoft": True}, "ultrasoft pseudopotentials or PAW datasets", ("electron_phonon", "rpa")),
+    ({"ultrasoft": True}, "ultrasoft pseudopotentials or PAW datasets", ("electron_phonon", "rpa", "energy_loss")),
     (HOT, "electron_temperature", ("rpa",)),
-    ({"smearing": "marzari-vanderbilt"}, 'smearing="marzari-vanderbilt"', ("rpa",)),
+    ({"smearing": "marzari-vanderbilt"}, 'smearing="marzari-vanderbilt"', ("rpa", "energy_loss")),
     ({}, None, ()),
     ({"precision": "mixed", "bands_on_host": True, "restart": True}, None, ()),
 ]  # fmt: skip
@@ -80,6 +87,11 @@ def structure(monkeypatch, ultrasoft=False, **settings):
 def test_the_settings_of_a_response(monkeypatch, settings, name, refusing, response):
     dft, field, bands = structure(monkeypatch, **settings)
     call = getattr(bands, response)
+    if response == "energy_loss":  # of a momentum transfer, not of a mesh
+
+        def call(mesh):
+            return bands.energy_loss([2.0, 0.0, 0.0], mesh=mesh, broadening=5.0)
+
     if response in refusing:
         with pytest.raises(InvalidParameter) as caught:
             call(1)
@@ -89,7 +101,7 @@ def test_the_settings_of_a_response(monkeypatch, settings, name, refusing, respo
         if response == "dielectric_function":
             with pytest.raises(InvalidParameter, match="does not take"):
                 dft._velocities(field, np.zeros((1, 3)), 8)
-        elif response not in ("electron_phonon", "rpa"):
+        elif response not in ("electron_phonon", "rpa", "energy_loss"):
             run = dft._dielectric if response == "dielectric" else dft._dynamical
             with pytest.raises(InvalidParameter, match="does not take"):
                 run(field, np.ones(3, dtype=int), np.zeros(3)) if response == "phonons" else run(field, np.ones(3, dtype=int))  # fmt: skip
@@ -103,6 +115,7 @@ def test_the_settings_of_a_response(monkeypatch, settings, name, refusing, respo
         monkeypatch.setattr(DFT, "_dynamical", computes)
         monkeypatch.setattr(DFT, "_bands", computes)
         monkeypatch.setattr(DFT, "_rpa", computes)
+        monkeypatch.setattr(DFT, "_energy_loss", computes)
         monkeypatch.setattr(
             ElectronicStructure, "_ElectronicStructure__level", computes
         )

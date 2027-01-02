@@ -53,6 +53,7 @@ steps, far longer than a ground state: run a small cell first and use `restart=`
 | STM images of a slab; density of the states between two energies | `.stm(bias)`: `TunnelingScan`, whose `constant_current(height)` and `constant_height(height)` give a `TunnelingImage` for `plot.stm`; `bias` is that of the sample, negative for filled states; not HSE06. `.local_dos(low, high)`: `VolumetricField` | `dft/stm.md` |
 | phonons without a supercell | `.phonons`; `.hessian` for training labels | `dft/dfpt.md`, `dft/hessian-labels.md` |
 | dielectric tensor, Born charges, optical spectra | `.dielectric`, `.dielectric_function`: `DielectricResponse`, `DielectricFunction` | `dft/dielectric.md`, `dft/dielectric-function.md` |
+| energy loss (EELS, inelastic X-ray scattering), plasmons at a momentum | `.energy_loss(q)`, `q` Cartesian in 1/Å and not zero: `EnergyLoss` with `loss`, `plasmon_energies`, `structure_factor`, for `plot.energy_loss`; choose `q` and `mesh` that fit each other; norm-conserving pseudopotentials only | `dft/energy-loss.md` |
 | energy with exact exchange and RPA correlation, of small cells | `.rpa(mesh)`: `RPAEnergy`, whose `energy` is for differences between crystals of the same atoms, no single atoms; norm-conserving pseudopotentials only; no forces | `dft/rpa.md` |
 | electron-phonon coupling | `.electron_phonon`: `ElectronPhononCoupling` | `dft/electron-phonon.md` |
 | defect spins | `.hyperfine`, `.zero_field_splitting`: `HyperfineTensors`, `ZeroFieldSplitting` | `dft/hyperfine.md`, `dft/zero-field-splitting.md` |

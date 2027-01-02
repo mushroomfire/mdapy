@@ -105,6 +105,7 @@ hide:
 - **[Hessian 标签](hessian-labels.md)** 计算一个构型的能量二阶导数和磁矩的变化，用来训练势函数。`DFT(hessian=True)`
 - **[介电响应](dielectric.md)** 计算绝缘体的高频介电张量和 Born 有效电荷。`dielectric`
 - **[光学谱](dielectric-function.md)** 计算折射率、反射率和光吸收，也适用于电子温度很高的金属。`dielectric_function`
+- **[有限动量的能量损失](energy-loss.md)** 计算 EELS 和 X 射线非弹性散射测到的等离激元和其他能量损失，考虑电子之间的相互响应。`energy_loss`
 - **[电声耦合](electron-phonon.md)** 金属中的电子加热原子有多快：双温模型的 G，以及 λ 和 α²F。`electron_phonon`
 
 </div>
@@ -164,11 +165,11 @@ flowchart TB
 - **赝势**，UPF 格式，例如 [PseudoDojo](http://www.pseudo-dojo.org) 或 [SSSP](https://www.materialscloud.org/discover/sssp) 的赝势。用环境变量 `MDAPY_PSEUDO_DIR` 或参数 `pseudopotentials` 告诉 MDAPY 它们在哪个文件夹。
 - **体系大小。** 一块 GPU 最多能算几百个原子的晶胞，多块 GPU 可以分担一个晶胞。需要多长时间，见[性能](../performance/dft.md)。
 - **只支持周期性晶胞。** 计算分子或平板模型时，要在周围加上真空层。
-- **激发态**只有两种情况：[把一个电子移到另一个能级](excited-states.md)，以及用实时演化计算[快原子周围](electronic-stopping.md)或[激光脉冲中](laser-pulses.md)的电子。不支持 GW，[光学谱](dielectric-function.md)采用独立电子近似。
+- **激发态**只有三种情况：[把一个电子移到另一个能级](excited-states.md)，用实时演化计算[快原子周围](electronic-stopping.md)或[激光脉冲中](laser-pulses.md)的电子，以及快电子和 X 射线的[能量损失](energy-loss.md)。不支持 GW，[光学谱](dielectric-function.md)采用独立电子近似。
 - **准确性。** [验证](verification.md)页用相同的输入与另一个平面波程序对比，也与全电子程序对比。
 
 ## 输出结果 { #what-comes-out }
 
 DFT 的结果与势函数的结果形式相同，所以用法也相同，可以用于[能量最小化](../simulation/minimize.md)、[分子动力学](../simulation/running.md)、[性质计算](../properties/index.md)和[训练集](../mlip/index.md)。电子结构的结果有两种：表格和数组可以直接[画图](../analysis/visualization/plots.md)，`VolumetricField` 网格数据可以画成[等值面](../analysis/isosurface.md)，也可以写入文件。[从 DFT 得到势函数](../examples/dft-potential.md)这个例子从准备结构、标注开始，一直做到训练出势函数。
 
-<!-- translated from 20460418bf41 -->
+<!-- translated from a80d8aad9d24 -->

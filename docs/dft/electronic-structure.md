@@ -153,6 +153,7 @@ are fixed.
 | `stm(bias, *, side="upper", mesh=None, sigma=None, axis=None)` | [`TunnelingScan`](stm.md#results) | for a slab, the images of a scanning tunneling microscope ([page](stm.md)) |
 | `dielectric(mesh=None)` | `DielectricResponse` | for an insulator, the high-frequency dielectric tensor and the Born effective charges ([page](dielectric.md)) |
 | `dielectric_function(energies=None, *, mesh=None, bands=None, sigma=None, damping=None, scissors=0.0)` | [`DielectricFunction`](dielectric-function.md#results) | the dielectric tensor at the frequencies of light, from the transitions between the bands and the free carriers |
+| `energy_loss(q, energies=None, *, mesh=None, broadening=0.5, kernel="adiabatic", cutoff=80.0)` | [`EnergyLoss`](energy-loss.md#results) | the energy loss of fast electrons and X-rays at finite momentum transfers, with the electrons responding to each other |
 | `phonons(supercell, *, mesh=None, symmetry=None)` | [`Phonons`](../properties/phonons.md#results) | harmonic phonons by density-functional perturbation theory, on the wave vectors of a supercell ([page](dfpt.md)) |
 | `hessian(supercell)` | `System` | the crystal repeated, with labels for training a potential: the second derivatives of the energy and, with collinear spins, the change of the moments ([page](hessian-labels.md#a-crystal-repeated)) |
 | `electron_phonon(supercell, *, mesh=None, temperature=20000.0, sigma=None, symmetry=None)` | [`ElectronPhononCoupling`](electron-phonon.md#results) | for a metal, the coupling between electrons and phonons ([page](electron-phonon.md)) |
@@ -190,6 +191,7 @@ The other methods have their errors on their own pages: [`cohp`](bonding.md#erro
 [`hyperfine`](hyperfine.md#errors),
 [`zero_field_splitting`](zero-field-splitting.md#errors),
 [`dielectric_function`](dielectric-function.md#errors),
+[`energy_loss`](energy-loss.md#errors),
 [`hessian`](hessian-labels.md#errors),
 [`electron_phonon`](electron-phonon.md#errors),
 [`rpa`](rpa.md#errors) and

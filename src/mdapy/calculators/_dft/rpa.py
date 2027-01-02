@@ -220,7 +220,9 @@ class Response:
     def __init__(
         self, arguments: tuple, cell: np.ndarray, grid: tuple, cutoff: float,
         mesh: Mesh, operations: symmetries.Symmetry, spins: int, comm: Any = None,
+        spare: bool = False,
     ):  # fmt: skip
+        """With spare each spin has a slot more, for wave vectors beyond the mesh."""
         self.__gpu = loader.module()
         self.calls = self.__gpu.Rpa(*arguments)
         self.cell, self.mesh, self.spins, self.comm = cell, mesh, spins, comm
@@ -230,6 +232,9 @@ class Response:
         rank, size = (0, 1) if comm is None else (comm.Get_rank(), comm.Get_size())
         self.__own = np.arange(rank, len(mesh.points), size, dtype=np.int32)
         self.__share = (rank, size)
+        self.slots = len(mesh.first) + spare  # of each spin
+        self.__spare = spare
+        self.__more = 0  # wave vectors beyond the mesh
 
     def sum(self, x: np.ndarray) -> np.ndarray:
         """x summed over the processes."""
@@ -243,16 +248,18 @@ class Response:
         """(S, I, B) the energies of the bands at the irreducible wave
         vectors, as many as the one with the fewest has (of keep, keep)."""
         mesh, k = self.mesh, self.mesh.k
-        energies = [
-            self.calls.solve(s * len(mesh.first) + i, s, k[point].tolist(), keep)
-            for s in range(self.spins)
-            for i, point in enumerate(mesh.first)
-        ]
+        energies = []
+        for s in range(self.spins):
+            for i, point in enumerate(mesh.first):
+                slot = s * self.slots + i
+                energies.append(self.calls.solve(slot, s, k[point].tolist(), keep))
+            if self.__spare:  # the slots are filled in turn
+                self.calls.solve((s + 1) * self.slots - 1, s, k[0].tolist(), 1)
         spheres = [
             self.__gpu.sphere(self.cell, k[i].tolist(), self.cutoff, self.grid)[0]
             for i in mesh.first
         ]
-        self.calls.set_mesh(len(mesh.first))
+        self.calls.set_mesh(self.slots)
         for i, x in enumerate(k):
             own = mesh.owner[i]
             miller = self.__gpu.sphere(self.cell, x.tolist(), self.cutoff, self.grid)[0]
@@ -270,10 +277,25 @@ class Response:
             self.spins, len(mesh.first), fewest
         )
 
+    def beyond(self, k: np.ndarray) -> tuple[int, np.ndarray]:
+        """A wave vector beyond the mesh, whose bands are those that the spare
+        slot of a spin holds when it is used: its index, and the reciprocal
+        vector by which k is beyond the point of that index."""
+        shift = np.floor(k)
+        inside = (k - shift).tolist()
+        waves = len(self.__gpu.sphere(self.cell, inside, self.cutoff, self.grid)[0])
+        self.calls.add_point(
+            inside, self.slots - 1, np.arange(waves, dtype=np.int32),
+            np.ones(waves, dtype=complex), False,
+        )  # fmt: skip
+        self.__more += 1
+        return len(self.mesh.points) + self.__more - 1, shift.astype(np.int32)
+
     def occupy(self, occupations: np.ndarray) -> None:
         """The occupations (S, I, B), 0 to 1."""
-        for slot, f in enumerate(occupations.reshape(-1, occupations.shape[-1])):
-            self.calls.occupy(slot, np.ascontiguousarray(f))
+        for s, of_spin in enumerate(occupations):
+            for i, f in enumerate(of_spin):
+                self.calls.occupy(s * self.slots + i, np.ascontiguousarray(f))
 
     def exchange(self, full: float, radius: float | None) -> float:
         """The exact exchange per cell but for the Madelung constant, full
@@ -362,7 +384,7 @@ class Response:
         mesh, total = self.mesh, np.zeros((3, 3))
         for s in range(self.spins):
             for i, point in enumerate(mesh.first):
-                slot = s * len(mesh.first) + i
+                slot = s * self.slots + i
                 total += mesh.weights[i] * self.calls.curvature(
                     slot, s, mesh.k[point].tolist()
                 )
@@ -370,10 +392,12 @@ class Response:
         return 4 * math.pi * full / self.volume * total
 
 
-def field(ground: dict[str, Any], functional: str) -> tuple[np.ndarray, float]:
-    """The potential of the bands (S, n1, n2, n3) of a field without the
-    nonlocal part, and the exchange-correlation energy of its valence density
-    without that of the cores."""
+def densities(
+    ground: dict[str, Any],
+) -> tuple[np.ndarray, np.ndarray | None, np.ndarray]:
+    """On the grid of a field the densities of its electrons (S, n1, n2, n3),
+    the charge of the cores for the exchange and correlation (n1, n2, n3), None
+    without one, and the local part of the pseudopotentials (n1, n2, n3)."""
     gpu = loader.module()
     cell = np.ascontiguousarray(ground["cell"], dtype=float)
     grid, cutoff = list(ground["grid"]), ground["density_cutoff"]
@@ -393,27 +417,37 @@ def field(ground: dict[str, Any], functional: str) -> tuple[np.ndarray, float]:
         return np.ascontiguousarray(np.fft.ifftn(box).real * box.size)
 
     local, core, _ = scf.form_factors(cell, ground["pseudos"], miller)
-    core = None if core is None else on_grid(core)
+    return density, None if core is None else on_grid(core), on_grid(local)
+
+
+def field(ground: dict[str, Any], functional: str) -> tuple[np.ndarray, float]:
+    """The potential of the bands (S, n1, n2, n3) of a field without the
+    nonlocal part, and the exchange-correlation energy of its valence density
+    without that of the cores."""
+    gpu = loader.module()
+    cell = np.ascontiguousarray(ground["cell"], dtype=float)
+    cutoff = ground["density_cutoff"]
+    density, core, local = densities(ground)
     potential, _ = gpu.potentials(cell, cutoff, functional, density, core)
     _, (_, semilocal, _) = gpu.potentials(cell, cutoff, functional, density)
-    return np.ascontiguousarray(potential + on_grid(local)), float(semilocal)
+    return np.ascontiguousarray(potential + local), float(semilocal)
 
 
 def _occupied(
     energies: np.ndarray, weights: np.ndarray, electrons: float, full: float,
     smearing: str, sigma: float,
-) -> tuple[np.ndarray, bool]:  # fmt: skip
-    """The occupations (S, I, B) of the bands, 0 to 1, and whether they are
-    those of a metal."""
+) -> tuple[np.ndarray, bool, float]:  # fmt: skip
+    """The occupations (S, I, B) of the bands, 0 to 1, whether they are those
+    of a metal, and the Fermi level."""
     spins, points, bands = energies.shape
-    f = loader.module().occupy(
+    f, level = loader.module().occupy(
         np.ascontiguousarray(energies.reshape(-1, bands)), np.tile(weights, spins),
         electrons, full, smearing, sigma,
-    )[0]  # fmt: skip
+    )[:2]  # fmt: skip
     f = np.asarray(f).reshape(spins, points, bands)
     metal = bool((np.minimum(f, 1 - f) > _WHOLE).any())
     if metal:
-        return f, True
+        return f, True, float(level)
     f = np.rint(f)
     held = f.sum(axis=2)
     gap = energies[f == 0].min() - energies[f > 0].max()
@@ -422,7 +456,63 @@ def _occupied(
             'the bands have no gap at the Fermi level: smearing="fermi-dirac" or '
             '"gaussian" takes a metal'
         )
-    return f, False
+    return f, False, float(level)
+
+
+@dataclass(frozen=True)
+class Crystal:
+    """What the bands of a field need on the GPU: the arguments of Rpa, the
+    operations of the crystal, the spins, the electrons of a full band and those
+    of the cell, and the exchange-correlation energy of the valence density."""
+
+    arguments: tuple
+    grid: tuple
+    cutoff: float
+    operations: symmetries.Symmetry
+    spins: int
+    full: float
+    electrons: float
+    semilocal: float
+    comm: Any = None
+
+    @classmethod
+    def of(
+        cls, ground: dict[str, Any], functional: str, cutoff: float, comm: Any,
+        kernels: str,
+    ) -> "Crystal":  # fmt: skip
+        cell = np.ascontiguousarray(ground["cell"], dtype=float)
+        volume = abs(float(np.linalg.det(cell)))
+        pseudos, kinds = ground["pseudos"], np.asarray(ground["kinds"])
+        spins = 2 if ground["spins"] == 2 else 1
+        if ground["symmetric"]:
+            operations = symmetries.operations(
+                cell, ground["positions"], kinds, ground["moments"]
+            )
+        else:
+            operations = symmetries.identity(len(kinds))
+        potential, semilocal = field(ground, functional)
+        qmax = math.sqrt(2 * cutoff) + 1.0
+        arguments = (
+            cell, list(ground["grid"]), cutoff,
+            [radial.projector_table(pp, qmax, volume) for pp in pseudos],
+            [[p.angular for p in pp.projectors] for pp in pseudos],
+            [np.ascontiguousarray(pp.dij, dtype=float) for pp in pseudos], radial.DQ,
+            np.ascontiguousarray(ground["positions"], dtype=float),
+            np.ascontiguousarray(kinds, dtype=np.int32), potential, kernels,
+        )  # fmt: skip
+        electrons = float(sum(pseudos[i].valence for i in kinds))
+        return cls(
+            arguments, tuple(ground["grid"]), cutoff, operations, spins, 2.0 / spins,
+            electrons, semilocal, comm,
+        )  # fmt: skip
+
+    def bands(self, counts, spare: bool = False) -> "Response":
+        """The bands of a mesh, not yet solved."""
+        return Response(
+            self.arguments, self.arguments[0], self.grid, self.cutoff,
+            Mesh.of(counts, self.operations), self.operations, self.spins, self.comm,
+            spare,
+        )  # fmt: skip
 
 
 def energy(
@@ -437,40 +527,18 @@ def energy(
     gpu = loader.module()
     cell = np.ascontiguousarray(ground["cell"], dtype=float)
     volume = abs(float(np.linalg.det(cell)))
-    pseudos, kinds = ground["pseudos"], np.asarray(ground["kinds"])
-    spins = 2 if ground["spins"] == 2 else 1
-    full = 2.0 / spins
-    electrons = float(sum(pseudos[i].valence for i in kinds))
-    if ground["symmetric"]:
-        operations = symmetries.operations(
-            cell, ground["positions"], kinds, ground["moments"]
-        )
-    else:
-        operations = symmetries.identity(len(kinds))
-    potential, semilocal = field(ground, functional)
-    qmax = math.sqrt(2 * cutoff) + 1.0
-    arguments = (
-        cell, list(ground["grid"]), cutoff,
-        [radial.projector_table(pp, qmax, volume) for pp in pseudos],
-        [[p.angular for p in pp.projectors] for pp in pseudos],
-        [np.ascontiguousarray(pp.dij, dtype=float) for pp in pseudos], radial.DQ,
-        np.ascontiguousarray(ground["positions"], dtype=float),
-        np.ascontiguousarray(kinds, dtype=np.int32), potential, kernels,
-    )  # fmt: skip
-
-    def response(counts):
-        return Response(
-            arguments, cell, ground["grid"], cutoff, Mesh.of(counts, operations),
-            operations, spins, comm,
-        )  # fmt: skip
+    crystal = Crystal.of(ground, functional, cutoff, comm, kernels)
+    spins, full, electrons = crystal.spins, crystal.full, crystal.electrons
 
     largest = cutoff / 2 if response_cutoff is None else response_cutoff
     cutoffs = largest * SHARES
     mesh = np.asarray(mesh, dtype=np.int64)
-    bands = response(mesh)
+    bands = crystal.bands(mesh)
     _check_memory(gpu, volume, cutoff, largest, spins * len(bands.mesh.first), count)
     energies = bands.solve()
-    f, metal = _occupied(energies, bands.mesh.weights, electrons, full, smearing, sigma)
+    f, metal, _ = _occupied(
+        energies, bands.mesh.weights, electrons, full, smearing, sigma
+    )
     bands.occupy(f)
     curvature = None
     if metal:
@@ -492,7 +560,7 @@ def energy(
         finer = finer.astype(np.int64)
         fine = bands
         if (finer != mesh).any():
-            fine = response(finer)
+            fine = crystal.bands(finer)
             keep = int(held.max())
             fine.solve(keep)
             points = len(fine.mesh.first)
@@ -511,7 +579,7 @@ def energy(
         "exchange": exchange,
         "correlation": limit,
         "error": error,
-        "semilocal": semilocal,
+        "semilocal": crystal.semilocal,
         "cutoffs": cutoffs,
         "correlations": found["energies"],
         "frequencies": w,

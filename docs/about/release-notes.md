@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- New: [grain tracking](../analysis/grain-tracking.md). `GrainTracking` in `mdapy.analysis` follows the
+  grains of a polycrystal through a trajectory and reports their size, orientation, rotation and
+  boundaries, and the grains that appear, vanish, merge or split, as a `GrainTrackingResult`.
 - New: [more crystal structures](../structures/build/crystals.md). `build_crystal` also builds
   L1<sub>0</sub>, D0<sub>3</sub>, L2<sub>1</sub>, D0<sub>19</sub>, D0<sub>22</sub>, A15, the Laves
   phases C14, C15 and C36, spinel, body-centered tetragonal, omega and NiAs. The new function

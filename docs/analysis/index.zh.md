@@ -80,6 +80,7 @@ hide:
 - **[CHILL+](chill-plus.md)** 把六方冰、立方冰、笼形水合物和它们的界面与液态水区分开。
 - **[面缺陷](planar-faults.md)** 找出 fcc 晶体中的层错和共格孪晶界，并计算面积。
 - **[晶粒分割](grain-segmentation.md)** 找出多晶的晶粒，以及它们的大小和取向。
+- **[晶粒追踪](grain-tracking.md)** 在轨迹中追踪多晶的晶粒、晶界以及它们的变化。
 - **[空间群](space-group.md)** 求出晶体的空间群和对称操作。
 
 </div>
@@ -285,4 +286,4 @@ rdf = RadialDistributionFunction(cutoff=6.0).compute(system, neighbors=nl)
 - 体系缺少分析需要的列时，抛出 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)；
 - 取消计算时，抛出 [`Cancelled`](../reference/api/utilities.md#mdapy.errors.Cancelled)。
 
-<!-- translated from d20e4e37af6b -->
+<!-- translated from f36ea91f798b -->

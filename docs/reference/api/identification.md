@@ -48,6 +48,12 @@
 
 ::: mdapy.identify.GrainResult
 
+## Grain tracking
+
+::: mdapy.analysis.GrainTracking
+
+::: mdapy.analysis.GrainTrackingResult
+
 ## Space group
 
 ::: mdapy.analysis.SpaceGroup

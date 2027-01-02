@@ -68,6 +68,7 @@ from mdapy.analysis._dynamics import (
 )
 from mdapy.analysis._elastic_strain import ElasticStrain, ElasticStrainResult
 from mdapy.analysis._entropy import EntropyFingerprint, EntropyResult
+from mdapy.analysis._grain_tracking import GrainTracking, GrainTrackingResult
 from mdapy.analysis._isosurface import isosurface
 from mdapy.analysis._nye_tensor import NyeTensor, NyeTensorResult
 from mdapy.analysis._polyhedra import (
@@ -118,6 +119,8 @@ from mdapy.analysis._wigner_seitz import WignerSeitz, WignerSeitzResult
 from mdapy.core.mesh import TriangleMesh
 
 __all__ = [
+    "GrainTracking",
+    "GrainTrackingResult",
     "TriangleMesh",
     "OPERATIONS",
     "LATTICES",

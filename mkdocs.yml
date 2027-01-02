@@ -324,6 +324,7 @@ plugins:
             CHILL+: CHILL+
             Planar faults: 面缺陷
             Grain segmentation: 晶粒分割
+            Grain tracking: 晶粒追踪
             Space group: 空间群
             Neighbors and their shapes: 近邻及其几何形状
             Radial distribution function: 径向分布函数
@@ -959,6 +960,7 @@ nav:
           - CHILL+: analysis/chill-plus.md
           - Planar faults: analysis/planar-faults.md
           - Grain segmentation: analysis/grain-segmentation.md
+          - Grain tracking: analysis/grain-tracking.md
           - Space group: analysis/space-group.md
       - Neighbors and their shapes:
           - Radial distribution function: analysis/rdf.md

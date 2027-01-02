@@ -17,6 +17,7 @@
 #include <cstdlib>
 #include <memory>
 #include <optional>
+#include <span>
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
@@ -29,6 +30,7 @@
 #include "analysis/tessellation.h"
 #include "analysis/four_phonon.h"
 #include "analysis/geometry.h"
+#include "analysis/grain_boundaries.h"
 #include "analysis/isosurface.h"
 #include "analysis/level_surfaces.h"
 #include "analysis/nufft.h"
@@ -228,6 +230,29 @@ using Positions3 = nb::ndarray<const double, nb::shape<-1, 3>, nb::c_contig, nb:
 using Matrix3 = nb::ndarray<const double, nb::shape<3, 3>, nb::c_contig, nb::device::cpu>;
 using Origin3 = nb::ndarray<const double, nb::shape<3>, nb::c_contig, nb::device::cpu>;
 using Periodic = nb::ndarray<const bool, nb::shape<3>, nb::c_contig, nb::device::cpu>;
+
+// The area of each face between two grains on the surface smoothed over radius.
+nb::object grain_boundary_areas(Vectors midpoints, Vectors vectors, Offsets pairs, Matrix3 matrix,
+                                Origin3 origin, Periodic pbc, double radius, nb::handle progress,
+                                const CancelToken* cancel) {
+    const auto n = static_cast<std::size_t>(midpoints.shape(0));
+    if (vectors.shape(0) != n || pairs.shape(0) != n) {
+        throw std::invalid_argument("one vector and one pair for each face");
+    }
+    std::vector<double> areas(n);
+    run_released(
+        [&](const Control& control) {
+            analysis::projected_areas({.midpoints = {midpoints.data(), 3 * n},
+                                       .vectors = {vectors.data(), 3 * n},
+                                       .pairs = {pairs.data(), n}},
+                                      {.matrix = std::span<const double, 9>(matrix.data(), 9),
+                                       .origin = std::span<const double, 3>(origin.data(), 3),
+                                       .pbc = std::span<const bool, 3>(pbc.data(), 3)},
+                                      radius, areas, control);
+        },
+        progress, cancel);
+    return as_array(std::move(areas));
+}
 
 nb::tuple voronoi(Positions3 positions, Matrix3 matrix, Origin3 origin, Periodic pbc,
                   double face_threshold, double relative_face_threshold, double edge_threshold,
@@ -1856,6 +1881,9 @@ nb::object atomic_temperature_search(Positions3 positions, Matrix3 matrix, Origi
 }
 
 void bind_analysis(nb::module_& m) {
+    m.def("grain_boundary_areas", &grain_boundary_areas, nb::arg("midpoints"), nb::arg("vectors"),
+          nb::arg("pairs"), nb::arg("matrix"), nb::arg("origin"), nb::arg("pbc"), nb::arg("radius"),
+          nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
     bind_fine_structure(m);
     m.def("steinhardt_nearest", &steinhardt_nearest, nb::arg("positions"), nb::arg("matrix"),
           nb::arg("origin"), nb::arg("pbc"), nb::arg("k"), nb::arg("degrees"),

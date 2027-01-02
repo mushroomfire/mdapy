@@ -300,7 +300,7 @@ def _formats(paths: list[str], format: str | None) -> list[Format]:
 
 #: Formats whose frames tell along which directions the box is periodic; the
 #: others, such as POSCAR, are periodic by convention.
-_RECORD_PERIODICITY = frozenset({"lammps-dump", "extxyz", "mdapy"})
+_RECORD_PERIODICITY = frozenset({"lammps-dump", "lammps-binary", "extxyz", "mdapy"})
 
 
 #: Columns and information of one configuration, which the frames of a

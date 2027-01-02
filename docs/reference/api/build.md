@@ -49,6 +49,14 @@ accept these names, and `list(DISLOCATIONS)` lists them.
 
 ::: mdapy.build.dislocation_quadrupole
 
+## Loops and precipitates
+
+::: mdapy.build.insert_dislocation_loop
+
+::: mdapy.build.insert_stacking_fault_tetrahedron
+
+::: mdapy.build.insert_particle
+
 ## Polycrystals
 
 ::: mdapy.build.build_polycrystal
@@ -71,6 +79,32 @@ accept these names, and `list(DISLOCATIONS)` lists them.
 
 ::: mdapy.build.build_icosahedron
 
+## Nanotubes
+
+::: mdapy.build.build_nanotube
+
+## Molecules
+
+::: mdapy.build.pack_molecules
+
+::: mdapy.build.Sphere
+
+::: mdapy.build.Cylinder
+
+::: mdapy.build.Block
+
+::: mdapy.build.build_molecule
+
+::: mdapy.build.MOLECULES
+    options:
+      show_attribute_values: false
+
+The names of the molecules that `build_molecule` and `pack_molecules` accept.
+
+## Nanoporous structures
+
+::: mdapy.build.build_porous
+
 ## Grain boundaries
 
 ::: mdapy.build.GrainBoundary
@@ -80,6 +114,16 @@ accept these names, and `list(DISLOCATIONS)` lists them.
 ::: mdapy.build.coincidence_boundaries
 
 ::: mdapy.build.build_bicrystal
+
+## Interfaces and twisted layers
+
+::: mdapy.build.match_lattices
+
+::: mdapy.build.commensurate_twists
+
+::: mdapy.build.build_interface
+
+::: mdapy.build.LatticeMatch
 
 ## Transforming
 
@@ -92,6 +136,10 @@ accept these names, and `list(DISLOCATIONS)` lists them.
 ::: mdapy.transform.orthogonal_cell
 
 ::: mdapy.transform.affine
+
+::: mdapy.transform.bend
+
+::: mdapy.transform.twist
 
 ::: mdapy.transform.combine
 

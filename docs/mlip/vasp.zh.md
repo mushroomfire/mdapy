@@ -31,7 +31,7 @@ MDAPY 把每个 OUTCAR 读成一条[轨迹](../structures/trajectory.md)，每�
 | `info` | `virial` | (3, 3)，单位 eV，来自 `FORCE on cell =-STRESS`，前提是 VASP 计算了应力张量（ISIF ≥ 2） |
 | `info` | `converged` | 电子迭代是否达到 EDIFF |
 
-细节见 [`outcar`](../reference/formats/outcar.md) 格式的说明。
+细节见 [`outcar`](../reference/formats/outcar.md) 格式的说明。如果手头是 vasprun.xml 文件，读取方法相同，得到的名称和单位也相同（见 [VASP vasprun.xml](../reference/formats/vasprun.md)）。
 
 ## 写出 { #writing }
 
@@ -39,4 +39,4 @@ MDAPY 把每个 OUTCAR 读成一条[轨迹](../structures/trajectory.md)，每�
 
 用这个文件训练之前，请先[检查构型](checks.md)。
 
-<!-- translated from 395dd8c53b11 -->
+<!-- translated from 36e1141b34df -->

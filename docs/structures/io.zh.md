@@ -59,15 +59,18 @@ formats()  # mdapy 能读写的格式
 
 | 名称 | 扩展名 | 读 | 写 | 帧数 | 页面 |
 |---|---|---|---|---|---|
-| `cif` | `.cif` | 是 | 否 | 多帧 | [CIF](../reference/formats/cif.md) |
+| `cif` | `.cif`、`.mcif` | 是 | 是 | 多帧 | [CIF](../reference/formats/cif.md) |
 | `extxyz` | `.xyz`、`.extxyz` | 是 | 是 | 多帧 | [扩展 XYZ](../reference/formats/extxyz.md) |
+| `lammps-binary` | `.bin`、`.lammpsbin` | 是 | 否 | 多帧 | [LAMMPS dump](../reference/formats/lammps-dump.md#binary) |
 | `lammps-data` | `.data`、`.lmp`、文件名 `data.*` | 是 | 是 | 单帧 | [LAMMPS data](../reference/formats/lammps-data.md) |
 | `lammps-dump` | `.dump`、`.lammpstrj`、文件名 `dump.*` | 是 | 是 | 多帧 | [LAMMPS dump](../reference/formats/lammps-dump.md) |
 | `outcar` | `.outcar`、文件名 `OUTCAR*` | 是 | 否 | 多帧 | [VASP OUTCAR](../reference/formats/outcar.md) |
-| `pdb` | `.pdb`、`.ent` | 是 | 否 | 多帧 | [PDB](../reference/formats/pdb.md) |
+| `pdb` | `.pdb`、`.ent` | 是 | 是 | 多帧 | [PDB](../reference/formats/pdb.md) |
 | `pos` | `.pos` | 是 | 是 | 单帧 | [POS 和 ePOS](../reference/formats/pos.md) |
 | `epos` | `.epos` | 是 | 是 | 单帧 | [POS 和 ePOS](../reference/formats/pos.md) |
 | `poscar` | `.vasp`、`.poscar`、文件名 `POSCAR*`、`CONTCAR*` | 是 | 是 | 单帧 | [VASP POSCAR](../reference/formats/poscar.md) |
+| `vasprun` | 文件名 `*vasprun*.xml` | 是 | 否 | 多帧 | [VASP vasprun.xml](../reference/formats/vasprun.md) |
+| `xdatcar` | `.xdatcar`、文件名 `XDATCAR*` | 是 | 否 | 多帧 | [VASP XDATCAR](../reference/formats/xdatcar.md) |
 | `mdapy` | `.mdapy` | 是 | 是 | 多帧 | [MDAPY 文件](../reference/formats/mdapy.md) |
 
 `mdapy.io.detect_format(path)` 返回文件名对应的格式。它会忽略压缩后缀，扩展名也不区分大小写。`data.*` 这样的名称模式，只有在没有扩展名能对上时才起作用。如果没有格式符合这个文件名，或者符合的不止一种，它会抛出 [`UnsupportedFormat`](../reference/api/utilities.md#mdapy.errors.UnsupportedFormat)，这时要给 `read` 或 `write` 传入 `format=`。
@@ -86,6 +89,7 @@ MDAPY 以文本形式读写数值时，会避免舍入误差：
 
 - [POSCAR](../reference/formats/poscar.md) 默认保存分数坐标，所以原子位置的最后几位可能改变。它也不记录盒子的原点。如果原点不为零，这个原点就会丢失，原子位置随盒子一起平移。
 - [LAMMPS dump](../reference/formats/lammps-dump.md) 保存的是倾斜盒子的外边界，盒子矢量和原点要由它算出，最后几位可能改变。
+- [CIF](../reference/formats/cif.md) 和 [PDB](../reference/formats/pdb.md) 文件会把盒子转到各自规定的取向，并丢失原点；PDB 的坐标只保留三位小数。
 - [POS 和 ePOS](../reference/formats/pos.md) 文件保存单精度数，约有 7 位有效数字。
 
 ## 错误 { #errors }
@@ -97,4 +101,4 @@ MDAPY 以文本形式读写数值时，会避免舍入误差：
 | [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter) | 帧不存在，或体系无法按该格式写出。 |
 | `FileNotFoundError` | 文件不存在。 |
 
-<!-- translated from ce4ae2a1c131 -->
+<!-- translated from a31d1ec254da -->

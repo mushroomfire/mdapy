@@ -83,9 +83,29 @@ last.info["timestep"]  # 200
 
 第一帧以 `ITEM: UNITS` 开头。时间步取自 `info["timestep"]`，没有时为 0。只有 `info` 中有 `time` 时，才写出 `ITEM: TIME`。`info` 的其他内容不写出。dump 不保存各列的类型，因此除 `id`、`type`、`mol`、`ix iy iz` 和上面提到的整数列以外，其他数值列读回时都是 `float64`。要保留类型，请使用 [MDAPY 格式](mdapy.md)。
 
+## 二进制 dump { #binary }
+
+文件名以 `.bin` 结尾的 dump，LAMMPS 按二进制写出。MDAPY 把它作为 `lammps-binary` 格式读取，按扩展名 `.bin` 和 `.lammpsbin` 识别；其他文件名需要传入 `format="lammps-binary"`。帧、列和换算与上面的文本 dump 相同，与写出文件的机器采用哪种字节序无关，各进程写出的数据块会合在一起。MDAPY 不写二进制 dump。
+
+<!-- skip-test -->
+```python
+from mdapy.io import read_trajectory
+
+frames = read_trajectory("run.bin", elements=["Cu", "Zr"])
+```
+
+二进制 dump 不保存元素名称：`element` 和 `typelabel` 列保存的是类型编号。MDAPY 把它们读为 `type`，元素由 `elements=` 指定。其他参数是上面的 `units` 和 `elements`，以及 `columns`，即各列的名称，用于旧版本 LAMMPS 写出的、没有保存列名的文件：
+
+<!-- skip-test -->
+```python
+read("old.bin", columns=["id", "type", "x", "y", "z"])
+```
+
+文件在一帧中间结束，或者不是 `atom` 或 `custom` 样式的二进制 dump 时，抛出 [`FileFormatError`](../api/utilities.md#mdapy.errors.FileFormatError)，并指出这一帧从哪个字节开始。
+
 ## 错误 { #errors }
 
-- 读取二进制 dump，或者 `local`、`grid`、`cfg`、`yaml` 或 `xyz` 样式的 dump 时，`read` 会抛出 [`UnsupportedFormat`](../api/utilities.md#mdapy.errors.UnsupportedFormat)，并指出是哪种样式。`xyz` 样式的 dump 就是普通的 XYZ 文件：如果用 `dump_modify element` 写入了化学符号，而不是类型的编号，就可以用 `format="extxyz"` 读取（见[扩展 XYZ](extxyz.md)）。
+- 把二进制 dump 当作文本 dump 读取，或者读取 `local`、`grid`、`cfg`、`yaml` 或 `xyz` 样式的 dump 时，`read` 会抛出 [`UnsupportedFormat`](../api/utilities.md#mdapy.errors.UnsupportedFormat)，并指出是哪种样式。`xyz` 样式的 dump 就是普通的 XYZ 文件：如果用 `dump_modify element` 写入了化学符号，而不是类型的编号，就可以用 `format="extxyz"` 读取（见[扩展 XYZ](extxyz.md)）。
 - dump 使用 metal 和 real 以外的单位制时，`read` 会抛出 `UnsupportedFormat`。加上 `units="metal"` 就能读取，但数值不作任何换算。
 - 要写出的列是文本，又不是 `element` 或 `type_label` 时，`write` 会抛出 `UnsupportedFormat`。有缺失值，或者列名中有空格时，会抛出 [`InvalidParameter`](../api/utilities.md#mdapy.errors.InvalidParameter)。
 
@@ -97,4 +117,4 @@ last.info["timestep"]  # 200
   <https://docs.lammps.org/read_dump.html>
 - LAMMPS 中的三斜盒子：<https://docs.lammps.org/Howto_triclinic.html>
 
-<!-- translated from 8b19c64f995d -->
+<!-- translated from c08fa5b0dcae -->

@@ -1447,6 +1447,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ultrasoft-pseudopotentials-and-paw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        超软赝势和 PAW
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cost" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2402,6 +2413,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ultrasoft-pseudopotentials-and-paw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        超软赝势和 PAW
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cost" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2683,6 +2705,48 @@
 <p>给定动量下的损失函数满足一个求和规则：以能量为权重对它积分，得到电子数。<code>f_sum</code> 就是这个数，由跃迁直接求和得到，不受 <code>energies</code> 范围有限的影响。它不等于价电子数，因为赝势对电子的作用取决于电子的角动量，而这个简单的规则只对没有这种依赖的势成立。铝有 3 个价电子，<code>f_sum</code> 为 2.95。采用下文的 11 个电子时，它是 16.3。这是赝势的性质，<a href="../verification/#energy-loss-at-finite-momentum">不是求和的误差</a>。所以不要为了让 <code>f_sum</code> 等于电子数而缩放谱线。</p>
 <h3 id="semicore-electrons">半芯电子<a class="headerlink" href="#semicore-electrons" title="Permanent link">&para;</a></h3>
 <p>价态以下的满壳层可以极化，会屏蔽电子的振荡。因此，即使峰的能量远低于激发这些电子所需的能量，它们也能使峰移动。铝在 0.78 1/Å 处，网格为 12 时，把 2s 和 2p 电子算作价电子的赝势（SG15 的 <code>Al_ONCV_PBE-1.0.upf</code>）给出的等离激元在 16.34 eV，而 3 个电子的赝势给出 16.79 eV，前者的峰高也低 17 %。两个赝势来自不同的赝势库，所以这个差别可能有一部分另有原因。如果要以优于半个 eV 的精度与实验比较，请先与包含半芯态的赝势比较。</p>
+<h2 id="ultrasoft-pseudopotentials-and-paw">超软赝势和 PAW<a class="headerlink" href="#ultrasoft-pseudopotentials-and-paw" title="Permanent link">&para;</a></h2>
+<p><code>energy_loss</code> 也接受超软赝势和 PAW 数据集，设置相同，对基态足够的 <code>encut</code> 在这里也足够。下表是铝在 0.78 1/Å 处、网格为 12 时的等离激元，三个赝势都有 3 个价电子：</p>
+<table>
+<thead>
+<tr>
+<th>赝势</th>
+<th style="text-align: right;"><code>encut</code></th>
+<th style="text-align: right;">能量</th>
+<th style="text-align: right;">峰高</th>
+<th style="text-align: right;"><code>f_sum</code></th>
+<th style="text-align: right;">在 V100 上的时间</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模守恒，PseudoDojo</td>
+<td style="text-align: right;">408 eV</td>
+<td style="text-align: right;">16.80 eV</td>
+<td style="text-align: right;">8.57</td>
+<td style="text-align: right;">2.95</td>
+<td style="text-align: right;">1.6 s</td>
+</tr>
+<tr>
+<td>超软，pslibrary</td>
+<td style="text-align: right;">408 eV</td>
+<td style="text-align: right;">16.76 eV</td>
+<td style="text-align: right;">8.25</td>
+<td style="text-align: right;">3.01</td>
+<td style="text-align: right;">2.8 s</td>
+</tr>
+<tr>
+<td>PAW，pslibrary</td>
+<td style="text-align: right;">408 eV</td>
+<td style="text-align: right;">16.77 eV</td>
+<td style="text-align: right;">8.25</td>
+<td style="text-align: right;">3.01</td>
+<td style="text-align: right;">5.6 s</td>
+</tr>
+</tbody>
+</table>
+<p>不同赝势库之间有这样的小差别是正常的。对包含半芯态的镍，在 10 到 50 eV 之间，采用超软赝势或 PAW 数据集得到的损失最多比模守恒赝势的高 6 %。<code>f_sum</code> 的差别可以大得多，<a href="#the-sum-rule">原因见上文</a>。这里的镍有 18 个电子，这个数在模守恒赝势下是 20.0，在超软赝势下是 12.4，在 PAW 下是 15.0。</p>
+<p>动量较大时请优先选择 PAW。超软赝势文件用更平滑的电荷代替原子核附近的电荷，由此产生的误差随动量的平方增长，而 PAW 数据集包含真实的电荷。对铝，两者的峰高在 1.94 1/Å 处仍相差不到 0.3 %。</p>
 <h2 id="cost">花费<a class="headerlink" href="#cost" title="Permanent link">&para;</a></h2>
 <p>MDAPY 对所有动量只计算一次网格上的全部能带，再对每个动量把跃迁加起来。铝采用 400 eV 的 <code>encut</code> 时需要：</p>
 <table>
@@ -2719,11 +2783,10 @@
 </tr>
 </tbody>
 </table>
-<p>硅采用 400 eV 的 <code>encut</code>、网格为 12 时，三个动量在一块 V100 上需要 17 s。能带的时间随原子数的三次方增长，跃迁的时间随四次方增长，所以这个方法适合小晶胞。如果晶胞放不进 GPU 的显存，<code>energy_loss</code> 会在开始之前报错。计算器带有 <a href="../gpus/#many-gpus"><code>comm</code></a> 时，各进程分担波矢。</p>
+<p>硅采用 400 eV 的 <code>encut</code>、网格为 12 时，三个动量在一块 V100 上需要 17 s。能带的时间随原子数的三次方增长，跃迁的时间随四次方增长，所以这个方法适合小晶胞。如果晶胞放不进 GPU 的显存，<code>energy_loss</code> 会在开始之前报错。计算器带有 <a href="../gpus/#many-gpus"><code>comm</code></a> 时，各进程分担波矢。采用 PAW 和 <code>kernel="adiabatic"</code> 时，每次调用都先计算原子内部的电子怎样相互响应，铝需要 4 s，考虑自旋的铁需要 9 s，与动量的个数无关，所以请在一次调用中给出所有动量。</p>
 <h2 id="what-it-works-with">适用范围<a class="headerlink" href="#what-it-works-with" title="Permanent link">&para;</a></h2>
-<p><code>energy_loss</code> 适用于绝缘体和金属，不考虑自旋或采用共线自旋，使用模守恒赝势和 LDA 或 GGA 泛函。以下情况尚不支持，会在计算之前抛出 <code>InvalidParameter</code>：</p>
+<p><code>energy_loss</code> 适用于绝缘体和金属，不考虑自旋或采用共线自旋，使用模守恒赝势、超软赝势或 PAW 数据集，以及 LDA 或 GGA 泛函。以下情况尚不支持，会在计算之前抛出 <code>InvalidParameter</code>：</p>
 <ul>
-<li>超软赝势和 PAW 数据集；</li>
 <li>旋量，即非共线的 <code>magmoms</code>、<code>spin_orbit</code> 或 <code>spin_spiral</code>；</li>
 <li>r2SCAN、HSE06、DFT+U（<code>hubbard</code>）和依赖电子温度的泛函；</li>
 <li><code>constrain_moments</code>、<code>total_magnetization</code>、<code>excitation</code>、<code>charge</code> 和 <code>dipole_correction</code>。</li>
@@ -2758,6 +2821,10 @@
 <td><code>InvalidParameter</code></td>
 <td><a href="#what-it-works-with">不支持</a>的设置，或晶胞放不进显存</td>
 </tr>
+<tr>
+<td><code>InvalidParameter</code></td>
+<td>超软赝势或 PAW 数据集的重叠矩阵对 <code>encut</code> 以内的全部平面波不是正定的。请换一个 <code>encut</code> 或赝势</td>
+</tr>
 </tbody>
 </table>
 <p>如果网格对展宽来说太稀，或动量小于两个网格间距，会发出 <code>UserWarning</code>。</p>
@@ -2781,6 +2848,12 @@ K_{\mathbf G\mathbf G'} = \frac{4\pi}{|\mathbf q + \mathbf G|^2}\,\delta_{\mathb
 \frac{1}{\varepsilon(\mathbf q, \omega)} = 1 + \frac{4\pi}{q^2}\, \chi_{00} .
 \]</div>
 <p><span class="arithmatex">\(f^{xc}\)</span> 是基态交换关联势对密度的导数，采用 <code>kernel="rpa"</code> 时为零。对 GGA，它也包含对密度梯度的导数。考虑两个自旋时，<span class="arithmatex">\(\chi^0\)</span> 对每个自旋各有一块，<span class="arithmatex">\(K\)</span> 把它们联系起来，<span class="arithmatex">\(\chi_{00}\)</span> 是两者之和。</p>
+<p>采用超软赝势或 PAW 时，能带按赝势的重叠算符 <span class="arithmatex">\(S\)</span> 正交归一，<span class="arithmatex">\(\rho_{nn'}(\mathbf G)\)</span> 还要加上位于 <span class="arithmatex">\(\boldsymbol\tau\)</span> 的每个原子的缀加电荷 <span class="arithmatex">\(Q_{ab}\)</span>，</p>
+<div class="arithmatex">\[
+\sum_{ab} \langle n\mathbf k|\beta_a\rangle \langle\beta_b|n'\,\mathbf k + \mathbf q\rangle
+\int Q_{ab}(\mathbf r - \boldsymbol\tau)\, e^{-i(\mathbf q + \mathbf G)\cdot\mathbf r}\, d\mathbf r ,
+\]</div>
+<p>其中 <span class="arithmatex">\(\beta_a\)</span> 是该原子的投影函数。采用 PAW 时，<span class="arithmatex">\(K\)</span> 还通过单中心能量的二阶导数联系每个原子的乘积 <span class="arithmatex">\(\langle n|\beta_a\rangle\langle\beta_b|n'\rangle\)</span>。在 <span class="arithmatex">\(\chi_{00}\)</span> 中，全电子分波的乘积取代 <span class="arithmatex">\(Q_{ab}\)</span>，因为探针遇到的是真实的电荷。</p>
 <p>与 <a href="../../reference/references/#yan2011">Yan 等 (2011)</a> 一样，MDAPY 只对跃迁求和一次，按能量排列，再由这个谱得到所有频率。每个跃迁分给两个相邻的能量点，点的间距为展宽的二十分之一，这样跃迁的强度和能量都保持不变。</p>
 <p>电子温度为 <span class="arithmatex">\(T\)</span> 时晶胞的动态结构因子，以及求和规则中的电子数为</p>
 <div class="arithmatex">\[
@@ -2796,7 +2869,7 @@ N = \frac{\Omega}{2\pi^2} \int_0^\infty \omega\, \left[-\mathrm{Im}\, \varepsilo
 \frac{d^2\sigma}{d\Theta\, d\omega} = r_0^2\, (\mathbf e\cdot\mathbf e')^2\, \frac{\omega_2}{\omega_1}\, S(\mathbf q, \omega) ,
 \]</div>
 <p>其中 <span class="arithmatex">\(\Theta\)</span> 是立体角，<span class="arithmatex">\(k\)</span> 和 <span class="arithmatex">\(k'\)</span> 是电子损失能量前后的波矢，<span class="arithmatex">\(r_0\)</span> 是经典电子半径，<span class="arithmatex">\(\mathbf e\)</span>、<span class="arithmatex">\(\mathbf e'\)</span> 和 <span class="arithmatex">\(\omega_1\)</span>、<span class="arithmatex">\(\omega_2\)</span> 是光子的偏振和频率。MDAPY 不计算截面。</p>
-<!-- translated from 15a4c5df5167 -->
+<!-- translated from dc29c6d3370f -->
 
 
 

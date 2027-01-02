@@ -1445,6 +1445,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ultrasoft-pseudopotentials-and-paw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ultrasoft pseudopotentials and PAW
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cost" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2400,6 +2411,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ultrasoft-pseudopotentials-and-paw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ultrasoft pseudopotentials and PAW
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cost" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2733,6 +2755,55 @@ electrons in the valence, <code>Al_ONCV_PBE-1.0.upf</code> of SG15, gives a plas
 with 3 electrons 16.79 eV. The peak is also 17 % lower. The two pseudopotentials come from different
 sets, so part of the difference may have another origin. Compare with a pseudopotential that
 contains the semicore states before you compare with an experiment to better than half an eV.</p>
+<h2 id="ultrasoft-pseudopotentials-and-paw">Ultrasoft pseudopotentials and PAW<a class="headerlink" href="#ultrasoft-pseudopotentials-and-paw" title="Permanent link">&para;</a></h2>
+<p><code>energy_loss</code> takes ultrasoft pseudopotentials and PAW datasets with the same settings, and the <code>encut</code> of
+their ground state is enough. This is the plasmon of aluminum at 0.78 1/Å with a mesh of 12 and three
+pseudopotentials with 3 valence electrons:</p>
+<table>
+<thead>
+<tr>
+<th>Pseudopotential</th>
+<th style="text-align: right;"><code>encut</code></th>
+<th style="text-align: right;">energy</th>
+<th style="text-align: right;">height</th>
+<th style="text-align: right;"><code>f_sum</code></th>
+<th style="text-align: right;">time on a V100</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>norm-conserving, PseudoDojo</td>
+<td style="text-align: right;">408 eV</td>
+<td style="text-align: right;">16.80 eV</td>
+<td style="text-align: right;">8.57</td>
+<td style="text-align: right;">2.95</td>
+<td style="text-align: right;">1.6 s</td>
+</tr>
+<tr>
+<td>ultrasoft, pslibrary</td>
+<td style="text-align: right;">408 eV</td>
+<td style="text-align: right;">16.76 eV</td>
+<td style="text-align: right;">8.25</td>
+<td style="text-align: right;">3.01</td>
+<td style="text-align: right;">2.8 s</td>
+</tr>
+<tr>
+<td>PAW, pslibrary</td>
+<td style="text-align: right;">408 eV</td>
+<td style="text-align: right;">16.77 eV</td>
+<td style="text-align: right;">8.25</td>
+<td style="text-align: right;">3.01</td>
+<td style="text-align: right;">5.6 s</td>
+</tr>
+</tbody>
+</table>
+<p>Small differences between two sets like these are normal. For nickel with semicore states, the loss with an
+ultrasoft pseudopotential or a PAW dataset is up to 6 % higher than with a norm-conserving one between 10 and 50 eV.
+<code>f_sum</code> can differ much more, <a href="#the-sum-rule">as explained above</a>. For this nickel with 18 electrons it is 20.0 with the
+norm-conserving pseudopotential, 12.4 with the ultrasoft one and 15.0 with PAW.</p>
+<p>At large momenta, prefer PAW. An ultrasoft file replaces the charge near the nucleus by a smoother one, and
+the error of this grows with the square of the momentum. A PAW dataset contains the real charge. For aluminum, the
+peaks of the two still agree within 0.3 % at 1.94 1/Å.</p>
 <h2 id="cost">Cost<a class="headerlink" href="#cost" title="Permanent link">&para;</a></h2>
 <p>MDAPY computes all bands on the mesh once for all momenta, and then adds up the transitions for each
 momentum. Aluminum with an <code>encut</code> of 400 eV takes:</p>
@@ -2774,13 +2845,14 @@ momentum. Aluminum with an <code>encut</code> of 400 eV takes:</p>
 The time of the bands grows with the third power of the number of atoms and that of the
 transitions with the fourth, so this is a method for small cells. If a cell does not fit in the memory of the GPU,
 <code>energy_loss</code> says so before it starts. With a calculator that has a
-<a href="../gpus/#many-gpus"><code>comm</code></a>, the processes share the wave vectors.</p>
+<a href="../gpus/#many-gpus"><code>comm</code></a>, the processes share the wave vectors. With PAW and <code>kernel="adiabatic"</code>, every
+call first computes how the electrons respond to each other inside the atoms. This takes 4 s for aluminum and 9 s for
+iron with spin, however many momenta there are, so ask for all momenta in one call.</p>
 <h2 id="what-it-works-with">What it works with<a class="headerlink" href="#what-it-works-with" title="Permanent link">&para;</a></h2>
 <p><code>energy_loss</code> works for insulators and metals, without spin or with collinear spins, with
-norm-conserving pseudopotentials and LDA or GGA functionals. The following are not supported yet
+norm-conserving and ultrasoft pseudopotentials and PAW datasets, and with LDA or GGA functionals. The following are not supported yet
 and raise an <code>InvalidParameter</code> before anything is computed:</p>
 <ul>
-<li>ultrasoft pseudopotentials and PAW datasets;</li>
 <li>spinors, that is noncollinear <code>magmoms</code>, <code>spin_orbit</code> or <code>spin_spiral</code>;</li>
 <li>r2SCAN, HSE06, DFT+U (<code>hubbard</code>) and a functional of the electron temperature;</li>
 <li><code>constrain_moments</code>, <code>total_magnetization</code>, <code>excitation</code>, <code>charge</code> and <code>dipole_correction</code>.</li>
@@ -2816,6 +2888,10 @@ times, or losses at a surface.</p>
 <td><code>InvalidParameter</code></td>
 <td>a setting that is <a href="#what-it-works-with">not supported</a>, or a cell that does not fit in the memory</td>
 </tr>
+<tr>
+<td><code>InvalidParameter</code></td>
+<td>the overlap of an ultrasoft pseudopotential or PAW dataset is not positive for all plane waves of <code>encut</code>. Use another <code>encut</code> or pseudopotential</td>
+</tr>
 </tbody>
 </table>
 <p>A <code>UserWarning</code> says that the mesh is too coarse for the broadening, or for a momentum shorter than
@@ -2845,6 +2921,15 @@ K_{\mathbf G\mathbf G'} = \frac{4\pi}{|\mathbf q + \mathbf G|^2}\,\delta_{\mathb
 <p><span class="arithmatex">\(f^{xc}\)</span> is the derivative of the exchange-correlation potential with respect to the density in the
 ground state, and zero with <code>kernel="rpa"</code>. For a GGA it contains the derivatives with respect to the gradient too. With two
 spins, <span class="arithmatex">\(\chi^0\)</span> has a block for each spin, <span class="arithmatex">\(K\)</span> connects them, and <span class="arithmatex">\(\chi_{00}\)</span> is the sum over both.</p>
+<p>With an ultrasoft pseudopotential or PAW, the bands are orthonormal with the overlap <span class="arithmatex">\(S\)</span> of the
+pseudopotential, and <span class="arithmatex">\(\rho_{nn'}(\mathbf G)\)</span> has the augmentation charges <span class="arithmatex">\(Q_{ab}\)</span> of each atom at <span class="arithmatex">\(\boldsymbol\tau\)</span> in addition,</p>
+<div class="arithmatex">\[
+\sum_{ab} \langle n\mathbf k|\beta_a\rangle \langle\beta_b|n'\,\mathbf k + \mathbf q\rangle
+\int Q_{ab}(\mathbf r - \boldsymbol\tau)\, e^{-i(\mathbf q + \mathbf G)\cdot\mathbf r}\, d\mathbf r ,
+\]</div>
+<p>with the projectors <span class="arithmatex">\(\beta_a\)</span> of the atom. With PAW, <span class="arithmatex">\(K\)</span> also connects the products
+<span class="arithmatex">\(\langle n|\beta_a\rangle\langle\beta_b|n'\rangle\)</span> of each atom, by the second derivative of the
+one-center energy. In <span class="arithmatex">\(\chi_{00}\)</span> the products of the all-electron partial waves replace <span class="arithmatex">\(Q_{ab}\)</span>, because the probe meets the real charge.</p>
 <p>MDAPY sums the transitions once, sorted by their energy, and obtains all frequencies from this spectrum, as
 <a href="../../reference/references/#yan2011">Yan et al. (2011)</a> do. Each transition is divided between two
 neighboring energies, a twentieth of the broadening apart, so that its strength and its

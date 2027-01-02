@@ -5,8 +5,9 @@
 
 """Transport: the lattice thermal conductivity from three-phonon scattering,
 and from molecular dynamics by the Green-Kubo relation, HNEMD and NEMD; the rate
-of a thermally activated event in harmonic transition state theory; the
-viscosity of a liquid by the Green-Kubo relations.
+of a thermally activated event in harmonic transition state theory, and from the
+free energy along its path at a temperature; the viscosity of a liquid by the
+Green-Kubo relations.
 
 >>> from mdapy.properties.transport import thermal_conductivity
 """
@@ -14,6 +15,10 @@ viscosity of a liquid by the Green-Kubo relations.
 from mdapy.properties._conductivity import (
     ThermalConductivity,
     thermal_conductivity,
+)
+from mdapy.properties._free_energy_barrier import (
+    FreeEnergyBarrier,
+    free_energy_barrier,
 )
 from mdapy.properties._green_kubo import (
     GreenKubo,
@@ -36,12 +41,14 @@ from mdapy.properties._viscosity import (
 )
 
 __all__ = [
+    "FreeEnergyBarrier",
     "GreenKubo",
     "HNEMD",
     "NEMD",
     "ThermalConductivity",
     "VineyardResult",
     "Viscosity",
+    "free_energy_barrier",
     "green_kubo",
     "green_kubo_from_flux",
     "hnemd",

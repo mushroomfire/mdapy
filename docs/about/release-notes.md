@@ -422,6 +422,10 @@
   computes the photons in each pixel and the profile against the angle. `DetectorAngles` tells where
   each pixel looks. A picture of 1024 × 1024 pixels of ten million atoms takes 10 s with a V100 and
   0.5 GB of its memory.
+- New: [free energy barriers](../simulation/free-energy-barriers.md). `free_energy_barrier` in
+  `mdapy.properties.transport` computes the free energy along a path of `neb` at a temperature and the
+  rate of the event, such as the jump of a vacancy in a hot crystal, with the expansion of the crystal,
+  everything anharmonic and the crossings that turn back. It returns a `FreeEnergyBarrier`.
 - Building from source needs a compiler with C++20 instead of C++17: GCC 11 or newer, Clang, or the
   MSVC of Visual Studio 2022.
 

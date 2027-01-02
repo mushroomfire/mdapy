@@ -41,3 +41,7 @@
 ::: mdapy.properties.transport.vineyard_rate
 
 ::: mdapy.properties.transport.VineyardResult
+
+::: mdapy.properties.transport.free_energy_barrier
+
+::: mdapy.properties.transport.FreeEnergyBarrier

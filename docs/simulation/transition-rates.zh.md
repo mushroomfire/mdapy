@@ -2,6 +2,8 @@
 
 在给定温度下，空位或溶质原子多久跳一次？`mdapy.properties.transport.vineyard_rate(initial, saddle, calculator)` 用简谐过渡态理论计算这类热激活事件的速率。它需要初态和鞍点，鞍点可以用 [`neb`](neb.md) 或 [`dimer`](dimer.md) 找到。根据这两个状态，它算出势垒，以及两个状态各自的简正模式。
 
+温度高时，晶体膨胀，振动也不再是简谐的，这时用 [`free_energy_barrier`](free-energy-barriers.md)。
+
 下面以钨里的一个空位为例，它跳到相邻的位置：
 
 ```python
@@ -64,6 +66,8 @@ with plot.style():
 
 二阶导数由力的中心差分得到。两个状态中，每个原子都要计算六次力。晶胞里的原子全部参与计算。
 
+如果势函数的力在截断半径处有跳变，而恰好有一个近邻壳层在那里，尝试频率就与 `displacement` 有关。fcc 金属的 `EAM.zhou` 就是这样：对铜中的空位，位移不超过 0.005 Å 时是 3.1 到 3.3 THz，从 0.04 Å 起是 4.2 到 4.3 THz，后者才是真实温度下的值。可以用两个位移比较一下，如果结果不同，就取与原子振动幅度相当的位移。
+
 ## 结果 { #results }
 
 `vineyard_rate` 返回一个 `VineyardResult`。
@@ -107,4 +111,4 @@ $$
 !!! quote "请引用"
     [Vineyard (1957)](../reference/references.md#vineyard1957)。
 
-<!-- translated from a9ee851c5de4 -->
+<!-- translated from 994adc3f69bc -->

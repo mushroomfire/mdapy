@@ -110,6 +110,7 @@ MDAPY 有自己的分子动力学（MD）引擎，它是为材料写的，适用
 - **[最小能量路径](neb.md)** 用微动弹性带（NEB）方法寻找两个状态之间的路径和势垒。`neb` · *CPU · 力在 GPU 上*
 - **[从单个状态寻找鞍点](dimer.md)** 不知道末态时，用二聚体方法寻找鞍点。`dimer` · *CPU · 力在 GPU 上*
 - **[由过渡态理论计算速率](transition-rates.md)** 由势垒和原子的振动计算事件多久发生一次。`vineyard_rate`
+- **[自由能势垒](free-energy-barriers.md)** 计算高温下沿路径的自由能和事件的速率，包含全部非简谐效应。`free_energy_barrier` · *CPU · 力在 GPU 上*
 
 </div>
 
@@ -266,4 +267,4 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 
 `md.thermo` 是一张 polars 表，每次记录占一行。`md.frames`、`md.iterate` 和 `md.system` 返回 `System` 对象，和从文件读入的结构一样，可以用于所有[分析](../analysis/index.md)和[画图](../analysis/visualization/rendering.md)。有三个例子演示了完整的研究：[铜团簇熔化](../examples/cluster-melting.md)、[钨和 MoNbTaVW 的辐照损伤](../examples/radiation-cascade.md)以及[铜的冲击与层裂](../examples/shock.md)。
 
-<!-- translated from 2ef3828a9e63 -->
+<!-- translated from 4dcee4d44cf9 -->

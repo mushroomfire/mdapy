@@ -144,6 +144,9 @@ All of these compute on the processor and, with `device="cuda"`, on the GPU.
   when you do not know the final state. `dimer` · *processor · forces on the GPU*
 - **[Rates from transition state theory](transition-rates.md)** Compute how often an event
   happens from its barrier and the vibrations. `vineyard_rate`
+- **[Free energy barriers](free-energy-barriers.md)** Compute the free energy along a path and the
+  rate of the event at high temperature, with everything anharmonic. `free_energy_barrier` ·
+  *processor · forces on the GPU*
 
 </div>
 

@@ -6,6 +6,9 @@ such a thermally activated event in harmonic transition state theory. It needs t
 state and the saddle point, which you find with [`neb`](neb.md) or [`dimer`](dimer.md). From
 these it computes the barrier and the normal modes of both states.
 
+At high temperature, where the crystal expands and the vibrations are no longer harmonic, use
+[`free_energy_barrier`](free-energy-barriers.md).
+
 The example is a vacancy in tungsten that jumps to a neighboring site:
 
 ```python
@@ -69,6 +72,12 @@ with plot.style():
 
 The second derivatives come from central differences of the forces. This takes six
 computations of the forces for each atom, in both states. All atoms of the cell take part.
+
+If the forces of a potential jump at its cutoff and a shell of neighbors lies there, the attempt
+frequency depends on `displacement`. This happens with `EAM.zhou` for fcc metals: for a vacancy in
+copper it is 3.1 to 3.3 THz with displacements up to 0.005 Å and 4.2 to 4.3 THz from 0.04 Å on, which
+is the value at real temperatures. Compare two displacements, and take one as large as the
+vibrations if they disagree.
 
 ## Results
 

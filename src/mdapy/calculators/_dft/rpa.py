@@ -597,11 +597,13 @@ def energy(
 
 
 def _check_memory(
-    gpu: Any, volume: float, cutoff: float, largest: float, points: int, count: int
-) -> None:
-    """Refuses a system whose bands and response do not fit the GPU."""
+    gpu: Any, volume: float, cutoff: float, largest: float, points: int, count: int,
+    extra: int = 0,
+) -> None:  # fmt: skip
+    """Refuses a system whose bands and response, with extra rows beside its
+    components, do not fit the GPU."""
     waves = volume * (2 * cutoff) ** 1.5 / (6 * math.pi**2)
-    response = volume * (2 * largest) ** 1.5 / (6 * math.pi**2)
+    response = volume * (2 * largest) ** 1.5 / (6 * math.pi**2) + extra
     need = 16.0 * (waves**2 * (points + 4) + response**2 * (count + 2)) + 2e9
     memory = gpu.memory()
     free = memory["free"] + memory["reserved"] - memory["in_use"]

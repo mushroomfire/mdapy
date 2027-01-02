@@ -30,6 +30,8 @@
 | 掩码（mask） | (N,) bool，选区中的原子为 true；`System.where` 给出条件的掩码，分析接受它作为 `atoms`。 |
 | 重叠原子（overlapping atoms） | 与另一原子的距离小于给定值的原子，例如原子的重复副本，或结构拼接处发生冲突的原子；`find_overlapping` 把它们选出来。 |
 | 正交胞（orthogonal cell） | 同一晶体的一个盒子，其晶格矢量分别沿 x、y、z 方向：每个方向取沿该方向的、原盒子晶格矢量的最短组合；由 `orthogonal_cell` 生成。 |
+| Wulff 形状（Wulff shape） | 体积一定时表面能最低的形状：每个面到中心的距离与它的表面能成正比；`WulffShape`。详见[纳米颗粒与纳米线](../structures/build/nanoparticles.md)。 |
+| Mackay 二十面体（Mackay icosahedron） | 一个原子外面套上若干完整的二十面体壳层，原子数 13、55、147、…；`build_icosahedron`。 |
 | 原胞（primitive cell） | 晶体最小的周期性晶胞，由 `primitive_cell` 得到 |
 | 副本（copy） | `replicate` 并排放置的体系之一；(n<sub>a</sub>, n<sub>b</sub>, n<sub>c</sub>) 中第 (i, j, l) 个副本的编号为 i + n<sub>a</sub>(j + n<sub>b</sub> l)。 |
 | 合并体系（combined system） | 把两个体系的原子合在一个体系中，使用第一个体系的盒子，由 `combine` 生成；OVITO 称之为合并数据集。 |
@@ -695,4 +697,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from f57b69f984b0 -->
+<!-- translated from 8edc4ec0c42b -->

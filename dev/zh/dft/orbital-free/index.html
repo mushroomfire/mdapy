@@ -2464,6 +2464,11 @@
 <td>不支持</td>
 </tr>
 <tr>
+<td><code>"ext-wt"</code></td>
+<td>Sun 和 Chen 的泛函：形式与 <code>"wt"</code> 相同，但参考密度由电子密度自己决定</td>
+<td>不支持</td>
+</tr>
+<tr>
 <td><code>"wgc"</code></td>
 <td>Wang、Govind 和 Carter 的非局域泛函，线性响应相同，积分核随密度变化</td>
 <td>不支持</td>
@@ -2507,6 +2512,13 @@
 <td style="text-align: right;">2.73</td>
 </tr>
 <tr>
+<td><code>"ext-wt"</code></td>
+<td style="text-align: right;">3.988</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">1.42</td>
+<td style="text-align: right;">2.66</td>
+</tr>
+<tr>
 <td><code>"wgc"</code></td>
 <td style="text-align: right;">3.969</td>
 <td style="text-align: right;">81</td>
@@ -2536,6 +2548,7 @@
 <th>力的均方根误差 (eV/Å)</th>
 <th style="text-align: right;">Kohn-Sham 的力</th>
 <th style="text-align: right;"><code>"wt"</code></th>
+<th style="text-align: right;"><code>"ext-wt"</code></th>
 <th style="text-align: right;"><code>"wgc"</code></th>
 <th style="text-align: right;"><code>"lkt"</code></th>
 <th style="text-align: right;"><code>"tf-vw"</code></th>
@@ -2546,6 +2559,7 @@
 <td>晶体，32 个原子，沿每个轴随机位移 0.1 Å</td>
 <td style="text-align: right;">0.45</td>
 <td style="text-align: right;">0.04</td>
+<td style="text-align: right;">0.03</td>
 <td style="text-align: right;">0.04</td>
 <td style="text-align: right;">0.30</td>
 <td style="text-align: right;">0.57</td>
@@ -2554,6 +2568,7 @@
 <td>随机位移 0.2 Å</td>
 <td style="text-align: right;">1.17</td>
 <td style="text-align: right;">0.13</td>
+<td style="text-align: right;">0.09</td>
 <td style="text-align: right;">0.18</td>
 <td style="text-align: right;">0.57</td>
 <td style="text-align: right;">1.09</td>
@@ -2562,6 +2577,7 @@
 <td>随机位移 0.3 Å</td>
 <td style="text-align: right;">2.44</td>
 <td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0.16</td>
 <td style="text-align: right;">0.57</td>
 <td style="text-align: right;">0.80</td>
 <td style="text-align: right;">1.52</td>
@@ -2570,21 +2586,23 @@
 <td>1000 K 的液体，64 个原子，五个构型</td>
 <td style="text-align: right;">0.64</td>
 <td style="text-align: right;">0.12</td>
+<td style="text-align: right;">0.12</td>
 <td style="text-align: right;">0.21</td>
 <td style="text-align: right;">0.43</td>
 <td style="text-align: right;">0.76</td>
 </tr>
 </tbody>
 </table>
-<p><em>液体的构型取自用 <code>"wt"</code> 做的模拟，其 Kohn-Sham 力用 600 eV 和 3 × 3 × 2 的 k 点网格计算。五个构型的平均压强，Kohn-Sham 为 −3.0 GPa，<code>"wt"</code> 为 −3.2，<code>"wgc"</code> 为 −2.5，<code>"lkt"</code> 为 −1.5，<code>"tf-vw"</code> 为 −3.6。</em></p>
+<p><em>液体的构型取自用 <code>"wt"</code> 做的模拟，其 Kohn-Sham 力用 600 eV 和 3 × 3 × 2 的 k 点网格计算。五个构型的平均压强，Kohn-Sham 为 −3.0 GPa，<code>"wt"</code> 为 −3.2，<code>"ext-wt"</code> 为 −3.6，<code>"wgc"</code> 为 −2.5，<code>"lkt"</code> 为 −1.5，<code>"tf-vw"</code> 为 −3.6。</em></p>
 <p>从这些数值可以看出：</p>
 <ul>
 <li><strong><code>"wt"</code> 能描述密度接近正常值的块体铝。</strong>它的力在晶体中误差约为十分之一，在液体中约为五分之一，而且液体中的力偏小 11 %。研究固态和液态铝的结构和动力学，请用它。</li>
+<li><strong>物质膨胀或晶胞中有真空时，请用 <code>"ext-wt"</code></strong>，因为它不需要<a href="#vacuum-and-the-reference-density">参考密度</a>。对块体铝，它与 <code>"wt"</code> 接近：随机位移的晶体中，力的误差小四分之一到三分之一，液体中两者相同；晶格常数和空位能略差一些，表面能偏差同样大。</li>
 <li><strong><code>"wgc"</code> 最适合静止的晶体</strong>，包括其中的空位和表面。但是原子靠近时它<a href="#where-wgc-fails">没有最低能量</a>，所以不能用于液体或高温晶体。</li>
 <li><strong><code>"lkt"</code> 不适合冷的铝</strong>，力的误差达到三分之一到三分之二。<a href="#electrons-at-a-temperature">电子温度高</a>时它才有用。</li>
 <li><strong><code>"tf-vw"</code> 的误差与力本身差不多大。</strong>它是最简单的模型，可以用来对照和教学。</li>
 <li><strong>只有 <code>"wgc"</code> 的表面能和空位能接近 Kohn-Sham 的结果。</strong>其他泛函都偏高，接近两倍或者更多。</li>
-<li><strong>物质膨胀时 <code>"wt"</code> 是错的</strong>，只要参考密度取平均密度。a = 8 Å 时，它算出的铝的能量是每个原子 −59.4 eV，比晶体还低。下一节说明怎么办。</li>
+<li><strong>物质膨胀时 <code>"wt"</code> 是错的</strong>，只要参考密度取平均密度。a = 8 Å 时，它算出的铝的能量是每个原子 −59.4 eV，比晶体还低。解决办法见<a href="#vacuum-and-the-reference-density">真空与参考密度</a>。</li>
 </ul>
 <h2 id="where-wgc-fails"><code>"wgc"</code> 在哪里失效<a class="headerlink" href="#where-wgc-fails" title="Permanent link">&para;</a></h2>
 <p><code>"wgc"</code> 的积分核依赖密度，计算时在参考密度附近展开。密度远高于参考密度时，这个展开式的能量会无限下降，也就找不到基态。密度一旦超过参考密度的 30 倍，<code>OrbitalFreeDFT</code> 就会报错并停止。</p>
@@ -2619,19 +2637,77 @@
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="mf">600.0</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="s2">"al.lda.lps"</span><span class="p">},</span> <span class="n">reference_density</span><span class="o">=</span><span class="mi">12</span> <span class="o">/</span> <span class="mf">3.985</span><span class="o">**</span><span class="mi">3</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">)</span>
 </code></pre></div>
-<p>千分之一这个界限是针对铝选的。晶胞拉得很长时，还没有到这个界限，结果就可能已经错了。盒子沿某个矢量不是周期性的时候，沿这个方向至少要留出 10 Å 的空间，与 <a href="../dft/"><code>DFT</code></a> 相同。<code>"lkt"</code> 和 <code>"tf-vw"</code> 没有参考密度。</p>
+<p>千分之一这个界限是针对铝选的。晶胞拉得很长时，还没有到这个界限，结果就可能已经错了。</p>
+<p><code>"ext-wt"</code> 不需要设置这个值。它从电子密度算出参考密度，这是一种加权平均，密度高的地方权重大，真空几乎不起作用。这样，表面模型和晶体可以用同一个计算器计算，得到的参考密度保存在 <code>calculator.last</code> 中：</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">extended</span> <span class="o">=</span> <span class="n">OrbitalFreeDFT</span><span class="p">(</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="mf">600.0</span><span class="p">,</span> <span class="n">kinetic</span><span class="o">=</span><span class="s2">"ext-wt"</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="s2">"al.lda.lps"</span><span class="p">}</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">)</span>
+</code></pre></div>
+<p>下表让 fcc 铝一直膨胀到只剩单个原子，可以看出差别：</p>
+<table>
+<thead>
+<tr>
+<th>能量（eV/原子）</th>
+<th style="text-align: right;">Kohn-Sham</th>
+<th style="text-align: right;"><code>"ext-wt"</code></th>
+<th style="text-align: right;"><code>"wt"</code></th>
+<th style="text-align: right;"><code>"lkt"</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a = 4.05 Å</td>
+<td style="text-align: right;">−57.91</td>
+<td style="text-align: right;">−57.90</td>
+<td style="text-align: right;">−57.90</td>
+<td style="text-align: right;">−58.02</td>
+</tr>
+<tr>
+<td>5 Å</td>
+<td style="text-align: right;">−56.88</td>
+<td style="text-align: right;">−56.88</td>
+<td style="text-align: right;">−56.98</td>
+<td style="text-align: right;">−56.75</td>
+</tr>
+<tr>
+<td>6 Å</td>
+<td style="text-align: right;">−55.75</td>
+<td style="text-align: right;">−55.65</td>
+<td style="text-align: right;">−56.86</td>
+<td style="text-align: right;">−54.69</td>
+</tr>
+<tr>
+<td>8 Å</td>
+<td style="text-align: right;">−54.51</td>
+<td style="text-align: right;">−53.75</td>
+<td style="text-align: right;">−59.41</td>
+<td style="text-align: right;">−51.80</td>
+</tr>
+<tr>
+<td>边长 16 Å 的立方盒子中的一个原子</td>
+<td style="text-align: right;">−53.74</td>
+<td style="text-align: right;">−52.37</td>
+<td style="text-align: right;">−63.83</td>
+<td style="text-align: right;">−49.81</td>
+</tr>
+</tbody>
+</table>
+<p><em>都用 600 eV 和同一个赝势，不考虑自旋。<code>"wt"</code> 的参考密度取电子数除以体积，计算单个原子时必须用 <code>reference_density</code> 传入这个值。</em></p>
+<p><strong><code>"ext-wt"</code> 也不是完全不受真空影响。</strong>极稀薄的电子在加权平均中仍有一点贡献，所以能量最低时，会有微量电子散布在真空里。对表面模型，我们没有看到影响：真空取 12、20 和 40 Å 时，表面能的差别不超过 0.001 J/m²。对单个铝原子，立方盒子的边长从 16 Å 增大到 24 Å，能量下降 0.02 eV，到 48 Å 时下降 0.13 eV。计算单个原子和小团簇时，盒子不要取得太大，并且只比较同样大小的盒子中的能量。</p>
+<p>盒子沿某个矢量不是周期性的时候，沿这个方向至少要留出 10 Å 的空间，与 <a href="../dft/"><code>DFT</code></a> 相同。<code>"lkt"</code> 和 <code>"tf-vw"</code> 没有参考密度。</p>
 <p>最小化程序会自动识别真空，这时预条件随密度变化。65 层原子加 12 Å 真空的表面模型，用 <code>"wt"</code> 只需迭代 21 次，否则要 91 次。</p>
 <h2 id="electrons-at-a-temperature">有温度的电子<a class="headerlink" href="#electrons-at-a-temperature" title="Permanent link">&para;</a></h2>
 <p>设置 <code>electron_temperature</code> 后，能量是电子在这个温度下的自由能，力和维里是它的导数。结果中的 <code>entropy_term</code> 是 −TS。这时 <code>"lkt"</code> 成为泛函 LKTF，<code>"tf-vw"</code> 成为 Thomas-Fermi 自由能加 Perrot 的梯度项，后者的 <code>gradient_weight</code> 通常取 1/9：</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">hot</span> <span class="o">=</span> <span class="n">OrbitalFreeDFT</span><span class="p">(</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="mf">900.0</span><span class="p">,</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">kinetic</span><span class="o">=</span><span class="s2">"lkt"</span><span class="p">,</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">pseudopotentials</span><span class="o">=</span><span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="s2">"al.lda.lps"</span><span class="p">},</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">electron_temperature</span><span class="o">=</span><span class="mf">23209.0</span><span class="p">,</span>  <span class="c1"># K，k_B T 为 2 eV</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p">)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">result</span> <span class="o">=</span> <span class="n">hot</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">result</span><span class="o">.</span><span class="n">energy</span> <span class="o">-</span> <span class="n">result</span><span class="o">.</span><span class="n">entropy_term</span>  <span class="c1"># 内能</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">hot</span> <span class="o">=</span> <span class="n">OrbitalFreeDFT</span><span class="p">(</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="mf">900.0</span><span class="p">,</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">kinetic</span><span class="o">=</span><span class="s2">"lkt"</span><span class="p">,</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">pseudopotentials</span><span class="o">=</span><span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="s2">"al.lda.lps"</span><span class="p">},</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">electron_temperature</span><span class="o">=</span><span class="mf">23209.0</span><span class="p">,</span>  <span class="c1"># K，k_B T 为 2 eV</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="p">)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">result</span> <span class="o">=</span> <span class="n">hot</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">result</span><span class="o">.</span><span class="n">energy</span> <span class="o">-</span> <span class="n">result</span><span class="o">.</span><span class="n">entropy_term</span>  <span class="c1"># 内能</span>
 </code></pre></div>
 <p>电子温度越高，泛函越准。下表用同一个赝势，把 4.05 Å 的 fcc 铝与 Kohn-Sham DFT 做比较：</p>
 <table>
@@ -2730,7 +2806,7 @@
 <td>float64</td>
 <td>电子数除以体积</td>
 <td>电子/Å³</td>
-<td><code>"wt"</code> 和 <code>"wgc"</code> 所参考的<a href="#vacuum-and-the-reference-density">电子气的密度</a></td>
+<td><code>"wt"</code> 和 <code>"wgc"</code> 所参考的<a href="#vacuum-and-the-reference-density">电子气的密度</a>；与其他泛函一起使用会报错</td>
 </tr>
 <tr>
 <td><code>tolerance</code></td>
@@ -2809,7 +2885,7 @@
 <tr>
 <td><code>reference_density</code></td>
 <td>电子/Å³</td>
-<td><code>"wt"</code> 和 <code>"wgc"</code> 实际使用的参考密度</td>
+<td><code>"wt"</code> 和 <code>"wgc"</code> 实际使用的参考密度，或 <code>"ext-wt"</code> 算出的参考密度</td>
 </tr>
 <tr>
 <td><code>grid</code></td>
@@ -2940,7 +3016,7 @@
 </tbody>
 </table>
 <p><em>计算晶体的能量、力和维里，原子沿每个轴随机位移 0.05 Å。每步时间是十步的平均值，步长 2 fs，从晶体和 900 K 的速度开始。</em></p>
-<p><code>"wt"</code> 的每个格点占用 96 字节内存，<code>"wgc"</code> 和 <code>"lkt"</code> 占用 128 字节。对于铝，600 eV 时每 1000 个原子约 0.1 GB，<code>"lkt"</code> 在 900 eV 时约 0.25 GB。在 CPU 上，Apple M5 用四个线程以 <code>"wt"</code> 和 600 eV 首次计算 256 个原子需要 0.14 s，2,048 个原子需要 1.1 s。</p>
+<p><code>"wt"</code> 和 <code>"ext-wt"</code> 的每个格点占用 96 字节内存，<code>"wgc"</code> 和 <code>"lkt"</code> 占用 128 字节。对于铝，600 eV 时每 1000 个原子约 0.1 GB，<code>"lkt"</code> 在 900 eV 时约 0.25 GB。在 CPU 上，Apple M5 用四个线程以 <code>"wt"</code> 和 600 eV 首次计算 256 个原子需要 0.14 s，2,048 个原子需要 1.1 s。这时 <code>"ext-wt"</code> 的迭代次数与 <code>"wt"</code> 相同，时间多 15 到 25 %。</p>
 <h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>电子数一定时，密度 n = φ² 使下式取极小：</p>
 <div class="arithmatex">\[
@@ -2959,7 +3035,12 @@ T_\text{WT} = T_\text{TF} + T_\text{vW} +
 \qquad
 G(\eta) = \frac{1}{F(\eta)} - 3\eta^2 - 1 ,
 \]</div>
-<p>F 是 Lindhard 函数，在 η = 0 处等于 1；η = q / 2k<sub>F</sub>，k<sub>F</sub> 由参考密度决定。<code>"wgc"</code> 的非局域项为</p>
+<p>F 是 Lindhard 函数，在 η = 0 处等于 1；η = q / 2k<sub>F</sub>，k<sub>F</sub> 由参考密度决定。<code>"ext-wt"</code> 使用同样的表达式，参考密度为</p>
+<div class="arithmatex">\[
+n^* = \frac{\int n^{\kappa + 1}}{\int n^{\kappa}} , \qquad
+\kappa = \frac{1}{2 (4/3)^{1/3} - 1} \approx 0.832 ,
+\]</div>
+<p>在均匀电子气中，它就等于密度本身。势中包含 n* 随密度的变化，维里中包含 n* 随应变的变化。<code>"wgc"</code> 的非局域项为</p>
 <div class="arithmatex">\[
 C \iint n^{\alpha}(\mathbf r)\, w\!\left(\zeta, \mathbf r - \mathbf r'\right) n^{\beta}(\mathbf r') ,
 \qquad
@@ -3005,12 +3086,13 @@ C \iint n^{\alpha}(\mathbf r)\, w\!\left(\zeta, \mathbf r - \mathbf r'\right) n^
 <h2 id="references">参考文献<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>"wt"</code>：<a href="../../reference/references/#wang1992">Wang 和 Teter (1992)</a>。</li>
+<li><code>"ext-wt"</code>：<a href="../../reference/references/#sun2026">Sun 和 Chen (2026)</a>。</li>
 <li><code>"wgc"</code>：<a href="../../reference/references/#wang1999">Wang、Govind 和 Carter (1999)</a>。</li>
 <li><code>"lkt"</code>：<a href="../../reference/references/#luo2018">Luo、Karasiev 和 Trickey (2018)</a>；有电子温度时为 <a href="../../reference/references/#luo2020">Luo、Karasiev 和 Trickey (2020)</a>。</li>
 <li>有温度时的梯度项：<a href="../../reference/references/#perrot1979">Perrot (1979)</a>。</li>
 <li>赝势：<a href="../../reference/references/#huang2008">Huang 和 Carter (2008)</a>。</li>
 </ul>
-<!-- translated from a091882f91d7 -->
+<!-- translated from 58e7b965593d -->
 
 
 

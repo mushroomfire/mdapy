@@ -10091,12 +10091,14 @@ whose density holds waves of twice the length of its cutoff.</p>
                 <code>kinetic</code>
             </td>
             <td>
-                  <code>(&#39;wt&#39;, &#39;wgc&#39;, &#39;lkt&#39;, &#39;tf-vw&#39;)</code>
+                  <code>(&#39;wt&#39;, &#39;ext-wt&#39;, &#39;wgc&#39;, &#39;lkt&#39;, &#39;tf-vw&#39;)</code>
             </td>
             <td>
               <div class="doc-md-description">
                 <p>The functional of the kinetic energy: <code>"wt"</code> of Wang and Teter, with
-the linear response of the uniform electron gas; <code>"wgc"</code> of Wang,
+the linear response of the uniform electron gas; <code>"ext-wt"</code> of Sun and
+Chen, the same with a reference density that follows from the density
+itself, for cells with vacuum and large changes of volume; <code>"wgc"</code> of Wang,
 Govind and Carter, whose kernel depends on the density, for defects and
 surfaces of crystals of simple metals; <code>"lkt"</code> of Luo,
 Karasiev and Trickey, a generalized gradient approximation; <code>"tf-vw"</code>
@@ -10191,7 +10193,7 @@ derivatives. Default none, the ground state.</p>
               <div class="doc-md-description">
                 <p>The density in electrons/Å³ of the uniform gas whose response
 <code>"wt"</code> and <code>"wgc"</code> have. Default the electrons of the cell over its volume; a
-cell with vacuum needs one, that of the solid.</p>
+cell with vacuum needs one, that of the solid. <code>"ext-wt"</code> takes none.</p>
               </div>
             </td>
             <td>

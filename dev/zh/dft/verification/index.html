@@ -14665,9 +14665,14 @@ is on <a href="../orbital-free/#what-each-functional-is-good-for">the page of th
 <td>1e-7 hartree/bohr; 3e-6 hartree</td>
 </tr>
 <tr>
-<td>the second derivative of <code>"wt"</code> and <code>"wgc"</code> with a small wave in the uniform gas</td>
+<td>the second derivative of <code>"wt"</code>, <code>"ext-wt"</code> and <code>"wgc"</code> with a small wave in the uniform gas</td>
 <td>Lindhard's response at four wave lengths</td>
 <td>2e-6, relative</td>
+</tr>
+<tr>
+<td>the kinetic energy of <code>"ext-wt"</code> for a density and for the same density shrunk to 0.7 of its size</td>
+<td>the exact scaling with the inverse square of the size</td>
+<td>1e-12, relative</td>
 </tr>
 <tr>
 <td>the nonlocal energy of <code>"wgc"</code></td>
@@ -14692,6 +14697,15 @@ Fermi wave vector of the reference density. The slope of the kernel is infinite 
 DFTpy 2.2.0 to 2e-7 eV per atom and 7e-5 GPa for <code>"wt"</code>, <code>"lkt"</code> and <code>"tf-vw"</code>, for a perfect and a
 distorted crystal of aluminum. MDAPY agrees with this program to 2e-6 eV in the energy of a
 distorted cell of four atoms.</p>
+<p>ABACUS 3.11.0-beta15 also has <code>"wt"</code> and <code>"ext-wt"</code>. We ran both programs with the same pseudopotential,
+functional and grid for a perfect and a distorted crystal of aluminum with four atoms. The energies
+agree to 1e-7 eV for both functionals, and the forces to 1e-5 eV/Å. ABACUS has no stress for
+<code>"ext-wt"</code>, so the virial rests on the differences of energies alone.</p>
+<p>For one atom in a large cube, <code>"wt"</code> agrees to 1e-7 eV again, but <strong><code>"ext-wt"</code> does not</strong>: in cubes
+of 10, 12, 16 and 20 Å the energy of MDAPY is lower by 0.04, 0.17, 0.01 and 0.02 eV. The functional
+is the same, because MDAPY computes ABACUS's energy to 1e-7 eV from the density that ABACUS found (10
+and 12 Å). So ABACUS stops at a density that is not the minimum. In MDAPY the minimum is the same from three
+different starting densities. We do not know why ABACUS stops there.</p>
 <p><em>Published numbers</em> of <code>"wt"</code> for aluminum with the same pseudopotential, from <a href="../../reference/references/#qiu2017">Qiu et al.
 (2017)</a> and <a href="../../reference/references/#shao2020">Shao et al.
 (2020)</a>:</p>

@@ -3631,6 +3631,11 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>New: <a href="../../dft/orbital-free/#vacuum-and-the-reference-density"><code>OrbitalFreeDFT</code></a> takes
+  <code>kinetic="ext-wt"</code>, the functional of Wang and Teter as Sun and Chen extended it. Its reference
+  density follows from the density of the electrons, so surfaces, expanded crystals and atoms need
+  no <code>reference_density</code>. For aluminum the page compares it with Kohn-Sham DFT: the energies of
+  expanded crystals are much better than with <code>"wt"</code>, the vacancy and the surface are not.</li>
 <li>New: <a href="../../properties/alloy-phase-boundaries/">phase boundaries of alloys</a> in
   <code>mdapy.properties.thermodynamics</code>. <code>alloy_free_energy</code> computes the free energy of a phase of two
   elements against its composition, as an <code>AlloyFreeEnergy</code>, and its <code>crossing</code> with another phase

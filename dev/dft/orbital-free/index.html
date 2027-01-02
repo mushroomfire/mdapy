@@ -2473,6 +2473,11 @@ the <a href="#pseudopotentials">pseudopotential</a> is one that you download:</p
 <td>no</td>
 </tr>
 <tr>
+<td><code>"ext-wt"</code></td>
+<td>Sun and Chen: <code>"wt"</code> with a reference density that follows from the density itself</td>
+<td>no</td>
+</tr>
+<tr>
 <td><code>"wgc"</code></td>
 <td>Wang, Govind and Carter: the same response, with a kernel that follows the density</td>
 <td>no</td>
@@ -2519,6 +2524,13 @@ numbers are for aluminum only.</strong> For other elements, make such a comparis
 <td style="text-align: right;">2.73</td>
 </tr>
 <tr>
+<td><code>"ext-wt"</code></td>
+<td style="text-align: right;">3.988</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">1.42</td>
+<td style="text-align: right;">2.66</td>
+</tr>
+<tr>
 <td><code>"wgc"</code></td>
 <td style="text-align: right;">3.969</td>
 <td style="text-align: right;">81</td>
@@ -2551,6 +2563,7 @@ of the surface were not converged further.</em></p>
 <th>Error of the force, root mean square (eV/Å)</th>
 <th style="text-align: right;">Kohn-Sham force</th>
 <th style="text-align: right;"><code>"wt"</code></th>
+<th style="text-align: right;"><code>"ext-wt"</code></th>
 <th style="text-align: right;"><code>"wgc"</code></th>
 <th style="text-align: right;"><code>"lkt"</code></th>
 <th style="text-align: right;"><code>"tf-vw"</code></th>
@@ -2561,6 +2574,7 @@ of the surface were not converged further.</em></p>
 <td>crystal, 32 atoms, displaced at random by 0.1 Å along each axis</td>
 <td style="text-align: right;">0.45</td>
 <td style="text-align: right;">0.04</td>
+<td style="text-align: right;">0.03</td>
 <td style="text-align: right;">0.04</td>
 <td style="text-align: right;">0.30</td>
 <td style="text-align: right;">0.57</td>
@@ -2569,6 +2583,7 @@ of the surface were not converged further.</em></p>
 <td>by 0.2 Å</td>
 <td style="text-align: right;">1.17</td>
 <td style="text-align: right;">0.13</td>
+<td style="text-align: right;">0.09</td>
 <td style="text-align: right;">0.18</td>
 <td style="text-align: right;">0.57</td>
 <td style="text-align: right;">1.09</td>
@@ -2577,6 +2592,7 @@ of the surface were not converged further.</em></p>
 <td>by 0.3 Å</td>
 <td style="text-align: right;">2.44</td>
 <td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0.16</td>
 <td style="text-align: right;">0.57</td>
 <td style="text-align: right;">0.80</td>
 <td style="text-align: right;">1.52</td>
@@ -2584,6 +2600,7 @@ of the surface were not converged further.</em></p>
 <tr>
 <td>liquid at 1000 K, 64 atoms, five snapshots</td>
 <td style="text-align: right;">0.64</td>
+<td style="text-align: right;">0.12</td>
 <td style="text-align: right;">0.12</td>
 <td style="text-align: right;">0.21</td>
 <td style="text-align: right;">0.43</td>
@@ -2593,12 +2610,17 @@ of the surface were not converged further.</em></p>
 </table>
 <p><em>The snapshots of the liquid come from a simulation with <code>"wt"</code>. The Kohn-Sham forces on them
 used 600 eV and 3 × 3 × 2 k-points. The mean pressure of the five is −3.0 GPa with Kohn-Sham,
-−3.2 with <code>"wt"</code>, −2.5 with <code>"wgc"</code>, −1.5 with <code>"lkt"</code> and −3.6 with <code>"tf-vw"</code>.</em></p>
+−3.2 with <code>"wt"</code>, −3.6 with <code>"ext-wt"</code>, −2.5 with <code>"wgc"</code>, −1.5 with <code>"lkt"</code> and −3.6 with <code>"tf-vw"</code>.</em></p>
 <p>From these numbers:</p>
 <ul>
 <li><strong><code>"wt"</code> describes bulk aluminum near its normal density.</strong> Its forces are wrong by a tenth
   in the crystal and by a fifth in the liquid, where they are too small by 11 %. Use it for the
   structure and the dynamics of the solid and the liquid.</li>
+<li><strong><code>"ext-wt"</code> is the one to take when matter expands or the cell holds vacuum</strong>, because it
+  needs no <a href="#vacuum-and-the-reference-density">reference density</a>. In bulk aluminum it is close to
+  <code>"wt"</code>: the forces of the displaced crystals are better by a quarter to a third, those of the
+  liquid the same. The lattice constant and the vacancy are slightly worse, and the energy of the
+  surface is as far off.</li>
 <li><strong><code>"wgc"</code> is the best for crystals at rest</strong>, with their vacancies and surfaces. But it has
   <a href="#where-wgc-fails">no lowest energy</a> where atoms come close, so it is not for liquids or hot
   crystals.</li>
@@ -2609,8 +2631,8 @@ used 600 eV and 3 × 3 × 2 k-points. The mean pressure of the five is −3.0 GP
 <li><strong>Only <code>"wgc"</code> comes near the energies of the surface and the vacancy.</strong> The others are too
   high by a factor of almost two or more.</li>
 <li><strong><code>"wt"</code> is wrong when matter expands</strong>, if its reference density is the mean density. At
-  a = 8 Å it puts the energy of aluminum at −59.4 eV per atom, below the crystal. The next
-  section says what to do.</li>
+  a = 8 Å it puts the energy of aluminum at −59.4 eV per atom, below the crystal. See
+  <a href="#vacuum-and-the-reference-density">what to do</a>.</li>
 </ul>
 <h2 id="where-wgc-fails">Where <code>"wgc"</code> fails<a class="headerlink" href="#where-wgc-fails" title="Permanent link">&para;</a></h2>
 <p>The kernel of <code>"wgc"</code> depends on the density, and it is computed as an expansion about the
@@ -2657,7 +2679,74 @@ pass <code>reference_density</code>, the valence electrons per Å³ of the solid
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">)</span>
 </code></pre></div>
 <p>The limit of a thousandth was chosen for aluminum. A cell that you stretch a lot can be
-wrong before it is reached. Along a vector of the box that is not periodic, at least 10 Å
+wrong before it is reached.</p>
+<p><code>"ext-wt"</code> needs no such number. It computes its reference density from the density of the
+electrons, as an average in which dense regions count more and empty space hardly at all. A slab
+and a crystal can then be computed with the same calculator, and <code>calculator.last</code> tells you the
+reference density that was found:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">extended</span> <span class="o">=</span> <span class="n">OrbitalFreeDFT</span><span class="p">(</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="mf">600.0</span><span class="p">,</span> <span class="n">kinetic</span><span class="o">=</span><span class="s2">"ext-wt"</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="s2">"al.lda.lps"</span><span class="p">}</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">)</span>
+</code></pre></div>
+<p>The table shows what this changes when fcc aluminum expands until only single atoms are left:</p>
+<table>
+<thead>
+<tr>
+<th>Energy (eV per atom)</th>
+<th style="text-align: right;">Kohn-Sham</th>
+<th style="text-align: right;"><code>"ext-wt"</code></th>
+<th style="text-align: right;"><code>"wt"</code></th>
+<th style="text-align: right;"><code>"lkt"</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a = 4.05 Å</td>
+<td style="text-align: right;">−57.91</td>
+<td style="text-align: right;">−57.90</td>
+<td style="text-align: right;">−57.90</td>
+<td style="text-align: right;">−58.02</td>
+</tr>
+<tr>
+<td>5 Å</td>
+<td style="text-align: right;">−56.88</td>
+<td style="text-align: right;">−56.88</td>
+<td style="text-align: right;">−56.98</td>
+<td style="text-align: right;">−56.75</td>
+</tr>
+<tr>
+<td>6 Å</td>
+<td style="text-align: right;">−55.75</td>
+<td style="text-align: right;">−55.65</td>
+<td style="text-align: right;">−56.86</td>
+<td style="text-align: right;">−54.69</td>
+</tr>
+<tr>
+<td>8 Å</td>
+<td style="text-align: right;">−54.51</td>
+<td style="text-align: right;">−53.75</td>
+<td style="text-align: right;">−59.41</td>
+<td style="text-align: right;">−51.80</td>
+</tr>
+<tr>
+<td>one atom in a cube of 16 Å</td>
+<td style="text-align: right;">−53.74</td>
+<td style="text-align: right;">−52.37</td>
+<td style="text-align: right;">−63.83</td>
+<td style="text-align: right;">−49.81</td>
+</tr>
+</tbody>
+</table>
+<p><em>All at 600 eV with the same pseudopotential and without spin. <code>"wt"</code> has the electrons over the volume
+as its reference density, which for the atom had to be passed as <code>reference_density</code>.</em></p>
+<p><strong><code>"ext-wt"</code> is not entirely independent of empty space either.</strong> Its average still counts very thin
+density a little, so the lowest energy has a trace of electrons spread over the vacuum. For a slab
+we saw no effect: the surface energy is the same to 0.001 J/m² with 12, 20 and 40 Å of vacuum. For a
+single atom of aluminum the energy falls by 0.02 eV when the cube grows from 16 to 24 Å, and by
+0.13 eV at 48 Å. Keep the box of atoms and small clusters moderate, and compare energies in the same
+box.</p>
+<p>Along a vector of the box that is not periodic, at least 10 Å
 must be empty, as for <a href="../dft/"><code>DFT</code></a>. <code>"lkt"</code> and <code>"tf-vw"</code> have no reference density.</p>
 <p>The minimization recognizes vacuum by itself, and its preconditioner then follows the
 density. A slab of 65 layers with 12 Å of vacuum takes 21 iterations with <code>"wt"</code> instead of
@@ -2669,14 +2758,14 @@ result is −TS. <code>"lkt"</code> then becomes the functional LKTF, and <code>
 Thomas-Fermi free energy with the gradient term of Perrot, whose usual
 <code>gradient_weight</code> is 1/9:</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">hot</span> <span class="o">=</span> <span class="n">OrbitalFreeDFT</span><span class="p">(</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="mf">900.0</span><span class="p">,</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">kinetic</span><span class="o">=</span><span class="s2">"lkt"</span><span class="p">,</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">pseudopotentials</span><span class="o">=</span><span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="s2">"al.lda.lps"</span><span class="p">},</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">electron_temperature</span><span class="o">=</span><span class="mf">23209.0</span><span class="p">,</span>  <span class="c1"># K, k_B T of 2 eV</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p">)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">result</span> <span class="o">=</span> <span class="n">hot</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">result</span><span class="o">.</span><span class="n">energy</span> <span class="o">-</span> <span class="n">result</span><span class="o">.</span><span class="n">entropy_term</span>  <span class="c1"># the internal energy</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">hot</span> <span class="o">=</span> <span class="n">OrbitalFreeDFT</span><span class="p">(</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="mf">900.0</span><span class="p">,</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">kinetic</span><span class="o">=</span><span class="s2">"lkt"</span><span class="p">,</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">pseudopotentials</span><span class="o">=</span><span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="s2">"al.lda.lps"</span><span class="p">},</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">electron_temperature</span><span class="o">=</span><span class="mf">23209.0</span><span class="p">,</span>  <span class="c1"># K, k_B T of 2 eV</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="p">)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">result</span> <span class="o">=</span> <span class="n">hot</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">result</span><span class="o">.</span><span class="n">energy</span> <span class="o">-</span> <span class="n">result</span><span class="o">.</span><span class="n">entropy_term</span>  <span class="c1"># the internal energy</span>
 </code></pre></div>
 <p>The hotter the electrons, the better the functional. The table compares fcc aluminum at
 4.05 Å with Kohn-Sham DFT and the same pseudopotential:</p>
@@ -2783,7 +2872,7 @@ without projectors too.</p>
 <td>float64</td>
 <td>electrons over volume</td>
 <td>electrons/Å³</td>
-<td>the <a href="#vacuum-and-the-reference-density">density of the gas</a> that <code>"wt"</code> and <code>"wgc"</code> refer to</td>
+<td>the <a href="#vacuum-and-the-reference-density">density of the gas</a> that <code>"wt"</code> and <code>"wgc"</code> refer to; an error with the others</td>
 </tr>
 <tr>
 <td><code>tolerance</code></td>
@@ -2873,7 +2962,7 @@ the forces. After a computation, <code>calculator.density()</code> returns the d
 <tr>
 <td><code>reference_density</code></td>
 <td>electrons/Å³</td>
-<td>the one used, with <code>"wt"</code> and <code>"wgc"</code></td>
+<td>the one used with <code>"wt"</code> and <code>"wgc"</code>, or found with <code>"ext-wt"</code></td>
 </tr>
 <tr>
 <td><code>grid</code></td>
@@ -3005,10 +3094,11 @@ the forces. After a computation, <code>calculator.density()</code> returns the d
 </table>
 <p><em>Energy, forces and virial of a crystal displaced at random by 0.05 Å along each axis. The step
 is the mean of ten steps of 2 fs, started from the crystal with velocities of 900 K.</em></p>
-<p>The memory is 96 bytes for each point of the grid with <code>"wt"</code> and 128 with <code>"wgc"</code> and <code>"lkt"</code>, which is
+<p>The memory is 96 bytes for each point of the grid with <code>"wt"</code> and <code>"ext-wt"</code> and 128 with <code>"wgc"</code> and <code>"lkt"</code>, which is
 about 0.1 GB for 1000 atoms of aluminum at 600 eV and 0.25 GB with <code>"lkt"</code> at 900 eV. On the
 processor, four threads of an Apple M5 take 0.14 s for the first calculation of 256 atoms with
-<code>"wt"</code> at 600 eV, and 1.1 s for 2,048 atoms.</p>
+<code>"wt"</code> at 600 eV, and 1.1 s for 2,048 atoms.
+<code>"ext-wt"</code> takes as many iterations as <code>"wt"</code> there, and 15 to 25 % more time.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>The density n = φ² minimizes</p>
 <div class="arithmatex">\[
@@ -3029,7 +3119,13 @@ T_\text{WT} = T_\text{TF} + T_\text{vW} +
 G(\eta) = \frac{1}{F(\eta)} - 3\eta^2 - 1 ,
 \]</div>
 <p>where F is the Lindhard function, equal to 1 at η = 0, and η = q / 2k<sub>F</sub> of the
-reference density. For <code>"wgc"</code> the nonlocal term is</p>
+reference density. <code>"ext-wt"</code> takes the same expression at the reference density</p>
+<div class="arithmatex">\[
+n^* = \frac{\int n^{\kappa + 1}}{\int n^{\kappa}} , \qquad
+\kappa = \frac{1}{2 (4/3)^{1/3} - 1} \approx 0.832 ,
+\]</div>
+<p>which is the density itself in a uniform gas. Its potential contains the change of n* with the
+density, and its virial the change with the strain. For <code>"wgc"</code> the nonlocal term is</p>
 <div class="arithmatex">\[
 C \iint n^{\alpha}(\mathbf r)\, w\!\left(\zeta, \mathbf r - \mathbf r'\right) n^{\beta}(\mathbf r') ,
 \qquad
@@ -3083,6 +3179,7 @@ default reference density the virial includes its change with the volume.</p>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>"wt"</code>: <a href="../../reference/references/#wang1992">Wang and Teter (1992)</a>.</li>
+<li><code>"ext-wt"</code>: <a href="../../reference/references/#sun2026">Sun and Chen (2026)</a>.</li>
 <li><code>"wgc"</code>: <a href="../../reference/references/#wang1999">Wang, Govind and Carter (1999)</a>.</li>
 <li><code>"lkt"</code>: <a href="../../reference/references/#luo2018">Luo, Karasiev and Trickey (2018)</a>, at a
   temperature <a href="../../reference/references/#luo2020">Luo, Karasiev and Trickey (2020)</a>.</li>

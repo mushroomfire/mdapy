@@ -2066,6 +2066,11 @@ program package, *J. Chem. Phys.* **153**, 024109 (2020).
 [doi:10.1063/5.0006074](https://doi.org/10.1063/5.0006074)
 { #sun2020 }
 
+**Sun and Chen (2026).** L. Sun and M. Chen, Extending nonlocal kinetic energy density
+functionals to isolated systems via a density-functional-dependent kernel, *Phys. Rev. B*
+**113**, L161107 (2026). [doi:10.1103/5rcy-h92q](https://doi.org/10.1103/5rcy-h92q)
+{ #sun2026 }
+
 **Surblys et al. (2019).** D. Surblys, H. Matsubara, G. Kikugawa and T. Ohara,
 Application of atomic stress to compute heat flux via molecular dynamics for systems
 with many-body interactions, *Phys. Rev. E* **99**, 051301 (2019).

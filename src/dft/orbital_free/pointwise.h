@@ -26,9 +26,10 @@ constexpr double kThomasFermi = 2.8712340001881918;   // (3/10) (3 pi^2)^(2/3)
 constexpr double kThreePi2 = 29.608813203268075;      // 3 pi^2
 constexpr double kReduced = 38.283120002509224;       // 4 (3 pi^2)^(2/3): s^2 = sigma / (this n^(8/3))
 constexpr double kLkt = 1.3;                          // a of LKT
+constexpr double kExtended = 0.8324420427740128;      // 1 / (2 (4/3)^(1/3) - 1), kappa of extended Wang-Teter
 constexpr double kLeast = 1e-24;                      // the density below which a point is empty
 
-enum class Kinetic : int { Gradient = 0, WangTeter = 1, WangGovindCarter = 2, Lkt = 3 };
+enum class Kinetic : int { Gradient = 0, WangTeter = 1, WangGovindCarter = 2, Lkt = 3, ExtendedWangTeter = 4 };
 
 // f of a point, its derivatives by n and sigma, and T df/dT
 struct Density {

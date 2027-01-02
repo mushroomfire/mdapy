@@ -23,7 +23,8 @@ from mdapy.calculators._orbital_free import carter, gas
 from dft import gpu
 from dft import orbital_free_ions as ions
 
-GRADIENT, WANG_TETER, CARTER, LKT = 0, 1, 2, 3
+GRADIENT, WANG_TETER, CARTER, LKT, EXTENDED = 0, 1, 2, 3, 4
+KAPPA = 1 / (2 * (4 / 3) ** (1 / 3) - 1)  # of the extended Wang and Teter
 THOMAS_FERMI = 0.3 * (3 * math.pi**2) ** (2 / 3)
 PARTS = ("gradient", "local", "nonlocal", "external", "hartree")
 # four atoms off their sites in an oblique cell, bohr
@@ -170,7 +171,9 @@ def references(phi, cell, kinetic, weight=1.0, reference=None):
         s /= 2 * (3 * math.pi**2 * n) ** (1 / 3)
         out["local"] = (THOMAS_FERMI * n ** (5 / 3) / np.cosh(1.3 * s)).sum() * element
     out["nonlocal"] = 0.0
-    if kinetic == WANG_TETER:
+    if kinetic == EXTENDED:
+        reference = (n ** (KAPPA + 1)).sum() / (n**KAPPA).sum()
+    if kinetic in (WANG_TETER, EXTENDED):
         kf = (3 * math.pi**2 * (reference or ELECTRONS / volume)) ** (1 / 3)
         eta = np.sqrt(g2) / (2 * kf)
         kernel = 1 / lindhard(eta) - 3 * eta**2 - 1
@@ -194,7 +197,8 @@ def references(phi, cell, kinetic, weight=1.0, reference=None):
 @pytest.mark.parametrize("grid", [(16, 18, 20), (14, 15, 21), (25, 24, 27)])
 @pytest.mark.parametrize(
     "kinetic, weight, reference",
-    [(GRADIENT, 0.2, 0.0), (WANG_TETER, 1.0, 0.0), (WANG_TETER, 1.0, 0.03), (LKT, 1.0, 0.0)],
+    [(GRADIENT, 0.2, 0.0), (WANG_TETER, 1.0, 0.0), (WANG_TETER, 1.0, 0.03), (LKT, 1.0, 0.0),
+     (EXTENDED, 1.0, 0.0)],
 )  # fmt: skip
 def test_energies_of_a_density(native, grid, kinetic, weight, reference):
     """Each part against its sum over the grid and all its waves, on grids of
@@ -219,6 +223,8 @@ CASES = {
     "wang-teter": dict(kinetic=WANG_TETER),
     "given-reference": dict(kinetic=WANG_TETER, reference=0.03),
     "wang-teter-pbe": dict(kinetic=WANG_TETER, functional="pbe_pw"),
+    "extended": dict(kinetic=EXTENDED),
+    "extended-pbe": dict(kinetic=EXTENDED, functional="pbe_pw"),
     "carter": dict(kinetic=CARTER),
     "carter-given-reference-pbe": dict(
         kinetic=CARTER, reference=0.03, functional="pbe_pw"
@@ -288,7 +294,7 @@ def test_derivatives(native, name):
         )
 
 
-@pytest.mark.parametrize("kinetic", [GRADIENT, WANG_TETER, CARTER])
+@pytest.mark.parametrize("kinetic", [GRADIENT, WANG_TETER, CARTER, EXTENDED])
 def test_the_response_of_the_uniform_gas(native, kinetic):
     """A small wave in the uniform density: the kinetic energy to second order is
     that of Lindhard's response for Wang and Teter at each wave length, below
@@ -315,6 +321,48 @@ def test_the_response_of_the_uniform_gas(native, kinetic):
         inverse = 1 / lindhard(eta) if kinetic != GRADIENT else 1 + 3 * eta**2
         exact = 9.0**3 * density**2 / 2 * math.pi**2 / kf * inverse
         assert second == pytest.approx(float(exact), rel=2e-6)
+
+
+def kinetic_energy_of(solver, grid):
+    parts, h = solver.evaluate(list(grid))
+    return parts["gradient"] + parts["local"] + parts["nonlocal"], parts, h
+
+
+def test_the_reference_density_of_the_density(native):
+    """Extended Wang and Teter: a uniform density is its own reference density
+    and has the energy of Thomas and Fermi, with a term of the reference density
+    in the potential that vanishes; a density shrunk by a factor has the square of
+    it times the kinetic energy, which Wang and Teter at a given one do not
+    have; and the reference density of the minimum is that of its density."""
+    grid = (18, 18, 18)
+    solver = make(native, EXTENDED, grid)
+    volume = abs(np.linalg.det(CELL))
+    density = ELECTRONS / volume
+    solver.set(np.full(grid, math.sqrt(density)))
+    energy, parts, _ = kinetic_energy_of(solver, grid)
+    assert energy == pytest.approx(
+        THOMAS_FERMI * density ** (5 / 3) * volume, rel=1e-12
+    )
+    assert abs(parts["nonlocal"]) < 1e-12 * energy
+
+    for kinetic, same in ((EXTENDED, True), (WANG_TETER, False)):
+        energies = []
+        for factor in (1.0, 0.7):
+            cell = CELL * factor
+            solver = make(
+                native, kinetic, grid, cell=cell, reference=0.0 if same else 0.03
+            )
+            solver.set(some_phi(grid, cell))
+            energies.append(factor**2 * kinetic_energy_of(solver, grid)[0])
+        different = abs(energies[1] / energies[0] - 1)
+        assert different < 1e-12 if same else different > 1e-3
+
+    solver = make(native, EXTENDED, grid)
+    out = ground(solver)
+    n = solver.density(list(grid))
+    expected = (n ** (KAPPA + 1)).sum() / (n**KAPPA).sum()
+    assert out["reference"] == pytest.approx(expected, rel=1e-12)
+    assert expected > 1.05 * density
 
 
 @functools.cache
@@ -413,7 +461,7 @@ def test_the_entropy(native, kinetic):
     assert free[0.1][1] == pytest.approx(slope, rel=1e-6)
 
 
-@pytest.mark.parametrize("kinetic", [LKT, CARTER])
+@pytest.mark.parametrize("kinetic", [LKT, CARTER, EXTENDED])
 def test_the_same_bits(native, kinetic):
     """Two solvers give the same numbers to the last bit, from the atoms and
     from the last densities, and for any number of threads."""
@@ -450,6 +498,7 @@ def test_the_gpu_and_the_processor(name):
     "message, change",
     [
         ("of the ground state", dict(kinetic=WANG_TETER, kt=0.1)),
+        ("of the ground state", dict(kinetic=EXTENDED, kt=0.1)),
         ("takes one", dict(kinetic=LKT, functional="kdt16")),
         ("2, 3, 5 and 7", dict(kinetic=LKT, grid=(22, 18, 18))),
     ],

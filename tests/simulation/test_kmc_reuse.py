@@ -262,7 +262,7 @@ def test_an_event_without_a_prefactor_of_its_own():
             start, _kmc_events._Compare(start, Ridge()), finder._Finder__options
         )
         middle = atom.with_columns(positions=np.full((1, 3), 10.0))
-        events.add(_kmc_events._Event(1.0, 1.0, middle, np.eye(1, 3), atom))
+        events.events.append(_kmc_events._Event(1.0, 1.0, middle, np.eye(1, 3), atom))
         finder._Finder__prefactors(start, events)
     assert events.events[0].prefactor == 10.0
 

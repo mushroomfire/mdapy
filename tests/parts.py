@@ -8,8 +8,9 @@
 
 A part takes whole files, so that the fixtures of a module run once, and the
 examples of the documentation one by one, as they take most of the time. The
-seconds of each come from durations.json; refresh it from a run of the whole
-suite with ``pytest --junitxml=run.xml`` and ``python tests/parts.py run.xml``.
+seconds of each come from durations.json; refresh it from the reports of a whole
+run, such as those that the coverage jobs of CI keep: ``python tests/parts.py
+times-*.xml``.
 """
 
 import json
@@ -49,10 +50,10 @@ def part_of(nodeids: list[str], seconds: dict[str, float], n: int) -> dict[str, 
     return parts
 
 
-def durations(junit: str) -> dict[str, float]:
-    """The seconds of each unit in a junit report of pytest."""
+def durations(*junit: str) -> dict[str, float]:
+    """The seconds of each unit in the junit reports of pytest."""
     seconds: dict[str, float] = {}
-    for case in ET.parse(junit).getroot().iter("testcase"):
+    for case in (c for f in junit for c in ET.parse(f).getroot().iter("testcase")):
         if not case.get("classname"):  # not a test of a file, as an error of collection
             continue
         names = case.get("classname", "").split(".")
@@ -68,4 +69,4 @@ def durations(junit: str) -> dict[str, float]:
 
 
 if __name__ == "__main__":
-    DURATIONS.write_text(json.dumps(durations(sys.argv[1]), indent=0) + "\n")
+    DURATIONS.write_text(json.dumps(durations(*sys.argv[1:]), indent=0) + "\n")

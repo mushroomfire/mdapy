@@ -11,7 +11,8 @@ reach a confidence (Xu and Henkelman 2008, the scheme of EON that counts the
 searches which found each event), those of earlier states taken over where
 they still hold (_kmc_events.py); then one event drawn by its rate in
 harmonic transition state theory (Bortz, Kalos and Lebowitz 1975), the time
-advancing by a random residence time. The states of a walk are told apart
+advancing by a random residence time. Groups of states that the walk crosses
+between again and again are left in one step (_kmc_basins.py). The states of a walk are told apart
 atom by atom, so that the same configuration with two atoms swapped is
 another state, whose events are those of the first moved."""
 
@@ -26,6 +27,7 @@ from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
 from mdapy.simulation._log import _Log, _machine
+from mdapy.simulation.monte_carlo._kmc_basins import _Basins
 from mdapy.simulation.monte_carlo._kmc_events import EventCatalog, _Compare, _Finder
 
 _STEP_COLUMNS = (
@@ -37,6 +39,8 @@ _STEP_COLUMNS = (
     ("states", "{:d}", 8),
     ("computations", "{:d}", 14),
 )
+# with basins: how many states were left together, and by how many events
+_BASIN_COLUMNS = (("basin", "{:d}", 7), ("jumps", "{:.6g}", 13))
 
 
 @dataclass(frozen=True)
@@ -48,14 +52,15 @@ class KineticMonteCarloResult(Result):
     system : System
         The last state, with ``energy`` in ``info``.
     times : numpy.ndarray
-        (steps + 1,) float64 time of each state from the first, in ps.
+        (steps + 1,) float64 time at which each state was reached, in ps.
     energies : numpy.ndarray
         (steps + 1,) float64 energy of each state in eV.
     barriers : numpy.ndarray
-        (steps,) float64 barrier of the event of each step in eV.
+        (steps,) float64 barrier of the event of each step in eV, with
+        ``basins`` of the last one.
     events : numpy.ndarray
-        (steps,) int32 row of the event of each step in the ``events`` of the
-        catalog of the state it left.
+        (steps,) int32 row of this event in the ``events`` of the catalog of
+        the state it left, ``catalogs[left[i]]``.
     states : numpy.ndarray
         (steps + 1,) int32 index of each state in ``catalogs``: a state
         visited again keeps its index.
@@ -64,6 +69,15 @@ class KineticMonteCarloResult(Result):
         visits; ``catalogs[i].system`` is state i.
     computations : int64
         Number of energies and forces computed.
+    left : numpy.ndarray
+        (steps,) int32 index of the state that the event of each step left:
+        ``states[:-1]``, but with ``basins`` the last state of the basin.
+    jumps : numpy.ndarray
+        (steps,) float64 number of events that each step stands for: 1, but
+        with ``basins`` all those until the basin was left.
+    occupation : numpy.ndarray
+        (states,) float64 time spent in each of ``catalogs`` in ps, together
+        the last of ``times``.
     """
 
     system: System
@@ -74,6 +88,9 @@ class KineticMonteCarloResult(Result):
     states: np.ndarray
     catalogs: tuple[EventCatalog, ...]
     computations: int
+    left: np.ndarray
+    jumps: np.ndarray
+    occupation: np.ndarray
 
 
 def _positive(name: str, value: Any) -> float:
@@ -330,6 +347,7 @@ def kinetic_monte_carlo(
     max_steps: int = 1000,
     max_step: float = 0.2,
     reuse_radius: float | None = 8.0,
+    basins: int | None = None,
     seed: int = 0,
     parallel: int = 1,
     log: Any = None,
@@ -351,7 +369,8 @@ def kinetic_monte_carlo(
     temperature : float64
         Temperature in K.
     steps : int32
-        Number of events to make.
+        Number of events to make, or with ``basins`` of basins and single
+        states to leave.
     confidence, radius, magnitude, window, max_barrier, max_searches, prefactor, prefactor_radius, distance, barrier_difference, max_force, max_steps, max_step : optional
         The searches of each new state, as in ``find_events``.
     centers : numpy.ndarray or callable, optional
@@ -366,6 +385,12 @@ def kinetic_monte_carlo(
         moved or with atoms of a kind exchanged, takes over its events without
         a computation. In Å, larger than ``radius``. None searches every new
         state afresh. Default 8.0.
+    basins : int32 or None, optional
+        Two states are joined to a basin once the walk has crossed between
+        them this many times. A step from a state of a basin leaves the whole
+        basin, by an event and after a time drawn from their exact
+        distribution. On joining, the states are searched further for the
+        events that leave the basin. Default None, one event a step.
     seed : int32, optional
         Seed of the searches and of the draws of events and times. Default
         0.
@@ -375,7 +400,8 @@ def kinetic_monte_carlo(
     log : str, os.PathLike or stream, optional
         Writes a row for each step to this file, which it overwrites, or to
         this stream: the time, the energy, the barrier crossed, the state and
-        the states known. Default None, writing none.
+        the states known, with ``basins`` also the states left together and
+        the events of the step. Default None, writing none.
 
     Returns
     -------
@@ -386,9 +412,9 @@ def kinetic_monte_carlo(
     Raises
     ------
     InvalidParameter
-        For invalid options, a ``reuse_radius`` not above ``radius``, a mask
-        of another shape, centers with no atom free to move, or a calculator
-        that does not compute energies and forces.
+        For invalid options, ``basins`` below 1, a ``reuse_radius`` not above
+        ``radius``, a mask of another shape, centers with no atom free to
+        move, or a calculator that does not compute energies and forces.
     MissingProperty
         If the system has neither masses nor elements.
     CalculationFailed
@@ -415,6 +441,8 @@ def kinetic_monte_carlo(
         parallel,
     )
     steps = _count("steps", steps, 0)
+    if basins is not None:
+        basins = _count("basins", basins, 1)
     _check(calculator)
     seed = options["seed"]
     if reuse_radius is not None:
@@ -426,6 +454,7 @@ def kinetic_monte_carlo(
             )
     finder = _Finder(calculator, options, centers, reuse_radius)
     catalogs: list[EventCatalog] = []
+    groups = None if basins is None else _Basins(finder, calculator, options, basins)
     places: list[np.ndarray] = []  # the positions of the atoms of each state
     computations = 0
 
@@ -475,6 +504,9 @@ def kinetic_monte_carlo(
     barriers = np.zeros(steps)
     events = np.zeros(steps, dtype=np.int32)
     states = np.zeros(steps + 1, dtype=np.int32)
+    left = np.zeros(steps, dtype=np.int32)
+    jumps = np.ones(steps)
+    occupation: dict[int, float] = {}
     writer = _Log(log)
     try:
         states[0] = visit(system)
@@ -489,22 +521,37 @@ def kinetic_monte_carlo(
                 f"{options['confidence']!r}, prefactor {options['prefactor']!r} THz",
                 "",
             )
-            writer.columns(_STEP_COLUMNS)
-            writer.row(0, 0.0, energies[0], math.nan, 0, 1, computations)
+            writer.columns(_STEP_COLUMNS + (() if groups is None else _BASIN_COLUMNS))
+            more = () if groups is None else (1, 0.0)
+            writer.row(0, 0.0, energies[0], math.nan, 0, 1, computations, *more)
         for step in range(steps):
-            catalog = catalogs[states[step]]
-            relevant = np.flatnonzero(catalog.events["relevant"].to_numpy())
-            rates = catalog.events["rate"].to_numpy()[relevant]
-            u1, u2 = np.random.default_rng([seed, 2, step]).random(2)
-            pick, dt = _choose(rates, u1, u2)
-            row = int(relevant[pick])
-            product = catalog.products[row]
-            states[step + 1] = visit(product, int(states[step]))
+            here = int(states[step])
+            rng = np.random.default_rng([seed, 2, step])
+            basin = None if groups is None else groups.of(here)
+            if basin is None:
+                events_here = catalogs[here].events
+                relevant = np.flatnonzero(events_here["relevant"].to_numpy())
+                rates = events_here["rate"].to_numpy()[relevant]
+                pick, dt = _choose(rates, *rng.random(2))
+                last, row = here, int(relevant[pick])
+                occupation[here] = occupation.get(here, 0.0) + dt
+            else:
+                last, row, spent, visits = groups.leave(here, rng, _choose)
+                dt, jumps[step] = float(spent.sum()), visits.sum()
+                for state, time in zip(basin.states, spent.tolist()):
+                    occupation[state] = occupation.get(state, 0.0) + time
+            catalog = catalogs[last]
+            states[step + 1] = visit(catalog.products[row], last)
             times[step + 1] = times[step] + dt
             energies[step + 1] = catalogs[states[step + 1]].energy
             barriers[step] = catalog.events["barrier"][row]
-            events[step] = row
+            events[step], left[step] = row, last
+            if groups is not None and groups.crossed(last, int(states[step + 1])):
+                catalogs[:] = [state.catalog for state in finder.states]
+                computations += groups.made()
             if writer.on:
+                if groups is not None:
+                    more = (1 if basin is None else len(basin.states), jumps[step])
                 writer.row(
                     step + 1,
                     times[step + 1],
@@ -513,6 +560,7 @@ def kinetic_monte_carlo(
                     int(states[step + 1]),
                     len(catalogs),
                     computations,
+                    *more,
                 )
     finally:
         writer.close()
@@ -525,4 +573,7 @@ def kinetic_monte_carlo(
         states=states,
         catalogs=tuple(catalogs),
         computations=computations,
+        left=left,
+        jumps=jumps,
+        occupation=np.array([occupation.get(k, 0.0) for k in range(len(catalogs))]),
     )

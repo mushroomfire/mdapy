@@ -21,8 +21,9 @@ ofdft = OrbitalFreeDFT(600.0, pseudopotentials={"Al": "al.lda.lps"})  # eV
 result = ofdft.compute(build_crystal("fcc", 4.05, elements="Al"), ("energy", "forces"))
 ```
 
-`kinetic=` is `"wt"` (default), `"wgc"`, `"lkt"` or `"tf-vw"`; the last two take
-`electron_temperature` in K.
+`kinetic=` is `"wt"` (default), `"ext-wt"`, `"wgc"`, `"lkt"` or `"tf-vw"`; the last two take
+`electron_temperature` in K. With vacuum `"wt"` and `"wgc"` need `reference_density`, the valence
+electrons per Å³ of the solid; `"ext-wt"` finds it itself, also for expanded crystals.
 
 ## Hot electrons and real time (GPU only)
 

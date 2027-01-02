@@ -173,8 +173,8 @@ CI 有一套精简测试和一套完整测试。
 **精简测试**用于仓库自己的分支提交的 pull request，以及推送到 master 的提交：
 
 - ruff；
-- 在 Linux x86-64 上用 Python 3.13 运行的带覆盖率的测试。它们分成四份同时运行，然后由一个作业合并并检查覆盖率；
-- 在 macOS 上用 Python 3.13 运行的测试，不包括文档的示例，示例在上面四份中运行；
+- 在 Linux x86-64 上用 Python 3.13 运行的带覆盖率的测试。它们分成六份同时运行，然后由一个作业合并并检查覆盖率；
+- 在 macOS 上用 Python 3.13 运行的测试，不包括文档的示例，示例在上面六份中运行；
 - 用 MPI 的测试；
 - 构建 GPU 部分；
 - ThreadSanitizer 和模糊测试（fuzzer）。
@@ -190,7 +190,7 @@ CI 有一套精简测试和一套完整测试。
 
 发布时，CI 在每个平台上构建并测试各个 wheel。
 
-带覆盖率的四份测试所用的时间大致相同。`tests/parts.py` 根据 `tests/durations.json` 中的秒数，把测试文件分到各份中，文档的示例则逐个分配。新文件按 10 s 计算，直到更新这个表。`tests/parts.py` 可以用一次完整运行的 junit 报告更新它。`MDAPY_TEST_PART=k/n` 运行 n 份中的第 k 份。
+带覆盖率的六份测试所用的时间大致相同。`tests/parts.py` 根据 `tests/durations.json` 中的秒数，把测试文件分到各份中，文档的示例则逐个分配。新文件按 10 s 计算，直到更新这个表。`tests/parts.py` 可以用 CI 各份测试保存的 junit 报告更新它。`MDAPY_TEST_PART=k/n` 运行 n 份中的第 k 份。
 
 ### 在本机运行全部测试需要什么 { #what-a-complete-run-needs }
 
@@ -273,6 +273,7 @@ pip install lammps-build/lammps-*.whl
 ## 编译代码 { #compiled-code }
 
 - MDAPY 使用 C++20。所有编译代码都放在一个扩展模块 `mdapy._core` 中，每个领域从 `src/cpp/bindings/` 注册一个子模块。[GPU 部分](#the-gpu-part)是单独的包。
+- 新代码在能让写法更清楚的地方使用 C++20 的特性：带长度的指针用 `std::span`，选项结构体用指定初始化，圆周率用 `std::numbers::pi`，用概念（concept）代替 `enable_if`。旧代码在因为别的原因修改时再改。不使用模块、协程和 C++23 的特性，因为并非所有编译器都支持。
 - 计算内核从不自己创建线程，也不使用 OpenMP。它们调用 `mdapy::parallel_for` 或 `mdapy::parallel_reduce`。
 - 从 Python 调用的计算内核通过 `mdapy::bindings::run_released` 运行，它释放 GIL，并支持 `progress` 和 `cancel`。
 - 代码用 `-Wall -Wextra -Wpedantic -Wshadow` 编译时不能有警告。除 Windows 以外，CI 把警告当作错误。
@@ -307,4 +308,4 @@ MDAPY 从它的计算器所用的同一个 GPU 部分中取得 `_dft`（`src/mda
 - 不可变的对象（`System`、`Box`、`Topology`）不接受新的属性，`copy.copy` 和 `copy.deepcopy` 返回对象本身。
 - 提交信息用简短的英文句子说明改动。
 
-<!-- translated from ee9a480f61cd -->
+<!-- translated from 8fbc76b09b9a -->

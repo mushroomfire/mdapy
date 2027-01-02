@@ -104,6 +104,11 @@ liquid copper and liquid tin, *J. Phys. Chem. Ref. Data* **39**, 033105 (2010).
 [doi:10.1063/1.3467496](https://doi.org/10.1063/1.3467496)
 { #assael2010 }
 
+**Athènes and Bulatov (2014).** M. Athènes and V. V. Bulatov, Path factorization approach
+to stochastic simulations, *Phys. Rev. Lett.* **113**, 230601 (2014).
+[doi:10.1103/PhysRevLett.113.230601](https://doi.org/10.1103/PhysRevLett.113.230601)
+{ #athenes2014 }
+
 **Bader (1990).** R. F. W. Bader, *Atoms in Molecules: A Quantum Theory* (Oxford
 University Press, Oxford, 1990).
 { #bader1990 }
@@ -1635,6 +1640,11 @@ Torrens, A proposed method of calculating displacement dose rates, *Nucl. Eng. D
 [doi:10.1016/0029-5493(75)90035-7](https://doi.org/10.1016/0029-5493(75)90035-7)
 { #norgett1975 }
 
+**Novotny (1995).** M. A. Novotny, Monte Carlo algorithms with absorbing Markov chains: fast
+local algorithms for slow dynamics, *Phys. Rev. Lett.* **74**, 1 (1995).
+[doi:10.1103/PhysRevLett.74.1](https://doi.org/10.1103/PhysRevLett.74.1)
+{ #novotny1995 }
+
 **Nurdin and Schotte (2000).** W. B. Nurdin and K.-D. Schotte, Dynamical temperature
 for spin systems, *Phys. Rev. E* **61**, 3579 (2000).
 [doi:10.1103/PhysRevE.61.3579](https://doi.org/10.1103/PhysRevE.61.3579)
@@ -1747,6 +1757,11 @@ Y. Gao and Y. Xiao, Non-collinear density functional theory, *Phys. Rev. Res.* *
 013036 (2023).
 [doi:10.1103/PhysRevResearch.5.013036](https://doi.org/10.1103/PhysRevResearch.5.013036)
 { #pu2023 }
+
+**Puchala et al. (2010).** B. Puchala, M. L. Falk and K. Garikipati, An energy basin finding
+algorithm for kinetic Monte Carlo acceleration, *J. Chem. Phys.* **132**, 134104 (2010).
+[doi:10.1063/1.3369627](https://doi.org/10.1063/1.3369627)
+{ #puchala2010 }
 
 **Puska and Nieminen (1983).** M. J. Puska and R. M. Nieminen, Defect spectroscopy with
 positrons: a general calculational method, *J. Phys. F: Met. Phys.* **13**, 333 (1983).
@@ -2068,6 +2083,11 @@ machine-learning interatomic potentials, *npj Comput. Mater.* **11**, 218 (2025)
 program package, *J. Chem. Phys.* **153**, 024109 (2020).
 [doi:10.1063/5.0006074](https://doi.org/10.1063/5.0006074)
 { #sun2020 }
+
+**Sun and Chen (2026).** L. Sun and M. Chen, Extending nonlocal kinetic energy density
+functionals to isolated systems via a density-functional-dependent kernel, *Phys. Rev. B*
+**113**, L161107 (2026). [doi:10.1103/5rcy-h92q](https://doi.org/10.1103/5rcy-h92q)
+{ #sun2026 }
 
 **Surblys et al. (2019).** D. Surblys, H. Matsubara, G. Kikugawa and T. Ohara,
 Application of atomic stress to compute heat flux via molecular dynamics for systems

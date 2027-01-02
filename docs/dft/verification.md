@@ -3141,7 +3141,8 @@ is on [the page of the calculator](orbital-free.md#what-each-functional-is-good-
 | the kinetic, electrostatic and external energies of a density in an oblique cell, on grids of even and odd numbers of points | sums over all points and waves written with NumPy | 1e-9, the external energy and the ions 2e-6 (hartree) |
 | the potential of every functional | differences of energies | 3e-8, relative |
 | the forces and the six components of the virial at the minimum | differences of energies | 1e-7 hartree/bohr; 3e-6 hartree |
-| the second derivative of `"wt"` and `"wgc"` with a small wave in the uniform gas | Lindhard's response at four wave lengths | 2e-6, relative |
+| the second derivative of `"wt"`, `"ext-wt"` and `"wgc"` with a small wave in the uniform gas | Lindhard's response at four wave lengths | 2e-6, relative |
+| the kinetic energy of `"ext-wt"` for a density and for the same density shrunk to 0.7 of its size | the exact scaling with the inverse square of the size | 1e-12, relative |
 | the nonlocal energy of `"wgc"` | a sum over all pairs of points with the kernel at the density of each pair | what differs is of the third order in the density, as the expansion leaves out |
 | the free energy and the entropy of the uniform gas, for k<sub>B</sub>T from 1e-4 to 1e4 hartree | Fermi integrals summed numerically | 1e-7 and 1e-5, relative |
 | −TS of a crystal at its minimum | T times the difference of free energies of two temperatures | 1e-6, relative |
@@ -3153,6 +3154,17 @@ Fermi wave vector of the reference density. The slope of the kernel is infinite 
 DFTpy 2.2.0 to 2e-7 eV per atom and 7e-5 GPa for `"wt"`, `"lkt"` and `"tf-vw"`, for a perfect and a
 distorted crystal of aluminum. MDAPY agrees with this program to 2e-6 eV in the energy of a
 distorted cell of four atoms.
+
+ABACUS 3.11.0-beta15 also has `"wt"` and `"ext-wt"`. We ran both programs with the same pseudopotential,
+functional and grid for a perfect and a distorted crystal of aluminum with four atoms. The energies
+agree to 1e-7 eV for both functionals, and the forces to 1e-5 eV/Å. ABACUS has no stress for
+`"ext-wt"`, so the virial rests on the differences of energies alone.
+
+For one atom in a large cube, `"wt"` agrees to 1e-7 eV again, but **`"ext-wt"` does not**: in cubes
+of 10, 12, 16 and 20 Å the energy of MDAPY is lower by 0.04, 0.17, 0.01 and 0.02 eV. The functional
+is the same, because MDAPY computes ABACUS's energy to 1e-7 eV from the density that ABACUS found (10
+and 12 Å). So ABACUS stops at a density that is not the minimum. In MDAPY the minimum is the same from three
+different starting densities. We do not know why ABACUS stops there.
 
 *Published numbers* of `"wt"` for aluminum with the same pseudopotential, from [Qiu et al.
 (2017)](../reference/references.md#qiu2017) and [Shao et al.

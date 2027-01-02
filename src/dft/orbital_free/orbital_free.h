@@ -63,6 +63,7 @@ struct Outcome {
     double level = 0.0;      // mu
     double residual = 0.0;   // the estimated error, hartree an electron
     double least = 0.0, most = 0.0;  // of the density, bohr^-3
+    double reference = 0.0;  // n* of the kinetic functional, bohr^-3
     int iterations = 0, transforms = 0;
     bool converged = false, ran_away = false;
     bool vacuum = false;     // in the density of the start

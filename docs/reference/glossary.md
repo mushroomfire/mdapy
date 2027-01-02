@@ -33,6 +33,8 @@ the top of the page finds any name.
 | overlapping atoms | Atoms closer than a distance to another, such as the copies of an atom or the atoms where structures put together clash; `find_overlapping` selects them. |
 | orthogonal cell | A box of the same crystal whose lattice vectors lie along x, y and z: along each, the shortest combination of the lattice vectors of the box that lies along it; `orthogonal_cell` makes one. |
 | primitive cell | the smallest periodic cell of a crystal, from `primitive_cell` |
+| derivative structure | a crystal made by putting species on the sites of a parent crystal in a supercell; `ordered_structures` lists all of them up to a size, each once |
+| degeneracy | of a structure from `ordered_structures`: the number of arrangements on the sites that symmetry turns into it, `info["degeneracy"]` |
 | copy | One of the systems `replicate` places side by side; copy (i, j, l) of (n<sub>a</sub>, n<sub>b</sub>, n<sub>c</sub>) is number i + n<sub>a</sub>(j + n<sub>b</sub> l). |
 | combined system | The atoms of two systems in one, in the box of the first, as `combine` makes it; OVITO calls it combining datasets. |
 | file pattern | A file name with `*`, standing for the files it matches, in the order of the numbers in their names, such as `dump.*.lammpstrj`. |

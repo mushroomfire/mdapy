@@ -16,6 +16,7 @@
 
 #include "bindings/control.h"
 #include "build/crystal.h"
+#include "build/enumerate.h"
 #include "build/polycrystal.h"
 #include "build/sqs.h"
 #include "core/buffer.h"
@@ -197,12 +198,95 @@ nb::tuple fill_grains(Points seeds, Matrices rotations, Values radii, Spans span
                           to_array(std::move(atoms.site), {n}), copy, edge);
 }
 
+using Permutations = nb::ndarray<const std::int32_t, nb::ndim<2>, nb::c_contig, nb::device::cpu>;
+using Allowed = nb::ndarray<const std::uint8_t, nb::ndim<2>, nb::c_contig, nb::device::cpu>;
+using Bounds = nb::ndarray<const std::int64_t, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
+
+// superlattices: a list of (permutations (P, N), translations, allowed (N, K),
+// lowest (K,), highest (K,)); returns a list of (labels (M, N), stabilizers
+// (M,), complete).
+nb::list enumerate_labelings(nb::list superlattices, Permutations exchanges, std::int64_t limit,
+                             nb::handle progress, const CancelToken* cancel) {
+    const auto species = static_cast<std::int64_t>(exchanges.shape(1));
+    if (species < 1 || species > 255 || exchanges.shape(0) < 1) {
+        throw std::invalid_argument("the exchanges of species do not fit");
+    }
+    std::vector<build::Superlattice> lattices;
+    // the converted arrays live as long as the search reads them
+    std::vector<std::pair<Permutations, Allowed>> held;
+    std::vector<std::pair<Bounds, Bounds>> bounds;
+    for (nb::handle item : superlattices) {
+        const auto given = nb::cast<nb::tuple>(item);
+        const auto permutations = nb::cast<Permutations>(given[0]);
+        const auto allowed = nb::cast<Allowed>(given[2]);
+        const auto lowest = nb::cast<Bounds>(given[3]);
+        const auto highest = nb::cast<Bounds>(given[4]);
+        const auto sites = static_cast<std::int64_t>(permutations.shape(1));
+        const auto translations = nb::cast<std::int64_t>(given[1]);
+        if (sites < 1 || static_cast<std::int64_t>(allowed.shape(0)) != sites ||
+            static_cast<std::int64_t>(allowed.shape(1)) != species ||
+            static_cast<std::int64_t>(lowest.shape(0)) != species ||
+            static_cast<std::int64_t>(highest.shape(0)) != species || translations < 1 ||
+            translations > static_cast<std::int64_t>(permutations.shape(0))) {
+            throw std::invalid_argument("the sites of a superlattice do not fit");
+        }
+        for (std::size_t p = 0; p < permutations.size(); ++p) {
+            if (permutations.data()[p] < 0 || permutations.data()[p] >= sites) {
+                throw std::invalid_argument("a permutation leaves the sites");
+            }
+        }
+        held.emplace_back(permutations, allowed);
+        bounds.emplace_back(lowest, highest);
+        lattices.push_back({.permutations = {permutations.data(), permutations.size()},
+                            .sites = sites,
+                            .translations = translations,
+                            .allowed = {allowed.data(), allowed.size()},
+                            .lowest = {lowest.data(), lowest.size()},
+                            .highest = {highest.data(), highest.size()}});
+    }
+    for (std::size_t e = 0; e < exchanges.size(); ++e) {
+        if (exchanges.data()[e] < 0 || exchanges.data()[e] >= species) {
+            throw std::invalid_argument("an exchange leaves the species");
+        }
+    }
+    std::vector<build::Arrangements> results;
+    run_released(
+        [&](const Control& control) {
+            results = build::enumerate_labelings(lattices, species,
+                                                 {exchanges.data(), exchanges.size()}, limit,
+                                                 control);
+        },
+        progress, cancel);
+    nb::list out;
+    for (std::size_t s = 0; s < results.size(); ++s) {
+        const std::size_t count = results[s].stabilizers.size();
+        const auto sites = static_cast<std::size_t>(lattices[s].sites);
+        auto* labels = new std::vector<std::uint8_t>(std::move(results[s].labels));
+        nb::capsule of_labels(labels, [](void* p) noexcept {
+            delete static_cast<std::vector<std::uint8_t>*>(p);
+        });
+        auto* kept = new std::vector<std::int32_t>(std::move(results[s].stabilizers));
+        nb::capsule of_kept(kept, [](void* p) noexcept {
+            delete static_cast<std::vector<std::int32_t>*>(p);
+        });
+        const std::size_t shape[2] = {count, sites};
+        out.append(nb::make_tuple(
+            nb::ndarray<nb::numpy, std::uint8_t>(labels->data(), 2, shape, of_labels),
+            nb::ndarray<nb::numpy, std::int32_t>(kept->data(), 1, shape, of_kept),
+            results[s].complete));
+    }
+    return out;
+}
+
 }  // namespace
 
 void bind_build(nb::module_& m) {
     m.def("fill_crystal", &fill_crystal, nb::arg("counts"), nb::arg("vectors"),
           nb::arg("plane_rows"), nb::arg("row_atoms"), nb::arg("fractional"), nb::arg("kinds"),
           nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
+    m.def("enumerate_labelings", &enumerate_labelings, nb::arg("superlattices"),
+          nb::arg("exchanges"), nb::arg("limit"), nb::arg("progress") = nb::none(),
+          nb::arg("cancel").none() = nullptr);
     m.def("fill_grains", &fill_grains, nb::arg("seeds"), nb::arg("rotations"), nb::arg("radii"),
           nb::arg("spans"), nb::arg("offsets"), nb::arg("faces"), nb::arg("cell"), nb::arg("origin"),
           nb::arg("sites"), nb::arg("centers_of"), nb::arg("centers"), nb::arg("axis"),

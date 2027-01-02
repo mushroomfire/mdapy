@@ -31,6 +31,8 @@
 | 重叠原子（overlapping atoms） | 与另一原子的距离小于给定值的原子，例如原子的重复副本，或结构拼接处发生冲突的原子；`find_overlapping` 把它们选出来。 |
 | 正交胞（orthogonal cell） | 同一晶体的一个盒子，其晶格矢量分别沿 x、y、z 方向：每个方向取沿该方向的、原盒子晶格矢量的最短组合；由 `orthogonal_cell` 生成。 |
 | 原胞（primitive cell） | 晶体最小的周期性晶胞，由 `primitive_cell` 得到 |
+| 衍生结构（derivative structure） | 在母晶体超胞的格点上放置不同组元得到的晶体；`ordered_structures` 列出给定大小以内的全部结构，每个只列一次 |
+| 简并度（degeneracy） | `ordered_structures` 生成的结构所代表的排列方式数，即由对称操作能变成它的排列有多少种，保存在 `info["degeneracy"]` |
 | 副本（copy） | `replicate` 并排放置的体系之一；(n<sub>a</sub>, n<sub>b</sub>, n<sub>c</sub>) 中第 (i, j, l) 个副本的编号为 i + n<sub>a</sub>(j + n<sub>b</sub> l)。 |
 | 合并体系（combined system） | 把两个体系的原子合在一个体系中，使用第一个体系的盒子，由 `combine` 生成；OVITO 称之为合并数据集。 |
 | 文件模式（file pattern） | 带 `*` 的文件名，代表与之匹配的文件，按文件名中数字的顺序排列，例如 `dump.*.lammpstrj`。 |
@@ -695,4 +697,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from f57b69f984b0 -->
+<!-- translated from 5577aa811dbe -->

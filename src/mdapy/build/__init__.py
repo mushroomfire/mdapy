@@ -21,6 +21,7 @@ from mdapy.build._dislocation_models import (
     dislocation_cylinder,
     dislocation_quadrupole,
 )
+from mdapy.build._enumerate import Enumeration, magnetic_orders, ordered_structures
 from mdapy.build._grain_boundary import (
     GrainBoundary,
     TwinBoundary,
@@ -41,6 +42,7 @@ from mdapy.build._sqs import sqs_alloy
 __all__ = [
     "DISLOCATIONS",
     "Dislocation",
+    "Enumeration",
     "GrainBoundary",
     "STRUCTURES",
     "TwinBoundary",
@@ -57,6 +59,8 @@ __all__ = [
     "dislocation_quadrupole",
     "edge_dislocation",
     "insert_dislocation",
+    "magnetic_orders",
+    "ordered_structures",
     "random_alloy",
     "gradient_seeds",
     "random_rotations",

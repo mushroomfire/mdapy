@@ -948,6 +948,11 @@ based on a screened Coulomb potential, *J. Chem. Phys.* **118**, 8207 (2003); er
 [doi:10.1088/0370-1298/65/5/307](https://doi.org/10.1088/0370-1298/65/5/307)
 { #hill1952 }
 
+**Hart and Forcade (2008).** G. L. W. Hart and R. W. Forcade, Algorithm for generating
+derivative structures, *Phys. Rev. B* **77**, 224115 (2008).
+[doi:10.1103/PhysRevB.77.224115](https://doi.org/10.1103/PhysRevB.77.224115)
+{ #hart2008 }
+
 **Hartley and Mishin (2005).** C. S. Hartley and Y. Mishin, Characterization and
 visualization of the lattice misfit associated with dislocation cores, *Acta Mater.*
 **53**, 1313–1321 (2005).
@@ -1728,6 +1733,12 @@ Algorithm for molecular dynamics simulations of spin liquids,
 *Phys. Rev. Lett.* **86**, 898 (2001).
 [doi:10.1103/PhysRevLett.86.898](https://doi.org/10.1103/PhysRevLett.86.898)
 { #omelyan2001 }
+
+**Ozolins et al. (1998).** V. Ozolins, C. Wolverton and A. Zunger, Cu-Au, Ag-Au, Cu-Ag, and
+Ni-Au intermetallics: First-principles study of temperature-composition phase diagrams and
+structure, *Phys. Rev. B* **57**, 6427 (1998).
+[doi:10.1103/PhysRevB.57.6427](https://doi.org/10.1103/PhysRevB.57.6427)
+{ #ozolins1998 }
 
 **Pajda et al. (2001).** M. Pajda, J. Kudrnovský, I. Turek, V. Drchal and P. Bruno,
 Ab initio calculations of exchange interactions, spin-wave stiffness constants, and

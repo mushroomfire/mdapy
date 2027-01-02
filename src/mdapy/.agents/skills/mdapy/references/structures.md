@@ -99,6 +99,8 @@ large = replicate(unit, (10, 10, 10))
   that are not fcc before calling a small sample a polycrystal.
 - Dislocations need the elastic constants and an orientation: `structures/build/dislocations.md`.
 - A random structure needs `seed=` to be made again.
+- All orderings or magnetic orders up to a size: `mdapy.build.ordered_structures`, `magnetic_orders`
+  (an `Enumeration`; `structures/build/enumerate.md`). `len()` first: they grow very fast.
 
 ## More builders and transforms
 

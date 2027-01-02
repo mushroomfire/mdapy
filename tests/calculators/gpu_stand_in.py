@@ -69,6 +69,9 @@ class Atoms:
         self.spin = np.array(directions)
         self.spin_size, self.spin_rates = np.array(sizes), np.array(rates)
 
+    def set_spin_terms(self, **terms):
+        self.spin_terms = {k: v if v is None else np.array(v) for k, v in terms.items()}
+
     def spins(self):
         return self.spin.copy()
 
@@ -628,6 +631,25 @@ class Supercell:
             self.atoms.set_spins(np.tile(atoms.spin, (self.count, 1)),
                                  np.tile(atoms.spin_size, self.count),
                                  np.tile(atoms.spin_rates, self.count))  # fmt: skip
+        if getattr(atoms, "spin_terms", None) is not None:
+            # the bonds between the atoms of each copy, as all copies turn alike
+            given, c, n = atoms.spin_terms, self.count, self.size
+            terms = {"anisotropy": np.tile(given["anisotropy"], c),
+                     "axes": np.tile(given["axes"], (c, 1)),
+                     "table": given["table"]} | dict.fromkeys(
+                         ("offsets", "neighbors", "couplings", "kinds"))  # fmt: skip
+            if given["offsets"] is not None:
+                pairs = given["offsets"][-1]
+                terms["offsets"] = np.concatenate(
+                    [[0], *(given["offsets"][1:] + k * pairs for k in range(c))]
+                )
+                terms["neighbors"] = np.concatenate(
+                    [given["neighbors"] + k * n for k in range(c)]
+                ).astype(given["neighbors"].dtype)
+                terms["couplings"] = np.tile(given["couplings"], c)
+                if given["kinds"] is not None:
+                    terms["kinds"] = np.tile(given["kinds"], c)
+            self.atoms.set_spin_terms(**terms)
 
     def __mean(self, values):
         if values is None:
@@ -1023,8 +1045,11 @@ class SpinModel:
     thin, reverse, gathered, stages, species = False, False, False, 1, 1
 
     def __init__(self, a, b, d, distances, couplings, cutoff, offset, anisotropy, axis,
-                 field, landau):  # fmt: skip
+                 field, landau, by_distance, of_atoms):  # fmt: skip
         exchange = (distances, couplings) if len(distances) else (a, b, d)
+        if not by_distance:
+            exchange = (0.0, 0.0, 1.0)
+        self.of_atoms, self.offset = of_atoms, offset
         self.model = SpinHamiltonian(
             exchange, cutoff, offset=bool(offset), anisotropy=anisotropy, axis=axis,
             field=np.asarray(field) / units.BOHR_MAGNETON, landau=landau,
@@ -1039,13 +1064,38 @@ class SpinModel:
         system = System(atoms.x, Box(h, origin=lo, pbc=pbc))
         return system.with_columns(magmoms=atoms.spin * atoms.spin_size[:, None])
 
+    def __terms(self, atoms, system):
+        """Those of the exchange by distance, and those the atoms have."""
+        t = self.model._spin_terms(system, None)
+        if not self.of_atoms:
+            return t
+        own, n = atoms.spin_terms, atoms.size
+        t = t._replace(anisotropy=own["anisotropy"], axis=own["axes"])
+        if own["offsets"] is None:
+            return t
+        rows = [(t.offsets, t.j, t.couplings, np.zeros(len(t.j), dtype=np.int32))]
+        rows.append((own["offsets"], own["neighbors"], own["couplings"], own["kinds"]))
+        i = np.concatenate([np.repeat(np.arange(n), np.diff(r[0])) for r in rows])
+        by = np.argsort(i, kind="stable")
+        merged = {
+            "offsets": rows[0][0] + rows[1][0],
+            "j": np.concatenate([r[1] for r in rows])[by].astype(t.j.dtype),
+            "couplings": np.concatenate([r[2] for r in rows])[by],
+        }
+        if own["kinds"] is not None:
+            merged["kinds"] = np.concatenate([r[3] for r in rows])[by]
+            merged["table"] = own["table"].reshape(-1, 3, 3)
+            assert not merged["table"][0].any()
+        return t._replace(**merged)
+
     def compute(self, atoms, neighbors, h, lo, pbc, energy, virial, atomic, heat=False):
-        out = self.model.compute(
-            self.__system(atoms, h, lo, pbc), ("energy", "forces", "virial")
-        )
+        system = self.__system(atoms, h, lo, pbc)
+        out = self.model.compute(system, ("energy", "forces", "virial"))
         # the totals with the first atom: the processor does not share them out
         energies, virials = np.zeros(atoms.size), np.zeros((atoms.size, 3, 3))
         energies[0], virials[0] = out.energy, out.virial
+        if self.of_atoms:
+            energies[0] = self.__terms(atoms, system).energy(self.offset)
         atoms.each = atomic
         atoms.result = (energies, out.forces, virials)
 
@@ -1069,7 +1119,7 @@ class SpinModel:
             raise RuntimeError(
                 "the order of the sweep is not that of the neighbor list"
             )
-        t = self.model._spin_terms(self.__system(atoms, h, lo, pbc), None)
+        t = self.__terms(atoms, self.__system(atoms, h, lo, pbc))
         noise = None
         if damping > 0.0 and kt > 0.0:
             width = np.sqrt(
@@ -1078,16 +1128,24 @@ class SpinModel:
             noise = width[:, None] * _core.core.normals(atoms.index, seed, 5, draw)
         _core.calculators.spin_sweep(
             atoms.spin, self.order[::-1].copy() if backward else self.order, t.offsets,
-            t.j, t.couplings, atoms.spin_rates, t.fields, t.anisotropy, t.axis, step,
-            cayley, iterations, damping, noise,
+            t.j, t.couplings, t.kinds,
+            None if t.table is None else t.table.reshape(-1, 9), atoms.spin_rates,
+            t.fields, np.atleast_1d(np.asarray(t.anisotropy, dtype=float)),
+            np.atleast_2d(t.axis), step, cayley, iterations, damping, noise,
         )  # fmt: skip
 
     magnetic = True
 
     def fields(self, atoms, neighbors, h, lo, pbc):
-        atoms.fields = self.model.compute(
-            self.__system(atoms, h, lo, pbc), ("mforces",)
-        ).mforces
+        system = self.__system(atoms, h, lo, pbc)
+        atoms.fields = self.model.compute(system, ("mforces",)).mforces
+        if self.of_atoms:  # across each moment, those of its own terms
+            t, plain = self.__terms(atoms, system), self.model._spin_terms(system, None)
+            pulls = t.pulls() - plain.pulls()
+            e, m = atoms.spin, atoms.spin_size[:, None]
+            across = pulls - np.einsum("ij,ij->i", pulls, e)[:, None] * e
+            more = np.divide(across, m, out=np.zeros_like(e), where=m > 0)
+            atoms.fields = atoms.fields + more
 
 
 # the moments moved all together, as the kernels of the device move them

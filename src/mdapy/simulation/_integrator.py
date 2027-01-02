@@ -1300,12 +1300,6 @@ class _Native:
         # terms are those of the places of the atoms now; the bath of the
         # run; whether all the moments move together (_spins.py)
         self.__spin_model = _spins.model_of(calculator)
-        if self.__spin_model is not None and self.__spin_model._at_rest:
-            raise InvalidParameter(
-                "the dynamics of the moments takes the exchange of a SpinHamiltonian as a "
-                "curve or shells and one anisotropy for all atoms, not bonds, dmi or an "
-                "anisotropy by type; spin_monte_carlo takes them all"
-            )
         sources = _spins.sources(calculator)
         self.__spin_alone = self.__spin_model is not None and len(sources) == 1
         self.__spins: _spins.Spins | None = None
@@ -1645,6 +1639,12 @@ class _Native:
             if self.__together:
                 self.__spins.split()
             self.__atoms.set_spins(self.__spins)
+            model = self.__spin_model
+            if model is not None and model._of_atoms:
+                terms = self.__atoms.spin_terms(
+                    model, self.__with_moments(self.__table), self.__box()
+                )
+                self.__atoms.set_spin_terms(model._terms_of_atoms(terms))
         else:
             self.__atoms.moments = self.__together
 
@@ -1661,14 +1661,14 @@ class _Native:
         moments and the atoms of the GPU, for what is recorded of them."""
         if self.__spin_device:
             self.__spin_sync()
+        if not self.__spin_fresh:
+            table = self.__table
+            if self.__spin_device:
+                table = self.__with_moments(table)
             self.__spins.terms = self.__atoms.spin_terms(
-                self.__spin_model, self.__with_moments(self.__table), self.__box()
+                self.__spin_model, table, self.__box()
             )
-        elif not self.__spin_fresh:
-            self.__spins.terms = self.__atoms.spin_terms(
-                self.__spin_model, self.__table, self.__box()
-            )
-            self.__spin_fresh = True
+            self.__spin_fresh = self.__spins.fixed or not self.__spin_device
 
     def __spin_half(self, step: int) -> None:
         """Half a step of the moments at the places of the atoms now."""
@@ -1678,8 +1678,9 @@ class _Native:
             kt = _KB * (t0 + self.__fraction(step) * (t1 - t0))
         if self.__spin_device:
             self.__atoms.spin_half(
-                self.__spins, self.__spin_model, self.__box(), self.__dt, kt
-            )
+                self.__spins, self.__spin_model, self.__table, self.__box(), self.__dt,
+                kt,
+            )  # fmt: skip
             return
         if _spins.BOARD is not None and not self.__spins.ordered:
             self.__spins.set_order(
@@ -1749,7 +1750,7 @@ class _Native:
         computed."""
         return {} if self.__spins is None else self.__spin_row
 
-    def __set_spins(self, controls: tuple, ensemble: str) -> None:
+    def __set_spins(self, controls: tuple, ensemble: str, barostat: bool) -> None:
         """The bath of the moments of a run, and what the moments refuse."""
         bath = next(
             (c for c in controls if isinstance(c, _controls.SpinLangevin)), None
@@ -1770,7 +1771,15 @@ class _Native:
                 "magnetic moments with msst, a Switch or a heat field are not supported"
             )
         rigid = self.__spin_model is not None and self.__spin_model.rigid
-        if rigid and (self.__free is None or self.__free.any()):
+        loose = self.__free is None or bool(self.__free.any())
+        moved = barostat or self.__deform is not None or self.__prescribed
+        if rigid and self.__spin_model._bonded and (loose or moved):
+            raise InvalidParameter(
+                "the bonds and the dmi of a SpinHamiltonian hold for the atoms where "
+                "they are: hold every atom with a Hold, without a barostat, a Deform "
+                "or a Move"
+            )
+        if rigid and loose:
             raise InvalidParameter(
                 "the exchange of shells gives no forces and needs atoms that do "
                 "not move: hold every atom with a Hold, or give the exchange as a "
@@ -1786,6 +1795,8 @@ class _Native:
             or (bath is not None and not bath.precession)
         )
         self.__spins.set_scheme(self.__together)
+        self.__spins.terms = None
+        self.__spins.fixed = rigid and not moved
         self.__spin_place()
         if bath is None:
             self.__spins.set_bath(0.0, 0)
@@ -2875,7 +2886,7 @@ class _Native:
         self.__set_field(
             next((c for c in controls if isinstance(c, _controls._HeatField)), None)
         )
-        self.__set_spins(controls, ensemble)
+        self.__set_spins(controls, ensemble, barostat)
         self.__set_changes(
             next((c for c in controls if isinstance(c, _controls.ChangeElements)), None)
         )
@@ -3518,7 +3529,7 @@ class _Native:
             for normal, offset, speed in self.__walls:
                 self.__atoms.reflect(normal, offset + speed * elapsed, speed)
         if spins:
-            self.__spin_fresh = False
+            self.__spin_fresh = self.__spin_fresh and self.__spins.fixed
             self.__spin_half(step)
         # nphug needs the energy of every step
         self.__compute(full or self.__hugoniostat)

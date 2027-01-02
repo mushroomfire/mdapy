@@ -29,7 +29,11 @@
 - [`SpinHamiltonian`](../simulation/spin-lattice.md#parameters) takes the exchange also as an
   `Exchange`, or bond by bond as numbers or 3 × 3 tensors, for each pair of types if you like. `dmi` adds
   the Dzyaloshinskii–Moriya interaction of bonds, and `anisotropy` and `axis` take a value for each
-  type. Molecular dynamics does not move moments with these new terms yet.
+  type. [Molecular dynamics](../simulation/spin-lattice.md#bond-by-bond) moves the moments with all of
+  these terms, on the processor and on the GPU.
+- Fixed: in a box so thin that an atom is its own neighbor, the exchange of the atom with its image
+  turned its moment in molecular dynamics, although this energy does not change, and the spin
+  temperature counted it.
 - New in `mdapy.properties.magnetism`: `binder_crossing` finds the Curie temperature where the Binder
   cumulants of two box sizes cross, as a `BinderCrossing`, and `sample_magnetization` runs the
   simulations for it.

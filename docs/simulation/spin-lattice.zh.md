@@ -176,8 +176,25 @@ $$
 !!! note "从其他程序换算"
     求和时每对原子计两次。如果某个程序每对只计一次，它的 J 是 MDAPY 的两倍。如果它把能量写成 $+\mathbf D_{ij} \cdot (\mathbf e_i \times \mathbf e_j)$，它的 **D** 符号相反。两者都成立时，$\mathbf D_\mathrm{MDAPY} = -\mathbf D / 2$。
 
-!!! warning "分子动力学暂不支持"
-    键的列表、`dmi` 和按类型给的值可用于 `compute` 和 [`spin_monte_carlo`](spin-monte-carlo.md)，不能用于 `MolecularDynamics`，后者会拒绝它们。
+在分子动力学中，请用 [`Hold`](controls.md) 固定所有原子，使原子对的矢量始终与键相符。这时只有磁矩运动，下面是一个有 Dzyaloshinskii–Moriya 相互作用的磁体：
+
+```python
+from mdapy.build import build_crystal
+from mdapy.simulation.controls import Hold
+
+a = 3.0  # Å
+magnet = build_crystal("sc", a, elements="Fe", repeat=(8, 4, 4))
+magnet = magnet.with_columns(magmoms=np.tile([0.6, 0.0, 2.1], (len(magnet), 1)))
+bonds = a * np.eye(3)  # along x, y and z
+chiral = SpinHamiltonian(
+    (bonds, [0.010, 0.010, 0.010]), 3.1, dmi=(bonds, 0.002 * np.eye(3)), anisotropy=5e-4
+)
+still = Hold(np.ones(len(magnet), dtype=bool))
+with MolecularDynamics(magnet, chiral, timestep=0.001) as md:
+    md.run(200, thermo=50, controls=[still, SpinLangevin(50, 0.05, seed=1)])
+```
+
+交换作用是曲线时，按类型给的 `anisotropy` 和 `axis` 也可以用于移动的原子。使用键的列表或 `dmi` 时，盒子必须足够厚，不能让原子通过张量成为自己的近邻。
 
 ### 磁矩的热浴 { #the-bath-of-the-moments }
 
@@ -219,7 +236,7 @@ E = -\sum_{i \ne j} J(r_{ij})\,(\mathbf e_i \cdot \mathbf e_j - 1)
 $$
 
 - 求和时每个原子对算两次，由自旋螺旋得到的各壳层交换作用通常就是这样定义的。`offset=False` 时去掉 −1。最后一个求和是 `landau` 的能量。磁矩为零的原子不参与。
-- 按壳层给的交换作用不对原子产生力。这时每个原子都必须用 [`Hold`](controls.md) 固定，只有磁矩运动。
+- 按壳层给的交换作用和逐键给出的各项都不对原子产生力。这时每个原子都必须用 [`Hold`](controls.md) 固定，只有磁矩运动。
 - 盒子的第一个矢量必须沿 x，第二个必须在 xy 平面内，这样易轴和磁场才沿你给的方向。
 - 磁矩是经典的。低温时，它们失去有序的速度比真实磁体快，因为真实磁体的自旋波遵循 Bose–Einstein 统计。
 
@@ -262,7 +279,7 @@ LAMMPS 在每次转动开始时计算易轴的力矩和阻尼，会损失能量�
 | `InvalidParameter` | `SpinHamiltonian` 的参数无效：`exchange` 不是上述形式之一，有的数值不是有限数，`d` 或截断半径不为正，壳层的距离不为正或有重复，键重复给出、与反向的键不一致或没有原子对与之相符，轴为零，或者 `landau` 不是两个或三个数，或其中最后一个不为 0 的数不为正 |
 | `InvalidParameter` | `SpinLangevin` 的参数无效：`damping` 为负，或者没有 `longitudinal` 时为 0；`longitudinal` 不为正；温度为负；`precession` 不是 bool，或者它为 `False`，设了 `longitudinal` 而阻尼不为 0 |
 | `InvalidParameter` | 使用了 `SpinLangevin`，而势函数不计算磁矩的场，或者模拟在 LAMMPS 引擎中运行，或者用了两个 |
-| `InvalidParameter` | `Overlay` 中有两个 `SpinHamiltonian`，使用按壳层给的交换作用时原子在移动，用键的列表、`dmi` 或按类型给的各向异性时磁矩在运动，或者盒子的第一个矢量不沿 x 或第二个不在 xy 平面内 |
+| `InvalidParameter` | `Overlay` 中有两个 `SpinHamiltonian`，使用按壳层给的交换作用、键的列表或 `dmi` 时原子或盒子在变动，盒子太薄使原子通过张量成为自己的近邻，或者盒子的第一个矢量不沿 x 或第二个不在 xy 平面内 |
 | `InvalidParameter` | 磁矩与 `beads`、多个进程、`"msst"`、[`Switch`](switching.md)、[`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics)、[`Deposit`](deposition.md) 或计算热导率的热场一起使用 |
 
 ## 另见 { #see-also }
@@ -279,4 +296,4 @@ LAMMPS 在每次转动开始时计算易轴的力矩和阻尼，会损失能量�
 - [Leimkuhler 和 Matthews (2013)](../reference/references.md#leimkuhler2013) 把一步的随机运动分到相邻两步。
 - [Nurdin 和 Schotte (2000)](../reference/references.md#nurdin2000) 推导了怎样由磁矩的构型计算温度。
 
-<!-- translated from 3add33ebffd0 -->
+<!-- translated from 4da0e393420d -->

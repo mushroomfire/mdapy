@@ -11,6 +11,8 @@ or a device."""
 
 import numpy as np
 import pytest
+from simulation.spin_terms import CUTOFF as CUTOFF_OF_TERMS
+from simulation.spin_terms import TERMS, hamiltonian, held, magnet
 
 import mdapy.simulation._spins as spins_module
 from mdapy.build import build_crystal
@@ -302,3 +304,79 @@ def test_the_two_schemes_and_a_restart_on_the_device(tmp_path):
     np.testing.assert_allclose(
         again.system["positions"], finals[0]["positions"], atol=1e-11
     )
+
+
+@pytest.mark.parametrize("term", TERMS)
+def test_the_terms_of_each_bond_and_atom(monkeypatch, term):
+    """The sweeps with a bath, and all the moments together, as on the processor."""
+    system = magnet(6, bare=0.05)
+    options = {
+        "controls": [held(system), SpinLangevin((300.0, 500.0), 0.1, seed=2)],
+        "thermo": 10,
+    }
+    reach = {} if term == "all" else {"field": (0.0, 3.0, 10.0)}
+    on_gpu = hamiltonian(term, device="cuda", precision="double", **reach)
+    on_cpu = hamiltonian(term, **reach)
+    plain = run(system, on_cpu, 40, **options)
+    ours = run(system, on_gpu, 40, **options)
+    assert np.abs(plain[0]["magmoms"] - ours[0]["magmoms"]).max() > 1e-7
+    assert np.abs(system["magmoms"] - ours[0]["magmoms"]).max() > 0.5
+    monkeypatch.setattr(spins_module, "BOARD", CUTOFF_OF_TERMS + SKIN)
+    same(ours, run(system, on_cpu, 40, **options))
+    assert ours[1]["potential_energy"][-1] == pytest.approx(
+        on_cpu.compute(ours[0]).energy, rel=1e-11
+    )
+    monkeypatch.setattr(spins_module, "TOGETHER", True)
+    same(run(system, on_gpu, 20, **options), run(system, on_cpu, 20, **options))
+
+
+@pytest.mark.parametrize("term", ["bonds", "dmi and a curve", "types"])
+def test_the_terms_in_a_thin_box(monkeypatch, term):
+    # the potential computes copies of the atoms, and the sweeps run on the processor
+    system = magnet(1)
+    options = {"controls": [held(system)], "thermo": 5}
+    on_gpu, on_cpu = (
+        hamiltonian(term, field=(0.0, 3.0, 10.0), device=device)
+        for device in ("cuda", "cpu")
+    )
+    same(run(system, on_gpu, 20, **options), run(system, on_cpu, 20, **options))
+    monkeypatch.setattr(spins_module, "TOGETHER", True)
+    same(run(system, on_gpu, 20, **options), run(system, on_cpu, 20, **options))
+
+
+def test_an_anisotropy_by_type_of_atoms_that_move(monkeypatch):
+    system = iron()
+    system = system.with_columns(type=np.arange(len(system)) % 3 + 1)
+    terms = {
+        "anisotropy": [5e-3, 0.0, -8e-3],
+        "axis": [(0, 0, 1), (1, 0, 0), (1, 1, 0)],
+    }
+    on_gpu = run(system, potential("cuda", **terms), 40)
+    monkeypatch.setattr(spins_module, "BOARD", CUTOFF + SKIN)
+    same(on_gpu, run(system, potential("cpu", **terms), 40))
+    monkeypatch.setattr(spins_module, "BOARD", None)
+    monkeypatch.setattr(spins_module, "TOGETHER", True)
+    same(
+        run(system, potential("cuda", **terms), 20),
+        run(system, potential("cpu", **terms), 20),
+    )
+
+
+def test_the_terms_over_more_builds_of_the_list():
+    """An anisotropy by type stays with its atom as the device sorts the atoms: the
+    magnetic energy is that of the calculator, and the total energy stays."""
+    system = iron(seed=2, repeat=10, speed=6.0)
+    system = system.with_columns(type=np.arange(len(system)) % 3 + 1)
+    terms = {
+        "anisotropy": [0.03, 0.0, -0.05],
+        "axis": [(0, 0, 1), (1, 0, 0), (1, 1, 0)],
+    }
+    with MolecularDynamics(system, potential("cuda", **terms), timestep=1e-3) as md:
+        md.run(400, thermo=20)
+        thermo, final = md.thermo, md.system
+    assert np.abs(final["positions"] - system["positions"]).max() > 0.5
+    assert thermo["potential_energy"][-1] == pytest.approx(
+        potential("cpu", **terms).compute(final).energy, rel=1e-9
+    )
+    energy = thermo["total_energy"].to_numpy()
+    assert np.abs(energy - energy[0]).max() < 4e-3 * thermo["kinetic_energy"].mean()

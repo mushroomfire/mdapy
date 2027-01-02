@@ -3692,6 +3692,11 @@
   exchange and correlation of a functional by the exact exchange and the correlation of the
   random-phase approximation, from all bands of the plane waves, for insulators and metals. The
   result is an <code>RPAEnergy</code>.</li>
+<li>New: <a href="../../dft/energy-loss/">energy loss at finite momentum</a>. <code>ElectronicStructure.energy_loss</code>
+  computes what electron energy-loss spectroscopy and inelastic X-ray scattering measure of the
+  valence electrons: the loss function with its plasmon and the dynamic structure factor, in the
+  random-phase approximation or with an adiabatic LDA or GGA kernel, for cold and hot electrons. The result
+  is an <code>EnergyLoss</code>, which <code>plot.energy_loss</code> draws.</li>
 <li>New: <a href="../../dft/stm/">STM images</a>. <code>ElectronicStructure.stm</code> computes what a scanning tunneling
   microscope sees of a surface at a voltage, in the approximation of Tersoff and Hamann. Its
   <code>TunnelingScan</code> gives images at constant height and at constant current as a <code>TunnelingImage</code>,

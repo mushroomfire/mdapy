@@ -1,0 +1,2910 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="原子尺度模拟的一体化 Python 工具包">
+      
+      
+      
+        <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/zh/dft/energy-loss/">
+      
+      
+        <link rel="prev" href="../dielectric-function/">
+      
+      
+        <link rel="next" href="../electron-phonon/">
+      
+      
+        
+          <link rel="alternate" href="../../../dft/energy-loss/" hreflang="en">
+        
+          <link rel="alternate" href="./" hreflang="zh">
+        
+      
+      
+      <link rel="icon" href="../../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>有限动量的能量损失 - MDAPY</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#energy-loss-at-finite-momentum" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+  这是 MDAPY 另一个版本的文档，不是最新发布版的。
+  <a href="../../../.."><strong>前往最新版。</strong></a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../" title="MDAPY" class="md-header__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MDAPY
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              有限动量的能量损失
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      
+
+<div class="md-header__option">
+  <div class="md-select">
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          
+          <li class="md-select__item">
+            <a href="../../../dft/energy-loss/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          
+          <li class="md-select__item">
+            <a href="./" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mushroomfire/mdapy" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../" class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/installation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  入门
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../structures/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  结构
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  DFT
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../mlip/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../properties/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  性质
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../analysis/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  分析
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  示例
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../performance/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  性能
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/api/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  参考
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../about/release-notes/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  关于
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="MDAPY" class="md-nav__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    MDAPY
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mushroomfire/mdapy" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../getting-started/installation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    入门
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../structures/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    结构
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    DFT
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../first/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第一个计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    计算器
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../magnetism/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    磁性
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../electronic-structure/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    电子结构
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    声子与响应
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    声子与响应
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dfpt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    微扰理论计算声子
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hessian-labels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hessian 标签
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dielectric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    介电响应
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dielectric-function/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    光学谱
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    有限动量的能量损失
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    有限动量的能量损失
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        参数
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="参数">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-kernel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        相互作用核
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        结果
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-mesh-and-the-broadening" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        网格和展宽
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="网格和展宽">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#momenta-that-do-not-fit-the-mesh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        不在网格上的动量
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#small-momenta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        小动量
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-loss-contains" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        损失包含什么
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="损失包含什么">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-sum-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        求和规则
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#semicore-electrons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        半芯电子
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        花费
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-works-with" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        适用范围
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        错误
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        定义
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../electron-phonon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    电声耦合
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../slabs/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    表面与缺陷
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../hot-electrons/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    热电子、激光与快原子
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    验证方法
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../mlip/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MLIP
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../simulation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    模拟
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../properties/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性质
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../analysis/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    分析
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../examples/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    示例
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../performance/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性能
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../reference/api/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../about/release-notes/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    关于
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        参数
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="参数">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-kernel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        相互作用核
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        结果
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-mesh-and-the-broadening" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        网格和展宽
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="网格和展宽">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#momenta-that-do-not-fit-the-mesh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        不在网格上的动量
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#small-momenta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        小动量
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-loss-contains" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        损失包含什么
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="损失包含什么">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-sum-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        求和规则
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#semicore-electrons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        半芯电子
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        花费
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-works-with" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        适用范围
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        错误
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        定义
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="energy-loss-at-finite-momentum">有限动量的能量损失<a class="headerlink" href="#energy-loss-at-finite-momentum" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行环境</strong> <a href="../../getting-started/installation/#on-a-gpu">GPU</a> · <a href="../verification/#energy-loss-at-finite-momentum">验证方法</a></p>
+<p>快电子穿过晶体时，或 X 射线光子在晶体中散射时，可能把能量和动量交给价电子。全部电子一起振荡时，损失谱出现尖锐的峰，即等离激元（plasmon）；单个电子的激发则形成宽的背景。电子能量损失谱（EELS）和 X 射线非弹性散射测量的就是这种损失。<code>energy_loss</code> 在指定的动量转移处计算它。如果需要动量接近零时的损失，请改用 <a href="../dielectric-function/"><code>dielectric_function</code></a>。</p>
+<p>下面的例子计算铝的等离激元怎样随动量变化：</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">primitive_cell</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">aluminum</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.05</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">))</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">400.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fermi-dirac"</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">aluminum</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">/</span> <span class="mi">6</span> <span class="o">*</span> <span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mf">4.05</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 沿 [100]，1/Å</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">spectra</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">energy_loss</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">spectra</span><span class="o">.</span><span class="n">loss</span>  <span class="c1"># (5, 1000)，0.05 到 50 eV 的 -Im 1/ε</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">spectra</span><span class="o">.</span><span class="n">plasmon_energies</span>  <span class="c1"># 15.40、15.89、16.78、18.27、20.18 eV</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">energy_loss</span><span class="p">(</span><span class="n">spectra</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">left</span><span class="p">)</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">left</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="n">right</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">spectra</span><span class="o">.</span><span class="n">plasmon_energies</span><span class="p">,</span> <span class="s2">"o-"</span><span class="p">)</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="n">right</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"momentum transfer (1/Å)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"plasmon energy (eV)"</span><span class="p">,</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>              <span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">1.4</span><span class="p">))</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/energy-loss"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+</code></pre></div>
+<p><img alt="铝在五个动量转移下的能量损失和等离激元能量" src="../../../dft/images/energy-loss.png" /></p>
+<p><em>左：铝沿 [100] 方向的损失函数，采用 PBE，展宽 0.5 eV。右：最高峰的能量。动量越大，等离激元的能量越高。到 1.29 1/Å 时峰明显变宽，因为等离激元这时可以衰变为单个电子的激发。在一块 V100 上，五个动量共需 43 s。</em></p>
+<p><code>energy_loss</code> 是 <a href="../electronic-structure/"><code>electronic_structure(system, dft)</code></a> 返回的 <code>ElectronicStructure</code> 的方法。它使用自洽计算的密度和全部能带，所以不需要选择能带数。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><code>energy_loss(q, energies=None, *, mesh=None, broadening=0.5, kernel="adiabatic", cutoff=80.0)</code></p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>默认值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>q</code></td>
+<td>必需</td>
+<td>动量转移，单位 1/Å，包含因子 2π，(3,) 或 (Q, 3)。采用笛卡尔坐标，可以在第一布里渊区之外</td>
+</tr>
+<tr>
+<td><code>energies</code></td>
+<td>0.05 到 50，步长 0.05</td>
+<td>能量损失，单位 eV，必须为正</td>
+</tr>
+<tr>
+<td><code>mesh</code></td>
+<td>相邻波矢间距不超过 0.1 1/Å</td>
+<td>沿各倒格矢的波矢数，一个或三个整数，网格经过 Γ 点。如果增加至多一半的波矢能让 <code>q</code> <a href="#momenta-that-do-not-fit-the-mesh">落在网格上</a>，默认值就会增加</td>
+</tr>
+<tr>
+<td><code>broadening</code></td>
+<td>0.5</td>
+<td>每个跃迁的半高半宽，单位 eV</td>
+</tr>
+<tr>
+<td><code>kernel</code></td>
+<td><code>"adiabatic"</code></td>
+<td>电子之间怎样相互响应，<a href="#the-kernel">见下文</a></td>
+</tr>
+<tr>
+<td><code>cutoff</code></td>
+<td>80</td>
+<td>响应的平面波的最大动能，单位 eV，最多为 <code>encut</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>cutoff</code> 的默认值很少需要改。铝在 0.78 1/Å 处，<code>cutoff</code> 取 40 或 200 eV，等离激元的变化都不到 0.01 eV。对能量足够的 <code>encut</code> 在这里也足够：铝用 400 和 800 eV 得到的等离激元相差 0.01 eV。</p>
+<p>如果 <a href="../hot-electrons/"><code>DFT</code></a> 设置了 <code>electron_temperature</code>，得到的就是热电子的损失。在 0.78 1/Å 处，铝的等离激元从 16.79 eV 移到 20 000 K 时的 16.89 eV 和 40 000 K 时的 17.23 eV，峰高从 8.5 降到 7.5 和 4.9。</p>
+<h3 id="the-kernel">相互作用核<a class="headerlink" href="#the-kernel" title="Permanent link">&para;</a></h3>
+<p>采用 <code>"adiabatic"</code> 时，电子通过库仑相互作用以及泛函的交换关联势的变化相互响应，这就是采用绝热泛函的含时密度泛函理论。采用 <code>"rpa"</code> 时，电子只通过库仑相互作用相互响应。对铝而言，<code>"adiabatic"</code> 的等离激元能量更低，在 0.26 1/Å 处低 0.03 eV，在 0.78 1/Å 处低 0.32 eV，在 1.29 1/Å 处低 0.83 eV。</p>
+<p>两种核都不会把电子和它留下的空穴束缚在一起。因此绝缘体吸收边处最先出现的峰，即激子，不会出现。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>energy_loss</code> 返回 <code>EnergyLoss</code>，其中的数组是只读的：</p>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>q</code>、<code>energies</code></td>
+<td>(Q, 3)、(W,) float64</td>
+<td>动量转移（1/Å）和能量（eV）</td>
+</tr>
+<tr>
+<td><code>inverse_epsilon</code></td>
+<td>(Q, W) complex128</td>
+<td>1/ε，即介电函数的倒数，包含局域场</td>
+</tr>
+<tr>
+<td><code>loss</code></td>
+<td>(Q, W) float64</td>
+<td>损失函数 −Im 1/ε</td>
+</tr>
+<tr>
+<td><code>plasmon_energies</code></td>
+<td>(Q,) float64</td>
+<td>最高峰的能量，单位 eV。如果损失在 <code>energies</code> 的第一个或最后一个值处最高，峰可能在范围之外，此时为 NaN</td>
+</tr>
+<tr>
+<td><code>structure_factor</code></td>
+<td>(Q, W) float64</td>
+<td>电子的动态结构因子 S(<strong>q</strong>, E)，每个晶胞，单位 1/eV，即 X 射线非弹性散射测量的量。见<a href="#definition">定义</a></td>
+</tr>
+<tr>
+<td><code>f_sum</code></td>
+<td>(Q,) float64</td>
+<td><a href="#the-sum-rule">求和规则</a>计入的每个晶胞的电子数</td>
+</tr>
+<tr>
+<td><code>volume</code>、<code>temperature</code></td>
+<td>float64</td>
+<td>晶胞体积（Å³）和电子温度（K）；没有设置 <code>electron_temperature</code> 时温度为零</td>
+</tr>
+<tr>
+<td><code>broadening</code>、<code>mesh</code></td>
+<td>float64、(3,) int32</td>
+<td>使用的设置</td>
+</tr>
+</tbody>
+</table>
+<p><code>plot.energy_loss(result)</code> 画出损失函数，每个动量一条曲线。动量很大时不再有等离激元，最高峰只是背景的极大值。把 <code>plasmon_energies</code> 当作色散之前，请先看曲线。</p>
+<h2 id="the-mesh-and-the-broadening">网格和展宽<a class="headerlink" href="#the-mesh-and-the-broadening" title="Permanent link">&para;</a></h2>
+<p>先选展宽。它使每个峰加宽它的两倍，所以可以先取实验能量分辨率的一半。然后网格要足够密，使相邻波矢的跃迁互相重叠。如果波矢间距大于 <code>broadening</code> / (2<em>q</em>)，MDAPY 会发出警告；这里间距和 <em>q</em> 的单位是 1/Å，展宽的单位是 eV。铝在 0.78 1/Å 处的等离激元显示了波矢太少时的情况，星号表示会发出警告的网格：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">网格</th>
+<th style="text-align: right;">间距，1/Å</th>
+<th style="text-align: right;">能量，<code>broadening=0.5</code></th>
+<th style="text-align: right;">峰高</th>
+<th style="text-align: right;">能量，<code>broadening=0.2</code></th>
+<th style="text-align: right;">峰高</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.39</td>
+<td style="text-align: right;">16.78*</td>
+<td style="text-align: right;">8.64</td>
+<td style="text-align: right;">16.64*</td>
+<td style="text-align: right;">13.7</td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.26</td>
+<td style="text-align: right;">16.80</td>
+<td style="text-align: right;">8.58</td>
+<td style="text-align: right;">16.82*</td>
+<td style="text-align: right;">13.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0.19</td>
+<td style="text-align: right;">16.78</td>
+<td style="text-align: right;">8.94</td>
+<td style="text-align: right;">16.75*</td>
+<td style="text-align: right;">15.7</td>
+</tr>
+<tr>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0.16</td>
+<td style="text-align: right;">16.80</td>
+<td style="text-align: right;">8.55</td>
+<td style="text-align: right;">16.89*</td>
+<td style="text-align: right;">13.1</td>
+</tr>
+<tr>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">0.13</td>
+<td style="text-align: right;">16.77</td>
+<td style="text-align: right;">8.75</td>
+<td style="text-align: right;">16.75*</td>
+<td style="text-align: right;">14.7</td>
+</tr>
+<tr>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">0.11</td>
+<td style="text-align: right;">16.79</td>
+<td style="text-align: right;">8.73</td>
+<td style="text-align: right;">16.79</td>
+<td style="text-align: right;">14.4</td>
+</tr>
+<tr>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">0.09</td>
+<td style="text-align: right;">16.78</td>
+<td style="text-align: right;">8.74</td>
+<td style="text-align: right;">16.78</td>
+<td style="text-align: right;">14.6</td>
+</tr>
+</tbody>
+</table>
+<p>动量较大时，损失来自单个电子。在 2.07 1/Å 处，网格为 12 的铝的损失函数与网格为 48 的相比，展宽 0.5 eV 时最多相差峰高的 10 %，展宽 1 eV 时最多相差 2 %。网格为 24 时分别是 1.1 % 和 0.3 %。</p>
+<p>等离激元的宽度包含两倍的展宽。在 0.78 1/Å 处，展宽为 1、0.5 和 0.2 eV 时，半高全宽分别是 2.54、1.54 和 0.90 eV。要得到晶体本身的宽度，请计算几个展宽，再外推到零。</p>
+<h3 id="momenta-that-do-not-fit-the-mesh">不在网格上的动量<a class="headerlink" href="#momenta-that-do-not-fit-the-mesh" title="Permanent link">&para;</a></h3>
+<p>如果动量等于网格上两点之差，它就落在网格上，此时 <strong>k</strong> + <strong>q</strong> 处的能带是已知的。否则 MDAPY 要逐个求解这些能带，速度较慢，对网格的求和也收敛得更慢。所以请尽量选择互相匹配的动量和网格。对铝沿 [100] 的 0.78 1/Å，网格 24 匹配，23 和 25 不匹配。后两者花费两倍的时间，峰的位置变化 0.02 eV，峰高变化 1 %。没有任何对称性的动量花费更多：网格为 12 时，在一块 V100 上需要 9 s，而不是 1.5 s。</p>
+<h3 id="small-momenta">小动量<a class="headerlink" href="#small-momenta" title="Permanent link">&para;</a></h3>
+<p>动量小于网格的两步时，MDAPY 会发出警告，因为这样的网格不能很好地描述费米面上的电子。请用更密的网格，或改用 <code>dielectric_function</code>，它计算动量为零的极限，并包含金属的自由载流子，但把电子当作独立的，并忽略局域场。对铝，它的损失峰在 14.9 到 15.1 eV，取决于 <code>sigma</code>；网格同为 36 时，<code>energy_loss</code> 在 0.09 1/Å 处得到 15.24 eV，在 0.17 1/Å 处得到 15.32 eV。</p>
+<h2 id="what-the-loss-contains">损失包含什么<a class="headerlink" href="#what-the-loss-contains" title="Permanent link">&para;</a></h2>
+<h3 id="the-sum-rule">求和规则<a class="headerlink" href="#the-sum-rule" title="Permanent link">&para;</a></h3>
+<p>给定动量下的损失函数满足一个求和规则：它乘以能量后的积分给出电子数。<code>f_sum</code> 就是这个数，由跃迁直接求和得到，不受 <code>energies</code> 范围有限的影响。它不等于价电子数，因为赝势对电子的作用取决于电子的角动量，而这个简单的规则只对没有这种依赖的势成立。铝有 3 个价电子，<code>f_sum</code> 为 2.95。采用下文的 11 个电子时，它是 16.3。这是赝势的性质，<a href="../verification/#energy-loss-at-finite-momentum">不是求和的误差</a>。所以不要为了让 <code>f_sum</code> 等于电子数而缩放谱线。</p>
+<h3 id="semicore-electrons">半芯电子<a class="headerlink" href="#semicore-electrons" title="Permanent link">&para;</a></h3>
+<p>价态以下的满壳层可以极化，会屏蔽电子的振荡。因此，即使峰的能量远低于激发这些电子所需的能量，它们也能使峰移动。铝在 0.78 1/Å 处，网格为 12 时，把 2s 和 2p 电子算作价电子的赝势（SG15 的 <code>Al_ONCV_PBE-1.0.upf</code>）给出的等离激元在 16.34 eV，而 3 个电子的赝势给出 16.79 eV，前者的峰也低 17 %。两个赝势来自不同的赝势库，所以这个差别可能有一部分另有原因。如果要与实验比较到优于半个 eV，请先与包含半芯态的赝势比较。</p>
+<h2 id="cost">花费<a class="headerlink" href="#cost" title="Permanent link">&para;</a></h2>
+<p>MDAPY 对所有动量只计算一次网格上的全部能带，再对每个动量把跃迁加起来。铝采用 400 eV 的 <code>encut</code> 时需要：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">网格</th>
+<th style="text-align: right;">V100，第一个动量</th>
+<th style="text-align: right;">之后每个动量</th>
+<th style="text-align: right;">MI250X，第一个动量</th>
+<th style="text-align: right;">之后每个动量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">1.5 s</td>
+<td style="text-align: right;">0.4 s</td>
+<td style="text-align: right;">1.5 s</td>
+<td style="text-align: right;">0.4 s</td>
+</tr>
+<tr>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">7.4 s</td>
+<td style="text-align: right;">1.4 s</td>
+<td style="text-align: right;">8.2 s</td>
+<td style="text-align: right;">1.4 s</td>
+</tr>
+<tr>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">27 s</td>
+<td style="text-align: right;">4 s</td>
+<td style="text-align: right;">27 s</td>
+<td style="text-align: right;">4 s</td>
+</tr>
+</tbody>
+</table>
+<p>硅采用 400 eV 的 <code>encut</code>、网格为 12 时，三个动量在一块 V100 上需要 17 s。能带的时间随原子数的三次方增长，跃迁的时间随四次方增长，所以这个方法适合小晶胞。如果晶胞放不进 GPU 的显存，<code>energy_loss</code> 会在开始之前报错。计算器带有 <a href="../gpus/#many-gpus"><code>comm</code></a> 时，各进程分担波矢。</p>
+<h2 id="what-it-works-with">适用范围<a class="headerlink" href="#what-it-works-with" title="Permanent link">&para;</a></h2>
+<p><code>energy_loss</code> 适用于绝缘体和金属，不考虑自旋或采用共线自旋，使用模守恒赝势和 LDA 或 GGA 泛函。以下情况尚不支持，会在计算之前抛出 <code>InvalidParameter</code>：</p>
+<ul>
+<li>超软赝势和 PAW 数据集；</li>
+<li>旋量，即非共线的 <code>magmoms</code>、<code>spin_orbit</code> 或 <code>spin_spiral</code>；</li>
+<li>r2SCAN、HSE06、DFT+U（<code>hubbard</code>）和依赖电子温度的泛函；</li>
+<li><code>constrain_moments</code>、<code>total_magnetization</code>、<code>excitation</code>、<code>charge</code> 和 <code>dipole_correction</code>。</li>
+</ul>
+<p>计算不包含芯电子在几百 eV 处的损失，也不包含电子多次损失能量的情况和表面的损失。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>异常</th>
+<th>何时出现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>InvalidParameter</code></td>
+<td><code>q</code> 为零，或其动能超过 <code>cutoff</code></td>
+</tr>
+<tr>
+<td><code>InvalidParameter</code></td>
+<td><code>energies</code>、<code>broadening</code>、<code>mesh</code> 或 <code>cutoff</code> 不是正数，或 <code>cutoff</code> 大于 <code>encut</code></td>
+</tr>
+<tr>
+<td><code>InvalidParameter</code></td>
+<td><code>kernel="adiabatic"</code>，而某个自旋的密度在晶胞中某处低于每 bohr³ 10<sup>−5</sup> 个电子，例如在真空中或在完全极化的晶体中。此时这个核没有极限。请用 <code>kernel="rpa"</code></td>
+</tr>
+<tr>
+<td><code>InvalidParameter</code></td>
+<td>采用 Methfessel-Paxton 或 Marzari-Vanderbilt 展宽，它们的占据数随能量时升时降</td>
+</tr>
+<tr>
+<td><code>InvalidParameter</code></td>
+<td><a href="#what-it-works-with">不支持</a>的设置，或晶胞放不进显存</td>
+</tr>
+</tbody>
+</table>
+<p>如果网格对展宽来说太稀，或动量小于网格的两步，会发出 <code>UserWarning</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>采用 hartree 原子单位。<span class="arithmatex">\(\Omega\)</span> 为晶胞体积，<span class="arithmatex">\(N_k\)</span> 为波矢数，<span class="arithmatex">\(f\)</span> 为能带的占据数，取值 0 到 1，<span class="arithmatex">\(\eta\)</span> 为 <code>broadening</code>。不考虑自旋时，独立电子的响应为</p>
+<div class="arithmatex">\[
+\chi^0_{\mathbf G\mathbf G'}(\mathbf q, \omega) = \frac{2}{N_k\Omega} \sum_{\mathbf k nn'}
+\frac{(f_{n\mathbf k} - f_{n'\mathbf k + \mathbf q})\,\rho_{nn'}(\mathbf G)\,\rho^*_{nn'}(\mathbf G')}
+{\omega + i\eta - \varepsilon_{n'\mathbf k + \mathbf q} + \varepsilon_{n\mathbf k}} ,
+\qquad
+\rho_{nn'}(\mathbf G) = \langle n\mathbf k | e^{-i(\mathbf q + \mathbf G)\cdot\mathbf r} |
+n'\,\mathbf k + \mathbf q\rangle .
+\]</div>
+<p>电子通过矩阵 <span class="arithmatex">\(K\)</span> 相互响应，<span class="arithmatex">\(\mathbf G = 0\)</span> 对应动量 <span class="arithmatex">\(\mathbf q\)</span> 本身：</p>
+<div class="arithmatex">\[
+\chi = (1 - \chi^0 K)^{-1} \chi^0 ,
+\qquad
+K_{\mathbf G\mathbf G'} = \frac{4\pi}{|\mathbf q + \mathbf G|^2}\,\delta_{\mathbf G\mathbf G'}
++ f^{xc}_{\mathbf G\mathbf G'} ,
+\qquad
+\frac{1}{\varepsilon(\mathbf q, \omega)} = 1 + \frac{4\pi}{q^2}\, \chi_{00} .
+\]</div>
+<p><span class="arithmatex">\(f^{xc}\)</span> 是基态交换关联势对密度的导数，采用 <code>kernel="rpa"</code> 时为零。对 GGA，它也包含对密度梯度的导数。考虑两个自旋时，<span class="arithmatex">\(\chi^0\)</span> 对每个自旋各有一块，<span class="arithmatex">\(K\)</span> 把它们联系起来，<span class="arithmatex">\(\chi_{00}\)</span> 是两者之和。</p>
+<p>与 <a href="../../reference/references/#yan2011">Yan 等 (2011)</a> 一样，MDAPY 只对跃迁求和一次，按能量排列，再由这个谱得到所有频率。每个跃迁分给两个相邻的能量点，点的间距为展宽的二十分之一，这样跃迁的强度和能量都保持不变。</p>
+<p>电子温度为 <span class="arithmatex">\(T\)</span> 时晶胞的动态结构因子，以及求和规则中的电子数为</p>
+<div class="arithmatex">\[
+S(\mathbf q, \omega) = \frac{\Omega\, q^2}{4\pi^2}\,
+\frac{-\mathrm{Im}\, \varepsilon^{-1}(\mathbf q, \omega)}{1 - e^{-\omega/k_BT}} ,
+\qquad
+N = \frac{\Omega}{2\pi^2} \int_0^\infty \omega\, \left[-\mathrm{Im}\, \varepsilon^{-1}(\mathbf q, \omega)\right] d\omega .
+\]</div>
+<p>两种散射的每晶胞截面都由 <span class="arithmatex">\(S\)</span> 得到（<a href="../../reference/references/#timrov2013">Timrov 等 2013</a>）。对非相对论电子和 X 射线，它们分别为</p>
+<div class="arithmatex">\[
+\frac{d^2\sigma}{d\Theta\, d\omega} = \frac{4}{a_0^2 q^4}\, \frac{k'}{k}\, S(\mathbf q, \omega) ,
+\qquad
+\frac{d^2\sigma}{d\Theta\, d\omega} = r_0^2\, (\mathbf e\cdot\mathbf e')^2\, \frac{\omega_2}{\omega_1}\, S(\mathbf q, \omega) ,
+\]</div>
+<p>其中 <span class="arithmatex">\(\Theta\)</span> 是立体角，<span class="arithmatex">\(k\)</span> 和 <span class="arithmatex">\(k'\)</span> 是电子损失能量前后的波矢，<span class="arithmatex">\(r_0\)</span> 是经典电子半径，<span class="arithmatex">\(\mathbf e\)</span>、<span class="arithmatex">\(\mathbf e'\)</span> 和 <span class="arithmatex">\(\omega_1\)</span>、<span class="arithmatex">\(\omega_2\)</span> 是光子的偏振和频率。MDAPY 不计算截面。</p>
+<!-- translated from 15a4c5df5167 -->
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../dielectric-function/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 光学谱">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                光学谱
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../electron-phonon/" class="md-footer__link md-footer__link--next" aria-label="下一页: 电声耦合">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                电声耦合
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2022–2026 Yongchao Wu · MPL-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.indexes", "navigation.top", "navigation.prune", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

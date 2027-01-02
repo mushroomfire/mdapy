@@ -1414,6 +1414,8 @@
       
         
       
+        
+      
     
     
     
@@ -2523,6 +2525,11 @@ are fixed.</p>
 <td>the dielectric tensor at the frequencies of light, from the transitions between the bands and the free carriers</td>
 </tr>
 <tr>
+<td><code>energy_loss(q, energies=None, *, mesh=None, broadening=0.5, kernel="adiabatic", cutoff=80.0)</code></td>
+<td><a href="../energy-loss/#results"><code>EnergyLoss</code></a></td>
+<td>the energy loss of fast electrons and X-rays at finite momentum transfers, with the electrons responding to each other</td>
+</tr>
+<tr>
 <td><code>phonons(supercell, *, mesh=None, symmetry=None)</code></td>
 <td><a href="../../properties/phonons/#results"><code>Phonons</code></a></td>
 <td>harmonic phonons by density-functional perturbation theory, on the wave vectors of a supercell (<a href="../dfpt/">page</a>)</td>
@@ -2637,6 +2644,7 @@ if the self-consistent field does not converge. Its methods raise:</p>
 <a href="../hyperfine/#errors"><code>hyperfine</code></a>,
 <a href="../zero-field-splitting/#errors"><code>zero_field_splitting</code></a>,
 <a href="../dielectric-function/#errors"><code>dielectric_function</code></a>,
+<a href="../energy-loss/#errors"><code>energy_loss</code></a>,
 <a href="../hessian-labels/#errors"><code>hessian</code></a>,
 <a href="../electron-phonon/#errors"><code>electron_phonon</code></a>,
 <a href="../rpa/#errors"><code>rpa</code></a> and

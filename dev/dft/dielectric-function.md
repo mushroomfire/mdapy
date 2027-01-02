@@ -83,7 +83,7 @@ electrons is right on this mesh.
 | `plasma_frequency` | (3, 3) float64 | ħ²ω<sub>p</sub>² of the free carriers, eV²; zero for an insulator |
 | `mesh`, `bands` | (3,) int32, int32 | the mesh and the number of bands |
 | `conductivity` | (W, 3, 3) complex128 | the optical conductivity, S/m |
-| `energy_loss` | (W, 3) float64 | −Im 1/ε for a small momentum along x, y and z |
+| `energy_loss` | (W, 3) float64 | −Im 1/ε for a small momentum along x, y and z. For a finite momentum see [Energy loss](energy-loss.md) |
 | `refractive_index` | (W, 3) complex128 | n + iκ for light polarized along x, y and z |
 | `reflectivity` | (W, 3) float64 | the reflected fraction of the intensity at normal incidence from vacuum |
 | `absorption` | (W, 3) float64 | the absorption coefficient for the intensity, 1/m |

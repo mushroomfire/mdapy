@@ -16,7 +16,7 @@
         <link rel="prev" href="../dielectric/">
       
       
-        <link rel="next" href="../electron-phonon/">
+        <link rel="next" href="../energy-loss/">
       
       
         
@@ -1104,6 +1104,8 @@
       
         
       
+        
+      
     
     
     
@@ -1380,6 +1382,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../energy-loss/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    有限动量的能量损失
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2392,7 +2422,7 @@
 <tr>
 <td><code>energy_loss</code></td>
 <td>(W, 3) float64</td>
-<td>动量很小且沿 x、y、z 方向时的 −Im 1/ε</td>
+<td>动量很小且沿 x、y、z 方向时的 −Im 1/ε。有限动量见<a href="../energy-loss/">能量损失</a></td>
 </tr>
 <tr>
 <td><code>refractive_index</code></td>
@@ -2642,7 +2672,7 @@
 \]</div>
 <p>其中 <span class="arithmatex">\(\gamma\)</span> 就是 <code>damping</code>。位置矩阵元由速度矩阵元得到，<span class="arithmatex">\(r_{nm} = -i\, v_{nm} / (\varepsilon_n - \varepsilon_m)\)</span>。速度包含动能和赝势投影子对波矢的导数；对超软赝势和 PAW 数据集，还包含重叠算符的导数和缀加电荷的偶极矩（<a href="../../reference/references/#tobik2004">Tóbik 和 Dal Corso 2004</a>）。对简并能带，<span class="arithmatex">\(v^a v^b\)</span> 是它们所有矩阵元之和，与简并能带的选取方式无关。</p>
 <p>虚部在间隔 0.01 eV 的点上计算，点与点之间为线性。不设置 <code>sigma</code> 时，每个点的值是在线性四面体中对 <span class="arithmatex">\(\varepsilon_{mn}\)</span> 等值面的积分（<a href="../../reference/references/#blochl1994">Blöchl 等 1994</a>，不含其中的修正）。在每个四面体内，<span class="arithmatex">\((f_n - f_m)\, v^a v^b\)</span> 是线性的，积分结果再除以 <span class="arithmatex">\(\omega^2\)</span>。费米面上的积分用同样的方法计算。实部是对这个分段线性虚部的严格 Kramers-Kronig 积分。对称性等价的波矢只求解一个，再把它的张量旋转到其他波矢。</p>
-<!-- translated from 477c1e7df030 -->
+<!-- translated from 5d9e3fb070b0 -->
 
 
 
@@ -2695,13 +2725,13 @@
         
         
           
-          <a href="../electron-phonon/" class="md-footer__link md-footer__link--next" aria-label="下一页: 电声耦合">
+          <a href="../energy-loss/" class="md-footer__link md-footer__link--next" aria-label="下一页: 有限动量的能量损失">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 下一页
               </span>
               <div class="md-ellipsis">
-                电声耦合
+                有限动量的能量损失
               </div>
             </div>
             <div class="md-footer__button md-icon">

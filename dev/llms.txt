@@ -127,6 +127,7 @@ it first. The links below are the Markdown of the pages.
 - [Hessian labels](https://mushroomfire.github.io/mdapy/dev/dft/hessian-labels.md): A frame of a training set usually contains one energy and three force components for each atom.
 - [Dielectric response](https://mushroomfire.github.io/mdapy/dev/dft/dielectric.md): An electric field shifts the electrons of an insulator and pulls on its ions.
 - [Optical spectra](https://mushroomfire.github.io/mdapy/dev/dft/dielectric-function.md): How does a crystal absorb, reflect and refract light?
+- [Energy loss at finite momentum](https://mushroomfire.github.io/mdapy/dev/dft/energy-loss.md): A fast electron that passes through a crystal, or an X-ray photon that scatters in it, can lose energy and momentum to the valence electrons.
 - [Electron-phonon coupling](https://mushroomfire.github.io/mdapy/dev/dft/electron-phonon.md): In a metal, electrons scatter off the vibrations of the atoms, the phonons.
 
 ## DFT: Surfaces and defects

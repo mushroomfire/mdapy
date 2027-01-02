@@ -659,6 +659,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/dft/electronic-structure/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/dft/energy-loss/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/dft/energy-loss/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/dft/energy-loss/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/dft/exchange/</loc>
         <lastmod>2027-01-02</lastmod>
         <changefreq>daily</changefreq>
@@ -3086,6 +3093,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/dft/electronic-structure/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devdft/electronic-structure/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/dft/energy-loss/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/dft/energy-loss/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devdft/energy-loss/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/dft/exchange/</loc>

@@ -1416,6 +1416,8 @@
       
         
       
+        
+      
     
     
     
@@ -2499,6 +2501,11 @@
 <td>光频下的介电张量，由带间跃迁和自由载流子得到</td>
 </tr>
 <tr>
+<td><code>energy_loss(q, energies=None, *, mesh=None, broadening=0.5, kernel="adiabatic", cutoff=80.0)</code></td>
+<td><a href="../energy-loss/#results"><code>EnergyLoss</code></a></td>
+<td>快电子和 X 射线在有限动量转移下的能量损失，考虑电子之间的相互响应</td>
+</tr>
+<tr>
 <td><code>phonons(supercell, *, mesh=None, symmetry=None)</code></td>
 <td><a href="../../properties/phonons/#results"><code>Phonons</code></a></td>
 <td>在超胞对应的波矢上，用密度泛函微扰理论计算的简谐声子（<a href="../dfpt/">详见</a>）</td>
@@ -2604,13 +2611,13 @@
 </tr>
 </tbody>
 </table>
-<p>其他方法的错误列在各自的页面：<a href="../bonding/#errors"><code>cohp</code></a>、<a href="../stm/#errors"><code>stm</code> 和 <code>local_dos</code></a>、<a href="../hyperfine/#errors"><code>hyperfine</code></a>、<a href="../zero-field-splitting/#errors"><code>zero_field_splitting</code></a>、<a href="../dielectric-function/#errors"><code>dielectric_function</code></a>、<a href="../hessian-labels/#errors"><code>hessian</code></a>、<a href="../electron-phonon/#errors"><code>electron_phonon</code></a>、<a href="../rpa/#errors"><code>rpa</code></a> 和 <a href="../magnetic-anisotropy/#errors"><code>magnetic_anisotropy</code></a>。多个进程共同计算时，所有进程都会抛出错误。</p>
+<p>其他方法的错误列在各自的页面：<a href="../bonding/#errors"><code>cohp</code></a>、<a href="../stm/#errors"><code>stm</code> 和 <code>local_dos</code></a>、<a href="../hyperfine/#errors"><code>hyperfine</code></a>、<a href="../zero-field-splitting/#errors"><code>zero_field_splitting</code></a>、<a href="../dielectric-function/#errors"><code>dielectric_function</code></a>、<a href="../energy-loss/#errors"><code>energy_loss</code></a>、<a href="../hessian-labels/#errors"><code>hessian</code></a>、<a href="../electron-phonon/#errors"><code>electron_phonon</code></a>、<a href="../rpa/#errors"><code>rpa</code></a> 和 <a href="../magnetic-anisotropy/#errors"><code>magnetic_anisotropy</code></a>。多个进程共同计算时，所有进程都会抛出错误。</p>
 <p>某些设置只能用于一部分方法，用在其他方法上时会抛出 <code>InvalidParameter</code>。每个方法的页面都列出了这些设置。下面两类计算的限制尤其多：</p>
 <ul>
 <li><strong><a href="../constraints/">约束磁矩</a>。</strong> 目前还不能计算能带，因为在固定密度下求解能带时，会漏掉约束磁矩的那个场。因此 <code>energies</code>、<code>band_structure</code>、<code>dos</code> 和其他需要能带的方法都不能用。网格上的标量场、<code>bader</code>、<code>hyperfine</code> 和 <code>work_function</code> 仍然可用。</li>
 <li><strong><a href="../functionals/#hse06-bands">HSE06</a>。</strong> <code>mesh_error</code>、<code>magnetic_anisotropy</code>、<code>dielectric</code>、<code>dielectric_function</code>、<code>phonons</code>、<code>hessian</code>、<code>electron_phonon</code>、<code>stm</code> 和 <code>rpa</code> 都不能用。如果自洽计算的进程数超过 k 点数乘以自旋数，以致几个进程分担了同一个 k 点的能带，那么所有需要计算能带的方法也都不能用。</li>
 </ul>
-<!-- translated from 69ac0b9b1608 -->
+<!-- translated from 056f91336172 -->
 
 
 

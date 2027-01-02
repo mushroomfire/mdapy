@@ -3392,6 +3392,14 @@
 <td>光频下的介电张量；虚部代表吸收，折射率、反射率和吸收系数由它得到（<code>DielectricFunction</code>，来自 <code>ElectronicStructure.dielectric_function</code>）。见<a href="../../dft/dielectric-function/">光学谱</a></td>
 </tr>
 <tr>
+<td>能量损失、等离激元（energy loss, plasmon）</td>
+<td>快电子或 X 射线光子以动量转移 <strong>q</strong> 把能量交给晶体的价电子：损失函数为 −Im 1/ε(<strong>q</strong>, E)，其中的尖峰是等离激元，即全部电子的集体振荡（<code>EnergyLoss</code>，来自 <code>ElectronicStructure.energy_loss</code>）。见<a href="../../dft/energy-loss/">有限动量的能量损失</a></td>
+</tr>
+<tr>
+<td>电子的动态结构因子（dynamic structure factor of the electrons）</td>
+<td>S(<strong>q</strong>, E)，每个晶胞，单位 1/eV，表示晶胞中的电子吸收动量 <strong>q</strong> 和能量 E 的概率；可用 X 射线和快电子测量（<code>EnergyLoss.structure_factor</code>）。原子的动态结构因子是 <code>DynamicStructureFactor</code></td>
+</tr>
+<tr>
 <td>RPA 能量、精确交换（RPA energy, exact exchange）</td>
 <td>把泛函的交换和关联换成占据能带的精确交换和无规相近似（RPA）关联后的晶胞能量；RPA 关联由独立电子在虚频率下的响应得到，包含范德华吸引；使用 PBE 能带时记作 (EXX+RPA)@PBE（<code>RPAEnergy</code>，来自 <code>ElectronicStructure.rpa</code>）。见<a href="../../dft/rpa/">精确交换与 RPA 能量</a></td>
 </tr>
@@ -4852,7 +4860,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 0fdb4358271e -->
+<!-- translated from 1f8056afd450 -->
 
 
 

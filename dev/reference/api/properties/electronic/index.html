@@ -1912,6 +1912,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.energy_loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        energy_loss
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.rpa" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2508,6 +2519,56 @@
     <span class="md-ellipsis">
       
         absorption
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.EnergyLoss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EnergyLoss
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="EnergyLoss">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.EnergyLoss.loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        loss
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.EnergyLoss.plasmon_energies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plasmon_energies
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.EnergyLoss.structure_factor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        structure_factor
       
     </span>
   </a>
@@ -3546,6 +3607,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.energy_loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        energy_loss
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.rpa" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4142,6 +4214,56 @@
     <span class="md-ellipsis">
       
         absorption
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.EnergyLoss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EnergyLoss
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="EnergyLoss">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.EnergyLoss.loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        loss
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.EnergyLoss.plasmon_energies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plasmon_energies
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.EnergyLoss.structure_factor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        structure_factor
       
     </span>
   </a>
@@ -6183,6 +6305,233 @@ with a charge.</p>
               <div class="doc-md-description">
                 <p>If a band does not converge, or if the bands do not reach the
 highest photon energy.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.ElectronicStructure.energy_loss" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">energy_loss</span>
+
+
+<a href="#mdapy.properties.electronic.ElectronicStructure.energy_loss" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">energy_loss</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">energies</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">broadening</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">kernel</span><span class="o">=</span><span class="s1">'adiabatic'</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The energy loss of fast electrons or X-rays to the valence electrons
+at finite momentum transfers, from all bands of the self-consistent
+field, at the <code>electron_temperature</code> of the calculator when it has one.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>q</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) or (Q, 3) momentum transfers in 1/Å, Cartesian, with the factor
+2π; not zero. They may lie outside the first Brillouin zone.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>energies</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(W,) energy losses in eV, positive. Default 0.05 to 50 eV in steps
+of 0.05.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mesh</code>
+            </td>
+            <td>
+                  <code>int32 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of wave vectors along each reciprocal lattice vector, of a
+mesh through Γ. Default about the fewest that leave at most 0.1 1/Å
+between neighbours and join <code>q</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>broadening</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Half width at half maximum in eV of the Lorentzian of each
+transition. Default 0.5.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.5</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>kernel</code>
+            </td>
+            <td>
+                  <code>(&#39;adiabatic&#39;, &#39;rpa&#39;)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>How the electrons respond to each other: by the Coulomb interaction
+and the change of the exchange-correlation potential of the
+functional, or by the Coulomb interaction alone. Default
+"adiabatic".</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#34;adiabatic&#34;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cutoff</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Largest kinetic energy in eV of the plane waves of the response, at
+most <code>encut</code>. Default 80.</p>
+              </div>
+            </td>
+            <td>
+                  <code>80.0</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="EnergyLoss
+
+
+  
+      dataclass
+   (mdapy.properties._energy_loss.EnergyLoss)" href="#mdapy.properties.electronic.EnergyLoss">EnergyLoss</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The inverse dielectric function at each momentum transfer and
+energy, from which the loss function, the plasmon energies and the
+dynamic structure factor follow.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a momentum transfer of zero or beyond <code>cutoff</code>, energies, a
+broadening, a cutoff or a mesh that are not positive, a cutoff above
+<code>encut</code>, another kernel, a cell that does not fit the GPU, a
+density that vanishes somewhere with the adiabatic kernel, or with
+the smearing of Methfessel and Paxton or of Marzari and Vanderbilt,
+ultrasoft or PAW pseudopotentials, r2SCAN, HSE06, a functional of
+the electron temperature, spinors, constrained moments, a total
+magnetization, the dipole correction, DFT+U, an excited state or a
+cell with a charge.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Warns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="UserWarning">UserWarning</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the mesh is too coarse for <code>broadening</code>, or for a momentum
+transfer shorter than two of its steps.</p>
               </div>
             </td>
           </tr>
@@ -11386,6 +11735,248 @@ Raises InvalidParameter if they are not principal axes.</p>
         <p>(W, 3) float64 the absorption coefficient of the intensity in 1/m,
 of light polarized along x, y and z. Raises InvalidParameter if they
 are not principal axes.</p>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.electronic.EnergyLoss" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">EnergyLoss</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.electronic.EnergyLoss" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">EnergyLoss</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="n">inverse_epsilon</span><span class="p">,</span> <span class="n">f_sum</span><span class="p">,</span> <span class="n">volume</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">broadening</span><span class="p">,</span> <span class="n">mesh</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The response of the valence electrons of a crystal at momentum transfers
+and energies, as electron energy-loss spectroscopy and inelastic X-ray
+scattering measure it.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.EnergyLoss.q">q</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(Q, 3) float64 momentum transfers in 1/Å, with the factor 2π.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.EnergyLoss.energies">energies</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(W,) float64 energy losses in eV.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.EnergyLoss.inverse_epsilon">inverse_epsilon</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(Q, W) complex128 the inverse of the dielectric function at each
+momentum transfer and energy, with local fields.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.EnergyLoss.f_sum">f_sum</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(Q,) float64 the electrons of the cell that the sum rule of the loss
+counts at each momentum transfer.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.EnergyLoss.volume">volume</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The volume of the cell in Å³.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.EnergyLoss.temperature">temperature</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The temperature of the electrons in K, 0 unless the calculator has an
+<code>electron_temperature</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.EnergyLoss.broadening">broadening</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Half width at half maximum of the Lorentzian of each transition in eV.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.EnergyLoss.mesh">mesh</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) int32 wave vectors of the mesh along each reciprocal lattice
+vector.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="mdapy.properties.electronic.EnergyLoss.loss" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">loss</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#mdapy.properties.electronic.EnergyLoss.loss" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">loss</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>(Q, W) float64 the energy-loss function, -Im 1/ε.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="mdapy.properties.electronic.EnergyLoss.plasmon_energies" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">plasmon_energies</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#mdapy.properties.electronic.EnergyLoss.plasmon_energies" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">plasmon_energies</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>(Q,) float64 the energy of the highest peak of the loss at each
+momentum transfer in eV, by a parabola through its three points; NaN
+where the loss is highest at the first or the last of <code>energies</code>, so
+that they do not hold the peak.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="mdapy.properties.electronic.EnergyLoss.structure_factor" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">structure_factor</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#mdapy.properties.electronic.EnergyLoss.structure_factor" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">structure_factor</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>(Q, W) float64 the dynamic structure factor of the electrons of the
+cell in 1/eV, at <code>temperature</code>.</p>
 
     </div>
 

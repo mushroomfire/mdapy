@@ -149,7 +149,8 @@ lattice vectors:
   the points of the mesh and interpolated by the exchange interactions between them.
 - `magnons(q)` returns the energy of the spin wave, 4 `energy(q)` / `moment`, in meV. To see how
   the moments move in it, make [a movie of the spin
-  wave](../analysis/visualization/vibrations-and-moments.md#spin-waves).
+  wave](../analysis/visualization/vibrations-and-moments.md#spin-waves). For an anisotropy, a field
+  or the intensity of neutrons, pass the result to [`spin_waves`](../properties/spin-waves.md).
 
 ### The range of J
 

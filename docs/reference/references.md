@@ -330,6 +330,11 @@ plasmonic metals, *Phys. Rev. B* **94**, 075120 (2016).
 [doi:10.1103/PhysRevB.94.075120](https://doi.org/10.1103/PhysRevB.94.075120)
 { #brown2016 }
 
+**Brown (2006).** P. J. Brown, Magnetic form factors, section 4.4.5 of *International Tables
+for Crystallography*, Vol. C, edited by E. Prince (2006).
+[doi:10.1107/97809553602060000594](https://doi.org/10.1107/97809553602060000594)
+{ #brown2006 }
+
 **Brown (1963).** W. F. Brown, Thermal fluctuations of a single-domain particle,
 *Phys. Rev.* **130**, 1677 (1963).
 [doi:10.1103/PhysRev.130.1677](https://doi.org/10.1103/PhysRev.130.1677)
@@ -1561,6 +1566,13 @@ harmonic approximation, *Phys. Rev. B* **98**, 024106 (2018).
 [doi:10.1103/PhysRevB.98.024106](https://doi.org/10.1103/PhysRevB.98.024106)
 { #monacelli2018 }
 
+**Morano et al. (2025).** V. C. Morano, Z. Maesen, S. E. Nikitin, J. Lass, D. G. Mazzone and
+O. Zaharko, Absence of altermagnetic magnon band splitting in MnF<sub>2</sub>, *Phys. Rev.
+Lett.* **134**, 226702 (2025).
+[doi:10.1103/physrevlett.134.226702](https://doi.org/10.1103/physrevlett.134.226702),
+[arXiv:2412.03545](https://arxiv.org/abs/2412.03545)
+{ #morano2025 }
+
 **Mori and Okamoto (2010).** Y. Mori and Y. Okamoto, Generalized-ensemble algorithms
 for the isobaric–isothermal ensemble, *J. Phys. Soc. Jpn.* **79**, 074003 (2010).
 [doi:10.1143/JPSJ.79.074003](https://doi.org/10.1143/JPSJ.79.074003)
@@ -2149,6 +2161,11 @@ and continuum scales, *Comput. Phys. Commun.* **271**, 108171 (2022).
 heterogeneity in disordered solids, *Phys. Rev. E* **90**, 010401 (2014).
 [doi:10.1103/PhysRevE.90.010401](https://doi.org/10.1103/PhysRevE.90.010401)
 { #tong2014 }
+
+**Toth and Lake (2015).** S. Toth and B. Lake, Linear spin wave theory for single-Q
+incommensurate magnetic structures, *J. Phys.: Condens. Matter* **27**, 166002 (2015).
+[doi:10.1088/0953-8984/27/16/166002](https://doi.org/10.1088/0953-8984/27/16/166002)
+{ #toth2015 }
 
 **Tran, Ehsan and Blaha (2018).** F. Tran, S. Ehsan and P. Blaha, Assessment of the
 GLLB-SC potential for solid-state properties and attempts for improvement, *Phys. Rev.

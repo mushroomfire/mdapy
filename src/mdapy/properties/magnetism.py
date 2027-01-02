@@ -6,8 +6,9 @@
 """Magnetic interactions from the DFT calculator: the energies of flat spin
 spirals, from those of a mesh the exchange interactions of a ferromagnet,
 the stiffness of its spin waves and its Curie temperature, and from the first
-order of the spin-orbit coupling its Dzyaloshinskii-Moriya interaction. Also
-the atoms and moments of a spiral or of a spin wave, for pictures and runs,
+order of the spin-orbit coupling its Dzyaloshinskii-Moriya interaction. From a
+SpinHamiltonian the magnons of any magnetic structure in linear spin-wave theory,
+and what they scatter of neutrons. Also the atoms and moments of a spiral or of a spin wave, for pictures and runs,
 and the Curie temperature of runs of several sizes, where their cumulants of
 Binder cross.
 
@@ -27,16 +28,32 @@ from mdapy.properties._magnetism import (
     spiral_energies,
     spiralization,
 )
+from mdapy.properties._spin_waves import (
+    MagnonBandStructure,
+    MagnonDOS,
+    MagnonMoments,
+    MagnonScattering,
+    MagnonSpectrum,
+    SpinWaves,
+    spin_waves,
+)
 from mdapy.properties._spiral_supercell import spiral_supercell
 
 __all__ = [
     "BinderCrossing",
     "Exchange",
+    "MagnonBandStructure",
+    "MagnonDOS",
+    "MagnonMoments",
+    "MagnonScattering",
+    "MagnonSpectrum",
+    "SpinWaves",
     "SpiralEnergies",
     "Spiralization",
     "binder_crossing",
     "exchange",
     "sample_magnetization",
+    "spin_waves",
     "spiral_energies",
     "spiral_supercell",
     "spiralization",

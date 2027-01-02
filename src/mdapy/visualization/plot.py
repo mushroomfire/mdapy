@@ -707,8 +707,6 @@ def dynamic_structure_factor(
     values = getattr(result, quantity)
     if values is None:
         raise InvalidParameter(f"the result was computed without the {quantity} part")
-    from matplotlib.colors import LogNorm, Normalize
-
     waves = result.waves
     if waves.distances is not None:
         x = waves.distances
@@ -717,6 +715,29 @@ def dynamic_structure_factor(
     else:
         x = np.arange(len(waves), dtype=float)
     y = result.frequencies if unit == "THz" else result.energies
+    ax = _spectral_map(
+        ax, x, y, values, spectra[quantity], waves.labels, log, vmax, cmap
+    )
+    if waves.labels is None:
+        ax.set_xlabel("q (1/Å)" if waves.q is None else "wave vector")
+    ax.set_ylabel(f"frequency ({unit})" if unit == "THz" else "energy (meV)")
+    return ax
+
+
+def _spectral_map(
+    ax: Any,
+    x: np.ndarray,
+    y: np.ndarray,
+    values: np.ndarray,
+    name: str,
+    labels: Any,
+    log: bool,
+    vmax: float | None,
+    cmap: str,
+) -> Any:
+    """A map of values (X, Y) with its color bar, and the special points of a path."""
+    from matplotlib.colors import LogNorm, Normalize
+
     ends = _edges(x) if len(x) > 1 else np.array([x[0] - 0.5, x[0] + 0.5])
     if vmax is None:
         vmax = float(np.nanmax(values))
@@ -725,17 +746,58 @@ def dynamic_structure_factor(
     image = ax.pcolormesh(
         ends, _edges(y), values.T, cmap=cmap, norm=norm, rasterized=True
     )
-    ax.figure.colorbar(image, ax=ax).set_label(spectra[quantity])
-    if waves.labels is not None:
-        for at, _ in waves.labels:
+    ax.figure.colorbar(image, ax=ax).set_label(name)
+    if labels is not None:
+        for at, _ in labels:
             ax.axvline(at, color="0.75", lw=0.5)
-        ax.set_xticks(
-            [at for at, _ in waves.labels], [name for _, name in waves.labels]
-        )
-        ax.set_xlim(waves.labels[0][0], waves.labels[-1][0])
+        ax.set_xticks([at for at, _ in labels], [name for _, name in labels])
+        ax.set_xlim(labels[0][0], labels[-1][0])
+    return ax
+
+
+def magnon_spectrum(
+    result: Any,
+    *,
+    ax: Any = None,
+    log: bool = False,
+    vmax: float | None = None,
+    cmap: str = "viridis",
+) -> Any:
+    """The intensity of neutrons scattered by magnons, a
+    ``mdapy.properties.magnetism.MagnonSpectrum``, as a map of colors, the energies
+    upward and the wave vectors along x: along their path with the special points
+    marked, by their length for a powder, or in their order for others.
+
+    Parameters
+    ----------
+    result : MagnonSpectrum
+        The spectra, of ``MagnonScattering.spectrum`` or ``SpinWaves.powder``.
+    ax : matplotlib.axes.Axes, optional
+        The axes.
+    log : bool, optional
+        Colors by the logarithm, over four decades. Default False.
+    vmax : float64, optional
+        The value of the last color. Default the largest value.
+    cmap : str, optional
+        The colormap. Default "viridis".
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes.
+    """
+    ordered = len(result.lengths) < 2 or (np.diff(result.lengths) > 0).all()
+    if result.distances is not None:
+        x = result.distances
     else:
-        ax.set_xlabel("q (1/Å)" if waves.q is None else "wave vector")
-    ax.set_ylabel(f"frequency ({unit})" if unit == "THz" else "energy (meV)")
+        x = result.lengths if ordered else np.arange(len(result.lengths), dtype=float)
+    name = "intensity (μ$_B$²/meV)"
+    ax = _spectral_map(
+        ax, x, result.energies, result.intensity, name, result.labels, log, vmax, cmap
+    )
+    if result.labels is None:
+        ax.set_xlabel("q (1/Å)" if ordered else "wave vector")
+    ax.set_ylabel("energy transfer (meV)")
     return ax
 
 
@@ -1062,12 +1124,13 @@ def band_structure(
     cmap: Any = None,
 ) -> Any:
     """The phonon frequencies of a
-    ``mdapy.properties.phonons.BandStructure`` along its path, with the
+    ``mdapy.properties.phonons.BandStructure``, or the energies of a
+    ``mdapy.properties.magnetism.MagnonBandStructure``, along its path, with the
     special points marked and labeled.
 
     Parameters
     ----------
-    result : BandStructure
+    result : BandStructure or MagnonBandStructure
         The band structure; with ``connected=True`` each branch is one line
         through its crossings.
     ax : matplotlib.axes.Axes, optional
@@ -1097,7 +1160,9 @@ def band_structure(
         values, label = _band_values(result, color_by, color)
     ax = _axes(ax)
     # a line for each straight piece, so that breaks of the path stay open
-    distances, frequencies = result.distances, result.frequencies
+    magnons = not hasattr(result, "frequencies")
+    distances = result.distances
+    frequencies = result.energies if magnons else result.frequencies
     breaks = np.flatnonzero(np.diff(distances) == 0) + 1
     if color_by is not None:
         _colored_bands(ax, distances, frequencies, values, breaks, cmap, label)
@@ -1112,7 +1177,7 @@ def band_structure(
     ax.axhline(0.0, color="0.75", lw=0.5, zorder=0)
     ax.set_xticks([x for x, _ in result.labels], [name for _, name in result.labels])
     ax.set_xlim(distances[0], distances[-1])
-    ax.set_ylabel("frequency (THz)")
+    ax.set_ylabel("energy (meV)" if magnons else "frequency (THz)")
     return ax
 
 
@@ -1121,7 +1186,7 @@ def _band_values(result: Any, color_by: str, color: Any) -> tuple[np.ndarray, st
     name."""
     if color is not None:
         raise InvalidParameter("give color or color_by, not both")
-    if result.parts is None:
+    if getattr(result, "parts", None) is None:
         raise InvalidParameter(
             "color_by needs a band structure computed with parts=True"
         )
@@ -1171,13 +1236,13 @@ def _colored_bands(
 
 
 def phonon_dos(result: Any, *, ax: Any = None, projected: bool = False) -> Any:
-    """The phonon density of states of a
-    ``mdapy.properties.phonons.PhononDOS``, frequencies upward, to put
+    """The density of states of a ``mdapy.properties.phonons.PhononDOS``, or of a
+    ``mdapy.properties.magnetism.MagnonDOS``, frequencies or energies upward, to put
     beside a band structure.
 
     Parameters
     ----------
-    result : PhononDOS
+    result : PhononDOS or MagnonDOS
         The density of states.
     ax : matplotlib.axes.Axes, optional
         The axes.
@@ -1190,6 +1255,11 @@ def phonon_dos(result: Any, *, ax: Any = None, projected: bool = False) -> Any:
         The axes.
     """
     ax = _axes(ax)
+    if not hasattr(result, "frequencies"):
+        ax.plot(result.dos, result.energies, color="k", lw=1.0)
+        ax.set_xlabel("DOS (1/meV)")
+        ax.set_xlim(0, None)
+        return ax
     ax.plot(result.dos, result.frequencies, color="k", lw=1.0, label="total")
     if projected and result.projected is not None:
         for k, part in enumerate(result.projected.T):

@@ -174,6 +174,11 @@ it, but the stress at which the crystal yields does.
   The lengths change about the middle of the box. The atoms are carried along, so their
   positions as fractions of the box vectors do not change. Their velocities are not changed
   directly; the motion of the box affects them through the forces.
+- Atoms that a [`Hold`](controls.md) keeps still go with the box in the same way. Held along
+  x, y and z, they follow the strain exactly, without vibrating: for example, the bottom
+  layers of a film, held while the box is stretched in the plane, act as a strained rigid
+  substrate. Held along some axes only, they have no velocity of their own along these, and
+  the box carries them there too.
 - The rates act only in the run that you pass them to. The next run starts from the deformed
   box, and without a `Deform` it keeps that box.
 - A barostat, `"npt"` or `"nph"` with `barostat="iso"` or `"aniso"`, controls the pressure
@@ -191,7 +196,7 @@ it, but the stress at which the crystal yields does.
 `run` and `iterate` raise it when
 
 - a run has two `Deform`;
-- atoms are held or moved by another control, or a [`Wall`](walls.md), an
+- atoms are moved by a [`Move`](controls.md), or a [`Wall`](walls.md), an
   [`Indenter`](indentation.md), an [`AdaptiveTimestep`](adaptive-timestep.md), a
   [`TwoTemperature`](two-temperature.md), a [`Deposit`](deposition.md) or a heat field is
   present;

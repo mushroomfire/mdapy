@@ -301,6 +301,10 @@ def cases(device="cpu"):
             Langevin(middle, 300.0, damping=0.1, seed=9, name="bath")]}, 4),
         "deform": (crystal, eam, {"ensemble": "nvt", "temperature": 300,
                                   "controls": [Deform(xx=1e-3)]}, 2),
+        # held atoms carried with the box
+        "deform held": (crystal, eam, {"ensemble": "nvt", "temperature": 300,
+                                       "controls": [Hold(bottom), Deform(
+                                           xx=0.5, zz=-0.3, xy=0.5)]}, 4),
         "adaptive": (crystal, eam, {"controls": [AdaptiveTimestep(0.02)]}, 2),
         "wall": (open_z, eam, {"controls": [Wall("z", side="low", velocity=0.5)]}, 2),
         "outside": (outside, eam, {"ensemble": "nvt", "temperature": 300}, 2),

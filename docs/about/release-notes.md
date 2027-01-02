@@ -9,6 +9,9 @@
   given instead.
 - The random numbers of Monte Carlo and of the thermostats on the processor are drawn faster, with the
   same values.
+- [`Hold`](../simulation/controls.md) works with a [`Deform`](../simulation/deformation.md), in MDAPY
+  and in LAMMPS: the held atoms go with the box as it is stretched or sheared, without moving on
+  their own.
 - New: [EXAFS](../analysis/exafs.md). `EXAFS` in `mdapy.analysis.xray` computes the fine structure
   above an X-ray absorption edge from a structure or the frames of a simulation, with single scattering
   by all atoms and multiple scattering over two and three atoms. Its `EXAFSResult` has the parts of each

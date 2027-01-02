@@ -106,7 +106,8 @@ stress = np.stack(pulled["stress"].to_numpy())[:, 0]  # xx in GPa, positive in t
 
 - Uniaxial **stress** is this, the tensile test. With `ensemble="nvt"` and the same `Deform`
   the sides are held, uniaxial **strain**, and the stress is higher. Say which one it is.
-- `Deform` changes the box. Do not strain the positions by hand in a loop.
+- `Deform` changes the box. Do not strain the positions by hand in a loop. Atoms of a `Hold`
+  go with the box, such as a strained rigid substrate; a `Move` beside a `Deform` is refused.
 - Fast loading raises the yield stress and a small cell holds few dislocations: compare two
   rates and two sizes before quoting a strength.
 - `Hold`, `Move`, `AddForce`, `Langevin`, `Indenter`, `Wall` take a boolean mask of the atoms

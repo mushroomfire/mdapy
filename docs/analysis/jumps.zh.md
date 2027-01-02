@@ -170,7 +170,7 @@ AtomicJumps(octahedral_sites).compute(frames, atoms=carbon_mask)
 
 `result.sites_at(frame, run=0)` 返回某一帧中各原子所在的格点，(N,) int32。
 
-事件是同一帧间隔内共用格点的一组跳跃。当一个原子或一串原子移进空的近邻格点时，`mechanism` 为 `vacancy`；两个或更多原子沿闭合环路移动时为 `exchange`；其他情况（例如 Frenkel 对）为 `unknown`。同一事件中的每次跳跃标签相同。
+事件是同一帧间隔内共用格点的一组跳跃。当一个原子或一串原子移进空的近邻格点时，`mechanism` 为 `vacancy`；两个或更多原子沿闭合环路移动时为 `exchange`；其他情况（例如 Frenkel 对）为 `unknown`。溶质原子在间隙位置之间跳跃时，标签也是 `vacancy`，因为它同样是移进一个空格点。同一事件中的每次跳跃标签相同。
 
 `recrossing` 衡量本分析与普通胞的差别。帧取得越密，它越大；它不是过渡态理论中的透射系数。
 
@@ -197,4 +197,4 @@ AtomicJumps(octahedral_sites).compute(frames, atoms=carbon_mask)
 !!! quote "请引用"
     [De Lorenzi 和 Ercolessi (1992)](../reference/references.md#delorenzi1992) 用 Wigner–Seitz 胞分析分子动力学中的空位跳跃，并去掉了很快又跳回的跳跃。
 
-<!-- translated from ac54f52bc854 -->
+<!-- translated from 65f1102d88b9 -->

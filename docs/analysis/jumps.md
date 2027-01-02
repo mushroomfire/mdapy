@@ -225,7 +225,8 @@ AtomicJumps(octahedral_sites).compute(frames, atoms=carbon_mask)
 An event is the set of jumps within one frame interval that share a site. Its `mechanism` is
 `vacancy` when one atom, or a chain of atoms, moves into an empty neighbor site, `exchange`
 when two or more atoms move in a closed cycle, and `unknown` otherwise, for example for a
-Frenkel pair. Each jump of an event carries the same label.
+Frenkel pair. A solute that hops between interstitial sites gets `vacancy` too, since it moves
+into an empty site. Each jump of an event carries the same label.
 
 `recrossing` measures how much this analysis differs from plain cells. It grows as the
 frames get closer together and is not the transmission coefficient of transition state theory.

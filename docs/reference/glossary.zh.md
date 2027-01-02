@@ -133,6 +133,7 @@
 | 置信度（事件搜索的 confidence） | `find_events` 的置信度：按每个相关事件被搜索找到的频率加权后，相关事件被找到的期望比例，由找到的事件数和找到它们的搜索次数得到；并非全部找到的概率 |
 | 窗口（事件的 window） | `find_events` 中：势垒在最低势垒的 `window` kT 以内的事件，即相关事件 |
 | 重复使用的事件（events used again） | `kinetic_monte_carlo` 的行走中，早先某个状态的事件，如果搜索中心周围 `reuse_radius` 以内的所有原子排列与当时相同（转动或镜像之后相同也算），就在新状态中继续使用；`EventCatalog.reused` 是相应的搜索次数 |
+| 盆地（动力学蒙特卡洛） | 一组状态，它们之间的势垒比通向外面的势垒低得多；设 `basins` 时，`kinetic_monte_carlo` 用一步离开整个盆地，离开的事件和经过的时间按精确的分布抽取 |
 | 原子交换蒙特卡洛（Monte Carlo of swaps） | 不同元素的原子交换位置，每次交换按 Metropolis 概率 min(1, exp(−ΔE / k<sub>B</sub>T)) 接受：恒定成分下合金的平衡原子排布；`swap_monte_carlo`，分子动力学过程中用 `SwapAtoms` |
 | 半巨正则系综（semi-grand canonical ensemble） | 原子总数不变，给定各元素的化学势，原子可以改变元素，组分随之涨落；`semi_grand_monte_carlo`，分子动力学过程中用 `ChangeElements` |
 | 方差约束系综（variance-constrained ensemble） | 在半巨正则系综中加上能量 N κ (x − x<sub>0</sub>)²，把一种元素的原子分数 x 固定在目标 x<sub>0</sub> 附近，在混溶隙内也行；`semi_grand_monte_carlo` 和 `ChangeElements` 的 `fractions` 与 `stiffness` |
@@ -223,7 +224,7 @@
 | 微扰理论声子、DFPT（phonons by perturbation theory） | 由电子对各波矢原子位移的响应，用密度泛函微扰理论在晶胞本身中得到晶体的动力学矩阵：`ElectronicStructure.phonons(supercell)` 在超胞的波矢处求出它们，并给出其力常数对应的 `Phonons`。见[微扰理论计算声子](../dft/dfpt.md#definition) |
 | ELF | Becke 和 Edgecombe 的电子局域化函数，由能带的动能密度得到，电子配对处接近 1，均匀电子气中为 ½：`ElectronicStructure.elf()`。见[网格上的密度与势](../dft/fields.md#definition) |
 | 无轨道 DFT（orbital-free DFT） | 只以电子密度为变量的密度泛函理论，动能也是密度的泛函，不需要轨道：`OrbitalFreeDFT`。见[无轨道 DFT](../dft/orbital-free.md) |
-| 参考密度（reference density） | Wang-Teter 动能泛函的参数 `OrbitalFreeDFT(reference_density=...)`：泛函的线性响应取自这个密度的均匀电子气，默认为晶胞的电子数除以体积 |
+| 参考密度（reference density） | Wang-Teter 动能泛函的参数 `OrbitalFreeDFT(reference_density=...)`：泛函的线性响应取自这个密度的均匀电子气，默认为晶胞的电子数除以体积。使用 `kinetic="ext-wt"` 时由电子密度自己决定 |
 | 交换关联自由能（free energy of exchange and correlation） | 热电子的 `DFT(functional="kdt16", electron_temperature=...)`：每点取该处密度和电子温度下均匀电子气的值（`"lda_gdsmfb"`，Groth 等 2017），或同时含密度梯度（`"kdt16"`，Karasiev 等 2018），并带自身的熵 `last["xc_entropy"]`。见[热电子的自由能](../dft/functionals.md#free-energies-for-hot-electrons) |
 | HSE06 | Heyd、Scuseria 和 Ernzerhof 的杂化泛函，`DFT(functional="hse")`：短程交换的四分之一取精确值，用 erfc(0.106 r)/r 屏蔽，其余为 PBE。见[HSE06 杂化泛函](../dft/functionals.md#the-hse06-hybrid) |
 | r2SCAN | Furness 等人（2020）的 meta-GGA，`DFT(functional="r2scan")`：密度、其梯度及能带动能密度 τ = ½ Σ f \|∇ψ\|²（每个自旋）的交换和关联；配合模守恒赝势和 PAW 数据集。见[r2SCAN meta-GGA](../dft/functionals.md#the-r2scan-meta-gga) |
@@ -410,7 +411,9 @@
 | 中间散射函数（intermediate scattering function） | F(**q**, t)，某波矢处密度的时间关联除以原子数；非相干（自）部分是每个原子与自身的关联；`DynamicStructureFactorResult.f`、`incoherent_f` |
 | 动态结构因子（dynamic structure factor） | S(**q**, ν)（1/THz），F(**q**, t) 的频谱，由中子和 X 射线非弹性散射测量；`DynamicStructureFactor` |
 | 自旋结构因子（spin structure factor） | 磁矩的 S(**q**, ν)（μ<sub>B</sub>²/THz），其垂直于磁矩轴分量的谱线即自旋波；`SpinStructureFactor` |
-| 磁振子、自旋波（magnon, spin wave） | 绕轴依次转动的磁矩形成的波，能量 hν；线性理论中用 `Exchange.magnons`，由运行得到用 `SpinStructureFactor` |
+| 磁振子、自旋波（magnon, spin wave） | 绕轴依次转动的磁矩形成的波，能量 hν；线性理论中用 [`spin_waves`](../properties/spin-waves.md) 和 `Exchange.magnons`，由运行得到用 `SpinStructureFactor` |
+| 线性自旋波理论（linear spin-wave theory） | 把磁结构的能量按磁矩的小转动展开到二阶，其量子是彼此没有相互作用的磁振子；对 0 K 下只有交换作用的铁磁体是精确的，对其他磁结构是 1/S 展开的首阶；`mdapy.properties.magnetism.spin_waves`。见[自旋波](../properties/spin-waves.md) |
+| 磁形状因子（magnetic form factor） | 磁性离子的磁化强度有一定的空间范围，它的中子散射因此随 **q** 的长度减弱，这就是减弱的倍数；这里指自旋部分。见[形状因子](../properties/spin-waves.md#form-factors) |
 | 自 Van Hove 函数（self Van Hove function） | G<sub>s</sub>(r, t)，原子从起点经时间 t 后到达位置的密度，以距离分布 4πr² G<sub>s</sub>（1/Å）给出；`SelfVanHove` |
 | 非高斯参数（non-Gaussian parameter） | 某时间内位移的 α₂ = 3⟨r⁴⟩ / (5⟨r²⟩²) − 1，高斯分布时为 0，原子运动越不均匀越大；`SelfVanHoveResult.non_gaussian` |
 | 键取向关联（bond-orientational correlation） | G<sub>l</sub>(r)，距离 r 处两原子的键取向一致程度，由 Steinhardt 参数的球谐 q<sub>lm</sub> 得到：单晶中为 1，彼此毫不相关的环境间为 0；`BondOrientationalCorrelation`。 |
@@ -679,4 +682,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from b06375fb5b78 -->
+<!-- translated from c76de9e2a3e0 -->

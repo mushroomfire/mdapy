@@ -44,6 +44,10 @@ molecular dynamics does not cross, and for radiation damage over years. Overview
   few hundred moves and keep the largest whose `sampled_temperature` is acceptable. In copper at
   300 K, 0.05 Å gives 316 K and 0.15 Å 470 K. During a relaxation the value means nothing.
 - `kinetic_monte_carlo` may miss an event that searches rarely find, whatever its confidence.
+- When a walk jumps back and forth over a low barrier, give `basins=5`: groups of such states are
+  left in one step, exactly. Then `states[i]` is not the state that step i left: use
+  `walk.catalogs[walk.left[i]].events[int(walk.events[i])]`, and average over time with
+  `walk.occupation`.
 - Parallel tempering needs more replicas as the system grows: tens to thousands of atoms.
 
 ```python

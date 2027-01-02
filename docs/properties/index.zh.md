@@ -37,6 +37,12 @@ hide:
 
     计算材料的导热能力，以及液体流动的难易。
 
+-   [![氟化锰的自旋波散射中子的强度](images/spin-waves.png)](#magnetism)
+
+    **[磁性](#magnetism)**
+
+    计算磁体的自旋波，以及中子能看到的部分。
+
 -   [![铜镍相图，固相与液相之间的透镜形区域](images/phase-diagram.png)](#thermodynamics)
 
     **[热力学](#thermodynamics)**
@@ -129,6 +135,16 @@ hide:
 
     三种分子动力学方法都把原子当作经典粒子。低于德拜温度时，声子服从量子统计，只有 `thermal_conductivity` 包含这一点。
 
+## 磁性 { #magnetism }
+
+<div class="features" markdown>
+
+- **[自旋波](spin-waves.md)** 铁磁体、反铁磁体、倾斜结构或螺旋的磁振子，以及中子散射的强度。`spin_waves`
+- **[交换相互作用](../dft/exchange.md)** 在 DFT 部分：铁磁体的磁矩之间耦合有多强，以及它的居里温度。`exchange`
+- **[自旋蒙特卡洛](../simulation/spin-monte-carlo.md)** 在模拟部分：某一温度下的平均磁矩和各向异性。`spin_monte_carlo`
+
+</div>
+
 ## 热力学 { #thermodynamics }
 
 <div class="features" markdown>
@@ -149,8 +165,8 @@ hide:
 
 ## 输出结果 { #what-comes-out }
 
-这些函数在五个模块中：`mdapy.properties.defects`、`.elastic`、`.phonons`、`.transport` 和 `.thermodynamics`。每个函数返回一个结果对象，其中有 NumPy 数组和 polars 表格，可以[绘图](../analysis/visualization/plots.md)或[拟合](../analysis/fitting/curve-fitting.md)。
+这些函数在六个模块中：`mdapy.properties.defects`、`.elastic`、`.phonons`、`.transport`、`.magnetism` 和 `.thermodynamics`。每个函数返回一个结果对象，其中有 NumPy 数组和 polars 表格，可以[绘图](../analysis/visualization/plots.md)或[拟合](../analysis/fitting/curve-fitting.md)。
 
 下面的示例把几项性质放在一起计算：[弹性各向异性](../examples/elastic-anisotropy.md)、[缺陷能量](../examples/defect-energies.md)和[从 DFT 得到势函数](../examples/dft-potential.md)。
 
-<!-- translated from 1b46cd6e7156 -->
+<!-- translated from b362239f9171 -->

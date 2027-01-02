@@ -21,8 +21,9 @@ ofdft = OrbitalFreeDFT(600.0, pseudopotentials={"Al": "al.lda.lps"})  # eV
 result = ofdft.compute(build_crystal("fcc", 4.05, elements="Al"), ("energy", "forces"))
 ```
 
-`kinetic=` is `"wt"` (default), `"wgc"`, `"lkt"` or `"tf-vw"`; the last two take
-`electron_temperature` in K.
+`kinetic=` is `"wt"` (default), `"ext-wt"`, `"wgc"`, `"lkt"` or `"tf-vw"`; the last two take
+`electron_temperature` in K. With vacuum `"wt"` and `"wgc"` need `reference_density`, the valence
+electrons per Å³ of the solid; `"ext-wt"` finds it itself, also for expanded crystals.
 
 ## Hot electrons and real time (GPU only)
 
@@ -69,3 +70,16 @@ Curie temperature; `dft/exchange.md`), `spiral_energies` (`SpiralEnergies`;
 (`BinderCrossing`) for the Curie temperature of runs of several sizes, those of
 `spin_monte_carlo` or of spin-lattice MD with `sample_magnetization`. An `Exchange` goes
 directly into `SpinHamiltonian(result, cutoff)`.
+
+Without a `DFT`, `spin_waves(system, hamiltonian, spiral=..., relax=...)` gives the magnons of any
+`SpinHamiltonian` in linear theory, as `SpinWaves` (`properties/spin-waves.md`):
+`.energies(q)` in meV, `.band_structure(path)` (`MagnonBandStructure`), `.dos()` (`MagnonDOS`),
+`.moments(temperatures)` (`MagnonMoments`), and for neutrons `.scattering(q, temperature,
+form_factors={"Mn": "Mn2+"})` (`MagnonScattering`) with `.spectrum(energies, resolution)`, or
+`.powder(...)`, both a `MagnonSpectrum` for `plot.magnon_spectrum`.
+
+- Papers write H = J S.S with each pair once; `SpinHamiltonian` counts pairs twice over unit
+  vectors and is positive for a ferromagnet: pass -J S^2 / 2.
+- Moments not at rest are refused: `relax=True`, also for rounded directions or a field across
+  the moments. "not a minimum" means that the structure is wrong, not the numerics.
+- `exchange` of the DFT needs one magnetic atom per cell; take J between sublattices elsewhere.

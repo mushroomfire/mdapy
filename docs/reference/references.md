@@ -104,6 +104,11 @@ liquid copper and liquid tin, *J. Phys. Chem. Ref. Data* **39**, 033105 (2010).
 [doi:10.1063/1.3467496](https://doi.org/10.1063/1.3467496)
 { #assael2010 }
 
+**Athènes and Bulatov (2014).** M. Athènes and V. V. Bulatov, Path factorization approach
+to stochastic simulations, *Phys. Rev. Lett.* **113**, 230601 (2014).
+[doi:10.1103/PhysRevLett.113.230601](https://doi.org/10.1103/PhysRevLett.113.230601)
+{ #athenes2014 }
+
 **Bader (1990).** R. F. W. Bader, *Atoms in Molecules: A Quantum Theory* (Oxford
 University Press, Oxford, 1990).
 { #bader1990 }
@@ -329,6 +334,11 @@ H. A. Atwater, Ab initio phonon coupling and optical response of hot electrons i
 plasmonic metals, *Phys. Rev. B* **94**, 075120 (2016).
 [doi:10.1103/PhysRevB.94.075120](https://doi.org/10.1103/PhysRevB.94.075120)
 { #brown2016 }
+
+**Brown (2006).** P. J. Brown, Magnetic form factors, section 4.4.5 of *International Tables
+for Crystallography*, Vol. C, edited by E. Prince (2006).
+[doi:10.1107/97809553602060000594](https://doi.org/10.1107/97809553602060000594)
+{ #brown2006 }
 
 **Brown (1963).** W. F. Brown, Thermal fluctuations of a single-domain particle,
 *Phys. Rev.* **130**, 1677 (1963).
@@ -1579,6 +1589,13 @@ harmonic approximation, *Phys. Rev. B* **98**, 024106 (2018).
 [doi:10.1103/PhysRevB.98.024106](https://doi.org/10.1103/PhysRevB.98.024106)
 { #monacelli2018 }
 
+**Morano et al. (2025).** V. C. Morano, Z. Maesen, S. E. Nikitin, J. Lass, D. G. Mazzone and
+O. Zaharko, Absence of altermagnetic magnon band splitting in MnF<sub>2</sub>, *Phys. Rev.
+Lett.* **134**, 226702 (2025).
+[doi:10.1103/physrevlett.134.226702](https://doi.org/10.1103/physrevlett.134.226702),
+[arXiv:2412.03545](https://arxiv.org/abs/2412.03545)
+{ #morano2025 }
+
 **Mori and Okamoto (2010).** Y. Mori and Y. Okamoto, Generalized-ensemble algorithms
 for the isobaric–isothermal ensemble, *J. Phys. Soc. Jpn.* **79**, 074003 (2010).
 [doi:10.1143/JPSJ.79.074003](https://doi.org/10.1143/JPSJ.79.074003)
@@ -1646,6 +1663,11 @@ Torrens, A proposed method of calculating displacement dose rates, *Nucl. Eng. D
 **33**, 50 (1975).
 [doi:10.1016/0029-5493(75)90035-7](https://doi.org/10.1016/0029-5493(75)90035-7)
 { #norgett1975 }
+
+**Novotny (1995).** M. A. Novotny, Monte Carlo algorithms with absorbing Markov chains: fast
+local algorithms for slow dynamics, *Phys. Rev. Lett.* **74**, 1 (1995).
+[doi:10.1103/PhysRevLett.74.1](https://doi.org/10.1103/PhysRevLett.74.1)
+{ #novotny1995 }
 
 **Nurdin and Schotte (2000).** W. B. Nurdin and K.-D. Schotte, Dynamical temperature
 for spin systems, *Phys. Rev. E* **61**, 3579 (2000).
@@ -1753,6 +1775,11 @@ Y. Gao and Y. Xiao, Non-collinear density functional theory, *Phys. Rev. Res.* *
 013036 (2023).
 [doi:10.1103/PhysRevResearch.5.013036](https://doi.org/10.1103/PhysRevResearch.5.013036)
 { #pu2023 }
+
+**Puchala et al. (2010).** B. Puchala, M. L. Falk and K. Garikipati, An energy basin finding
+algorithm for kinetic Monte Carlo acceleration, *J. Chem. Phys.* **132**, 134104 (2010).
+[doi:10.1063/1.3369627](https://doi.org/10.1063/1.3369627)
+{ #puchala2010 }
 
 **Puska and Nieminen (1983).** M. J. Puska and R. M. Nieminen, Defect spectroscopy with
 positrons: a general calculational method, *J. Phys. F: Met. Phys.* **13**, 333 (1983).
@@ -2069,6 +2096,11 @@ program package, *J. Chem. Phys.* **153**, 024109 (2020).
 [doi:10.1063/5.0006074](https://doi.org/10.1063/5.0006074)
 { #sun2020 }
 
+**Sun and Chen (2026).** L. Sun and M. Chen, Extending nonlocal kinetic energy density
+functionals to isolated systems via a density-functional-dependent kernel, *Phys. Rev. B*
+**113**, L161107 (2026). [doi:10.1103/5rcy-h92q](https://doi.org/10.1103/5rcy-h92q)
+{ #sun2026 }
+
 **Surblys et al. (2019).** D. Surblys, H. Matsubara, G. Kikugawa and T. Ohara,
 Application of atomic stress to compute heat flux via molecular dynamics for systems
 with many-body interactions, *Phys. Rev. E* **99**, 051301 (2019).
@@ -2167,6 +2199,11 @@ and continuum scales, *Comput. Phys. Commun.* **271**, 108171 (2022).
 heterogeneity in disordered solids, *Phys. Rev. E* **90**, 010401 (2014).
 [doi:10.1103/PhysRevE.90.010401](https://doi.org/10.1103/PhysRevE.90.010401)
 { #tong2014 }
+
+**Toth and Lake (2015).** S. Toth and B. Lake, Linear spin wave theory for single-Q
+incommensurate magnetic structures, *J. Phys.: Condens. Matter* **27**, 166002 (2015).
+[doi:10.1088/0953-8984/27/16/166002](https://doi.org/10.1088/0953-8984/27/16/166002)
+{ #toth2015 }
 
 **Tran, Ehsan and Blaha (2018).** F. Tran, S. Ehsan and P. Blaha, Assessment of the
 GLLB-SC potential for solid-state properties and attempts for improvement, *Phys. Rev.

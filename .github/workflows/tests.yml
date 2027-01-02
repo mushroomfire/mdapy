@@ -329,15 +329,15 @@ jobs:
   # The tests with coverage in parts side by side, each with every reference
   # program; the job coverage combines their data and checks it.
   coverage-part:
-    name: coverage — part ${{ matrix.part }} of 4
+    name: coverage — part ${{ matrix.part }} of 6
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: [1, 2, 3, 4, 5, 6]
     env:
       # parts of about the same time, by tests/durations.json (tests/parts.py)
-      MDAPY_TEST_PART: ${{ matrix.part }}/4
+      MDAPY_TEST_PART: ${{ matrix.part }}/6
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -420,12 +420,15 @@ jobs:
         env:
           MDAPY_NUM_THREADS: 2
         run: |
-          pytest -q -n auto --cov --cov-report= --cov-fail-under=0
+          pytest -q -n auto --cov --cov-report= --cov-fail-under=0 --junitxml=times-${{ matrix.part }}.xml
           mv .coverage coverage-${{ matrix.part }}.data
       - uses: actions/upload-artifact@v4
         with:
           name: coverage-${{ matrix.part }}
-          path: coverage-${{ matrix.part }}.data
+          # the times refresh tests/durations.json (tests/parts.py)
+          path: |
+            coverage-${{ matrix.part }}.data
+            times-${{ matrix.part }}.xml
           retention-days: 3
 
   coverage:

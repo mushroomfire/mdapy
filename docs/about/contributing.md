@@ -276,10 +276,10 @@ CI has a short set and a whole matrix.
 master:
 
 - ruff;
-- the tests with coverage on Linux x86-64 with Python 3.13. They are split into four parts that
+- the tests with coverage on Linux x86-64 with Python 3.13. They are split into six parts that
   run side by side, and one job then combines and checks their coverage;
 - the tests on macOS with Python 3.13, without the examples of the documentation, which run in
-  the four parts;
+  the six parts;
 - the runs under MPI;
 - the builds of the GPU parts;
 - ThreadSanitizer and the fuzzers.
@@ -299,10 +299,10 @@ tests of the documentation, which include its examples, and the build of the sit
 
 A release builds and tests its wheels on every platform.
 
-The four parts of the coverage tests take about the same time. `tests/parts.py` divides the test
+The six parts of the coverage tests take about the same time. `tests/parts.py` divides the test
 files and, one by one, the examples among them, using the seconds of each in
 `tests/durations.json`. A new file counts as 10 s until this table is refreshed, which
-`tests/parts.py` does from the junit report of a whole run. `MDAPY_TEST_PART=k/n` runs part k of
+`tests/parts.py` does from the junit reports that the parts of a CI run keep. `MDAPY_TEST_PART=k/n` runs part k of
 n.
 
 ### What a complete run needs
@@ -392,6 +392,10 @@ The remaining tests need other programs or a particular machine:
 - MDAPY uses C++20. All compiled code goes into the single extension module `mdapy._core`, and
   each area registers a submodule from `src/cpp/bindings/`. The [GPU part](#the-gpu-part) is a
   package of its own.
+- New code uses what C++20 offers where it makes the code plainer: `std::span` for a pointer with
+  its length, designated initializers for structs of options, `std::numbers::pi`, and concepts
+  in place of `enable_if`. Older code is changed when it is edited for another reason. Modules,
+  coroutines and features of C++23 are not used, as the compilers do not all support them.
 - Kernels never create threads or use OpenMP. They call `mdapy::parallel_for` or
   `mdapy::parallel_reduce`.
 - Kernels that are called from Python run through `mdapy::bindings::run_released`, which

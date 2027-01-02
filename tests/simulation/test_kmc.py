@@ -252,6 +252,74 @@ def test_a_window_and_a_largest_barrier():
         )
 
 
+class Pass(Calculator):
+    """One atom in a double well along x, a low and flat way between the
+    wells; with a split, a hill on the middle of it, and a way on either side
+    of the hill, so far apart."""
+
+    cutoff = 0.0
+    implemented = frozenset({"energy", "forces"})
+    _translation_invariant = False
+
+    def __init__(self, split: float = 0.0):
+        # the hill is round, of this width, and presses the valley, of a
+        # curvature of 2 eV/Å², to both sides by half the split
+        self.low, self.width = (0.1, 0.2) if split else (0.025, 1.0)
+        at = math.exp(0.5 * (0.5 * split / self.width) ** 2)
+        self.hill = 2.0 * self.width**2 * at if split else 0.0
+
+    def compute(self, system, properties=("energy", "forces"), *, neighbors=None):
+        x, y, z = (np.asarray(system["positions"])[0] - 10.0).tolist()
+        hill = self.hill * math.exp(-0.5 * (x * x + y * y) / self.width**2)
+        energy = self.low * (x * x - 1.0) ** 2 + y * y + z * z + hill
+        pull = hill / self.width**2
+        force = [
+            -4.0 * self.low * x * (x * x - 1.0) + pull * x,
+            -2.0 * y + pull * y,
+            -2.0 * z,
+        ]
+        return CalculatorResult(energy=energy, forces=np.array([force]))
+
+
+def ways(calculator, seed):
+    # from either side of the middle: pushed up to beyond it
+    start = atom(9.0, 10.0).with_columns(positions=np.array([[9.0, 10.0, 10.0]]))
+    return find_events(
+        start.with_columns(movable=_PLANE),
+        calculator,
+        temperature=300.0,
+        confidence=0.9999,
+        magnitude=0.8,
+        seed=seed,
+    )
+
+
+def test_a_flat_saddle_point_is_one_event():
+    # the curvature of the way is 0.1 eV/Å² at the top: a force of 0.01 eV/Å
+    # is left 0.1 Å before it and 0.1 Å behind it
+    for seed in (1, 2, 5):  # the searches end on both sides
+        catalog = ways(Pass(), seed)
+        assert len(catalog.events) == 1
+        assert catalog.events["count"][0] >= 10
+        assert sum(catalog.outcomes.values()) == catalog.searches
+        assert catalog.events["barrier"][0] == pytest.approx(0.025, abs=1e-3)
+
+
+@pytest.mark.parametrize(("split", "seeds"), [(0.3, (1, 2)), (0.15, (1, 4))])
+def test_two_saddle_points_to_the_same_state_are_two_events(split, seeds):
+    # of the same height, beside each other: two ways, and twice the rate. With
+    # the last seed one search ends within 0.14 Å of the other saddle point
+    for seed in seeds:
+        catalog = ways(Pass(split), seed)
+        assert len(catalog.events) == 2
+        places = np.array([s["positions"][0] for s in catalog.saddles]) - 10.0
+        assert np.sign(np.sort(places[:, 1])).tolist() == [-1.0, 1.0]
+        ends = np.array([p["positions"][0] for p in catalog.products]) - 10.0
+        np.testing.assert_allclose(ends[:, 0], 1.0, atol=0.05)
+        b = catalog.events["barrier"].to_numpy()
+        assert b[1] - b[0] < 1e-3
+
+
 class Bowl(Calculator):
     """One atom in a harmonic well: no saddle point."""
 

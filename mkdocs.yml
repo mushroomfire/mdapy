@@ -296,6 +296,7 @@ plugins:
             HNEMD: HNEMD
             NEMD: NEMD
             Viscosity of liquids: 液体的粘度
+            Spin waves: 自旋波
             Thermodynamics: 热力学
             Quasi-harmonic approximation: 准谐近似
             Free energy: 自由能
@@ -920,6 +921,8 @@ nav:
           - HNEMD: properties/hnemd.md
           - NEMD: properties/nemd.md
           - Viscosity of liquids: properties/viscosity.md
+      - Magnetism:
+          - Spin waves: properties/spin-waves.md
       - Thermodynamics:
           - Quasi-harmonic approximation: properties/quasi-harmonic.md
           - Free energy: properties/free-energy.md

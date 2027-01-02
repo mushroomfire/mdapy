@@ -44,7 +44,8 @@ public:
         local_.kt = options.kt;
         local_.lambda = options.weight;
         if (options.kt > 0.0) {
-            if (options.kinetic == Kinetic::WangTeter || options.kinetic == Kinetic::WangGovindCarter)
+            if (options.kinetic == Kinetic::WangTeter || options.kinetic == Kinetic::WangGovindCarter ||
+                options.kinetic == Kinetic::ExtendedWangTeter)
                 throw std::invalid_argument("the nonlocal kernels are of the ground state");
             if (options.table.size() < 16) throw std::invalid_argument("electrons at a temperature take their table");
             table_.assign(options.table.data(), options.table.size());
@@ -53,7 +54,8 @@ public:
         } else if (xc::thermal_functional(options.functional)) {
             throw std::invalid_argument("a functional of electrons at a temperature takes one");
         }
-        nonlocal_ = options.kinetic == Kinetic::WangTeter;
+        extended_ = options.kinetic == Kinetic::ExtendedWangTeter;
+        nonlocal_ = extended_ || options.kinetic == Kinetic::WangTeter;
         carter_ = options.kinetic == Kinetic::WangGovindCarter;
         if (carter_) {
             constexpr std::size_t series = kCarterSeries;
@@ -107,16 +109,8 @@ public:
             electrons_ += charges_host_[i];
         }
         set_cell(cell);
-        const double reference = options_.reference > 0.0 ? options_.reference : electrons_ / grid_.volume;
-        const double fermi = std::cbrt(kThreePi2 * reference);
-        if (cell != waves_of_ || fermi != fermi_) {
-            fermi_ = fermi;
-            waves_of_ = cell;
-            backend_.run(grid_.spectrum, LindhardWaves{grid_, 2.0 * fermi_, lindhard_.data()});
-            if (carter_)
-                backend_.run(grid_.spectrum, CarterWaves{grid_, carter_table_, 2.0 * fermi_, kernel_.data()});
-        }
-        response_ = {grid_, lindhard_.data(), reference, fermi_, hot_response};
+        if (!extended_)  // that of the density: once there is one
+            refer(options_.reference > 0.0 ? options_.reference : electrons_ / grid_.volume, hot_response);
         fractional_.assign(fractional_host_.data(), 3 * atoms);
         kinds_.assign(kinds_host_.data(), atoms);
         charges_.assign(charges_host_.data(), atoms);
@@ -133,6 +127,7 @@ public:
     Outcome minimize(int order, double tolerance, int most_iterations, const Step& step) override {
         transforms_ = fft_.count();
         start(order);
+        if (extended_) refer(extended_reference().density, 0.0);  // the preconditioner's, kept on the way
         // with vacuum the preconditioner follows the density
         screened_ = backend_.extremes(phi_.data(), grid_.points)[0] < kVacuum * response_.density;
         if (screened_) second_.resize(2 * grid_.spectrum);
@@ -212,6 +207,7 @@ public:
         const std::array<double, 2> extremes = backend_.extremes(phi_.data(), grid_.points);
         out.least = extremes[0];
         out.most = extremes[1];
+        out.reference = extended_ ? extended_reference().density : response_.density;
         out.ions = ion_energy_;
         out.transforms = fft_.count() - transforms_;
         return out;
@@ -262,10 +258,11 @@ public:
                                          ExternalStrain{grid_, splines_, table(k), residual_.data(), spectrum}));
         }
         if (nonlocal_) {
+            const double fermi = extended_ ? std::cbrt(kThreePi2 * extended_reference().density) : fermi_;
             backend_.run(grid_.points, FiveSixths{phi_.data(), potential_.data()});
             fft_.forward(potential_.data(), spectrum);
             add(backend_.template sum<6>(grid_.spectrum,
-                                         KernelStrain{grid_, spectrum, 2.0 * fermi_, !(options_.reference > 0.0)}));
+                                         KernelStrain{grid_, spectrum, 2.0 * fermi, !(options_.reference > 0.0)}));
         }
         if (carter_) {
             double* const a[3] = {gradient_[0].data(), gradient_[1].data(), gradient_[2].data()};
@@ -335,6 +332,29 @@ private:
         }
         split_ = std::min(edge * edge / (4.0 * 32.2), 0.35);
         radius_ = 5.45 / std::sqrt(split_);
+    }
+
+    // the uniform gas of a density for the kernels and the preconditioner
+    void refer(double reference, double hot_response) {
+        const double fermi = std::cbrt(kThreePi2 * reference);
+        if (cell_ != waves_of_ || fermi != fermi_) {
+            fermi_ = fermi;
+            waves_of_ = cell_;
+            backend_.run(grid_.spectrum, LindhardWaves{grid_, 2.0 * fermi_, lindhard_.data()});
+            if (carter_)
+                backend_.run(grid_.spectrum, CarterWaves{grid_, carter_table_, 2.0 * fermi_, kernel_.data()});
+        }
+        response_ = {grid_, lindhard_.data(), reference, fermi_, hot_response};
+    }
+
+    // of phi for the kernel of extended Wang and Teter
+    struct ExtendedReference {
+        double density;  // n*
+        double powers;   // int n^kappa
+    };
+    ExtendedReference extended_reference() {
+        const auto [above, below] = backend_.template sum<2>(grid_.points, ExtendedMoments{.phi = phi_.data()});
+        return {.density = above / below, .powers = below * volume_element()};
     }
 
     // 1 over the transform of the B-spline at the points of the grid, of each axis
@@ -473,7 +493,17 @@ private:
         fft_.inverse(kinetic, h);
         level = backend_.template sum<1>(n, PotentialStep{phi, v, h, nonlocal_})[0];
         parts.nonlocal = 0.0;
-        if (nonlocal_) {
+        if (extended_) {
+            const auto [reference, powers] = extended_reference();
+            fft_.forward(v, c);
+            const auto [energy, slope] = backend_.template sum<2>(
+                waves, ExtendedKernelStep{.grid = grid_, .diameter = 2.0 * std::cbrt(kThreePi2 * reference), .c = c});
+            parts.nonlocal = energy;
+            fft_.inverse(c, v);
+            const double by = slope / (reference * powers);
+            level = backend_.template sum<1>(
+                n, ExtendedStep{.phi = phi, .v = v, .h = h, .by = by, .reference = reference})[0];
+        } else if (nonlocal_) {
             fft_.forward(v, c);
             parts.nonlocal = backend_.template sum<1>(waves, KernelStep{grid_, lindhard_.data(), c})[0];
             fft_.inverse(c, v);
@@ -588,7 +618,7 @@ private:
     Local local_;
     Response response_{};
     CarterTable carter_table_;
-    bool nonlocal_ = false, carter_ = false, screened_ = false, ions_ = false;
+    bool nonlocal_ = false, extended_ = false, carter_ = false, screened_ = false, ions_ = false;
     double weight_ = 1.0, electrons_ = 0.0, fermi_ = 0.0, split_ = 0.0, radius_ = 0.0;
     std::array<double, 9> cell_{}, waves_of_{};
     std::vector<double> fractional_host_, charges_host_;

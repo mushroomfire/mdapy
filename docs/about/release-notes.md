@@ -10,6 +10,11 @@
   neutrons from a crystal or a powder (`MagnonScattering`, `MagnonSpectrum`), with the form factors of
   95 ions. `plot.magnon_spectrum` draws the intensity, and `plot.band_structure` and
   `plot.phonon_dos` also take magnons.
+- New: [`OrbitalFreeDFT`](../dft/orbital-free.md#vacuum-and-the-reference-density) takes
+  `kinetic="ext-wt"`, the functional of Wang and Teter as Sun and Chen extended it. Its reference
+  density follows from the density of the electrons, so surfaces, expanded crystals and atoms need
+  no `reference_density`. For aluminum the page compares it with Kohn-Sham DFT: the energies of
+  expanded crystals are much better than with `"wt"`, the vacancy and the surface are not.
 - New: [phase boundaries of alloys](../properties/alloy-phase-boundaries.md) in
   `mdapy.properties.thermodynamics`. `alloy_free_energy` computes the free energy of a phase of two
   elements against its composition, as an `AlloyFreeEnergy`, and its `crossing` with another phase
@@ -60,6 +65,14 @@
   `ForceBiasResult`. The control `ForceBias` makes the moves between the steps of molecular dynamics,
   for example between the atoms that arrive on a film, on the processor, on many processes and on
   GPUs. Both record the temperature that the moves sample, which tells whether they are too long.
+- New: [`kinetic_monte_carlo`](../simulation/kinetic-monte-carlo.md#basins) leaves groups of states
+  joined by low barriers in one step with `basins`, where it jumped back and forth before. The time
+  and the event that leads out are drawn from their exact distribution. The result has `left`, the
+  state that the event of each step left, `jumps`, the events a step stands for, and `occupation`, the
+  time spent in each state.
+- Fixed: `find_events` and `kinetic_monte_carlo` could list an event twice, and so double its rate, when
+  its saddle point is flat: two searches ended more than `distance` apart on the way to it. Two saddle points
+  that lead to the same state are still two events.
 - New: the images of electron microscopes can include the [bonds of the
   crystal](../analysis/electron-microscopy.md#bonds). `bonding_potential` of an `ElectronicStructure`
   returns what the bonds change in the electrostatic potential, from the density of a DFT calculation,

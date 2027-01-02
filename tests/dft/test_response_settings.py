@@ -47,7 +47,7 @@ TABLE = [
     ({"magmoms": [[0.0, 0.0, 1.0]]}, "noncollinear magmoms", EVERY),
     ({"magmoms": [[1.0, 0.0, 0.0]], "spin_spiral": (0.0, 0.0, 0.25)}, "spin_spiral", EVERY),
     ({"magmoms": [1.0]}, "magmoms", ("electron_phonon",)),
-    ({"ultrasoft": True}, "ultrasoft pseudopotentials or PAW datasets", ("electron_phonon", "rpa", "energy_loss")),
+    ({"ultrasoft": True}, "ultrasoft pseudopotentials or PAW datasets", ("electron_phonon", "rpa")),
     (HOT, "electron_temperature", ("rpa",)),
     ({"smearing": "marzari-vanderbilt"}, 'smearing="marzari-vanderbilt"', ("rpa", "energy_loss")),
     ({}, None, ()),

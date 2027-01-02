@@ -116,6 +116,20 @@ with plot.style():
 
 价态以下的满壳层可以极化，会屏蔽电子的振荡。因此，即使峰的能量远低于激发这些电子所需的能量，它们也能使峰移动。铝在 0.78 1/Å 处，网格为 12 时，把 2s 和 2p 电子算作价电子的赝势（SG15 的 `Al_ONCV_PBE-1.0.upf`）给出的等离激元在 16.34 eV，而 3 个电子的赝势给出 16.79 eV，前者的峰高也低 17 %。两个赝势来自不同的赝势库，所以这个差别可能有一部分另有原因。如果要以优于半个 eV 的精度与实验比较，请先与包含半芯态的赝势比较。
 
+## 超软赝势和 PAW { #ultrasoft-pseudopotentials-and-paw }
+
+`energy_loss` 也接受超软赝势和 PAW 数据集，设置相同，对基态足够的 `encut` 在这里也足够。下表是铝在 0.78 1/Å 处、网格为 12 时的等离激元，三个赝势都有 3 个价电子：
+
+| 赝势 | `encut` | 能量 | 峰高 | `f_sum` | 在 V100 上的时间 |
+|---|---:|---:|---:|---:|---:|
+| 模守恒，PseudoDojo | 408 eV | 16.80 eV | 8.57 | 2.95 | 1.6 s |
+| 超软，pslibrary | 408 eV | 16.76 eV | 8.25 | 3.01 | 2.8 s |
+| PAW，pslibrary | 408 eV | 16.77 eV | 8.25 | 3.01 | 5.6 s |
+
+不同赝势库之间有这样的小差别是正常的。对包含半芯态的镍，在 10 到 50 eV 之间，采用超软赝势或 PAW 数据集得到的损失最多比模守恒赝势的高 6 %。`f_sum` 的差别可以大得多，[原因见上文](#the-sum-rule)。这里的镍有 18 个电子，这个数在模守恒赝势下是 20.0，在超软赝势下是 12.4，在 PAW 下是 15.0。
+
+动量较大时请优先选择 PAW。超软赝势文件用更平滑的电荷代替原子核附近的电荷，由此产生的误差随动量的平方增长，而 PAW 数据集包含真实的电荷。对铝，两者的峰高在 1.94 1/Å 处仍相差不到 0.3 %。
+
 ## 花费 { #cost }
 
 MDAPY 对所有动量只计算一次网格上的全部能带，再对每个动量把跃迁加起来。铝采用 400 eV 的 `encut` 时需要：
@@ -126,13 +140,12 @@ MDAPY 对所有动量只计算一次网格上的全部能带，再对每个动�
 | 24 | 7.4 s | 1.4 s | 8.2 s | 1.4 s |
 | 36 | 27 s | 4 s | 27 s | 4 s |
 
-硅采用 400 eV 的 `encut`、网格为 12 时，三个动量在一块 V100 上需要 17 s。能带的时间随原子数的三次方增长，跃迁的时间随四次方增长，所以这个方法适合小晶胞。如果晶胞放不进 GPU 的显存，`energy_loss` 会在开始之前报错。计算器带有 [`comm`](gpus.md#many-gpus) 时，各进程分担波矢。
+硅采用 400 eV 的 `encut`、网格为 12 时，三个动量在一块 V100 上需要 17 s。能带的时间随原子数的三次方增长，跃迁的时间随四次方增长，所以这个方法适合小晶胞。如果晶胞放不进 GPU 的显存，`energy_loss` 会在开始之前报错。计算器带有 [`comm`](gpus.md#many-gpus) 时，各进程分担波矢。采用 PAW 和 `kernel="adiabatic"` 时，每次调用都先计算原子内部的电子怎样相互响应，铝需要 4 s，考虑自旋的铁需要 9 s，与动量的个数无关，所以请在一次调用中给出所有动量。
 
 ## 适用范围 { #what-it-works-with }
 
-`energy_loss` 适用于绝缘体和金属，不考虑自旋或采用共线自旋，使用模守恒赝势和 LDA 或 GGA 泛函。以下情况尚不支持，会在计算之前抛出 `InvalidParameter`：
+`energy_loss` 适用于绝缘体和金属，不考虑自旋或采用共线自旋，使用模守恒赝势、超软赝势或 PAW 数据集，以及 LDA 或 GGA 泛函。以下情况尚不支持，会在计算之前抛出 `InvalidParameter`：
 
-- 超软赝势和 PAW 数据集；
 - 旋量，即非共线的 `magmoms`、`spin_orbit` 或 `spin_spiral`；
 - r2SCAN、HSE06、DFT+U（`hubbard`）和依赖电子温度的泛函；
 - `constrain_moments`、`total_magnetization`、`excitation`、`charge` 和 `dipole_correction`。
@@ -148,6 +161,7 @@ MDAPY 对所有动量只计算一次网格上的全部能带，再对每个动�
 | `InvalidParameter` | `kernel="adiabatic"`，而某个自旋的密度在晶胞中某处低于每 bohr³ 10<sup>−5</sup> 个电子，例如在真空中或在完全极化的晶体中。此时这个核没有极限。请用 `kernel="rpa"` |
 | `InvalidParameter` | 采用 Methfessel-Paxton 或 Marzari-Vanderbilt 展宽，它们的占据数随能量时升时降 |
 | `InvalidParameter` | [不支持](#what-it-works-with)的设置，或晶胞放不进显存 |
+| `InvalidParameter` | 超软赝势或 PAW 数据集的重叠矩阵对 `encut` 以内的全部平面波不是正定的。请换一个 `encut` 或赝势 |
 
 如果网格对展宽来说太稀，或动量小于两个网格间距，会发出 `UserWarning`。
 
@@ -177,6 +191,15 @@ $$
 
 $f^{xc}$ 是基态交换关联势对密度的导数，采用 `kernel="rpa"` 时为零。对 GGA，它也包含对密度梯度的导数。考虑两个自旋时，$\chi^0$ 对每个自旋各有一块，$K$ 把它们联系起来，$\chi_{00}$ 是两者之和。
 
+采用超软赝势或 PAW 时，能带按赝势的重叠算符 $S$ 正交归一，$\rho_{nn'}(\mathbf G)$ 还要加上位于 $\boldsymbol\tau$ 的每个原子的缀加电荷 $Q_{ab}$，
+
+$$
+\sum_{ab} \langle n\mathbf k|\beta_a\rangle \langle\beta_b|n'\,\mathbf k + \mathbf q\rangle
+\int Q_{ab}(\mathbf r - \boldsymbol\tau)\, e^{-i(\mathbf q + \mathbf G)\cdot\mathbf r}\, d\mathbf r ,
+$$
+
+其中 $\beta_a$ 是该原子的投影函数。采用 PAW 时，$K$ 还通过单中心能量的二阶导数联系每个原子的乘积 $\langle n|\beta_a\rangle\langle\beta_b|n'\rangle$。在 $\chi_{00}$ 中，全电子分波的乘积取代 $Q_{ab}$，因为探针遇到的是真实的电荷。
+
 与 [Yan 等 (2011)](../reference/references.md#yan2011) 一样，MDAPY 只对跃迁求和一次，按能量排列，再由这个谱得到所有频率。每个跃迁分给两个相邻的能量点，点的间距为展宽的二十分之一，这样跃迁的强度和能量都保持不变。
 
 电子温度为 $T$ 时晶胞的动态结构因子，以及求和规则中的电子数为
@@ -198,4 +221,4 @@ $$
 
 其中 $\Theta$ 是立体角，$k$ 和 $k'$ 是电子损失能量前后的波矢，$r_0$ 是经典电子半径，$\mathbf e$、$\mathbf e'$ 和 $\omega_1$、$\omega_2$ 是光子的偏振和频率。MDAPY 不计算截面。
 
-<!-- translated from 15a4c5df5167 -->
+<!-- translated from dc29c6d3370f -->

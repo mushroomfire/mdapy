@@ -52,6 +52,7 @@
 #include "analysis/voronoi.h"
 #include "build/crystal.h"
 #include "build/packing.h"
+#include "build/dislocation_loop.h"
 #include "build/polycrystal.h"
 #include "calculators/adp.h"
 #include "calculators/eam.h"
@@ -2062,6 +2063,53 @@ void packed_molecules() {
     }
 }
 
+// The displacements of two loops and their images, and the points inside a cube.
+void dislocation_loops() {
+    const std::vector<double> corners{0, 0, 0, 9, 0, 0, 0, 9, 0, 5, 5, 5, 9, 5, 5, 9, 9, 5, 5, 9, 5};
+    const std::vector<std::int64_t> offsets{0, 3, 7};
+    const std::vector<double> burgers{0, 0, 2, 1, 1, 0};
+    const std::vector<double> shifts{0, 0, 0, 40, 0, 0, -40, 0, 0};
+    const mdapy::build::DislocationLoops loops{
+        .corners = corners, .offsets = offsets, .burgers = burgers, .shifts = shifts};
+    // a cube of side 10 about the origin, its faces as two triangles each
+    std::vector<double> cube;
+    for (int axis = 0; axis < 3; ++axis) {
+        for (const double side : {-5.0, 5.0}) {
+            for (const auto& [u, v] : {std::pair{-5.0, -5.0}, {5.0, -5.0}, {5.0, 5.0}, {-5.0, -5.0},
+                                       {5.0, 5.0}, {-5.0, 5.0}}) {
+                double corner[3];
+                corner[axis] = side;
+                corner[(axis + 1) % 3] = side > 0 ? u : v;
+                corner[(axis + 2) % 3] = side > 0 ? v : u;
+                cube.insert(cube.end(), corner, corner + 3);
+            }
+        }
+    }
+    std::vector<double> points;
+    for (int i = 0; i < 6000; ++i) {
+        points.push_back(17.0 * std::fmod(0.819173 * i, 1.0) - 7.0);
+    }
+    std::vector<double> first;
+    for (int threads : kThreads) {
+        mdapy::set_num_threads(threads);
+        std::vector<double> u(points.size(), 0.0);
+        mdapy::build::add_loop_displacements(loops, points, u);
+        if (first.empty()) {
+            first = u;
+        }
+        check(u == first, "dislocation loops are the same for any thread count");
+        std::vector<std::uint8_t> inside(points.size() / 3);
+        mdapy::build::points_inside(cube, points, inside);
+        bool right = true;
+        for (std::size_t i = 0; i < inside.size(); ++i) {
+            const double* p = points.data() + 3 * i;
+            const double far = std::max({std::abs(p[0]), std::abs(p[1]), std::abs(p[2])});
+            right = right && (inside[i] == 1) == (far < 5.0);
+        }
+        check(right, "the points inside a cube");
+    }
+}
+
 // A crystal of fcc, of two kinds, against plain loops.
 void crystals() {
     const std::int64_t counts[3] = {40, 30, 20};
@@ -2729,6 +2777,7 @@ int main() {
     pictures();
     polycrystals();
     packed_molecules();
+    dislocation_loops();
     crystals();
     coverage();
     if (failures == 0) {

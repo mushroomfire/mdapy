@@ -46,6 +46,8 @@ the top of the page finds any name.
 | gradient polycrystal | A polycrystal whose grain size changes along one direction, from the seeds of `gradient_seeds`. |
 | packing | Molecules placed at random positions and in random orientations, no two atoms of different molecules closer than a `tolerance`: `pack_molecules`. See [Packing molecules](../structures/build/molecules.md). |
 | free volume | The part of a region at least a `tolerance` away from every atom already there, which the `density` of `pack_molecules` refers to. |
+| nanoporous structure | A solid and pores that both run through the whole sample (bicontinuous), as after dealloying: `build_porous`. |
+| solid fraction | The fraction of the atoms of the solid that `build_porous` keeps. |
 | bicrystal | Two grains of one crystal in a periodic box, with two like boundaries between them: `build_bicrystal`. See [Grain boundaries](../structures/build/grain-boundaries.md). |
 | coincidence site lattice | The lattice sites that two grains have in common; one in sigma (Σ) sites belongs to it, `GrainBoundary.sigma`. |
 | tilt and twist boundary | A grain boundary with the rotation axis in its plane, or normal to it: `GrainBoundary.kind`; a tilt boundary is symmetric when its plane is of the same family {hkl} in both grains. |
@@ -420,6 +422,8 @@ the top of the page finds any name.
 | differential displacement | How far a column of atoms along a dislocation line moved relative to a neighboring one, against the perfect crystal, less whole Burgers vectors; `DifferentialDisplacement`. Its screw part is along the line, its edge part along the edge part of the Burgers vector. |
 | Nye tensor | The density of dislocations at an atom in 1/Å: component [i, j] is the Burgers vector along i, per area, of the lines along j; `NyeTensor`. |
 | correspondence | Of an atom, the matrix that takes the vectors to its neighbors to those of the perfect crystal: the inverse of the elastic deformation gradient. |
+| prismatic loop, glide loop, faulted loop | A dislocation loop whose Burgers vector leads out of its plane, so that it encloses a plane of interstitials or vacancies; one whose Burgers vector lies in its plane; and one that encloses a stacking fault, such as the Frank loop 1/3⟨111⟩ of fcc. `insert_dislocation_loop` builds all three. |
+| stacking-fault tetrahedron | A cluster of vacancies in an fcc crystal: four faces of stacking fault with a stair-rod dislocation along each of the six edges; `insert_stacking_fault_tetrahedron`. |
 | disregistry | How far the plane of atoms above the glide plane of a dislocation moved relative to that below, along the glide plane: from 0 to the Burgers vector across the core; `disregistry`. |
 | gamma surface | The energy per area of a crystal slipped along a plane by every vector in it, the atoms relaxed along the normal: the generalized stacking fault energy as a map; `gamma_surface`. |
 | Peierls stress | The shear stress that moves a straight dislocation through the crystal at 0 K; the Peierls energy is the barrier to the next row of atoms without stress. `peierls_nabarro` gives their order of magnitude. |

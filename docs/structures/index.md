@@ -101,6 +101,8 @@ teach the same step by step.
   for the common surfaces and slip systems.
 - **[Dislocations](build/dislocations.md)** Insert one dislocation in a crystal or a
   cylinder, or build a periodic quadrupole. `insert_dislocation`, `dislocation_quadrupole`
+- **[Dislocation loops, voids and precipitates](build/loops-and-precipitates.md)** Build the
+  defects of irradiated and aged metals. `insert_dislocation_loop`, `insert_particle`
 - **[Polycrystals and twins](build/polycrystals.md)** Fill a periodic box with grains, or
   build twin lamellae. `build_polycrystal`, `twin_lamellae`
 - **[Grain boundaries](build/grain-boundaries.md)** List the coincidence boundaries of
@@ -117,6 +119,8 @@ teach the same step by step.
   `match_lattices`, `commensurate_twists`, `build_interface`
 - **[Packing molecules](build/molecules.md)** Fill a box or a part of it with water or other
   molecules, also around a surface or a solute. `pack_molecules`
+- **[Nanoporous structures](build/porous.md)** Cut pores out of a solid, as in a dealloyed
+  metal. `build_porous`
 
 </div>
 

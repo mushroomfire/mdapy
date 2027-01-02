@@ -16,6 +16,7 @@
 #include <nanobind/stl/unique_ptr.h>
 #include <nanobind/stl/vector.h>
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <cstring>
@@ -715,6 +716,45 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                 a.set_spins(directions.data(), sizes.data(), rates.data());
             },
             nb::arg("directions"), nb::arg("sizes"), nb::arg("rates"))
+        .def(
+            "set_spin_terms",
+            [](Atoms& a, Flat anisotropy, Positions axes,
+               std::optional<mdapy::bindings::SpinLongs> offsets,
+               std::optional<mdapy::bindings::SpinIndices> neighbors,
+               std::optional<Flat> couplings, std::optional<mdapy::bindings::SpinInts> kinds,
+               std::optional<mdapy::bindings::SpinTensors> table) {
+                const auto n = static_cast<std::size_t>(a.size());
+                if (anisotropy.shape(0) != n || axes.shape(0) != n ||
+                    offsets.has_value() != neighbors.has_value() ||
+                    offsets.has_value() != couplings.has_value() ||
+                    kinds.has_value() != table.has_value()) {
+                    throw std::invalid_argument("the terms of the moments do not fit the atoms");
+                }
+                if (!offsets) {
+                    a.set_spin_terms(anisotropy.data(), axes.data(), nullptr, 0);
+                    return;
+                }
+                mdapy::bindings::check_bonds(a.size(), *offsets, *neighbors, true);
+                const auto rows = static_cast<std::int64_t>(table ? table->shape(0) : 0);
+                if (couplings->shape(0) != neighbors->shape(0) ||
+                    (kinds && (kinds->shape(0) != neighbors->shape(0) ||
+                               !std::all_of(kinds->data(), kinds->data() + kinds->shape(0),
+                                            [rows](std::int32_t k) {
+                                                return k >= 0 && k < rows;
+                                            })))) {
+                    throw std::invalid_argument("the terms of the moments do not fit the atoms");
+                }
+                const mdapy::calculators::SpinBonds bonds{
+                    .offsets = offsets->data(),
+                    .neighbors = neighbors->data(),
+                    .couplings = couplings->data(),
+                    .kinds = kinds ? kinds->data() : nullptr,
+                    .table = table ? table->data() : nullptr};
+                a.set_spin_terms(anisotropy.data(), axes.data(), &bonds, rows);
+            },
+            nb::arg("anisotropy"), nb::arg("axes"), nb::arg("offsets").none(),
+            nb::arg("neighbors").none(), nb::arg("couplings").none(), nb::arg("kinds").none(),
+            nb::arg("table").none())
         .def("spins",
              [](const Atoms& a) {
                  double* data;
@@ -1339,7 +1379,8 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
     m.def(
         "make_spin",
         [](double a, double b, double d, Flat distances, Flat couplings, double cutoff,
-           double offset, double anisotropy, Vector axis, Vector field, Vector landau) {
+           double offset, double anisotropy, Vector axis, Vector field, Vector landau,
+           bool by_distance, bool of_atoms) {
             if (distances.shape(0) != couplings.shape(0)) {
                 throw std::invalid_argument("one J per shell");
             }
@@ -1352,6 +1393,8 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             p.cutoff = cutoff;
             p.offset = offset;
             p.anisotropy = anisotropy;
+            p.by_distance = by_distance;
+            p.of_atoms = of_atoms;
             for (int k = 0; k < 3; ++k) {
                 p.axis[k] = axis.data()[k];
                 p.field[k] = field.data()[k];
@@ -1361,7 +1404,7 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         },
         nb::arg("a"), nb::arg("b"), nb::arg("d"), nb::arg("distances"), nb::arg("couplings"),
         nb::arg("cutoff"), nb::arg("offset"), nb::arg("anisotropy"), nb::arg("axis"),
-        nb::arg("field"), nb::arg("landau"));
+        nb::arg("field"), nb::arg("landau"), nb::arg("by_distance"), nb::arg("of_atoms"));
     m.def(
         "make_eam",
         [](Table embedding, Table density, Table pair, double drho, double dr, double cutoff,

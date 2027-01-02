@@ -19,8 +19,8 @@ from mdapy.calculators._dft import loader, scf
 from mdapy.errors import InvalidParameter
 from mdapy.properties.electronic import ElectronicStructure, electronic_structure
 
-EVERY = ("dielectric", "phonons", "electron_phonon", "dielectric_function")
-TO_FIRST_ORDER = EVERY[:3]
+EVERY = ("dielectric", "phonons", "electron_phonon", "dielectric_function", "rpa")
+TO_FIRST_ORDER = (*EVERY[:3], "rpa")
 HOT = {"electron_temperature": 5000.0, "sigma": 0.1}
 HELD = {"total_magnetization": 0.0, "smearing": "fixed"}
 # the settings, their names in the message, and the responses that refuse them
@@ -40,7 +40,9 @@ TABLE = [
     ({"magmoms": [[0.0, 0.0, 1.0]]}, "noncollinear magmoms", EVERY),
     ({"magmoms": [[1.0, 0.0, 0.0]], "spin_spiral": (0.0, 0.0, 0.25)}, "spin_spiral", EVERY),
     ({"magmoms": [1.0]}, "magmoms", ("electron_phonon",)),
-    ({"ultrasoft": True}, "ultrasoft pseudopotentials or PAW datasets", ("electron_phonon",)),
+    ({"ultrasoft": True}, "ultrasoft pseudopotentials or PAW datasets", ("electron_phonon", "rpa")),
+    (HOT, "electron_temperature", ("rpa",)),
+    ({"smearing": "marzari-vanderbilt"}, 'smearing="marzari-vanderbilt"', ("rpa",)),
     ({}, None, ()),
     ({"precision": "mixed", "bands_on_host": True, "restart": True}, None, ()),
 ]  # fmt: skip
@@ -87,7 +89,7 @@ def test_the_settings_of_a_response(monkeypatch, settings, name, refusing, respo
         if response == "dielectric_function":
             with pytest.raises(InvalidParameter, match="does not take"):
                 dft._velocities(field, np.zeros((1, 3)), 8)
-        elif response != "electron_phonon":
+        elif response not in ("electron_phonon", "rpa"):
             run = dft._dielectric if response == "dielectric" else dft._dynamical
             with pytest.raises(InvalidParameter, match="does not take"):
                 run(field, np.ones(3, dtype=int), np.zeros(3)) if response == "phonons" else run(field, np.ones(3, dtype=int))  # fmt: skip
@@ -100,6 +102,7 @@ def test_the_settings_of_a_response(monkeypatch, settings, name, refusing, respo
         monkeypatch.setattr(DFT, "_dielectric", computes)
         monkeypatch.setattr(DFT, "_dynamical", computes)
         monkeypatch.setattr(DFT, "_bands", computes)
+        monkeypatch.setattr(DFT, "_rpa", computes)
         monkeypatch.setattr(
             ElectronicStructure, "_ElectronicStructure__level", computes
         )

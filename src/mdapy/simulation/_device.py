@@ -652,11 +652,25 @@ class DeviceAtoms:
         )
         self._spin_built = None
 
+    def set_spin_terms(self, terms: dict[str, np.ndarray | None]) -> None:
+        """The terms of the moments that each atom has of its own, as
+        SpinHamiltonian._terms_of_atoms gives them, onto the device, which
+        keeps them with the atoms as it sorts them."""
+        self._atoms.set_spin_terms(**terms)
+
     def spin_directions(self) -> np.ndarray:
         """(N, 3) the directions of the moments as they are on the device."""
         return self._atoms.spins()
 
-    def spin_half(self, spins: Any, model: Any, box: Box, dt: float, kt: float) -> None:
+    def spin_half(
+        self,
+        spins: Any,
+        model: Any,
+        table: pl.DataFrame,
+        box: Box,
+        dt: float,
+        kt: float,
+    ) -> None:
         """Half a time step of the moments on the device, as Spins.half on
         the processor: the sweeps go by the checkerboard of the cells, its
         order found again whenever the neighbor list was built. In a thin box
@@ -669,12 +683,11 @@ class DeviceAtoms:
         sub = self._update(box, h, lo, pbc)
         if self._supercell is not None:
             spins.directions[:] = self.spin_directions()
-            table = pl.DataFrame({
-                name: pl.Series(values, dtype=pl.Array(pl.Float64, 3))
-                for name, values in (("positions", self._atoms.positions()),
-                                     ("magmoms", spins.magmoms))
-            })  # fmt: skip
-            spins.terms = model._spin_terms(System(table=table, box=box), None)
+            if spins.terms is None or not spins.fixed:
+                table = table.with_columns(
+                    pl.Series("magmoms", spins.magmoms, dtype=pl.Array(pl.Float64, 3))
+                )
+                spins.terms = self.spin_terms(model, table, box)
             spins.half(dt, kt)
             self.set_spins(spins)
             return

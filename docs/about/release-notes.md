@@ -20,6 +20,12 @@
   density follows from the density of the electrons, so surfaces, expanded crystals and atoms need
   no `reference_density`. For aluminum the page compares it with Kohn-Sham DFT: the energies of
   expanded crystals are much better than with `"wt"`, the vacancy and the surface are not.
+- New: [cluster dynamics of radiation defects](../simulation/cluster-dynamics.md) in
+  `mdapy.simulation.rate_theory`. `cluster_dynamics` computes how vacancies and interstitials gather in
+  voids and dislocation loops during irradiation and annealing, over hours and years, as a
+  `RateTheoryResult` with densities, sizes and the swelling. `DefectClusters` describes the clusters by
+  their energies, continued to large sizes by `capillary_law` or `loop_law`, and `Stage` the
+  temperature and the dose rate. It runs on the processor.
 - New: [phase boundaries of alloys](../properties/alloy-phase-boundaries.md) in
   `mdapy.properties.thermodynamics`. `alloy_free_energy` computes the free energy of a phase of two
   elements against its composition, as an `AlloyFreeEnergy`, and its `crossing` with another phase
@@ -34,7 +40,11 @@
 - [`SpinHamiltonian`](../simulation/spin-lattice.md#parameters) takes the exchange also as an
   `Exchange`, or bond by bond as numbers or 3 × 3 tensors, for each pair of types if you like. `dmi` adds
   the Dzyaloshinskii–Moriya interaction of bonds, and `anisotropy` and `axis` take a value for each
-  type. Molecular dynamics does not move moments with these new terms yet.
+  type. [Molecular dynamics](../simulation/spin-lattice.md#bond-by-bond) moves the moments with all of
+  these terms, on the processor and on the GPU.
+- Fixed: in a box so thin that an atom is its own neighbor, the exchange of the atom with its image
+  turned its moment in molecular dynamics, although this energy does not change, and the spin
+  temperature counted it.
 - New in `mdapy.properties.magnetism`: `binder_crossing` finds the Curie temperature where the Binder
   cumulants of two box sizes cross, as a `BinderCrossing`, and `sample_magnetization` runs the
   simulations for it.
@@ -45,6 +55,10 @@
   returns the chemical potential there as a `SemiGrandMonteCarloResult`. The control
   `ChangeElements` makes the same changes during molecular dynamics. Both run on the processor and
   on the GPU.
+- New: [exact exchange and RPA energies](../dft/rpa.md). `ElectronicStructure.rpa` replaces the
+  exchange and correlation of a functional by the exact exchange and the correlation of the
+  random-phase approximation, from all bands of the plane waves, for insulators and metals. The
+  result is an `RPAEnergy`.
 - New: [STM images](../dft/stm.md). `ElectronicStructure.stm` computes what a scanning tunneling
   microscope sees of a surface at a voltage, in the approximation of Tersoff and Hamann. Its
   `TunnelingScan` gives images at constant height and at constant current as a `TunnelingImage`,

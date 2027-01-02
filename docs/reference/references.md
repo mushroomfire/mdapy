@@ -839,6 +839,12 @@ transformations in metallic grain boundaries, *Nat. Commun.* **4**, 1899 (2013).
 [doi:10.1038/ncomms2919](https://doi.org/10.1038/ncomms2919)
 { #frolov2013 }
 
+**Golubov et al. (2001).** S. I. Golubov, A. M. Ovcharenko, A. V. Barashev and B. N. Singh,
+Grouping method for the approximate solution of a kinetic equation describing the evolution
+of point-defect clusters, *Philos. Mag. A* **81**, 643 (2001).
+[doi:10.1080/01418610108212164](https://doi.org/10.1080/01418610108212164)
+{ #golubov2001 }
+
 **Gonze and Lee (1997).** X. Gonze and C. Lee, Dynamical matrices, Born effective
 charges, dielectric permittivity tensors, and interatomic force constants from
 density-functional perturbation theory, *Phys. Rev. B* **55**, 10355 (1997).
@@ -891,6 +897,12 @@ fingerprints of noncollinear magnetic states in single-atom contacts: A first-pr
 Wannier-functions study, *Phys. Rev. B* **86**, 165449 (2012).
 [doi:10.1103/PhysRevB.86.165449](https://doi.org/10.1103/PhysRevB.86.165449)
 { #hardrat2012 }
+
+**Harl et al. (2010).** J. Harl, L. Schimka and G. Kresse, Assessing the quality of the
+random phase approximation for lattice constants and atomization energies of solids,
+*Phys. Rev. B* **81**, 115126 (2010).
+[doi:10.1103/PhysRevB.81.115126](https://doi.org/10.1103/PhysRevB.81.115126)
+{ #harl2010 }
 
 **He et al. (2024).** M. He, W. J. Davids, A. J. Breen and S. P. Ringer, Quantifying
 short-range order using atom probe tomography, *Nat. Mater.* **23**, 1200 (2024).
@@ -1093,6 +1105,12 @@ Chem. Phys.* **15**, 16426 (2013).
 [doi:10.1039/c3cp52568f](https://doi.org/10.1039/c3cp52568f)
 { #jost2013 }
 
+**Jourdan et al. (2014).** T. Jourdan, G. Bencteux and G. Adjanor, Efficient simulation of
+kinetics of radiation induced defects: A cluster dynamics approach, *J. Nucl. Mater.*
+**444**, 298 (2014).
+[doi:10.1016/j.jnucmat.2013.10.009](https://doi.org/10.1016/j.jnucmat.2013.10.009)
+{ #jourdan2014 }
+
 **Kaplan et al. (2025).** A. D. Kaplan, R. Liu, J. Qi, T. W. Ko, B. Deng, J. Riebesell,
 G. Ceder, K. A. Persson and S. P. Ong, A foundational potential energy surface dataset
 for materials (2025).
@@ -1170,6 +1188,12 @@ spin-polarised calculations, *J. Phys. C: Solid State Phys.* **10**, 3107 (1977)
 via integration along the saturation line, *J. Chem. Phys.* **98**, 4149 (1993).
 [doi:10.1063/1.465023](https://doi.org/10.1063/1.465023)
 { #kofke1993 }
+
+**Kohnert, Wirth and Capolungo (2018).** A. A. Kohnert, B. D. Wirth and L. Capolungo,
+Modeling microstructural evolution in irradiated materials with cluster dynamics methods: A
+review, *Comput. Mater. Sci.* **149**, 442 (2018).
+[doi:10.1016/j.commatsci.2018.02.049](https://doi.org/10.1016/j.commatsci.2018.02.049)
+{ #kohnert2018 }
 
 **Komsa et al. (2012).** H.-P. Komsa, T. T. Rantala and A. Pasquarello, Finite-size
 supercell correction schemes for charged defect calculations, *Phys. Rev. B* **86**,
@@ -1703,6 +1727,12 @@ molecular dynamics, *Phys. Rev. E* **78**, 021204 (2008).
 [doi:10.1103/PhysRevE.78.021204](https://doi.org/10.1103/PhysRevE.78.021204)
 { #palla2008 }
 
+**Patrick and Thygesen (2015).** C. E. Patrick and K. S. Thygesen, Adiabatic-connection
+fluctuation-dissipation DFT for the structural properties of solids: The renormalized ALDA
+and electron gas kernels, *J. Chem. Phys.* **143**, 102802 (2015).
+[doi:10.1063/1.4919236](https://doi.org/10.1063/1.4919236)
+{ #patrick2015 }
+
 **Perdew and Wang (1992).** J. P. Perdew and Y. Wang, Accurate and simple
 analytic representation of the electron-gas correlation energy, *Phys. Rev. B*
 **45**, 13244 (1992).
@@ -2013,6 +2043,12 @@ potential for 16 elemental metals and their alloys, *Nat. Commun.* **15**,
 10208 (2024).
 [doi:10.1038/s41467-024-54554-x](https://doi.org/10.1038/s41467-024-54554-x)
 { #song2024 }
+
+**Spencer and Alavi (2008).** J. Spencer and A. Alavi, Efficient calculation of the exact
+exchange energy in periodic systems using a truncated Coulomb potential, *Phys. Rev. B*
+**77**, 193110 (2008).
+[doi:10.1103/PhysRevB.77.193110](https://doi.org/10.1103/PhysRevB.77.193110)
+{ #spencer2008 }
 
 **Steinhardt et al. (1983).** P. J. Steinhardt, D. R. Nelson and M.
 Ronchetti, Bond-orientational order in liquids and glasses, *Phys. Rev. B*

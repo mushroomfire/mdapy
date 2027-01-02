@@ -159,18 +159,17 @@ SpinChain::SpinChain(const monte_carlo::SpinSample& s) : memory_(std::make_uniqu
     m.ids.upload(s.ids, count);
     m.spins.upload(s.spins, 3 * count);
     m.moves.resize(2 * kSpinMoves);
-    m.view = {n,
-              n,
-              nullptr,
-              m.counts.data(),
-              m.neighbors.data(),
-              m.couplings.data(),
-              m.kinds.data(),
-              m.table.data(),
-              m.fields.data(),
-              m.anisotropy.data(),
-              m.axes.data(),
-              m.ids.data()};
+    m.view = {.n = n,
+              .bonds = {.stride = n,
+                        .counts = m.counts.data(),
+                        .neighbors = m.neighbors.data(),
+                        .couplings = m.couplings.data(),
+                        .kinds = m.kinds.data(),
+                        .table = m.table.data()},
+              .fields = m.fields.data(),
+              .anisotropy = m.anisotropy.data(),
+              .axes = m.axes.data(),
+              .ids = m.ids.data()};
 }
 
 SpinChain::~SpinChain() = default;

@@ -102,6 +102,11 @@
 | BZP 恒压器（BZP barostat） | Bussi、Zykova-Timan 和 Parrinello 的 Langevin 恒压器：盒子的变化速率（质量由 `barostat_damping` 设定）受压强推动并带噪声阻尼；有珠子时按质心维里压强缩放质心和盒子，与带 `barostat BZP` 的 LAMMPS `fix pimd/langevin` 相同 |
 | 质心维里估计量（centroid-virial estimator） | 由珠子上的力及其相对质心的距离得到的量子原子核动能 3Nk_BT/2 − Σ(q−q_c)·F/2P；路径积分的 `kinetic_energy` |
 | 初级离位原子、PKA（primary knock-on atom） | 中子或离子首先撞击的原子，它引发晶体中的级联碰撞；`set_pka` 给一个原子赋予其能量 |
+| 团簇动力学、速率理论（cluster dynamics, rate theory） | `cluster_dynamics` 所用的方法：列出方程，计算晶体中含不同数目空位或间隙原子的团簇各有多少、怎样随时间变化，不考虑团簇的位置 |
+| dpa（displacements per atom） | 辐照剂量：平均每个原子被撞离格点的次数；`Stage` 的 `dose_rate` 是每秒的 dpa |
+| 肿胀（swelling） | `RateTheoryResult` 中空洞的体积与晶体体积之比 |
+| （位错的）偏向（bias） | 位错吸收间隙原子比吸收空位略强，因此有空位剩下来形成空洞；即 `dislocation_efficiency` 两个数之比 |
+| 阱强度（sink strength） | k²，单位 1/Å²：阱每秒吸收 D k² c 的缺陷，D 是缺陷的扩散系数，c 是平均浓度；位错的阱强度等于吸收效率乘以位错密度 |
 | 压头（indenter） | `Indenter` 的压头：以力 K d²（d 为深入距离）把内部原子推出去的球、圆柱或平面以外的区域，与 LAMMPS 的 `fix indent` 相同；原子对它的力即压痕载荷 |
 | Hugoniot 曲线 | 从能量 E₀、体积 V₀、压强 P₀ 的参考状态出发，定常冲击波后方可能达到的状态：满足 E − E₀ = ½(P + P₀)(V₀ − V) 的状态 |
 | `shock_hugoniot` | 由已完成的定容定温运行得到的 Hugoniot 曲线：在每个体积下取运行之间使内能等于 Hugoniot 值的温度，返回 `ShockHugoniot`。见[冲击的 Hugoniot 曲线](../properties/shock-hugoniot.md) |
@@ -338,6 +343,7 @@
 | 红外强度（infrared intensity） | Γ 点某模式的红外强度：晶胞偶极矩沿其简正坐标变化的平方，由 Born 有效电荷得到，e²/amu（`Phonons.infrared_intensities`）。见[声子](../properties/phonons.md#results) |
 | 介电张量、Born 有效电荷（dielectric tensor, Born effective charges） | 用密度泛函微扰理论得到的绝缘体电子对均匀电场的响应：离子固定时的 ε∞，以及单位电场下每个原子所受的力（单位 e）（`DielectricResponse`，来自 `ElectronicStructure.dielectric`）。见[介电响应](../dft/dielectric.md#definition) |
 | 介电函数（dielectric function） | 光频下的介电张量；虚部代表吸收，折射率、反射率和吸收系数由它得到（`DielectricFunction`，来自 `ElectronicStructure.dielectric_function`）。见[光学谱](../dft/dielectric-function.md) |
+| RPA 能量、精确交换（RPA energy, exact exchange） | 把泛函的交换和关联换成占据能带的精确交换和无规相近似（RPA）关联后的晶胞能量；RPA 关联由独立电子在虚频率下的响应得到，包含范德华吸引；使用 PBE 能带时记作 (EXX+RPA)@PBE（`RPAEnergy`，来自 `ElectronicStructure.rpa`）。见[精确交换与 RPA 能量](../dft/rpa.md) |
 | 自由载流子、等离子体频率、阻尼（free carriers, plasma frequency, damping） | 金属费米面处的电子，受电场加速；ω<sub>p</sub>² 衡量它们的数量和轻重，阻尼 ħ/τ 衡量它们失去动量的快慢。见[光学谱](../dft/dielectric-function.md#the-damping-of-a-metal) |
 | 动力学矩阵（dynamical matrix） | 晶胞能量对两个原子位移的二阶导数，位移随波矢 **q** 在晶胞间变化，即力常数的 Fourier 和；除以质量后其本征值是 **q** 处声子频率的平方 |
 | 波矢小群（small group of a wave vector） | 把波矢 **q** 变为其自身（相差一个倒格矢）的晶体操作；连同把它变为 −**q** 的操作（时间反演带回），它们把响应在 **q** 处的电子波矢和位移原子联系起来，使 `ElectronicStructure.phonons` 只需求解彼此不相关的部分。见[电子结构](../dft/electronic-structure.md#results)。 |
@@ -674,10 +680,10 @@
 - **构建结构**用 `build_*` 函数。
 - **读写**用 `read`、`write` 和 `read_trajectory`。
 - 与其他软件包的**转换**位于 `mdapy.interop`，是 `to_*` 和 `from_*` 函数。
-- **运行模拟**位于 `mdapy.simulation`：`MolecularDynamics`、`minimize`、`neb`、`dimer`、`ParallelTempering`、`temperature_ladder`、`thermal_velocities`、`set_pka`，`mdapy.simulation.controls` 中一次运行的控制项，以及 `mdapy.simulation.monte_carlo` 中的蒙特卡洛：`swap_monte_carlo`、`semi_grand_monte_carlo`、`grand_canonical_monte_carlo`、`spin_monte_carlo`、`find_events`、`kinetic_monte_carlo`。
+- **运行模拟**位于 `mdapy.simulation`：`MolecularDynamics`、`minimize`、`neb`、`dimer`、`ParallelTempering`、`temperature_ladder`、`thermal_velocities`、`set_pka`，`mdapy.simulation.controls` 中一次运行的控制项，以及 `mdapy.simulation.monte_carlo` 中的蒙特卡洛：`swap_monte_carlo`、`semi_grand_monte_carlo`、`grand_canonical_monte_carlo`、`spin_monte_carlo`、`find_events`、`kinetic_monte_carlo`。辐照损伤的速率理论 `cluster_dynamics` 位于 `mdapy.simulation.rate_theory`。
 - **材料性质**是 `mdapy.properties` 中的函数，按给出的结果分组，与方法无关：`defects`、`elastic`、`phonons`、`transport`、`thermodynamics`、`electronic` 和 `magnetism`，如 `mdapy.properties.elastic.elastic_constants`。
 - `get_*` 只读取一个值；从不启动计算。
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 70538a2ec007 -->
+<!-- translated from 0fdb4358271e -->

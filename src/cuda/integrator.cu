@@ -669,6 +669,33 @@ void Atoms::set_spins(const double* directions, const double* sizes, const doubl
     impl_->spin_rates.upload(placed.data(), n);
 }
 
+void Atoms::set_spin_terms(const double* anisotropy, const double* axes,
+                           const calculators::SpinBonds* bonds, std::int64_t kinds) {
+    Impl& a = *impl_;
+    const auto n = static_cast<std::size_t>(a.n);
+    std::vector<double> given(4 * n), placed(4 * n);
+    for (std::size_t i = 0; i < n; ++i) {
+        given[4 * i] = anisotropy[i];
+        std::copy_n(axes + 3 * i, 3, given.data() + 4 * i + 1);
+    }
+    a.to_places(given.data(), placed.data(), 4);
+    a.spin_axes.upload(placed.data(), placed.size());
+    a.bond_list = nullptr;
+    a.bonds_placed = false;
+    if (bonds == nullptr) return;
+    const auto pairs = static_cast<std::size_t>(bonds->offsets[n]);
+    const auto kept = [](const auto* data, std::size_t count) {
+        return data == nullptr ? std::vector<std::decay_t<decltype(*data)>>()
+                               : std::vector<std::decay_t<decltype(*data)>>(data, data + count);
+    };
+    a.bond_list = std::make_shared<const SpinBondList>(
+        SpinBondList{.offsets = kept(bonds->offsets, n + 1),
+                     .neighbors = kept(bonds->neighbors, pairs),
+                     .couplings = kept(bonds->couplings, pairs),
+                     .kinds = kept(bonds->kinds, pairs),
+                     .table = kept(bonds->table, 9 * static_cast<std::size_t>(kinds))});
+}
+
 void Atoms::get_spins(double* directions) const {
     if (impl_->spins.size() != static_cast<std::size_t>(3 * impl_->n)) {
         throw std::logic_error("the atoms have no magnetic moments on the device");

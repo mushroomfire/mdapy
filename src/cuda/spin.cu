@@ -50,12 +50,58 @@ struct SpinDevice {
     double landau[3];  // the energy of the size m: [0] m² + [1] m⁴ + [2] m⁶
 };
 
+// The terms each atom has of its own: K in eV and the axis, (n, 4), and the
+// bonds of the moments, without neighbors if there are none.
+struct SpinOfAtoms {
+    const double* axes;
+    calculators::SpinBonds bonds;
+};
+
+// K of the atom at place i, and its axis.
+__device__ inline double axis_of(const SpinDevice& m, const SpinOfAtoms& own, std::int64_t i,
+                                 const double*& axis) {
+    if (own.axes == nullptr) {
+        axis = m.axis;
+        return m.anisotropy;
+    }
+    axis = own.axes + 4 * i + 1;
+    return own.axes[4 * i];
+}
+
+// Adds J e of the bonds of the atom at place i to sum.
+__device__ inline void add_bonds(const SpinOfAtoms& own, const double* spins, std::int64_t i,
+                                 double* sum) {
+    if (own.bonds.neighbors == nullptr) return;
+    const std::int64_t count = own.bonds.count(i);
+    for (std::int64_t p = 0; p < count; ++p) {
+        const std::int64_t at = i + p * own.bonds.stride;
+        const auto j = static_cast<std::int64_t>(own.bonds.neighbors[at]);
+        calculators::add_bond(own.bonds, at, spins + 3 * j, sum);
+    }
+}
+
+// Adds the energy of the bonds of each atom, half that of each, to its energy.
+__global__ void spin_bonds_kernel(std::int64_t count_of, SpinOfAtoms own, double offset,
+                                  const double* spins, double* energies) {
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count_of) return;
+    double sum[3] = {0.0, 0.0, 0.0};
+    add_bonds(own, spins, i, sum);
+    double aligned = 0.0;
+    const std::int64_t count = own.bonds.count(i);
+    for (std::int64_t p = 0; p < count; ++p) {
+        aligned += own.bonds.couplings[i + p * own.bonds.stride];
+    }
+    const double* e = spins + 3 * i;
+    energies[i] += offset * aligned - (e[0] * sum[0] + e[1] * sum[1] + e[2] * sum[2]);
+}
+
 template <bool Energy, bool Virial>
 __global__ void spin_force(std::int64_t count_of, std::int64_t n, const double4a* x,
                            Images<double> images, const std::int32_t* indices,
-                           const std::int32_t* counts, SpinDevice m, const double* spins,
-                           const double* sizes, double* forces, double* energies,
-                           double* virials) {
+                           const std::int32_t* counts, SpinDevice m, SpinOfAtoms own,
+                           const double* spins, const double* sizes, double* forces,
+                           double* energies, double* virials) {
     __shared__ double steps[81];
     fill_steps(images, steps);
     const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
@@ -66,7 +112,7 @@ __global__ void spin_force(std::int64_t count_of, std::int64_t n, const double4a
     double f[3] = {0.0, 0.0, 0.0};
     double w[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
     double energy = 0.0;
-    const int count = size > 0.0 ? counts[i] : 0;
+    const int count = size > 0.0 && m.cut2 > 0.0 ? counts[i] : 0;
     for (int k = 0; k < count; ++k) {
         const auto packed = static_cast<std::uint32_t>(indices[static_cast<std::int64_t>(k) * n + i]);
         const std::int64_t j = packed & kIndexMask;
@@ -98,8 +144,10 @@ __global__ void spin_force(std::int64_t count_of, std::int64_t n, const double4a
         forces[3 * i + a] = f[a];
     }
     if (Energy) {
-        const double along = e[0] * m.axis[0] + e[1] * m.axis[1] + e[2] * m.axis[2];
-        energy -= m.anisotropy * along * along;
+        const double* axis;
+        const double anisotropy = axis_of(m, own, i, axis);
+        const double along = e[0] * axis[0] + e[1] * axis[1] + e[2] * axis[2];
+        energy -= anisotropy * along * along;
         energy -= size * (e[0] * m.field[0] + e[1] * m.field[1] + e[2] * m.field[2]);
         const double m2 = size * size;
         energy += m2 * (m.landau[0] + m2 * (m.landau[1] + m2 * m.landau[2]));
@@ -121,12 +169,15 @@ struct SpinBath {
 };
 
 // A thread sweeps the atoms of a cell, places[starts[c]] to
-// places[starts[c + 1]], backward from the last to the first.
+// places[starts[c + 1]], backward from the last to the first. OfAtoms: with
+// the terms each atom has of its own.
+template <bool OfAtoms>
 __global__ void spin_sweep_kernel(std::int64_t cells, const std::int64_t* starts,
                                   const std::int32_t* places, int backward, std::int64_t n,
                                   const double4a* x, Images<double> images,
                                   const std::int32_t* indices, const std::int32_t* counts,
-                                  SpinDevice m, SpinTurn turn, SpinBath bath, const double* rates,
+                                  SpinDevice m, SpinOfAtoms own, SpinTurn turn, SpinBath bath,
+                                  const double* rates,
                                   const double* sizes, double* spins) {
     __shared__ double steps[81];
     fill_steps(images, steps);
@@ -140,7 +191,7 @@ __global__ void spin_sweep_kernel(std::int64_t cells, const std::int64_t* starts
         const double4a xi = x[i];
         // the pull of the others and of the field, which stays while it turns
         double pull[3] = {0.0, 0.0, 0.0};
-        const int count = counts[i];
+        const int count = !OfAtoms || m.cut2 > 0.0 ? counts[i] : 0;
         for (int k = 0; k < count; ++k) {
             const auto packed =
                 static_cast<std::uint32_t>(indices[static_cast<std::int64_t>(k) * n + i]);
@@ -156,6 +207,14 @@ __global__ void spin_sweep_kernel(std::int64_t cells, const std::int64_t* starts
             pull[0] += coupling * spins[3 * j];
             pull[1] += coupling * spins[3 * j + 1];
             pull[2] += coupling * spins[3 * j + 2];
+        }
+        if constexpr (OfAtoms) {
+            add_bonds(own, spins, i, pull);
+            const double* axis;
+            turn.anisotropy = axis_of(m, own, i, axis);
+            for (int a = 0; a < 3; ++a) {
+                turn.axis[a] = axis[a];
+            }
         }
         for (int a = 0; a < 3; ++a) {
             pull[a] = 2.0 * pull[a] + sizes[i] * m.field[a];
@@ -180,9 +239,11 @@ __global__ void spin_sweep_kernel(std::int64_t cells, const std::int64_t* starts
 // the moment of the exchange with its neighbors and of the easy axis, over
 // its size; the field of the magnet; and the slope of the energy of its size,
 // along it.
+template <bool OfAtoms>
 __global__ void spin_fields_kernel(std::int64_t count_of, std::int64_t n, const double4a* x,
                                    Images<double> images, const std::int32_t* indices,
-                                   const std::int32_t* counts, SpinDevice m, const double* rates,
+                                   const std::int32_t* counts, SpinDevice m, SpinOfAtoms own,
+                                   const double* rates,
                                    const double* spins, const double* sizes, double* fields) {
     __shared__ double steps[81];
     fill_steps(images, steps);
@@ -196,7 +257,7 @@ __global__ void spin_fields_kernel(std::int64_t count_of, std::int64_t n, const 
     const double4a xi = x[i];
     const double e[3] = {spins[3 * i], spins[3 * i + 1], spins[3 * i + 2]};
     double pull[3] = {0.0, 0.0, 0.0};
-    const int count = counts[i];
+    const int count = !OfAtoms || m.cut2 > 0.0 ? counts[i] : 0;
     for (int k = 0; k < count; ++k) {
         const auto packed = static_cast<std::uint32_t>(indices[static_cast<std::int64_t>(k) * n + i]);
         const std::int64_t j = packed & kIndexMask;
@@ -212,9 +273,15 @@ __global__ void spin_fields_kernel(std::int64_t count_of, std::int64_t n, const 
         pull[1] += coupling * spins[3 * j + 1];
         pull[2] += coupling * spins[3 * j + 2];
     }
-    const double axial = 2.0 * m.anisotropy * (e[0] * m.axis[0] + e[1] * m.axis[1] + e[2] * m.axis[2]);
+    const double* axis = m.axis;
+    double anisotropy = m.anisotropy;
+    if constexpr (OfAtoms) {
+        add_bonds(own, spins, i, pull);
+        anisotropy = axis_of(m, own, i, axis);
+    }
+    const double axial = 2.0 * anisotropy * (e[0] * axis[0] + e[1] * axis[1] + e[2] * axis[2]);
     for (int a = 0; a < 3; ++a) {
-        pull[a] = 2.0 * pull[a] + axial * m.axis[a];
+        pull[a] = 2.0 * pull[a] + axial * axis[a];
     }
     const double along = pull[0] * e[0] + pull[1] * e[1] + pull[2] * e[2];
     const double m2 = size * size;
@@ -474,6 +541,7 @@ public:
         const double4a* x = l.local<double>(a, box);
         const Images<double> b = l.steps<double>(box);
         const SpinDevice m = terms();
+        const SpinOfAtoms own = of_atoms(a);
         const std::int64_t count = a.active();
         const unsigned g = blocks(count);
         double* e = energy ? a.energies.data() : nullptr;
@@ -484,18 +552,26 @@ public:
         const double* sizes = a.spin_sizes.data();
         if (energy && virial) {
             spin_force<true, true>
-                <<<g, kBlock>>>(count, n, x, b, idx, cnt, m, s, sizes, a.forces.data(), e, w);
+                <<<g, kBlock>>>(count, n, x, b, idx, cnt, m, own, s, sizes, a.forces.data(), e,
+                                   w);
         } else if (energy) {
             spin_force<true, false>
-                <<<g, kBlock>>>(count, n, x, b, idx, cnt, m, s, sizes, a.forces.data(), e, w);
+                <<<g, kBlock>>>(count, n, x, b, idx, cnt, m, own, s, sizes, a.forces.data(), e,
+                                   w);
         } else if (virial) {
             spin_force<false, true>
-                <<<g, kBlock>>>(count, n, x, b, idx, cnt, m, s, sizes, a.forces.data(), e, w);
+                <<<g, kBlock>>>(count, n, x, b, idx, cnt, m, own, s, sizes, a.forces.data(), e,
+                                   w);
         } else {
             spin_force<false, false>
-                <<<g, kBlock>>>(count, n, x, b, idx, cnt, m, s, sizes, a.forces.data(), e, w);
+                <<<g, kBlock>>>(count, n, x, b, idx, cnt, m, own, s, sizes, a.forces.data(), e,
+                                   w);
         }
         MDAPY_LAUNCHED();
+        if (energy && own.bonds.neighbors != nullptr) {
+            spin_bonds_kernel<<<g, kBlock>>>(count, own, m.offset, s, e);
+            MDAPY_LAUNCHED();
+        }
         a.has_energies = energy;
         a.has_virials = a.has_atomic_virials = virial;
     }
@@ -554,6 +630,7 @@ public:
         const double4a* x = l.local<double>(a, box);
         const Images<double> b = l.steps<double>(box);
         const SpinDevice m = terms();
+        const SpinOfAtoms own = of_atoms(a);
         SpinTurn turn{h, cayley, iterations, damping, p_.anisotropy,
                       {p_.axis[0], p_.axis[1], p_.axis[2]}};
         SpinBath bath{0.0, seed, draw, a.original.size() == static_cast<std::size_t>(n)
@@ -568,11 +645,14 @@ public:
             const std::int64_t first = colors_[static_cast<std::size_t>(q)];
             const std::int64_t cells = colors_[static_cast<std::size_t>(q) + 1] - first;
             if (cells == 0) continue;
-            spin_sweep_kernel<<<blocks(cells), kBlock>>>(
-                cells, starts_.data() + first, places_.data(), backward ? 1 : 0, n, x, b,
-                l.indices.data(), l.counts.data(), m, turn, bath, a.spin_rates.data(),
-                a.spin_sizes.data(), a.spins.data());
-            MDAPY_LAUNCHED();
+            const auto launch = [&]<bool OfAtoms>() {
+                spin_sweep_kernel<OfAtoms><<<blocks(cells), kBlock>>>(
+                    cells, starts_.data() + first, places_.data(), backward ? 1 : 0, n, x, b,
+                    l.indices.data(), l.counts.data(), m, own, turn, bath, a.spin_rates.data(),
+                    a.spin_sizes.data(), a.spins.data());
+                MDAPY_LAUNCHED();
+            };
+            p_.of_atoms ? launch.template operator()<true>() : launch.template operator()<false>();
         }
     }
 
@@ -585,10 +665,15 @@ public:
         a.spin_fields.resize(static_cast<std::size_t>(3 * n));
         const double4a* x = l.local<double>(a, box);
         const Images<double> b = l.steps<double>(box);
-        spin_fields_kernel<<<blocks(n), kBlock>>>(n, n, x, b, l.indices.data(), l.counts.data(),
-                                                 terms(), a.spin_rates.data(), a.spins.data(),
-                                                 a.spin_sizes.data(), a.spin_fields.data());
-        MDAPY_LAUNCHED();
+        const SpinDevice m = terms();
+        const SpinOfAtoms own = of_atoms(a);
+        const auto launch = [&]<bool OfAtoms>() {
+            spin_fields_kernel<OfAtoms><<<blocks(n), kBlock>>>(
+                n, n, x, b, l.indices.data(), l.counts.data(), m, own, a.spin_rates.data(),
+                a.spins.data(), a.spin_sizes.data(), a.spin_fields.data());
+            MDAPY_LAUNCHED();
+        };
+        p_.of_atoms ? launch.template operator()<true>() : launch.template operator()<false>();
     }
 
     bool magnetic() const override { return true; }
@@ -603,11 +688,21 @@ private:
         }
     }
 
+    // Of a model of them, the terms the atoms have of their own, at their places.
+    SpinOfAtoms of_atoms(Atoms::Impl& a) const {
+        if (!p_.of_atoms) return {nullptr, {}};
+        if (a.spin_axes.size() != static_cast<std::size_t>(4 * a.n) ||
+            (!p_.by_distance && a.bond_list == nullptr)) {
+            throw std::logic_error("the atoms have no terms of their moments on the device");
+        }
+        return {a.spin_axes.data(), a.bonds()};
+    }
+
     SpinDevice terms() const {
         SpinDevice m{};
         m.exchange = SpinExchange{p_.a, p_.b, p_.d, static_cast<int>(p_.distances.size()),
                                   middles_.data(), couplings_.data()};
-        m.cut2 = p_.cutoff * p_.cutoff;
+        m.cut2 = p_.by_distance ? p_.cutoff * p_.cutoff : 0.0;
         m.offset = p_.offset;
         m.anisotropy = p_.anisotropy;
         for (int a = 0; a < 3; ++a) {

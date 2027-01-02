@@ -1,7 +1,7 @@
 # Monte Carlo, saddle points and rare events
 
 Read this before arranging the elements of an alloy, finding events or crossing barriers that
-molecular dynamics does not cross. Overview: `simulation/monte-carlo.md`.
+molecular dynamics does not cross, and for radiation damage over years. Overview: `simulation/monte-carlo.md`.
 
 | What | Function | Runs on | Page |
 |---|---|---|---|
@@ -21,6 +21,7 @@ molecular dynamics does not cross. Overview: `simulation/monte-carlo.md`.
 | saddle point from one state | `mdapy.simulation.dimer` | processor, GPU potential; any calculator | `simulation/dimer.md` |
 | path between two states | `mdapy.simulation.neb` | any calculator | `simulation/neb.md` |
 | rate of an event (harmonic) | `mdapy.properties.transport.vineyard_rate` | any calculator | `simulation/transition-rates.md` |
+| voids and loops under irradiation or annealing, hours to years, without atoms | `mdapy.simulation.rate_theory.cluster_dynamics` | processor, no calculator | `simulation/cluster-dynamics.md` |
 
 - Only kinetic Monte Carlo gives a time. Swaps, also between neighbors (`max_distance`), reach
   equilibrium on a way that is no path in time: never read swaps or moves as seconds.
@@ -94,3 +95,30 @@ filled.atoms, filled.atoms_error  # mean number of argon atoms
 and phase boundaries of an alloy use `alloy_free_energy` and `follow_phase_boundary`, which change
 elements during molecular dynamics; `chemical_potential_difference` reads equilibrium
 configurations: [properties.md](properties.md).
+
+`cluster_dynamics` needs energies and barriers, not a potential. Time is in **seconds**, dose in dpa,
+prefactors in Å²/ps, dislocation density in 1/Å² (1e14 m⁻² is 1e-6):
+
+```python
+from mdapy.simulation.rate_theory import (
+    DefectClusters, Stage, capillary_law, cluster_dynamics,
+)  # fmt: skip
+
+vacancies = DefectClusters(
+    energies=[1.73], law=capillary_law(1.656, 11.8), prefactors=10.0, barriers=[0.67],
+    production=[1.0], largest=30_000_000,
+)  # fmt: skip
+interstitials = DefectClusters(
+    [4.0], prefactors=10.0, barriers=[0.34], production=[1.0]
+)
+damage = cluster_dynamics(
+    vacancies, interstitials, [Stage(1e4, 575.0, 1e-3), Stage(3600.0, (575.0, 900.0))],
+    volume=11.8, contact=3.7, dislocation_density=5e-7, dislocation_efficiency=(1.36, 1.43),
+)  # fmt: skip
+damage.density("vacancies", 2)[-1], damage.swelling()[-1]  # voids per Å³; 0.01 is 1 %
+```
+
+- Sizes are signed in `initial` and in `smallest` of the `RateTheoryResult`: −n is n vacancies.
+- `energies` are formation energies, not binding energies. Loops: `shape="loop"`, `burgers`, and
+  `mdapy.simulation.rate_theory.loop_law`. Vary uncertain energies: results depend exponentially on them.
+- Voids grow only if dislocations prefer interstitials: the second `dislocation_efficiency` larger.

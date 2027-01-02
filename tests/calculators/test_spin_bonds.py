@@ -18,7 +18,6 @@ from mdapy import units
 from mdapy.build import build_crystal
 from mdapy.calculators import SpinHamiltonian
 from mdapy.errors import InvalidParameter, MissingProperty
-from mdapy.simulation import MolecularDynamics
 
 LATTICE = 2.9
 FIELD = np.array([20.0, -10.0, 50.0])
@@ -283,19 +282,6 @@ def test_what_is_refused():
     # a crystal turned against the bonds, or of another lattice constant
     with pytest.raises(InvalidParameter, match="no pair of atoms has the bond"):
         SpinHamiltonian(([[3.0, 0.0, 0.0]], [0.1]), 3.3).compute(iron())
-
-
-def test_the_dynamics_refuses_them():
-    system = iron()
-    vectors, j = two_shells()
-    shells = ([2.46, 2.84], [0.012, 0.006])
-    for spin in (
-        SpinHamiltonian((vectors, 1e-3 * j), 3.0),
-        SpinHamiltonian(shells, 3.0, dmi=(vectors, 1e-3 * vectors)),
-        SpinHamiltonian(shells, 3.0, anisotropy=[1e-3]),
-    ):
-        with pytest.raises(InvalidParameter, match="spin_monte_carlo takes them"):
-            MolecularDynamics(system, spin, timestep=0.001)
 
 
 def test_repr():

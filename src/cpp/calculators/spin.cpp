@@ -16,27 +16,26 @@
 
 namespace mdapy::calculators {
 
-void spin_sweep(const SpinTerms& terms, const std::int64_t* order, std::int64_t count, double h,
-                bool cayley, int iterations, double damping, const double* noise, double* spins) {
-    const SpinTurn turn{h, cayley, iterations, damping, terms.anisotropy,
-                        {terms.axis[0], terms.axis[1], terms.axis[2]}};
-    for (std::int64_t k = 0; k < count; ++k) {
-        const std::int64_t i = order[k];
+void spin_sweep(const SpinTerms& terms, std::span<const std::int64_t> order, double h, bool cayley,
+                int iterations, double damping, const double* noise, double* spins) {
+    constexpr double kNone[3] = {0.0, 0.0, 0.0};
+    SpinTurn turn{.h = h,
+                  .cayley = cayley,
+                  .iterations = iterations,
+                  .damping = damping,
+                  .anisotropy = terms.anisotropy[0],
+                  .axis = {terms.axes[0], terms.axes[1], terms.axes[2]}};
+    for (const std::int64_t i : order) {
         const double rate = terms.rates[i];
         if (rate == 0.0) {
             continue;
         }
         // the pull of the others and of the field, which stays while it turns
-        double pull[3] = {0.0, 0.0, 0.0};
-        for (std::int64_t p = terms.offsets[i]; p < terms.offsets[i + 1]; ++p) {
-            const double c = terms.couplings[p];
-            const double* other = spins + 3 * static_cast<std::int64_t>(terms.neighbors[p]);
-            pull[0] += c * other[0];
-            pull[1] += c * other[1];
-            pull[2] += c * other[2];
-        }
-        for (int a = 0; a < 3; ++a) {
-            pull[a] = 2.0 * pull[a] + terms.fields[3 * i + a];
+        double pull[3];
+        spin_field(terms.bonds, terms.fields, spins, i, pull, i, kNone);
+        if (terms.of_atoms) {
+            turn.anisotropy = terms.anisotropy[i];
+            std::copy_n(terms.axes + 3 * i, 3, turn.axis);
         }
         spin_turn(turn, rate, pull, noise != nullptr ? noise + 3 * i : nullptr, spins + 3 * i);
     }

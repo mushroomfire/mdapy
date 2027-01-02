@@ -107,9 +107,9 @@ inline std::int64_t pair_passes(std::int64_t colors, std::int64_t rounds) {
 // Whether a pair with a bond to spin i, other than pair k itself, has a larger number.
 MDAPY_HOST_DEVICE inline bool outbid(const SpinView& s, const PairPass& pass, std::int64_t k,
                                      std::uint64_t number, std::int64_t i) {
-    const std::int64_t first = s.first(i), count = s.count(i);
+    const std::int64_t first = s.bonds.first(i), count = s.bonds.count(i);
     for (std::int64_t p = 0; p < count; ++p) {
-        const std::int64_t rival = pass.pair_of(s.neighbors[first + p * s.stride]);
+        const std::int64_t rival = pass.pair_of(s.bonds.neighbors[first + p * s.bonds.stride]);
         if (rival >= 0 && rival != k && pass.number(rival) > number) {
             return true;
         }
@@ -150,9 +150,9 @@ MDAPY_HOST_DEVICE inline int move_pair(const SpinView& s, const double* sizes, c
     }
     take[2] = b[2] < 0.0 ? -std::sqrt(left) : std::sqrt(left);
     // first i moves, and then j with i where it went
-    spin_field(s, spins, i, h);
+    spin_field(s.bonds, s.fields, spins, i, h);
     double gain = (step[0] - a[0]) * h[0] + (step[1] - a[1]) * h[1] + (step[2] - a[2]) * h[2];
-    spin_field(s, spins, j, h, i, step);
+    spin_field(s.bonds, s.fields, spins, j, h, i, step);
     gain += (take[0] - b[0]) * h[0] + (take[1] - b[1]) * h[1] + (take[2] - b[2]) * h[2];
     const double ratio = beta * gain + axis_ratio(s, i, beta, a, step) +
                          axis_ratio(s, j, beta, b, take) + std::log(std::fabs(b[2] / take[2]));

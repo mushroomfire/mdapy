@@ -77,6 +77,7 @@
 #include "neighbor/kd_tree.h"
 #include "neighbor/list_view.h"
 #include "orbital_free/host.h"
+#include "rate_theory/clusters.h"
 #include "visualization/render.h"
 
 namespace {
@@ -2594,6 +2595,72 @@ void paths_of_an_electron() {
     }
 }
 
+// Vacancies that gather in clusters of up to 40, two runs at the same time; another
+// thread cancels a third one.
+void clusters_in_time() {
+    using namespace mdapy::rate_theory;
+    std::vector<std::int64_t> sizes;
+    for (std::int64_t n = 40; n > 0; --n) sizes.push_back(-n);
+    const std::vector<std::int64_t> mobile{-1};
+    const Nodes nodes = reaction_nodes(sizes, sizes, mobile);
+    const std::size_t count = nodes.size.size();
+    const std::vector<double> absorption(count, 2.0), energy(count, 0.8), one{1.0}, pair{0.5},
+        barrier{0.6}, prefactor{1e13}, line{0.0}, production(sizes.size());
+    const std::vector<std::int32_t> mobile_class{0}, dimer{38};
+    const Sample sample{.low = sizes,
+                        .high = sizes,
+                        .mobile = mobile,
+                        .prefactor = prefactor,
+                        .barrier = barrier,
+                        .energy = one,
+                        .line = line,
+                        .node_mobile = nodes.mobile,
+                        .node_from = nodes.from,
+                        .node_to = nodes.to,
+                        .node_size = nodes.size,
+                        .node_weight = nodes.weight,
+                        .node_absorption = absorption,
+                        .node_energy = energy,
+                        .pair_first = mobile_class,
+                        .pair_second = mobile_class,
+                        .pair_to = dimer,
+                        .pair_first_absorption = one,
+                        .pair_second_absorption = one,
+                        .pair_energy = pair,
+                        .production = production};
+    const Stage stage{
+        .duration = 1.0, .first_temperature = 600, .last_temperature = 700, .dose_rate = 0};
+    const auto run = [&](std::vector<double>& state, const mdapy::Control& control) {
+        RateEquations equations(sample);
+        state.assign(2 * equations.classes(), 0.0);
+        state[2 * 39] = 1e-6;
+        Accounts accounts{};
+        const std::vector<double> times{1.0};
+        std::vector<double> saved(state.size() + kAccounts);
+        const Report report =
+            equations.run(stage, 1e-5, 100000, state, accounts, times, saved, control);
+        double content = accounts[4];
+        for (std::size_t k = 0; k < sizes.size(); ++k) {
+            content -= static_cast<double>(sizes[k]) * state[2 * k];
+        }
+        return report.outcome == Outcome::finished && std::abs(content / 1e-6 - 1) < 1e-10;
+    };
+    std::vector<double> first, second, third;
+    bool kept = false;
+    std::thread other([&] { kept = run(second, {}); });
+    check(run(first, {}), "the vacancies are kept");
+    other.join();
+    check(kept && first == second, "two runs at the same time agree");
+
+    mdapy::CancelToken token;
+    std::thread stopper([&] { token.cancel(); });
+    try {
+        run(third, {.cancel = &token, .monitor = {}});
+    } catch (const mdapy::Cancelled&) {
+    }
+    stopper.join();
+}
+
 }  // namespace
 
 int main() {
@@ -2606,6 +2673,7 @@ int main() {
     field_evaporation();
     spins_of_a_box();
     paths_of_an_electron();
+    clusters_in_time();
     idle_and_partial_pools();
     progress_cancellation_and_errors();
     nested_and_concurrent_regions();
